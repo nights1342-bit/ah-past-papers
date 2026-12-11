@@ -2468,7 +2468,7 @@ function storeBanner() {
     if (key === shown && !choice.hidden) return;
     shown = key;
     const parts = [];
-    if (st.pending.tracker) parts.push(`${st.pending.tracker} ${st.pending.tracker === 1 ? 'paper mark' : 'paper marks'}`);
+    if (st.pending.tracker) parts.push(`${st.pending.tracker} ${st.pending.tracker === 1 ? 'paper mark or question tick' : 'paper marks and question ticks'}`);
     if (st.pending.failed) parts.push(`${st.pending.failed} failed ${st.pending.failed === 1 ? 'question' : 'questions'}`);
     choice.hidden = false;
     choice.replaceChildren(
@@ -2714,6 +2714,42 @@ function failedButton(p, q) {
   trackPainter(btn, paint);
   paint();
   return h('span', { class: 'failed-actions' }, btn, msg);
+}
+
+/* ---------- questions marked as done ---------- */
+
+// A tick on one question. It is kept in the same lists as the paper tracker, under the key paperId__n (the key the Failed list uses
+// too), so the account or the device saves it with the code that saves paper marks. Paper ids never look like paperId__n, and the
+// Tracker tab only reads entries for papers, so the two kinds of entry do not meet.
+const questionDoneKey = (paperId, n) => failedKey(paperId, n);
+function isQuestionDone(paperId, n) {
+  if (!progress) return false;
+  const e = progress.getState().tracker[questionDoneKey(paperId, n)];
+  return Boolean(e && e.done === true);
+}
+// How many of these question keys are ticked.
+function countDone(keys) {
+  if (!progress) return 0;
+  const tracker = progress.getState().tracker;
+  let n = 0;
+  for (const k of keys) if (tracker[k] && tracker[k].done === true) n += 1;
+  return n;
+}
+
+// The Mark as done button on a question. Press it again to take the tick off.
+function doneButton(p, q) {
+  const what = `Question ${q.n} from ${p.year} ${p.paperLabel}`;
+  const btn = h('button', { type: 'button', class: 'btn done-toggle' });
+  const paint = () => {
+    const on = isQuestionDone(p.id, q.n);
+    btn.textContent = on ? 'Done \u2713' : 'Mark as done';
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? `${what} is marked as done. Press to take the tick off.` : `Mark ${what} as done`);
+  };
+  btn.addEventListener('click', () => { progress.setTracker(questionDoneKey(p.id, q.n), { done: !isQuestionDone(p.id, q.n) }); });
+  trackPainter(btn, paint);
+  paint();
+  return btn;
 }
 
 function failedItem(row, say) {
@@ -3103,7 +3139,8 @@ function paperKind(p) {
 }
 const PAPER_KIND_LABEL = { noncalc: 'Paper 1 (non-calculator)', calc: 'Paper 2 (calculator)', other: 'Older and single-paper exams' };
 
-// f: { years: [numbers], kinds: ['noncalc'|'calc'|'other'], topicIds: [ids], topicMatch: 'any'|'all', includeSpecimen: boolean }.
+// f: { years: [numbers], kinds: ['noncalc'|'calc'|'other'], topicIds: [ids], topicMatch: 'any'|'all', includeSpecimen: boolean,
+//       skip: optional function (paper, question) that returns true for a question to leave out }.
 // An empty list means "all". Newest paper first, questions in paper order.
 function worksheetMatches(papers, subject, f) {
   const years = new Set(f.years || []);
@@ -3117,6 +3154,7 @@ function worksheetMatches(papers, subject, f) {
     if (kinds.size && !kinds.has(paperKind(paper))) continue;
     for (const question of paper.questions) {
       if (wanted.length && !hasTopics(question, wanted, f.topicMatch)) continue;
+      if (typeof f.skip === 'function' && f.skip(paper, question)) continue;
       out.push({ paper, question, key: worksheetKey(paper.id, question.n) });
     }
   }
@@ -3431,7 +3469,7 @@ function wsState(subject) {
   if (!wsStates[subject]) {
     const saved = wsLoadSaved(subject);
     wsStates[subject] = {
-      years: [], kinds: [], topicIds: [], topicMatch: 'any', includeSpecimen: false, topicSearch: '',
+      years: [], kinds: [], topicIds: [], topicMatch: 'any', includeSpecimen: false, hideDone: false, topicSearch: '',
       tab: 'browse', shown: WS_PAGE, items: saved.items, title: saved.title, showSource: true, addSources: true, busy: false, runId: 0,
     };
   }
@@ -3643,7 +3681,7 @@ function worksheetPanel(subject) {
   const kindOrder = ['noncalc', 'calc', 'other'].filter((k) => kindsPresent.includes(k));
   const topicGroups = topicOptions(subject);
 
-  const filters = () => ({ years: ws.years, kinds: ws.kinds, topicIds: ws.topicIds, topicMatch: ws.topicMatch, includeSpecimen: ws.includeSpecimen });
+  const filters = () => ({ years: ws.years, kinds: ws.kinds, topicIds: ws.topicIds, topicMatch: ws.topicMatch, includeSpecimen: ws.includeSpecimen, skip: ws.hideDone ? (p, q) => isQuestionDone(p.id, q.n) : null });
   const hasFilters = () => ws.years.length > 0 || ws.kinds.length > 0 || ws.topicIds.length > 0;
   const matches = () => worksheetMatches(PAPERS, subject, filters());
 
@@ -3663,6 +3701,7 @@ function worksheetPanel(subject) {
     return { kind: k, box, count, el: h('label', { class: 'check' }, box, h('span', {}, PAPER_KIND_LABEL[k]), count) };
   });
   const specimenBox = checkbox(ws.includeSpecimen, (on) => { ws.includeSpecimen = on; changed(); });
+  const doneBox = checkbox(ws.hideDone, (on) => { ws.hideDone = on; changed(); });
   const anyRadio = h('input', { type: 'radio', name: uid('wsm'), value: 'any' });
   const allRadio = h('input', { type: 'radio', name: anyRadio.name, value: 'all' });
   for (const r of [anyRadio, allRadio]) r.addEventListener('change', () => { if (r.checked) { ws.topicMatch = r.value; changed(); } });
@@ -3697,6 +3736,7 @@ function worksheetPanel(subject) {
     for (const r of kindRows) r.box.checked = ws.kinds.includes(r.kind);
     for (const r of topicRows) r.box.checked = ws.topicIds.includes(r.topic.id);
     specimenBox.checked = ws.includeSpecimen;
+    doneBox.checked = ws.hideDone;
     paintTopicSearch();
   }
   const filterBody = h('div', { class: 'ws-filter-body' },
@@ -3707,6 +3747,7 @@ function worksheetPanel(subject) {
     showKinds ? kindRows.map((r) => r.el) : null,
     h('p', { class: 'ws-filter-title' }, 'Options'),
     h('label', { class: 'check' }, specimenBox, h('span', {}, 'Include specimen and exemplar papers')),
+    h('label', { class: 'check' }, doneBox, h('span', {}, 'Leave out questions I have marked as done')),
     h('p', { class: 'ws-filter-title' }, 'Topics'),
     topicSearch, matchBar, topicList, clearBtn);
   const toggleBtn = h('button', { type: 'button', class: 'btn ws-filter-toggle', 'aria-expanded': 'false', onclick: () => {
@@ -4145,7 +4186,7 @@ const state = {
 };
 for (const s of Object.keys(SUBJECTS)) {
   state.papers[s] = { yearFrom: '', yearTo: '', source: 'all', difficulty: 'all' };
-  state.topicFilter[s] = { text: '', yearFrom: '', yearTo: '', paperId: '' };
+  state.topicFilter[s] = { text: '', yearFrom: '', yearTo: '', paperId: '', hideDone: false };
   state.shown[s] = TOPIC_PAGE;
 }
 
@@ -4666,6 +4707,14 @@ function topicsPanel(subject) {
 function topicGrid(subject) {
   const meta = SUBJECTS[subject];
   const index = topicIndex(subject);
+  const doneKeys = new Map(); // topic id -> the done-keys of its questions
+  for (const p of PAPERS) {
+    if (p.subject !== subject || !p.tagged) continue;
+    for (const q of p.questions) for (const id of q.topicIds) {
+      if (!doneKeys.has(id)) doneKeys.set(id, []);
+      doneKeys.get(id).push(questionDoneKey(p.id, q.n));
+    }
+  }
   const f = subjectFacts(subject);
   const untagged = untaggedCount(PAPERS, subject);
   const units = topicOptions(subject).flatMap((g) => [
@@ -4673,9 +4722,14 @@ function topicGrid(subject) {
     h('ul', { class: 'topic-grid' }, g.items.map((t) => {
       const e = index.get(t.id);
       const empty = e.questions === 0;
+      const base = empty ? 'No questions yet' : `${countWords(e.questions, 'question', 'questions')} · ${countWords(e.papers.size, 'past paper', 'past papers')}`;
+      const metaLine = h('span', { class: 'topic-meta' }, base);
+      const keys = doneKeys.get(t.id) || [];
+      const paintMeta = () => { const n = countDone(keys); metaLine.textContent = n ? `${base} · ${n} done` : base; };
+      trackPainter(metaLine, paintMeta);
+      paintMeta();
       return h('li', {}, h('a', { class: `topic-card${empty ? ' is-empty' : ''}`, href: `#${subject}/topics/${t.id}` },
-        h('span', { class: 'topic-name' }, t.name),
-        h('span', { class: 'topic-meta' }, empty ? 'No questions yet' : `${countWords(e.questions, 'question', 'questions')} · ${countWords(e.papers.size, 'past paper', 'past papers')}`)));
+        h('span', { class: 'topic-name' }, t.name), metaLine));
     })),
   ]);
   return h('div', {},
@@ -4727,16 +4781,26 @@ function topicQuestionsView(subject, topicId) {
   const papers = [...new Map(all.map((r) => [r.paper.id, r.paper])).values()];
   const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
   const status = h('p', { class: 'summary-line', role: 'status' });
+  const doneLine = h('p', { class: 'small muted done-line' });
+  const allKeys = all.map((r) => questionDoneKey(r.paper.id, r.question.n));
+  const paintDoneLine = () => {
+    const n = countDone(allKeys);
+    doneLine.textContent = n ? `You have marked ${n} of the ${countWords(allKeys.length, 'question', 'questions')} on this topic as done.` : 'Press Mark as done on a question to keep count of the ones you have finished.';
+  };
+  trackPainter(doneLine, paintDoneLine);
+  paintDoneLine();
   const list = h('div', {});
 
   function reset() {
-    Object.assign(f, { text: '', yearFrom: '', yearTo: '', paperId: '' });
+    Object.assign(f, { text: '', yearFrom: '', yearTo: '', paperId: '', hideDone: false });
     state.shown[subject] = TOPIC_PAGE;
     out.replaceWith(topicQuestionsView(subject, topicId));
   }
   function changed() { state.shown[subject] = TOPIC_PAGE; update(); }
   function update() {
-    const found = findQuestions(PAPERS, { subject, topicIds: [topicId], text: f.text, yearFrom: f.yearFrom, yearTo: f.yearTo }).filter((r) => !f.paperId || r.paper.id === f.paperId);
+    const found = findQuestions(PAPERS, { subject, topicIds: [topicId], text: f.text, yearFrom: f.yearFrom, yearTo: f.yearTo })
+      .filter((r) => !f.paperId || r.paper.id === f.paperId)
+      .filter((r) => !f.hideDone || !isQuestionDone(r.paper.id, r.question.n));
     const paperCount = new Set(found.map((r) => r.paper.id)).size;
     let text = `${countWords(found.length, 'question', 'questions')} from ${countWords(paperCount, 'paper', 'papers')}, newest first.`;
     const a = Number(f.yearFrom);
@@ -4762,11 +4826,15 @@ function topicQuestionsView(subject, topicId) {
   const jump = h('select', {}, topicOptions(subject).map((g) => h('optgroup', { label: g.unit }, g.items.map((t) => h('option', { value: t.id }, t.name)))));
   jump.value = topicId;
   jump.addEventListener('change', () => showSub(subject, 'topics', jump.value));
+  const hideDoneBox = h('input', { type: 'checkbox' });
+  hideDoneBox.checked = f.hideDone;
+  hideDoneBox.addEventListener('change', () => { f.hideDone = hideDoneBox.checked; changed(); });
   const form = h('form', { class: 'card filters', onsubmit: (e) => e.preventDefault() },
     field('Search the question summaries', search, 'wide'),
     field('Year from', select(yearOptions(years), f.yearFrom, (v) => { f.yearFrom = v; changed(); })),
     field('Year to', select(yearOptions(years), f.yearTo, (v) => { f.yearTo = v; changed(); })),
     field('Paper', select(paperOptions, f.paperId, (v) => { f.paperId = v; changed(); })),
+    h('label', { class: 'check' }, hideDoneBox, h('span', {}, 'Hide questions I have done')),
     h('button', { type: 'button', class: 'btn', onclick: reset }, 'Clear filters'));
   const out = h('div', {},
     h('div', { class: 'section-head topic-head' },
@@ -4775,7 +4843,7 @@ function topicQuestionsView(subject, topicId) {
       h('h1', {}, topic.name),
       h('button', { type: 'button', class: 'btn primary', onclick: () => startWorksheetFromTopic(subject, topicId) }, icon('worksheet', 18), 'Make a worksheet from this topic'),
       h('div', { class: 'topic-jump' }, field('Go to another topic', jump))),
-    form, status,
+    form, status, doneLine,
     aboutHint(subject, 'Questions left out and how they were tagged: see the About tab'),
     list);
   update();
@@ -4817,7 +4885,7 @@ function padControls(p, q, withFailed = true) {
     paintPadBtn();
   });
   paintPadBtn();
-  return h('div', { class: 'pad-actions' }, padBtn, padMsg, withFailed ? failedButton(p, q) : null);
+  return h('div', { class: 'pad-actions' }, padBtn, padMsg, withFailed ? doneButton(p, q) : null, withFailed ? failedButton(p, q) : null);
 }
 
 function questionHead(p, q) {
@@ -6804,7 +6872,7 @@ function applyRoute(r) {
   state.tab = r.tab;
   if (SUBJECTS[r.tab]) {
     if ((r.topic || null) !== state.topic[r.tab]) {
-      Object.assign(state.topicFilter[r.tab], { text: '', yearFrom: '', yearTo: '', paperId: '' });
+      Object.assign(state.topicFilter[r.tab], { text: '', yearFrom: '', yearTo: '', paperId: '', hideDone: false });
       state.shown[r.tab] = TOPIC_PAGE;
     }
     state.sub[r.tab] = r.sub || 'hub';
