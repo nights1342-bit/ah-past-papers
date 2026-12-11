@@ -187,7 +187,7 @@ select, input[type="search"], input[type="text"] {
 .version { font-size: 0.85rem; color: var(--muted); }
 
 /* question results */
-.result { padding: 0.9rem 1rem; display: grid; gap: 0.5rem; }
+.result { padding: 0.9rem 1rem; display: grid; gap: 0.5rem; min-width: 0; }
 .result .top { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: baseline; }
 .result .qn { font-weight: 700; }
 .result .where { color: var(--muted); font-size: 0.9rem; }
@@ -606,6 +606,22 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .formula-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
 .formula-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 1rem; }
 .formula-item h3 { font-size: 1.05rem; }
+
+/* questions by topic */
+.topic-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); }
+.topic-card { display: grid; align-content: start; gap: 0.4rem; height: 100%; padding: 1rem 1rem 1rem 1.15rem; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 12px; transition: border-color 0.15s ease, transform 0.15s ease; }
+.topic-card:hover, .topic-card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+.topic-card.is-empty { opacity: 0.6; }
+.topic-name { font-size: 1.05rem; font-weight: 700; }
+.topic-meta { font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
+.topic-head { display: grid; gap: 0.35rem; justify-items: start; }
+.topic-head .btn { text-decoration: none; }
+.topic-head .btn svg { transform: scaleX(-1); }
+.topic-head h1 { margin: 0; }
+.topic-jump { width: min(100%, 26rem); margin-top: 0.5rem; }
+.q-lazy { width: 100%; min-width: 0; }
+.q-lazy.is-loaded { aspect-ratio: auto !important; }
+.q-lazy:not(.is-loaded) { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; min-height: 3rem; margin-bottom: 1.6rem; }
 
 </style>
 </head>
@@ -2971,7 +2987,7 @@ const SECTIONS = [
 ];
 const SECTION_IDS = SECTIONS.map(([id]) => id).filter((id) => id !== 'sketch');
 const SECTION_LABEL = Object.fromEntries(SECTIONS);
-const PAGE_SIZE = 50;
+const TOPIC_PAGE = 20; // questions shown at a time on a topic's page
 
 const PAPERS = DATA.papers;
 const TOPIC_NAME = {};
@@ -3058,13 +3074,13 @@ const state = {
   topic: { maths: null, physics: null, mechanics: null },
   lastSubject: null, // the subject page the person came from, so the sketch pad can lead back to it
   papers: {},
-  finder: {},
+  topicFilter: {},
   shown: {},
 };
 for (const s of Object.keys(SUBJECTS)) {
   state.papers[s] = { yearFrom: '', yearTo: '', source: 'all', difficulty: 'all' };
-  state.finder[s] = { topicIds: [], topicMatch: 'any', text: '', yearFrom: '', yearTo: '', paperId: '' };
-  state.shown[s] = PAGE_SIZE;
+  state.topicFilter[s] = { text: '', yearFrom: '', yearTo: '', paperId: '' };
+  state.shown[s] = TOPIC_PAGE;
 }
 
 /* ---------- small DOM helpers ---------- */
@@ -3491,7 +3507,7 @@ function taggingText(subject) {
     subject === 'maths' ? ' Maths topic headings group the course content by skill. Where a question paper file is a scan with no text (Maths 2003 to 2006), the questions were tagged from the marking instructions instead; the paper’s note says so. A question with no topic is one that does not fit any heading, or could not be read well enough to place.' : '');
 }
 
-/* ---------- topic finder ---------- */
+/* ---------- topic helpers ---------- */
 
 function topicOptions(subject) {
   const groups = [];
@@ -3503,105 +3519,125 @@ function topicOptions(subject) {
   return groups;
 }
 
-// How many tagged questions carry each topic, so the picker can show it beside the name.
-function topicCounts(subject) {
-  const n = {};
+/* ---------- questions by topic ---------- */
+
+// For every topic of a subject: how many tagged questions carry it and how many papers those questions come from.
+function topicIndex(subject) {
+  const index = new Map(DATA.topics[subject].map((t) => [t.id, { questions: 0, papers: new Set() }]));
   for (const p of PAPERS) {
     if (p.subject !== subject || !p.tagged) continue;
-    for (const q of p.questions) for (const id of q.topicIds) n[id] = (n[id] || 0) + 1;
+    for (const q of p.questions) {
+      for (const id of q.topicIds) {
+        const entry = index.get(id);
+        if (!entry) continue;
+        entry.questions += 1;
+        entry.papers.add(p.id);
+      }
+    }
   }
-  return n;
+  return index;
+}
+const countWords = (n, one, many) => `${formatCount(n)} ${n === 1 ? one : many}`;
+
+function topicsPanel(subject) {
+  const topicId = state.topic[subject];
+  return topicId ? topicQuestionsView(subject, topicId) : topicGrid(subject);
 }
 
-// Several topics can be chosen at once. The checkboxes sit in a closed details element so the filters stay short on a
-// phone; the chosen topics are always shown as chips, each with a button that removes it.
-function topicPicker(subject, f, onChange) {
-  const counts = topicCounts(subject);
-  const boxes = new Map();
-  const summary = h('summary', {});
-  const chipRow = h('div', { class: 'chips picked' });
-  const modeName = uid('match');
-  const modeBar = h('div', { class: 'match-mode', role: 'radiogroup', 'aria-label': 'How to combine the chosen topics' });
-  const labelId = uid('tl');
-
-  function setTopic(id, on) {
-    f.topicIds = on ? [...f.topicIds.filter((x) => x !== id), id] : f.topicIds.filter((x) => x !== id);
-    refresh();
-    onChange();
-  }
-  const groups = topicOptions(subject).map((g) => h('div', { class: 'topic-group', role: 'group', 'aria-label': g.unit },
-    h('p', { class: 'unit-title' }, g.unit),
-    g.items.map((t) => {
-      const input = h('input', { type: 'checkbox', value: t.id });
-      input.addEventListener('change', () => setTopic(t.id, input.checked));
-      boxes.set(t.id, input);
-      return h('label', { class: 'check' }, input, h('span', {}, t.name), h('span', { class: 'count' }, `(${counts[t.id] || 0})`));
-    })));
-  const clearBtn = h('button', { type: 'button', class: 'btn small', onclick: () => { f.topicIds = []; refresh(); onChange(); } }, 'Clear topics');
-
-  function radio(value, label) {
-    const input = h('input', { type: 'radio', name: modeName, value });
-    input.addEventListener('change', () => { if (input.checked) { f.topicMatch = value; onChange(); } });
-    return { input, el: h('label', { class: 'check' }, input, h('span', {}, label)) };
-  }
-  const anyRadio = radio('any', 'Any of the chosen topics');
-  const allRadio = radio('all', 'All of the chosen topics');
-  modeBar.append(anyRadio.el, allRadio.el);
-
-  function refresh() {
-    const n = f.topicIds.length;
-    summary.textContent = n === 0 ? 'All topics' : `${n} ${n === 1 ? 'topic' : 'topics'} chosen`;
-    for (const [id, input] of boxes) input.checked = f.topicIds.includes(id);
-    chipRow.replaceChildren(...f.topicIds.map((id) => h('span', { class: 'chip removable' },
-      TOPIC_NAME[id] || id,
-      h('button', {
-        type: 'button', 'aria-label': `Remove topic ${TOPIC_NAME[id] || id}`,
-        onclick: () => setTopic(id, false),
-      }, '×'))));
-    modeBar.hidden = n < 2;
-    anyRadio.input.checked = f.topicMatch !== 'all';
-    allRadio.input.checked = f.topicMatch === 'all';
-    clearBtn.hidden = n === 0;
-  }
-  refresh();
-  return h('div', { class: 'field wide topic-field', role: 'group', 'aria-labelledby': labelId },
-    h('span', { class: 'field-label', id: labelId }, 'Topics (choose one or more)'),
-    h('details', { class: 'topic-picker' }, summary, h('div', { class: 'topic-list' }, groups, clearBtn)),
-    chipRow, modeBar);
+// The page of topic cards: one card for every topic, grouped under the course units, with the number of questions under it.
+function topicGrid(subject) {
+  const meta = SUBJECTS[subject];
+  const index = topicIndex(subject);
+  const f = subjectFacts(subject);
+  const untagged = untaggedCount(PAPERS, subject);
+  const pictured = PAPERS.filter((p) => p.subject === subject && p.tagged).reduce((n, p) => n + p.questions.filter((q) => pictureSpot(p.id, q.n)).length, 0);
+  const units = topicOptions(subject).flatMap((g) => [
+    h('h2', { class: 'hub-label' }, g.unit),
+    h('ul', { class: 'topic-grid' }, g.items.map((t) => {
+      const e = index.get(t.id);
+      const empty = e.questions === 0;
+      return h('li', {}, h('a', { class: `topic-card${empty ? ' is-empty' : ''}`, href: `#${subject}/topics/${t.id}` },
+        h('span', { class: 'topic-name' }, t.name),
+        h('span', { class: 'topic-meta' }, empty ? 'No questions yet' : `${countWords(e.questions, 'question', 'questions')} · ${countWords(e.papers.size, 'past paper', 'past papers')}`)));
+    })),
+  ]);
+  return h('div', {},
+    h('div', { class: 'section-head' },
+      h('p', { class: 'eyebrow' }, 'Questions by topic'),
+      h('h1', {}, meta.short, ' ', h('span', { class: 'accent' }, 'Questions by Topic')),
+      h('p', {}, `${formatCount(f.questions)} questions across ${f.topics} topics. ${pictured === f.questions ? 'Every question has its picture from the published paper.' : `${formatCount(pictured)} of them have their picture from the published paper.`} Choose a topic to see its questions.`)),
+    untagged > 0 ? h('div', { class: 'callout' }, h('p', {}, `${untagged} of the ${f.papers} papers listed for ${meta.label} are not tagged yet, so their questions are not here.`),
+      h('button', { type: 'button', class: 'btn', onclick: () => showSub(subject, 'papers') }, 'Browse all papers instead')) : null,
+    units);
 }
 
-function finderPanel(subject) {
-  const f = state.finder[subject];
-  const all = PAPERS.filter((p) => p.subject === subject);
-  const tagged = all.filter((p) => p.tagged).sort((a, b) => b.year - a.year || a.id.localeCompare(b.id));
-  const years = [...new Set(tagged.map((p) => p.year))].sort((a, b) => b - a);
+// A picture that is only fetched and drawn while it is near the screen, and let go again when it is far away, so a long list of tall
+// questions does not hold every picture in memory at once. The box keeps the picture's shape, so the page does not jump when it loads.
+const pictureWatcher = (typeof IntersectionObserver === 'function')
+  ? new IntersectionObserver((entries) => {
+    for (const e of entries) e.target.__show(e.isIntersecting);
+  }, { rootMargin: '1500px 0px' })
+  : null;
+
+function lazyQuestionPicture(p, q) {
+  const spot = pictureSpot(p.id, q.n);
+  const box = h('div', { class: 'q-lazy', style: spot ? `aspect-ratio: ${PICTURE_WIDTH} / ${spot[2]}` : null });
+  let live = false;
+  box.__show = (on) => {
+    if (on === live) return;
+    live = on;
+    box.replaceChildren(...(on ? [questionPictureBlock(p, q)] : []));
+    box.classList.toggle('is-loaded', on);
+  };
+  if (!spot || !pictureWatcher) box.__show(true); // nothing to wait for, or no way to tell when it is near the screen
+  else pictureWatcher.observe(box);
+  return box;
+}
+
+function topicQuestionCard(r) {
+  const { paper: p, question: q } = r;
+  return h('li', { class: 'card result' },
+    questionHead(p, q),
+    h('p', { style: 'margin:0' }, q.summary),
+    lazyQuestionPicture(p, q),
+    h('div', { class: 'chips' }, topicChips(q)),
+    linkRow(p),
+    padControls(p, q));
+}
+
+// One topic: its questions, newest first, each with the picture of the question and the Add to sketch button.
+function topicQuestionsView(subject, topicId) {
+  const meta = SUBJECTS[subject];
+  const topic = DATA.topics[subject].find((t) => t.id === topicId);
+  const f = state.topicFilter[subject];
+  const all = findQuestions(PAPERS, { subject, topicIds: [topicId] });
+  const papers = [...new Map(all.map((r) => [r.paper.id, r.paper])).values()];
+  const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
   const status = h('p', { class: 'summary-line', role: 'status' });
   const list = h('div', {});
 
   function reset() {
-    Object.assign(f, { topicIds: [], topicMatch: 'any', text: '', yearFrom: '', yearTo: '', paperId: '' });
-    state.shown[subject] = PAGE_SIZE;
-    out.replaceWith(finderPanel(subject));
+    Object.assign(f, { text: '', yearFrom: '', yearTo: '', paperId: '' });
+    state.shown[subject] = TOPIC_PAGE;
+    out.replaceWith(topicQuestionsView(subject, topicId));
   }
-  function changed() { state.shown[subject] = PAGE_SIZE; update(); }
-
+  function changed() { state.shown[subject] = TOPIC_PAGE; update(); }
   function update() {
-    const found = findQuestions(PAPERS, { subject, ...f }).filter((r) => !f.paperId || r.paper.id === f.paperId);
+    const found = findQuestions(PAPERS, { subject, topicIds: [topicId], text: f.text, yearFrom: f.yearFrom, yearTo: f.yearTo }).filter((r) => !f.paperId || r.paper.id === f.paperId);
     const paperCount = new Set(found.map((r) => r.paper.id)).size;
-    let text = `${found.length} ${found.length === 1 ? 'question' : 'questions'} from ${paperCount} ${paperCount === 1 ? 'paper' : 'papers'}.`;
+    let text = `${countWords(found.length, 'question', 'questions')} from ${countWords(paperCount, 'paper', 'papers')}, newest first.`;
     const a = Number(f.yearFrom);
     const b = Number(f.yearTo);
     if (f.yearFrom !== '' && f.yearTo !== '' && a > b) text += ` The years were the wrong way round, so ${b} to ${a} is shown.`;
     status.textContent = text;
-    if (!found.length) { list.replaceChildren(emptyState('No questions match these filters.', reset)); return; }
+    if (!found.length) { list.replaceChildren(emptyState(all.length ? 'No questions match these filters.' : 'There are no questions on this topic yet.', reset)); return; }
     const limit = state.shown[subject];
-    const rows = found.slice(0, limit).map(resultRow);
-    const kids = [h('ul', { class: 'list' }, rows)];
+    const kids = [h('ul', { class: 'list' }, found.slice(0, limit).map(topicQuestionCard))];
     if (found.length > limit) {
       kids.push(h('p', {}, h('button', {
         type: 'button', class: 'btn',
-        onclick: () => { state.shown[subject] += PAGE_SIZE; update(); },
-      }, `Show ${Math.min(PAGE_SIZE, found.length - limit)} more`)));
+        onclick: () => { state.shown[subject] += TOPIC_PAGE; update(); },
+      }, `Show ${Math.min(TOPIC_PAGE, found.length - limit)} more`)));
     }
     list.replaceChildren(...kids);
   }
@@ -3609,23 +3645,25 @@ function finderPanel(subject) {
   const search = h('input', { type: 'search', placeholder: 'For example: induction, matrix, orbit', autocomplete: 'off' });
   search.value = f.text;
   search.addEventListener('input', () => { f.text = search.value; changed(); });
-
-  const paperOptions = [['', 'Any paper'], ...tagged.map((p) => [p.id, `${p.year} ${p.paperLabel}`])];
+  const paperOptions = [['', 'Any paper'], ...papers.map((p) => [p.id, `${p.year} ${p.paperLabel}`])];
+  const jump = h('select', {}, topicOptions(subject).map((g) => h('optgroup', { label: g.unit }, g.items.map((t) => h('option', { value: t.id }, t.name)))));
+  jump.value = topicId;
+  jump.addEventListener('change', () => showSub(subject, 'topics', jump.value));
   const form = h('form', { class: 'card filters', onsubmit: (e) => e.preventDefault() },
-    topicPicker(subject, f, changed),
     field('Search the question summaries', search, 'wide'),
     field('Year from', select(yearOptions(years), f.yearFrom, (v) => { f.yearFrom = v; changed(); })),
     field('Year to', select(yearOptions(years), f.yearTo, (v) => { f.yearTo = v; changed(); })),
     field('Paper', select(paperOptions, f.paperId, (v) => { f.paperId = v; changed(); })),
     h('button', { type: 'button', class: 'btn', onclick: reset }, 'Clear filters'));
-
-  const untagged = untaggedCount(PAPERS, subject);
-  const notes = [
-    untagged > 0 && h('div', { class: 'callout' },
-      h('p', {}, `${untagged} of the ${all.length} papers listed for ${SUBJECTS[subject].label} are not tagged yet, so their questions cannot be found here.`),
-      h('button', { type: 'button', class: 'btn', onclick: () => showSub(subject, 'papers') }, 'Browse all papers instead')),
-  ];
-  const out = h('div', {}, notes, form, status, aboutHint(subject, 'Questions left out and how they were tagged: see the About tab'), list);
+  const out = h('div', {},
+    h('div', { class: 'section-head topic-head' },
+      h('a', { class: 'btn', href: `#${subject}/topics` }, icon('arrow', 18), 'All topics'),
+      h('p', { class: 'eyebrow' }, topic.unit),
+      h('h1', {}, topic.name),
+      h('div', { class: 'topic-jump' }, field('Go to another topic', jump))),
+    form, status,
+    aboutHint(subject, 'Questions left out and how they were tagged: see the About tab'),
+    list);
   update();
   return out;
 }
@@ -3720,9 +3758,7 @@ function statsMeta(s) {
 }
 
 function practiseTopic(subject, topicId) {
-  Object.assign(state.finder[subject], { topicIds: [topicId], topicMatch: 'any', text: '', yearFrom: '', yearTo: '', paperId: '' });
-  state.shown[subject] = PAGE_SIZE;
-  showSub(subject, 'topics');
+  showSub(subject, 'topics', topicId);
 }
 
 function statsPanel(subject) {
@@ -4008,7 +4044,7 @@ function showSub(subject, sub, topic = null) {
 }
 
 function sectionFor(subject, sub) {
-  if (sub === 'topics') return finderPanel(subject);
+  if (sub === 'topics') return topicsPanel(subject);
   if (sub === 'worksheet') return worksheetPanel(subject);
   if (sub === 'formulae') return formulaePanel(subject);
   if (sub === 'extra') return extraPanel(subject);
@@ -5544,6 +5580,10 @@ const currentRoute = () => ({ tab: state.tab, sub: SUBJECTS[state.tab] ? state.s
 function applyRoute(r) {
   state.tab = r.tab;
   if (SUBJECTS[r.tab]) {
+    if ((r.topic || null) !== state.topic[r.tab]) {
+      Object.assign(state.topicFilter[r.tab], { text: '', yearFrom: '', yearTo: '', paperId: '' });
+      state.shown[r.tab] = TOPIC_PAGE;
+    }
     state.sub[r.tab] = r.sub || 'hub';
     state.topic[r.tab] = r.topic || null;
     state.lastSubject = r.tab;
