@@ -5095,8 +5095,12 @@ let sketchTeardown = null;
 function renderSketch() {
   const root = h('div', { id: 'sketch-root' },
     h('div', { class: 'subject-head' },
-      h('h2', {}, 'Sketch pad'),
-      h('p', {}, 'Rough working space that keeps going as far down as you need. Press Add question to sketch on any question in the Topic finder and it gets a sheet of its own here with a picture of the question already on it, then you write your working. Where the site has no cut-out of the paper for a question, the picture is a summary card instead. Draw with a mouse, finger or stylus. Your drawing and pictures stay on this device and are cleared when you close or reload the page. They are only sent anywhere if you press Mark my working, which appears under the pad when this page can reach Claude.')));
+      h('h2', {}, 'Sketch pad')),
+    h('details', { class: 'callout' },
+      h('summary', {}, 'How the sketch pad works'),
+      h('p', {}, 'Rough working space that keeps going as far down as you need. Draw with a mouse, finger or stylus.'),
+      h('p', {}, 'Press Add question to sketch on any question in the Topic finder and it gets a sheet of its own here with a picture of the question already on it, then you write your working. Where the site has no cut-out of the paper for a question, the picture is a summary card instead.'),
+      h('p', {}, 'Your drawing and pictures stay on this device and are cleared when you close or reload the page.')));
   sketchTeardown = mountSketch(root);
   return root;
 }
