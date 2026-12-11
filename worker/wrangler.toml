@@ -1,0 +1,17 @@
+# Settings for the owner-only marking endpoint.
+# Everything below is public information (the page already contains the address and the public key of the login service).
+# Anything private is a secret set in the Cloudflare dashboard and is NOT written here: see README.md.
+name = "marker-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[vars]
+SUPABASE_URL = "https://xuhiwklhmuzwaiyvuurx.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_4qF07WO6Hz7dhLBhNqRSvw_KoZ2GeWj"
+# The address of the site, without a path. Only pages on these addresses may call the endpoint. Separate several with commas.
+ALLOWED_ORIGINS = "https://nights1342-bit.github.io"
+# Optional. The default model is set in src/index.js. Use a Claude 5 model; older ones do not accept the settings used here.
+# MARKER_MODEL = "claude-opus-5-5"
+# Set to "off" to stop asking Claude to retry on another model when it declines a request.
+# MARKER_FALLBACKS = "default"

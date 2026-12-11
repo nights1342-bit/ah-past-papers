@@ -1,0 +1,19 @@
+{
+  "name": "marker-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Owner-only marking endpoint: checks the Supabase login, then calls Claude with a key that only lives on the server.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "smoke": "node test/runtime-smoke.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}
