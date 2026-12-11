@@ -502,6 +502,32 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .formulae-viewer { width: min(64rem, calc(100vw - 1rem)); max-width: none; height: min(94vh, 64rem); height: min(94dvh, 64rem); max-height: none; margin: auto; padding: 0; overflow: hidden; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
 .formulae-viewer[open] { display: flex; flex-direction: column; }
 .formulae-viewer::backdrop { background: rgba(10, 14, 28, 0.6); }
+
+/* paper timer */
+.page-top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.timer-open .timer-label, .timer-chip .timer-label { font-variant-numeric: tabular-nums; }
+.timer-open.is-running, .timer-chip.is-running { border-color: var(--accent); }
+.timer-open.is-warn, .timer-chip.is-warn { color: var(--warn-fg); border-color: var(--warn-fg); }
+.timer-open.is-done, .timer-chip.is-done { color: var(--warn-fg); background: var(--warn-bg); border-color: var(--warn-fg); }
+.timer-chip { position: fixed; left: 0.75rem; bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px)); z-index: 65; display: inline-flex; align-items: center; gap: 0.45rem; min-height: 44px; padding: 0.3rem 0.9rem; font: inherit; font-weight: 700; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; box-shadow: var(--shadow); cursor: pointer; }
+.timer-chip[hidden] { display: none; }
+.timer-chip.is-paused { border-style: dashed; }
+.timer-dialog { width: min(28rem, calc(100vw - 1rem)); max-width: none; margin: auto; padding: 0; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.timer-dialog::backdrop { background: rgba(10, 14, 28, 0.6); }
+.timer-box { display: grid; gap: 0.7rem; padding: 1rem 1.1rem 1.1rem; }
+.timer-box h2 { margin: 0; font-size: 1.2rem; }
+.timer-box p { margin: 0; }
+.timer-modes, .timer-actions, .timer-presets { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.timer-minutes-row { display: grid; gap: 0.5rem; }
+.timer-minutes-row[hidden] { display: none; }
+.timer-field { display: flex; align-items: center; gap: 0.6rem; font-weight: 600; }
+.timer-minutes { width: 5rem; min-height: 44px; text-align: center; font-size: 1.05rem; }
+.timer-preset { min-width: 3.2rem; padding: 0.3rem 0.6rem; }
+.timer-clock { margin: 0.2rem 0 0; text-align: center; font-family: var(--font-display); font-size: clamp(2.6rem, 14vw, 4rem); font-weight: 700; font-variant-numeric: tabular-nums; }
+.timer-clock.is-running { color: var(--accent); }
+.timer-clock.is-warn, .timer-clock.is-done { color: var(--warn-fg); }
+.timer-error { min-height: 1.2em; color: var(--warn-fg); }
+.timer-note { min-height: 1.2em; text-align: center; }
 .formulae-viewer .formula-view { flex: 1 1 auto; border: 0; }
 /* On a phone the two bars used to take about a third of the screen. One row on top, a short note and two buttons below, and the rest is the document. */
 @media (max-width: 40rem) {
@@ -2468,7 +2494,7 @@ function storeBanner() {
     if (key === shown && !choice.hidden) return;
     shown = key;
     const parts = [];
-    if (st.pending.tracker) parts.push(`${st.pending.tracker} ${st.pending.tracker === 1 ? 'paper mark' : 'paper marks'}`);
+    if (st.pending.tracker) parts.push(`${st.pending.tracker} ${st.pending.tracker === 1 ? 'paper mark or question tick' : 'paper marks and question ticks'}`);
     if (st.pending.failed) parts.push(`${st.pending.failed} failed ${st.pending.failed === 1 ? 'question' : 'questions'}`);
     choice.hidden = false;
     choice.replaceChildren(
@@ -2714,6 +2740,42 @@ function failedButton(p, q) {
   trackPainter(btn, paint);
   paint();
   return h('span', { class: 'failed-actions' }, btn, msg);
+}
+
+/* ---------- questions marked as done ---------- */
+
+// A tick on one question. It is kept in the same lists as the paper tracker, under the key paperId__n (the key the Failed list uses
+// too), so the account or the device saves it with the code that saves paper marks. Paper ids never look like paperId__n, and the
+// Tracker tab only reads entries for papers, so the two kinds of entry do not meet.
+const questionDoneKey = (paperId, n) => failedKey(paperId, n);
+function isQuestionDone(paperId, n) {
+  if (!progress) return false;
+  const e = progress.getState().tracker[questionDoneKey(paperId, n)];
+  return Boolean(e && e.done === true);
+}
+// How many of these question keys are ticked.
+function countDone(keys) {
+  if (!progress) return 0;
+  const tracker = progress.getState().tracker;
+  let n = 0;
+  for (const k of keys) if (tracker[k] && tracker[k].done === true) n += 1;
+  return n;
+}
+
+// The Mark as done button on a question. Press it again to take the tick off.
+function doneButton(p, q) {
+  const what = `Question ${q.n} from ${p.year} ${p.paperLabel}`;
+  const btn = h('button', { type: 'button', class: 'btn done-toggle' });
+  const paint = () => {
+    const on = isQuestionDone(p.id, q.n);
+    btn.textContent = on ? 'Done \u2713' : 'Mark as done';
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? `${what} is marked as done. Press to take the tick off.` : `Mark ${what} as done`);
+  };
+  btn.addEventListener('click', () => { progress.setTracker(questionDoneKey(p.id, q.n), { done: !isQuestionDone(p.id, q.n) }); });
+  trackPainter(btn, paint);
+  paint();
+  return btn;
 }
 
 function failedItem(row, say) {
@@ -3103,7 +3165,8 @@ function paperKind(p) {
 }
 const PAPER_KIND_LABEL = { noncalc: 'Paper 1 (non-calculator)', calc: 'Paper 2 (calculator)', other: 'Older and single-paper exams' };
 
-// f: { years: [numbers], kinds: ['noncalc'|'calc'|'other'], topicIds: [ids], topicMatch: 'any'|'all', includeSpecimen: boolean }.
+// f: { years: [numbers], kinds: ['noncalc'|'calc'|'other'], topicIds: [ids], topicMatch: 'any'|'all', includeSpecimen: boolean,
+//       skip: optional function (paper, question) that returns true for a question to leave out }.
 // An empty list means "all". Newest paper first, questions in paper order.
 function worksheetMatches(papers, subject, f) {
   const years = new Set(f.years || []);
@@ -3117,6 +3180,7 @@ function worksheetMatches(papers, subject, f) {
     if (kinds.size && !kinds.has(paperKind(paper))) continue;
     for (const question of paper.questions) {
       if (wanted.length && !hasTopics(question, wanted, f.topicMatch)) continue;
+      if (typeof f.skip === 'function' && f.skip(paper, question)) continue;
       out.push({ paper, question, key: worksheetKey(paper.id, question.n) });
     }
   }
@@ -3431,7 +3495,7 @@ function wsState(subject) {
   if (!wsStates[subject]) {
     const saved = wsLoadSaved(subject);
     wsStates[subject] = {
-      years: [], kinds: [], topicIds: [], topicMatch: 'any', includeSpecimen: false, topicSearch: '',
+      years: [], kinds: [], topicIds: [], topicMatch: 'any', includeSpecimen: false, hideDone: false, topicSearch: '',
       tab: 'browse', shown: WS_PAGE, items: saved.items, title: saved.title, showSource: true, addSources: true, busy: false, runId: 0,
     };
   }
@@ -3643,7 +3707,7 @@ function worksheetPanel(subject) {
   const kindOrder = ['noncalc', 'calc', 'other'].filter((k) => kindsPresent.includes(k));
   const topicGroups = topicOptions(subject);
 
-  const filters = () => ({ years: ws.years, kinds: ws.kinds, topicIds: ws.topicIds, topicMatch: ws.topicMatch, includeSpecimen: ws.includeSpecimen });
+  const filters = () => ({ years: ws.years, kinds: ws.kinds, topicIds: ws.topicIds, topicMatch: ws.topicMatch, includeSpecimen: ws.includeSpecimen, skip: ws.hideDone ? (p, q) => isQuestionDone(p.id, q.n) : null });
   const hasFilters = () => ws.years.length > 0 || ws.kinds.length > 0 || ws.topicIds.length > 0;
   const matches = () => worksheetMatches(PAPERS, subject, filters());
 
@@ -3663,6 +3727,7 @@ function worksheetPanel(subject) {
     return { kind: k, box, count, el: h('label', { class: 'check' }, box, h('span', {}, PAPER_KIND_LABEL[k]), count) };
   });
   const specimenBox = checkbox(ws.includeSpecimen, (on) => { ws.includeSpecimen = on; changed(); });
+  const doneBox = checkbox(ws.hideDone, (on) => { ws.hideDone = on; changed(); });
   const anyRadio = h('input', { type: 'radio', name: uid('wsm'), value: 'any' });
   const allRadio = h('input', { type: 'radio', name: anyRadio.name, value: 'all' });
   for (const r of [anyRadio, allRadio]) r.addEventListener('change', () => { if (r.checked) { ws.topicMatch = r.value; changed(); } });
@@ -3697,6 +3762,7 @@ function worksheetPanel(subject) {
     for (const r of kindRows) r.box.checked = ws.kinds.includes(r.kind);
     for (const r of topicRows) r.box.checked = ws.topicIds.includes(r.topic.id);
     specimenBox.checked = ws.includeSpecimen;
+    doneBox.checked = ws.hideDone;
     paintTopicSearch();
   }
   const filterBody = h('div', { class: 'ws-filter-body' },
@@ -3707,6 +3773,7 @@ function worksheetPanel(subject) {
     showKinds ? kindRows.map((r) => r.el) : null,
     h('p', { class: 'ws-filter-title' }, 'Options'),
     h('label', { class: 'check' }, specimenBox, h('span', {}, 'Include specimen and exemplar papers')),
+    h('label', { class: 'check' }, doneBox, h('span', {}, 'Leave out questions I have marked as done')),
     h('p', { class: 'ws-filter-title' }, 'Topics'),
     topicSearch, matchBar, topicList, clearBtn);
   const toggleBtn = h('button', { type: 'button', class: 'btn ws-filter-toggle', 'aria-expanded': 'false', onclick: () => {
@@ -4035,6 +4102,102 @@ function createOwnerMarker({ endpoint, accounts, fetchFn = (...args) => window.f
   };
 }
 
+// ---- site/src/timer.js
+// The paper timer without the page: a countdown or a stopwatch that can be paused. It is worked out from the clock each time it is
+// read, so it stays right when the page is slow, hidden or reloaded. No page or storage access, so tests/timer.test.mjs can run it.
+// The timer is only a clock the student sets; it is not tied to the length of any real exam.
+
+const TIMER_MIN_MINUTES = 1;
+const TIMER_MAX_MINUTES = 360;
+const TIMER_START_MINUTES = 90; // what the minutes box starts on, nothing more
+const TIMER_DAY_MS = 24 * 60 * 60 * 1000;
+
+// state: { mode: 'down' | 'up', minutes, status: 'idle' | 'running' | 'paused', startedAt: wall-clock ms or null, carried: ms used before startedAt }
+const newTimer = () => ({ mode: 'down', minutes: TIMER_START_MINUTES, status: 'idle', startedAt: null, carried: 0 });
+
+function parseTimerMinutes(text) {
+  const t = String(text ?? '').trim();
+  const reason = `Use a whole number of minutes from ${TIMER_MIN_MINUTES} to ${TIMER_MAX_MINUTES}.`;
+  if (!/^\d{1,3}$/.test(t)) return { ok: false, reason };
+  const minutes = Number(t);
+  if (minutes < TIMER_MIN_MINUTES || minutes > TIMER_MAX_MINUTES) return { ok: false, reason };
+  return { ok: true, minutes };
+}
+
+function timerElapsed(t, now) {
+  const running = t.status === 'running' && t.startedAt !== null ? Math.max(0, now - t.startedAt) : 0;
+  return t.carried + running;
+}
+
+// What to show. A countdown shows the time left and is finished when it reaches zero; a stopwatch shows the time used.
+function timerView(t, now) {
+  const elapsed = timerElapsed(t, now);
+  if (t.mode === 'up') return { status: t.status, shownMs: elapsed, remainingMs: null, finished: false };
+  const total = t.minutes * 60000;
+  const remainingMs = Math.max(0, total - elapsed);
+  return { status: t.status, shownMs: remainingMs, remainingMs, finished: t.status !== 'idle' && elapsed >= total };
+}
+
+// action: 'start' | 'pause' | 'reset' | 'finish' | { mode } | { minutes }. Mode and minutes only change while the timer is idle.
+function timerAction(t, action, now) {
+  if (action === 'start') {
+    if (t.status === 'running' || timerView(t, now).finished) return t;
+    return { ...t, status: 'running', startedAt: now };
+  }
+  if (action === 'pause') {
+    if (t.status !== 'running') return t;
+    return { ...t, status: 'paused', startedAt: null, carried: timerElapsed(t, now) };
+  }
+  if (action === 'finish') {
+    if (t.mode !== 'down' || t.status === 'idle') return t;
+    return { ...t, status: 'paused', startedAt: null, carried: Math.max(timerElapsed(t, now), t.minutes * 60000) };
+  }
+  if (action === 'reset') return { ...t, status: 'idle', startedAt: null, carried: 0 };
+  if (t.status !== 'idle' || !action || typeof action !== 'object') return t;
+  if (action.mode === 'down' || action.mode === 'up') return { ...t, mode: action.mode };
+  if (Number.isInteger(action.minutes) && action.minutes >= TIMER_MIN_MINUTES && action.minutes <= TIMER_MAX_MINUTES) return { ...t, minutes: action.minutes };
+  return t;
+}
+
+// 1:30:00 or 05:09. A countdown rounds up, so it shows 00:01 for the last second and 00:00 only when it is over.
+function formatClock(ms, countdown) {
+  const safe = Number.isFinite(ms) && ms > 0 ? ms : 0;
+  const total = countdown ? Math.ceil(safe / 1000) : Math.floor(safe / 1000);
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const s = total % 60;
+  const two = (n) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${two(m)}:${two(s)}` : `${two(m)}:${two(s)}`;
+}
+
+// The next thing worth telling the student about a countdown: 'ten' and 'five' minutes left (only on timers of 20 minutes or more
+// for ten), 'one' minute left, and 'done'. null otherwise.
+function timerMilestone(view, minutes) {
+  if (view.remainingMs === null || view.status === 'idle') return null;
+  if (view.finished) return 'done';
+  const left = view.remainingMs;
+  if (left <= 60000) return 'one';
+  if (left <= 5 * 60000 && minutes > 5) return 'five';
+  if (left <= 10 * 60000 && minutes >= 20) return 'ten';
+  return null;
+}
+
+// Saved timer data coming back from storage: anything odd becomes a safe value.
+function cleanTimerState(raw, now) {
+  const base = newTimer();
+  if (!raw || typeof raw !== 'object') return base;
+  const mode = raw.mode === 'up' ? 'up' : 'down';
+  const minutes = Number.isInteger(raw.minutes) && raw.minutes >= TIMER_MIN_MINUTES && raw.minutes <= TIMER_MAX_MINUTES ? raw.minutes : TIMER_START_MINUTES;
+  const status = raw.status === 'running' || raw.status === 'paused' ? raw.status : 'idle';
+  if (status === 'idle') return { ...base, mode, minutes };
+  const carried = Number.isFinite(raw.carried) && raw.carried >= 0 && raw.carried <= TIMER_DAY_MS ? raw.carried : 0;
+  if (status === 'paused') return { mode, minutes, status, startedAt: null, carried };
+  // running: a start time in the future means the clock was set back, so count from now instead
+  const startedAt = Number.isFinite(raw.startedAt) && raw.startedAt <= now ? raw.startedAt : now;
+  if (now - startedAt > TIMER_DAY_MS) return { ...base, mode, minutes };
+  return { mode, minutes, status, startedAt, carried };
+}
+
 // ---- site/src/app.js
 /* Page logic. DATA ({ topics, papers, reports }) is injected by tools/build.mjs. All text from data is added with
    textContent (through h()), never as HTML. */
@@ -4145,7 +4308,7 @@ const state = {
 };
 for (const s of Object.keys(SUBJECTS)) {
   state.papers[s] = { yearFrom: '', yearTo: '', source: 'all', difficulty: 'all' };
-  state.topicFilter[s] = { text: '', yearFrom: '', yearTo: '', paperId: '' };
+  state.topicFilter[s] = { text: '', yearFrom: '', yearTo: '', paperId: '', hideDone: false };
   state.shown[s] = TOPIC_PAGE;
 }
 
@@ -4342,7 +4505,7 @@ const reader = (() => {
       if (formulaOpen) fv.el.focus();
     } }, icon('formulae', 18), 'Formulae');
     const main = h('div', { class: 'reader-main' }, stage, fv.el);
-    const head = h('div', { class: 'reader-head' }, backBtn, h('div', { class: 'reader-title' }, title, host), formBtn, reloadBtn);
+    const head = h('div', { class: 'reader-head' }, backBtn, h('div', { class: 'reader-title' }, title, host), formBtn, timerButton(), reloadBtn);
     dlg = h('dialog', { class: 'reader-dialog', 'aria-labelledby': titleId },
       h('div', { class: 'reader' },
         head,
@@ -4666,6 +4829,14 @@ function topicsPanel(subject) {
 function topicGrid(subject) {
   const meta = SUBJECTS[subject];
   const index = topicIndex(subject);
+  const doneKeys = new Map(); // topic id -> the done-keys of its questions
+  for (const p of PAPERS) {
+    if (p.subject !== subject || !p.tagged) continue;
+    for (const q of p.questions) for (const id of q.topicIds) {
+      if (!doneKeys.has(id)) doneKeys.set(id, []);
+      doneKeys.get(id).push(questionDoneKey(p.id, q.n));
+    }
+  }
   const f = subjectFacts(subject);
   const untagged = untaggedCount(PAPERS, subject);
   const units = topicOptions(subject).flatMap((g) => [
@@ -4673,9 +4844,14 @@ function topicGrid(subject) {
     h('ul', { class: 'topic-grid' }, g.items.map((t) => {
       const e = index.get(t.id);
       const empty = e.questions === 0;
+      const base = empty ? 'No questions yet' : `${countWords(e.questions, 'question', 'questions')} · ${countWords(e.papers.size, 'past paper', 'past papers')}`;
+      const metaLine = h('span', { class: 'topic-meta' }, base);
+      const keys = doneKeys.get(t.id) || [];
+      const paintMeta = () => { const n = countDone(keys); metaLine.textContent = n ? `${base} · ${n} done` : base; };
+      trackPainter(metaLine, paintMeta);
+      paintMeta();
       return h('li', {}, h('a', { class: `topic-card${empty ? ' is-empty' : ''}`, href: `#${subject}/topics/${t.id}` },
-        h('span', { class: 'topic-name' }, t.name),
-        h('span', { class: 'topic-meta' }, empty ? 'No questions yet' : `${countWords(e.questions, 'question', 'questions')} · ${countWords(e.papers.size, 'past paper', 'past papers')}`)));
+        h('span', { class: 'topic-name' }, t.name), metaLine));
     })),
   ]);
   return h('div', {},
@@ -4727,16 +4903,26 @@ function topicQuestionsView(subject, topicId) {
   const papers = [...new Map(all.map((r) => [r.paper.id, r.paper])).values()];
   const years = [...new Set(papers.map((p) => p.year))].sort((a, b) => b - a);
   const status = h('p', { class: 'summary-line', role: 'status' });
+  const doneLine = h('p', { class: 'small muted done-line' });
+  const allKeys = all.map((r) => questionDoneKey(r.paper.id, r.question.n));
+  const paintDoneLine = () => {
+    const n = countDone(allKeys);
+    doneLine.textContent = n ? `You have marked ${n} of the ${countWords(allKeys.length, 'question', 'questions')} on this topic as done.` : 'Press Mark as done on a question to keep count of the ones you have finished.';
+  };
+  trackPainter(doneLine, paintDoneLine);
+  paintDoneLine();
   const list = h('div', {});
 
   function reset() {
-    Object.assign(f, { text: '', yearFrom: '', yearTo: '', paperId: '' });
+    Object.assign(f, { text: '', yearFrom: '', yearTo: '', paperId: '', hideDone: false });
     state.shown[subject] = TOPIC_PAGE;
     out.replaceWith(topicQuestionsView(subject, topicId));
   }
   function changed() { state.shown[subject] = TOPIC_PAGE; update(); }
   function update() {
-    const found = findQuestions(PAPERS, { subject, topicIds: [topicId], text: f.text, yearFrom: f.yearFrom, yearTo: f.yearTo }).filter((r) => !f.paperId || r.paper.id === f.paperId);
+    const found = findQuestions(PAPERS, { subject, topicIds: [topicId], text: f.text, yearFrom: f.yearFrom, yearTo: f.yearTo })
+      .filter((r) => !f.paperId || r.paper.id === f.paperId)
+      .filter((r) => !f.hideDone || !isQuestionDone(r.paper.id, r.question.n));
     const paperCount = new Set(found.map((r) => r.paper.id)).size;
     let text = `${countWords(found.length, 'question', 'questions')} from ${countWords(paperCount, 'paper', 'papers')}, newest first.`;
     const a = Number(f.yearFrom);
@@ -4762,11 +4948,15 @@ function topicQuestionsView(subject, topicId) {
   const jump = h('select', {}, topicOptions(subject).map((g) => h('optgroup', { label: g.unit }, g.items.map((t) => h('option', { value: t.id }, t.name)))));
   jump.value = topicId;
   jump.addEventListener('change', () => showSub(subject, 'topics', jump.value));
+  const hideDoneBox = h('input', { type: 'checkbox' });
+  hideDoneBox.checked = f.hideDone;
+  hideDoneBox.addEventListener('change', () => { f.hideDone = hideDoneBox.checked; changed(); });
   const form = h('form', { class: 'card filters', onsubmit: (e) => e.preventDefault() },
     field('Search the question summaries', search, 'wide'),
     field('Year from', select(yearOptions(years), f.yearFrom, (v) => { f.yearFrom = v; changed(); })),
     field('Year to', select(yearOptions(years), f.yearTo, (v) => { f.yearTo = v; changed(); })),
     field('Paper', select(paperOptions, f.paperId, (v) => { f.paperId = v; changed(); })),
+    h('label', { class: 'check' }, hideDoneBox, h('span', {}, 'Hide questions I have done')),
     h('button', { type: 'button', class: 'btn', onclick: reset }, 'Clear filters'));
   const out = h('div', {},
     h('div', { class: 'section-head topic-head' },
@@ -4775,7 +4965,7 @@ function topicQuestionsView(subject, topicId) {
       h('h1', {}, topic.name),
       h('button', { type: 'button', class: 'btn primary', onclick: () => startWorksheetFromTopic(subject, topicId) }, icon('worksheet', 18), 'Make a worksheet from this topic'),
       h('div', { class: 'topic-jump' }, field('Go to another topic', jump))),
-    form, status,
+    form, status, doneLine,
     aboutHint(subject, 'Questions left out and how they were tagged: see the About tab'),
     list);
   update();
@@ -4817,7 +5007,7 @@ function padControls(p, q, withFailed = true) {
     paintPadBtn();
   });
   paintPadBtn();
-  return h('div', { class: 'pad-actions' }, padBtn, padMsg, withFailed ? failedButton(p, q) : null);
+  return h('div', { class: 'pad-actions' }, padBtn, padMsg, withFailed ? doneButton(p, q) : null, withFailed ? failedButton(p, q) : null);
 }
 
 function questionHead(p, q) {
@@ -4952,6 +5142,7 @@ const ICON_PATHS = {
   extra: ['M12 5v14', 'M5 12h14'],
   worksheet: ['M9 4h6v3H9z', 'M7 5.5H5v15h14v-15h-2', 'M9 12h6', 'M9 16h6'],
   sketch: ['M4 20l1-4L16 5l3 3L8 19z', 'M14 7l3 3'],
+  timer: ['M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'M12 9v4l2.5 2', 'M9.5 2h5'],
   stats: ['M5 20V11', 'M12 20V4', 'M19 20v-6'],
   formulae: ['M18 5H7l6 7-6 7h11'],
   info: ['M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z', 'M12 11v5', 'M12 8h.01'],
@@ -5243,8 +5434,169 @@ function formulaeButton(subject) {
 
 // The bar at the top of a subject page: the breadcrumb on the left and the Formulae button on the right.
 function pageTop(subject, items) {
-  return h('div', { class: 'page-top' }, crumbs(items), formulaeButton(subject));
+  return h('div', { class: 'page-top' }, crumbs(items), h('div', { class: 'page-top-actions' }, timerButton(), formulaeButton(subject)));
 }
+
+/* ---------- paper timer ---------- */
+
+// A countdown or stopwatch the student sets. One clock for the whole site, kept on this device so a reload does not lose it. The
+// buttons that open it show the time while it runs, and a small chip shows it on every page when the reader is closed.
+const TIMER_KEY = 'ah-timer-v1';
+const TIMER_PRESETS = [30, 45, 60, 75, 90, 120, 150, 180];
+const TIMER_NOTES = { ten: '10 minutes left.', five: '5 minutes left.', one: '1 minute left.', done: 'Time is up.' };
+const timerCtl = (() => {
+  const store = deviceStorage();
+  let state = newTimer();
+  try {
+    const raw = store ? store.getItem(TIMER_KEY) : null;
+    if (raw) state = cleanTimerState(JSON.parse(raw), Date.now());
+  } catch (e) { state = newTimer(); }
+  const subs = new Set();
+  let tick = 0;
+  const save = () => { try { if (store) store.setItem(TIMER_KEY, JSON.stringify(state)); } catch (e) { /* kept for this visit only */ } };
+  const emit = () => { for (const fn of [...subs]) fn(); };
+  function sync() { // the clock ticks only while the timer runs
+    if (state.status === 'running' && !tick) tick = setInterval(onTick, 250);
+    if (state.status !== 'running' && tick) { clearInterval(tick); tick = 0; }
+  }
+  function onTick() {
+    if (state.mode === 'down' && timerView(state, Date.now()).finished) { state = timerAction(state, 'finish', Date.now()); save(); sync(); }
+    emit();
+  }
+  function act(action) {
+    const next = timerAction(state, action, Date.now());
+    if (next === state) return;
+    state = next;
+    save();
+    sync();
+    emit();
+  }
+  sync();
+  return { state: () => state, view: () => timerView(state, Date.now()), act, subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); } };
+})();
+
+const timerPainters = new Set();
+function timerPainter(el, paint) {
+  timerPainters.add({ el, paint, seen: false });
+  paint();
+}
+timerCtl.subscribe(() => {
+  for (const p of [...timerPainters]) {
+    if (p.el.isConnected) { p.seen = true; p.paint(); } else if (p.seen) timerPainters.delete(p);
+  }
+  if (timerPainters.size > 300) for (const p of [...timerPainters]) if (!p.seen && !p.el.isConnected) timerPainters.delete(p);
+});
+
+const timerClockText = () => { const st = timerCtl.state(); return formatClock(timerCtl.view().shownMs, st.mode === 'down'); };
+const timerClasses = () => {
+  const st = timerCtl.state();
+  const m = timerMilestone(timerCtl.view(), st.minutes);
+  return { running: st.status === 'running', paused: st.status === 'paused', warn: m === 'five' || m === 'one', done: m === 'done' };
+};
+function paintTimerClasses(el, base) {
+  const c = timerClasses();
+  el.classList.toggle('is-running', c.running);
+  el.classList.toggle('is-paused', c.paused);
+  el.classList.toggle('is-warn', c.warn);
+  el.classList.toggle('is-done', c.done);
+  return base;
+}
+
+// The button that opens the timer. While the timer is not idle it shows the time instead of the word Timer.
+function timerButton(cls = 'btn timer-open') {
+  const label = h('span', { class: 'timer-label' }, 'Timer');
+  const btn = h('button', { type: 'button', class: cls, 'aria-haspopup': 'dialog', 'aria-label': 'Open the paper timer', onclick: (e) => timerDialog.open(e.currentTarget) }, icon('timer', 18), label);
+  timerPainter(btn, () => {
+    label.textContent = timerCtl.state().status === 'idle' ? 'Timer' : timerClockText();
+    paintTimerClasses(btn);
+  });
+  return btn;
+}
+
+const timerDialog = (() => {
+  let dlg = null;
+  let opener = null;
+  function close() {
+    if (!dlg) return;
+    if (typeof dlg.close === 'function') dlg.close(); else dlg.removeAttribute('open');
+    if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
+    opener = null;
+  }
+  function build() {
+    if (dlg) return;
+    const clock = h('p', { class: 'timer-clock', role: 'timer', 'aria-live': 'off' }, '00:00');
+    const note = h('p', { class: 'small timer-note', role: 'status' });
+    const error = h('p', { class: 'small timer-error', role: 'alert' });
+    const downBtn = h('button', { type: 'button', class: 'btn', onclick: () => timerCtl.act({ mode: 'down' }) }, 'Countdown');
+    const upBtn = h('button', { type: 'button', class: 'btn', onclick: () => timerCtl.act({ mode: 'up' }) }, 'Stopwatch');
+    const input = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'off', maxlength: '3', 'aria-label': 'Minutes for the countdown', class: 'timer-minutes' });
+    const applyMinutes = () => {
+      const r = parseTimerMinutes(input.value);
+      if (r.ok) { error.textContent = ''; timerCtl.act({ minutes: r.minutes }); } else error.textContent = r.reason;
+    };
+    input.addEventListener('input', applyMinutes);
+    const presetBtns = TIMER_PRESETS.map((n) => h('button', { type: 'button', class: 'btn timer-preset', 'data-minutes': String(n), onclick: () => { input.value = String(n); error.textContent = ''; timerCtl.act({ minutes: n }); } }, String(n)));
+    const minutesRow = h('div', { class: 'timer-minutes-row' },
+      h('label', { class: 'timer-field' }, 'Minutes', input),
+      h('div', { class: 'timer-presets', role: 'group', 'aria-label': 'Common lengths in minutes' }, presetBtns));
+    const goBtn = h('button', { type: 'button', class: 'btn primary timer-go' }, 'Start');
+    goBtn.addEventListener('click', () => timerCtl.act(timerCtl.state().status === 'running' ? 'pause' : 'start'));
+    const resetBtn = h('button', { type: 'button', class: 'btn', onclick: () => { error.textContent = ''; timerCtl.act('reset'); } }, 'Reset');
+    const closeBtn = h('button', { type: 'button', class: 'btn', onclick: close }, 'Close');
+    const root = h('div', { class: 'timer-box' },
+      h('h2', {}, 'Paper timer'),
+      h('p', { class: 'small muted' }, 'Set a length and press Start, or use the stopwatch to see how long a paper takes you. It keeps running while you move around the site.'),
+      h('div', { class: 'timer-modes', role: 'group', 'aria-label': 'Timer type' }, downBtn, upBtn),
+      minutesRow, error, clock, note,
+      h('div', { class: 'timer-actions' }, goBtn, resetBtn, closeBtn));
+    let lastMilestone = null;
+    timerPainter(root, () => {
+      const st = timerCtl.state();
+      const v = timerCtl.view();
+      const idle = st.status === 'idle';
+      clock.textContent = formatClock(v.shownMs, st.mode === 'down');
+      paintTimerClasses(clock);
+      downBtn.setAttribute('aria-pressed', String(st.mode === 'down'));
+      upBtn.setAttribute('aria-pressed', String(st.mode === 'up'));
+      downBtn.disabled = !idle;
+      upBtn.disabled = !idle;
+      minutesRow.hidden = st.mode === 'up';
+      input.disabled = !idle;
+      for (const b of presetBtns) { b.disabled = !idle; b.setAttribute('aria-pressed', String(Number(b.dataset.minutes) === st.minutes)); }
+      if (document.activeElement !== input) input.value = String(st.minutes);
+      goBtn.textContent = st.status === 'running' ? 'Pause' : (st.status === 'paused' && !v.finished ? 'Resume' : 'Start');
+      goBtn.disabled = v.finished;
+      resetBtn.disabled = idle;
+      const m = timerMilestone(v, st.minutes);
+      if (m !== lastMilestone) { lastMilestone = m; note.textContent = m ? TIMER_NOTES[m] : ''; }
+    });
+    dlg = h('dialog', { class: 'timer-dialog', 'aria-label': 'Paper timer' }, root);
+    dlg.addEventListener('close', () => { if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus(); opener = null; });
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); });
+    document.body.append(dlg);
+  }
+  function open(trigger) {
+    build();
+    opener = trigger || document.activeElement;
+    if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+    const go = dlg.querySelector('.timer-go');
+    if (go) go.focus();
+  }
+  return { open };
+})();
+
+// A small pill on every page while a timer is running or paused, so the time stays in sight. It opens the timer.
+function mountTimerChip() {
+  const label = h('span', { class: 'timer-label' });
+  const chip = h('button', { type: 'button', class: 'timer-chip', hidden: true, 'aria-haspopup': 'dialog', 'aria-label': 'Open the paper timer', onclick: (e) => timerDialog.open(e.currentTarget) }, icon('timer', 18), label);
+  timerPainter(chip, () => {
+    chip.hidden = timerCtl.state().status === 'idle';
+    label.textContent = timerClockText();
+    paintTimerClasses(chip);
+  });
+  document.body.append(chip);
+}
+
 
 function formulaePanel(subject) {
   const info = formulaSheetsFor(subject);
@@ -5328,6 +5680,7 @@ function secondTouchRole(owner, now) {
 const sketch = {
   sheets: createSheets(), tool: 'pen', colour: SKETCH_COLOURS[0][1], width: 3, eraserSize: 24, padHeight: 0, markCheck: true,
   fingers: true, // whether a finger may draw on the pad or scroll it; turns itself off the first time a stylus is seen
+  leftFull: false, // the student pressed Exit full screen, so a touch screen stops opening the pad in full screen
   penSeen: false,
   pictureReady: null, // set by the mounted pad: called when a sheet's picture has arrived
 };
@@ -6182,7 +6535,7 @@ function mountSketch(root) {
   const fullBtn = h('button', {
     type: 'button', class: 'btn',
     title: 'The tools and the pad fill the screen and the page behind them cannot scroll or zoom, so a hand or stencil on the screen cannot move anything.',
-    onclick: () => setFull(!full),
+    onclick: () => { if (full) sketch.leftFull = true; setFull(!full); },
   }, 'Full screen');
   const swatches = SKETCH_COLOURS.map(([name, hex]) => h('button', {
     type: 'button', class: 'swatch', style: `background:${hex}`, 'aria-label': `${name} pen`, 'data-colour': hex,
@@ -6690,7 +7043,7 @@ function mountSketch(root) {
   root.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
   });
-  const onEscape = (e) => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.preventDefault(); setFull(false); } };
+  const onEscape = (e) => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.preventDefault(); sketch.leftFull = true; setFull(false); } };
   document.addEventListener('keydown', onEscape);
 
   /* the grip under the pad changes the pad's height: drag it, or use the arrow keys when it has focus */
@@ -6740,6 +7093,9 @@ function mountSketch(root) {
   window.addEventListener('resize', onResize);
   window.addEventListener('orientationchange', onOrient);
   requestAnimationFrame(onResize);
+  // On a touch screen the pad opens in full screen: it is the one layout where nothing behind the pad can scroll or zoom, so a hand
+  // resting on the glass cannot move the page. Exit full screen puts the page back, and the pad then stays out of full screen.
+  if (!sketch.leftFull && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) setFull(true);
   return teardown;
 }
 
@@ -6804,7 +7160,7 @@ function applyRoute(r) {
   state.tab = r.tab;
   if (SUBJECTS[r.tab]) {
     if ((r.topic || null) !== state.topic[r.tab]) {
-      Object.assign(state.topicFilter[r.tab], { text: '', yearFrom: '', yearTo: '', paperId: '' });
+      Object.assign(state.topicFilter[r.tab], { text: '', yearFrom: '', yearTo: '', paperId: '', hideDone: false });
       state.shown[r.tab] = TOPIC_PAGE;
     }
     state.sub[r.tab] = r.sub || 'hub';
@@ -6861,6 +7217,7 @@ function removeSplash() {
 document.getElementById('data-note').textContent = dataNote(PAPERS);
 removeSplash();
 reader.install();
+mountTimerChip();
 startProgress();
 go({ tab: 'home' }, { replace: true }); // a fresh visit always opens on the home page, whatever address it arrived on
 window.addEventListener('hashchange', followAddress);

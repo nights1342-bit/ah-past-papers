@@ -31,6 +31,16 @@ let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok  ', name); };
 
 // ---------- matching ----------
+test('skip leaves out exactly the questions it names and nothing else', () => {
+  const all = api.worksheetMatches(DATA.papers, 'maths', {});
+  const target = all[0];
+  const skipped = api.worksheetMatches(DATA.papers, 'maths', { skip: (p, q) => p.id === target.paper.id && q.n === target.question.n });
+  assert.equal(skipped.length, all.length - 1);
+  assert.ok(!skipped.some((r) => r.key === target.key));
+  assert.deepEqual(skipped.map((r) => r.key), all.filter((r) => r.key !== target.key).map((r) => r.key));
+  assert.equal(api.worksheetMatches(DATA.papers, 'maths', { skip: null }).length, all.length);
+  assert.equal(api.worksheetMatches(DATA.papers, 'maths', { skip: () => true }).length, 0);
+});
 test('no filters returns every tagged question of real exams, newest first', () => {
   for (const subject of ['maths', 'physics', 'mechanics']) {
     const real = DATA.papers.filter((p) => p.subject === subject && p.tagged && p.status !== 'specimen' && p.status !== 'exemplar');
