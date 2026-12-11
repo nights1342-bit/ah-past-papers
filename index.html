@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Past Papers">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Advanced Higher Past Papers</title>
 <meta name="claude:search" content="An unofficial student resource for Advanced Higher Mathematics, Physics and Mathematics of Mechanics. It lists past papers and marking instructions with links to Qualifications Scotland and archive sites, and has questions sorted by topic for tagged exam questions, revision information, a sketch pad for rough working with links to the official formulae and data sheets, a past paper tracker that adds up marks and shows a percentage and grade, and a list of failed questions to try again. Tabs switch between the subjects, the sketch pad, the tracker and the failed questions; it reads like a clean study guide with a coloured accent for each subject. Also known as a past paper index or an exam revision hub.">
 <meta name="description" content="An unofficial, free student resource for Scottish Advanced Higher Mathematics, Physics and Mathematics of Mechanics: a past paper index, questions sorted by topic, a worksheet builder that makes a PDF, revision information, a sketch pad, a past paper tracker and a failed questions list.">
@@ -612,6 +618,20 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .course-card[data-subject="maths"]:hover, .course-card[data-subject="maths"]:focus-visible { border-color: var(--maths); }
 .course-card[data-subject="physics"]:hover, .course-card[data-subject="physics"]:focus-visible { border-color: var(--physics); }
 .course-card[data-subject="mechanics"]:hover, .course-card[data-subject="mechanics"]:focus-visible { border-color: var(--mechanics); }
+
+/* use it on a phone */
+.home-phone { background: var(--bg); border-top: 1px solid var(--line); padding: 2.5rem 0 3rem; }
+.home-phone .wrap { max-width: 72rem; }
+.home-phone h2 { font-size: clamp(1.4rem, 3.5vw, 1.8rem); font-weight: 800; margin: 0 0 1.25rem; }
+.phone-grid { display: grid; gap: 1.25rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
+.phone-card { padding: 1.1rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.phone-card[hidden] { display: none; }
+.phone-card h3 { font-size: 1.15rem; font-weight: 800; margin: 0 0 0.4rem; }
+.phone-text { margin: 0 0 0.8rem; color: var(--muted); }
+.phone-status { color: var(--text); }
+.phone-bar { display: block; width: 100%; height: 0.6rem; margin: 0 0 0.8rem; accent-color: var(--home); }
+.phone-bar[hidden], .phone-card .btn[hidden] { display: none; }
+.phone-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 
 /* subject hub */
 .crumbs { display: flex; flex-wrap: wrap; gap: 0.1rem 0.5rem; margin: 0 0 1rem; font-family: var(--font-mono); font-size: 0.8rem; color: var(--muted); }
@@ -4198,6 +4218,71 @@ function cleanTimerState(raw, now) {
   return { mode, minutes, status, startedAt, carried };
 }
 
+// ---- site/src/offline.js
+/* Saving the question pictures and formula sheets on the device so they open without internet, and what to tell the student about it and
+   about adding the site to the home screen. The service worker (sw.js) serves the saved files; this section only decides which files to
+   save and what to say. Pure functions: no page, storage or network access. */
+
+// Change OFFLINE_VERSION together with MEDIA_CACHE in sw.js whenever any file in q/ or formulae/ changes, or phones keep the old picture.
+const OFFLINE_VERSION = 1;
+const OFFLINE_APPROX_BYTES = 48138462; // size of q/ and formulae/ when this was written; tests/offline.test.mjs checks it is still close
+const OFFLINE_PARALLEL = 4;            // files fetched at once while saving
+const offlineCacheName = (version = OFFLINE_VERSION) => `ah-media-v${version}`;
+
+// The file for one strip of a paper's question pictures. parts is how many strips the paper has; part counts from 0.
+const stripFile = (paperId, parts, part) => (parts === 1 ? `q/${paperId}.webp` : `q/${paperId}-${part + 1}.webp`);
+
+// Every file to save, in a fixed order and without repeats: the picture strips of every paper, then the formula sheets.
+function offlineFiles(pictures, formulaLists) {
+  const out = [];
+  const seen = new Set();
+  const add = (f) => { if (typeof f === 'string' && f && !seen.has(f)) { seen.add(f); out.push(f); } };
+  for (const id of Object.keys(pictures || {}).sort()) {
+    const parts = pictures[id] && pictures[id].parts;
+    if (!Number.isInteger(parts) || parts < 1 || parts > 20) continue;
+    for (let i = 0; i < parts; i++) add(stripFile(id, parts, i));
+  }
+  for (const subject of Object.keys(formulaLists || {}).sort()) {
+    for (const x of Array.isArray(formulaLists[subject]) ? formulaLists[subject] : []) if (x && typeof x.path === 'string') add(x.path);
+  }
+  return out;
+}
+
+const megabytes = (bytes) => {
+  const mb = (Number.isFinite(bytes) && bytes > 0 ? bytes : 0) / 1e6;
+  return mb >= 10 ? `${Math.round(mb)} MB` : `${mb.toFixed(1)} MB`;
+};
+
+// What the offline panel shows. s = { phase: 'checking' | 'idle' | 'saving' | 'removing' | 'error', total, have, bytes, message }.
+function offlineView(s) {
+  const total = Number.isInteger(s.total) && s.total > 0 ? s.total : 0;
+  const have = Math.min(Math.max(Number.isInteger(s.have) ? s.have : 0, 0), total);
+  const percent = total ? Math.floor((have / total) * 100) : 0;
+  const base = { percent, showBar: false, save: '', stop: false, remove: false, announce: '' };
+  if (!total) return { ...base, text: 'There is nothing to save yet.' };
+  if (s.phase === 'checking') return { ...base, text: 'Checking what is saved on this device…' };
+  if (s.phase === 'removing') return { ...base, text: 'Removing the saved copy…' };
+  if (s.phase === 'saving') {
+    const size = s.bytes > 0 ? ` (${megabytes(s.bytes)})` : '';
+    return { ...base, showBar: true, stop: true, text: `Saving ${have} of ${total} files${size}…` };
+  }
+  if (s.phase === 'error') {
+    const text = `${s.message || 'Saving stopped.'} ${have} of ${total} files are saved.`;
+    return { ...base, text, save: 'Continue saving', remove: have > 0, announce: text };
+  }
+  if (have >= total) return { ...base, text: `Saved on this device: all ${total} files. The question pictures and formula sheets now open without internet.`, remove: true, announce: 'Saved for use without internet.' };
+  if (have > 0) return { ...base, text: `${have} of ${total} files are saved.`, save: 'Continue saving', remove: true };
+  return { ...base, text: `Nothing saved yet. Saving takes about ${megabytes(OFFLINE_APPROX_BYTES)} of space.`, save: 'Save for offline use' };
+}
+
+// What to say about adding the site to the home screen. env = { standalone, canPrompt, ios }.
+function installAdvice(env) {
+  if (env.standalone) return { kind: 'installed', text: 'You are using the installed app.' };
+  if (env.canPrompt) return { kind: 'prompt', text: 'Install it as an app, so it opens full screen from your home screen.' };
+  if (env.ios) return { kind: 'ios', text: 'Tap the Share button, then Add to Home Screen.' };
+  return { kind: 'menu', text: 'Open your browser menu and choose Install app, or Add to Home screen.' };
+}
+
 // ---- site/src/app.js
 /* Page logic. DATA ({ topics, papers, reports }) is injected by tools/build.mjs. All text from data is added with
    textContent (through h()), never as HTML. */
@@ -5235,7 +5320,7 @@ function homeView() {
   });
   const subjects = h('section', { class: 'home-subjects', id: 'subjects', 'aria-labelledby': 'subjects-title' },
     h('div', { class: 'wrap' }, h('h2', { id: 'subjects-title' }, 'Choose your subject'), h('ul', { class: 'course-grid' }, cards)));
-  return h('div', { class: 'home' }, hero, subjects);
+  return h('div', { class: 'home' }, hero, subjects, phoneSection());
 }
 
 /* ---------- a subject's page: the grid of its sections ---------- */
@@ -5332,6 +5417,161 @@ function formulaSheetsFor(subject) {
 // Extra Questions: empty on purpose. Questions will be added here later.
 const EXTRA_QUESTIONS = { maths: [], physics: [], mechanics: [] };
 
+/* ---------- using the site on a phone: add to home screen, and work without internet ---------- */
+
+// Registers sw.js and saves the pictures and formula sheets into the cache that sw.js serves from. Everything here fails quietly into
+// "not available": a copy of the page inside another site's frame, an old browser, or a private window has no service worker or cache.
+const phoneCtl = (() => {
+  const files = offlineFiles(QUESTION_PICTURES, FORMULA_PDFS);
+  const state = { phase: 'checking', total: files.length, have: 0, bytes: 0, message: '' };
+  const subs = new Set();
+  let installEvent = null;
+  let registered = null; // null while unknown, then true or false
+  let abort = null;
+  const emit = () => { for (const fn of [...subs]) fn(); };
+  const absolute = (f) => new URL(f, document.baseURI).href;
+  const framed = () => { try { return window.self !== window.top; } catch (e) { return true; } };
+  const cachesOk = () => { try { return !!window.caches && window.isSecureContext && 'serviceWorker' in navigator; } catch (e) { return false; } };
+  const standalone = () => { try { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
+  const ios = () => /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+  async function count() {
+    const cache = await caches.open(offlineCacheName());
+    const wanted = new Set(files.map(absolute));
+    state.have = (await cache.keys()).filter((r) => wanted.has(r.url)).length;
+  }
+  async function begin() {
+    if (!cachesOk() || framed()) { registered = false; emit(); return; }
+    try {
+      await navigator.serviceWorker.register('sw.js', { scope: './' });
+      registered = true;
+      await count();
+      state.phase = 'idle';
+    } catch (e) { registered = false; }
+    emit();
+  }
+  function start() {
+    window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); installEvent = e; emit(); });
+    window.addEventListener('appinstalled', () => { installEvent = null; emit(); });
+    if (document.readyState === 'complete') begin(); else window.addEventListener('load', begin, { once: true });
+  }
+  async function save() {
+    if (registered !== true || state.phase === 'saving' || state.phase === 'removing') return;
+    abort = new AbortController();
+    const signal = abort.signal;
+    state.phase = 'saving';
+    state.message = '';
+    state.bytes = 0;
+    emit();
+    let failure = null;
+    try {
+      const cache = await caches.open(offlineCacheName());
+      const have = new Set((await cache.keys()).map((r) => r.url));
+      const todo = files.filter((f) => !have.has(absolute(f)));
+      let next = 0;
+      const worker = async () => {
+        while (next < todo.length && !failure && !signal.aborted) {
+          const url = absolute(todo[next++]);
+          try {
+            const res = await fetch(url, { signal, cache: 'no-cache' }); // no-cache: never save an out-of-date copy from the browser's own cache
+            if (!res.ok) throw new Error(`status ${res.status}`);
+            const blob = await res.blob();
+            await cache.put(url, new Response(blob, { status: 200, headers: res.headers }));
+            state.bytes += blob.size;
+            state.have += 1;
+            emit();
+          } catch (e) { if (!failure && !signal.aborted) failure = e; }
+        }
+      };
+      await Promise.all(Array.from({ length: Math.min(OFFLINE_PARALLEL, todo.length) }, worker));
+    } catch (e) { failure = e; }
+    try { await count(); } catch (e) { /* the number shown stays as it was */ }
+    if (failure) {
+      state.phase = 'error';
+      state.message = failure && failure.name === 'QuotaExceededError' ? 'This device has no room left for the pictures.' : 'Could not finish saving. Check your connection.';
+    } else {
+      state.phase = 'idle';
+      if (state.have >= state.total && navigator.storage && typeof navigator.storage.persist === 'function') navigator.storage.persist().catch(() => {});
+    }
+    abort = null;
+    emit();
+  }
+  async function remove() {
+    if (registered !== true || state.phase === 'saving') return;
+    state.phase = 'removing';
+    emit();
+    try { await caches.delete(offlineCacheName()); } catch (e) { /* counted again below */ }
+    try { await count(); } catch (e) { state.have = 0; }
+    state.phase = 'idle';
+    emit();
+  }
+  async function install() {
+    const ev = installEvent;
+    installEvent = null;
+    emit();
+    if (!ev) return;
+    try { await ev.prompt(); await ev.userChoice; } catch (e) { /* the browser closed its own prompt */ }
+  }
+  return {
+    start, save, remove, install,
+    stop: () => { if (abort) abort.abort(); },
+    subscribe: (fn) => { subs.add(fn); return () => subs.delete(fn); },
+    view: () => offlineView(state),
+    shown: () => !framed(),                          // inside another site's frame there is no home screen to add it to
+    offlineAvailable: () => !framed() && registered !== false && cachesOk(),
+    advice: () => installAdvice({ standalone: standalone(), canPrompt: !!installEvent, ios: ios() }),
+  };
+})();
+
+// Runs paint now and again after every change, until the element has been on the page and then taken off it.
+function phonePaint(el, paint) {
+  let seen = false;
+  const off = phoneCtl.subscribe(() => {
+    if (el.isConnected) { seen = true; paint(); } else if (seen) off();
+  });
+  paint();
+}
+
+// The section at the foot of the home page. Null where it cannot work (inside another site's frame).
+function phoneSection() {
+  if (!phoneCtl.shown()) return null;
+  const installText = h('p', { class: 'phone-text' });
+  const installBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => phoneCtl.install() }, 'Install the app');
+  const installCard = h('div', { class: 'phone-card', 'data-card': 'install' }, h('h3', {}, 'Add it to your home screen'), installText, installBtn);
+  phonePaint(installCard, () => {
+    const a = phoneCtl.advice();
+    installText.textContent = a.text;
+    installBtn.hidden = a.kind !== 'prompt';
+  });
+
+  const status = h('p', { class: 'phone-text phone-status' });
+  const bar = h('progress', { class: 'phone-bar', max: '100', value: '0', 'aria-label': 'Saving for offline use', hidden: true });
+  const live = h('p', { class: 'visually-hidden', role: 'status' });
+  const saveBtn = h('button', { type: 'button', class: 'btn primary', onclick: () => phoneCtl.save() }, 'Save for offline use');
+  const stopBtn = h('button', { type: 'button', class: 'btn', onclick: () => phoneCtl.stop() }, 'Stop');
+  const removeBtn = h('button', { type: 'button', class: 'btn', onclick: () => phoneCtl.remove() }, 'Remove the saved copy');
+  const offlineCard = h('div', { class: 'phone-card', 'data-card': 'offline' },
+    h('h3', {}, 'Use it without internet'),
+    h('p', { class: 'phone-text' }, `Saves every question picture and the formula sheets on this device (about ${megabytes(OFFLINE_APPROX_BYTES)}). Past papers and marking instructions open from other websites, so those still need internet.`),
+    status, bar, live,
+    h('div', { class: 'phone-actions' }, saveBtn, stopBtn, removeBtn));
+  phonePaint(offlineCard, () => {
+    offlineCard.hidden = !phoneCtl.offlineAvailable();
+    const v = phoneCtl.view();
+    status.textContent = v.text;
+    bar.hidden = !v.showBar;
+    bar.value = v.percent;
+    saveBtn.hidden = !v.save;
+    if (v.save) saveBtn.textContent = v.save;
+    stopBtn.hidden = !v.stop;
+    removeBtn.hidden = !v.remove;
+    live.textContent = v.announce;
+  });
+
+  return h('section', { class: 'home-phone', id: 'phone', 'aria-labelledby': 'phone-title' },
+    h('div', { class: 'wrap' }, h('h2', { id: 'phone-title' }, 'Use it on your phone'), h('div', { class: 'phone-grid' }, installCard, offlineCard)));
+}
+
 /* ---------- the formula sheet pop-up ---------- */
 
 // What the student last chose, kept while the page stays open: the sheet shown for each subject, and whether the sheet is kept beside the paper.
@@ -5340,7 +5580,7 @@ const formulaChoice = { pinned: false, sheet: {} };
 // The address a sheet is shown from. On a touch screen a PDF in a frame only draws its first page, so it goes through the viewer, as other PDFs do.
 function formulaFrameAddress(path) {
   const url = pageAddress(path);
-  const embed = readerAddress(url, onTouchScreen() ? 'viewer' : 'direct');
+  const embed = readerAddress(url, onTouchScreen() && navigator.onLine !== false ? 'viewer' : 'direct'); // Google's viewer needs internet: offline, the saved file itself is shown
   return { url, embed: embed === url ? `${url}#view=FitH` : embed };
 }
 
@@ -5700,7 +5940,7 @@ const marksText = (q) => (q.marks === null || q.marks === undefined ? '' : `${q.
 const PICTURE_WIDTH = 1000; // pixels across: the strips in q/ and the summary card are both this wide
 const pictureStrips = new Map(); // strip address -> Promise of the file's bytes, so each strip is fetched once
 
-const stripAddress = (paperId, part) => (QUESTION_PICTURES[paperId].parts === 1 ? `q/${paperId}.webp` : `q/${paperId}-${part + 1}.webp`);
+const stripAddress = (paperId, part) => stripFile(paperId, QUESTION_PICTURES[paperId].parts, part);
 const pictureSpot = (paperId, n) => {
   const entry = Object.prototype.hasOwnProperty.call(QUESTION_PICTURES, paperId) ? QUESTION_PICTURES[paperId] : null;
   const at = entry && Object.prototype.hasOwnProperty.call(entry.q, n) ? entry.q[n] : null;
@@ -7219,6 +7459,7 @@ removeSplash();
 reader.install();
 mountTimerChip();
 startProgress();
+phoneCtl.start();
 go({ tab: 'home' }, { replace: true }); // a fresh visit always opens on the home page, whatever address it arrived on
 window.addEventListener('hashchange', followAddress);
 window.addEventListener('popstate', followAddress);
