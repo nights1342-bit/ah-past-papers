@@ -260,12 +260,13 @@ html.pad-full .pad-grip { display: none; }
 .swatch[aria-pressed="true"] { border-color: var(--text); box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--accent); }
 .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 .width-field { display: flex; align-items: center; gap: 0.5rem; font-size: 0.9rem; }
+.width-field[hidden] { display: none; }
 .width-field input { width: 8rem; min-height: 44px; accent-color: var(--accent); }
 /* A fixed square keeps the drawing in proportion when the window is resized or the phone is turned. */
 .pad { position: relative; width: 100%; max-width: 64rem; margin: 0 auto; background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .pad-scroll { position: relative; width: 100%; height: 70vh; min-height: 240px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #ffffff; }
 .pad-sheet { position: relative; width: 100%; }
-.pad-layer { position: sticky; top: 0; width: 100%; overflow: hidden; background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 31px, rgba(29, 78, 216, 0.14) 31px, rgba(29, 78, 216, 0.14) 32px); background-size: 100% 32px; }
+.pad-layer { position: sticky; top: 0; width: 100%; overflow: hidden; background: #ffffff; }
 #sketch-canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #sketch-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .pad-grip { position: relative; height: 22px; display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--line); background: var(--surface-2); cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
@@ -5305,7 +5306,6 @@ function renderSubject(subject) {
 /* ---------- sketch tab ---------- */
 
 const SKETCH_COLOURS = [['Black', '#111111'], ['Blue', '#1d4ed8'], ['Red', '#c62828'], ['Green', '#15803d'], ['Orange', '#c2410c']];
-const RULE = 32; // spacing of the faint ruled lines, in CSS pixels
 const MIN_PAD = 240; // shortest pad, in CSS pixels
 // Touch handling on the pad. These are sensible defaults that have not been tuned on a real tablet.
 const TOUCH_SLOP = 8; // CSS pixels a finger may drift and still count as keeping still
@@ -5326,7 +5326,7 @@ function secondTouchRole(owner, now) {
 
 // Kept at module level so the drawing, the tool, the pad height and the place on the sheet survive switching tabs.
 const sketch = {
-  sheets: createSheets(), tool: 'pen', colour: SKETCH_COLOURS[0][1], width: 3, padHeight: 0, markCheck: true,
+  sheets: createSheets(), tool: 'pen', colour: SKETCH_COLOURS[0][1], width: 3, eraserSize: 24, padHeight: 0, markCheck: true,
   fingers: true, // whether a finger may draw on the pad or scroll it; turns itself off the first time a stylus is seen
   penSeen: false,
   pictureReady: null, // set by the mounted pad: called when a sheet's picture has arrived
@@ -5595,7 +5595,9 @@ function topicChips(q) {
     ? q.topicIds.map((id) => h('span', { class: 'chip' }, TOPIC_NAME[id] || id))
     : [h('span', { class: 'chip' }, 'Not matched to a topic')];
 }
-const eraserWidth = (w) => Math.max(14, w * 4);
+const ERASER_MIN = 6; // smallest and largest eraser, in CSS pixels across
+const ERASER_MAX = 80;
+const clampEraser = (n) => (Number.isFinite(n) ? Math.min(ERASER_MAX, Math.max(ERASER_MIN, Math.round(n))) : 24);
 const maxPadHeight = () => Math.max(MIN_PAD + 100, Math.min(2000, Math.round(window.innerHeight * 1.5)));
 const normalPadHeight = () => clampPadHeight(Math.round(window.innerHeight * 0.7), MIN_PAD, maxPadHeight());
 
@@ -6078,7 +6080,6 @@ function mountSketch(root) {
   }
   let sheetImg = null; // the picture shown on the sheet itself (not in the split view), if any
   const syncRule = () => {
-    layer.style.backgroundPositionY = `${-(scroller.scrollTop % RULE)}px`;
     if (sheetImg) sheetImg.style.transform = `translateY(${-scroller.scrollTop}px)`;
   };
   function onScroll() {
@@ -6190,6 +6191,11 @@ function mountSketch(root) {
   const widthOut = h('output', {}, String(sketch.width));
   const widthInput = h('input', { type: 'range', min: '1', max: '16', step: '1', value: String(sketch.width) });
   widthInput.addEventListener('input', () => { sketch.width = Number(widthInput.value); widthOut.textContent = widthInput.value; });
+  const eraserOut = h('output', {}, String(clampEraser(sketch.eraserSize)));
+  const eraserInput = h('input', { type: 'range', min: String(ERASER_MIN), max: String(ERASER_MAX), step: '2', value: String(clampEraser(sketch.eraserSize)), 'aria-label': 'Eraser size' });
+  eraserInput.addEventListener('input', () => { sketch.eraserSize = clampEraser(Number(eraserInput.value)); eraserOut.textContent = String(sketch.eraserSize); });
+  const widthField = h('label', { class: 'width-field' }, 'Line width', widthInput, widthOut);
+  const eraserField = h('label', { class: 'width-field' }, 'Eraser size', eraserInput, eraserOut);
   const undoBtn = h('button', { type: 'button', class: 'btn', onclick: doUndo }, 'Undo');
   const clearBtn = h('button', { type: 'button', class: 'btn', onclick: doClear }, 'Clear');
   const saveBtn = h('button', { type: 'button', class: 'btn primary', onclick: savePng }, 'Save PNG');
@@ -6201,6 +6207,8 @@ function mountSketch(root) {
     fingerBtn.setAttribute('aria-pressed', String(sketch.fingers));
     fullBtn.textContent = full ? 'Exit full screen' : 'Full screen';
     canvas.style.cursor = sketch.tool === 'hand' ? 'grab' : 'crosshair';
+    widthField.hidden = sketch.tool === 'eraser';
+    eraserField.hidden = sketch.tool !== 'eraser';
     for (const s of swatches) s.setAttribute('aria-pressed', String(sketch.tool === 'pen' && s.dataset.colour === sketch.colour));
     const empty = !sheetHasInk(cur());
     undoBtn.disabled = empty;
@@ -6536,7 +6544,7 @@ function mountSketch(root) {
   function startStroke(e) {
     disarmClear();
     const erase = sketch.tool === 'eraser';
-    const stroke = { colour: sketch.colour, width: (erase ? eraserWidth(sketch.width) : sketch.width) / cssW, erase, points: [toPoint(e)] };
+    const stroke = { colour: sketch.colour, width: (erase ? clampEraser(sketch.eraserSize) : sketch.width) / cssW, erase, points: [toPoint(e)] };
     active = { id: e.pointerId, kind: e.pointerType, stroke };
     drawStroke(ctx, stroke, cssW, scroller.scrollTop);
   }
@@ -6651,7 +6659,7 @@ function mountSketch(root) {
     for (const [id, kind] of livePointers) if (kind === 'touch') livePointers.delete(id); // a touch whose pointerup never came
   };
   const fingerIsDown = () => { for (const kind of livePointers.values()) if (kind === 'touch') return true; return false; };
-  const fingersOff = () => sketch.penSeen && !sketch.fingers;
+  const fingersOff = () => !sketch.fingers; // Finger input turned off, by hand or because a stylus was seen
   const pageLocked = () => active !== null || performance.now() < penBusyUntil;
   function guardTouch(e) {
     if (!e.cancelable) return;
@@ -6665,7 +6673,7 @@ function mountSketch(root) {
       const now = performance.now();
       if (now > penBusyUntil + FINGER_NOTE_MS && now > lastFingerNote + FINGER_NOTE_MS) {
         lastFingerNote = now;
-        toast('Fingers are off on this tab because a stylus was used. Scroll with the stylus, or turn fingers back on.', { label: 'Finger input', run: () => { sketch.fingers = true; refresh(); } });
+        toast('Finger input is off, so fingers cannot scroll or move the page here. Scroll with the scroll bar, a stylus, or the mouse wheel, or turn fingers back on.', { label: 'Finger input', run: () => { sketch.fingers = true; refresh(); } });
       }
     } else block = false;
     if (block) e.preventDefault();
@@ -6713,7 +6721,7 @@ function mountSketch(root) {
     h('div', { class: 'group' }, penBtn, eraserBtn, handBtn),
     h('div', { class: 'group' }, fingerBtn, fullBtn),
     h('div', { class: 'group', role: 'group', 'aria-label': 'Pen colour' }, swatches),
-    h('label', { class: 'width-field' }, 'Line width', widthInput, widthOut),
+    widthField, eraserField,
     h('div', { class: 'group' }, undoBtn, clearBtn, saveBtn),
     formulaeBar());
   const hint = h('p', { class: 'small muted pad-hint' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. When a stylus is detected the pad ignores fingers, and the page ignores finger scrolling and pinching on this tab, so a resting hand or stencil cannot draw on it or move it: scroll with the stylus or the Hand tool, or press Finger input to use fingers again. Press Full screen to freeze everything except the pad and its tools (Exit full screen, or the Escape key, brings the page back). Drag the bar under the pad to change its height. Questions you add from Questions by Topic each get their own sheet above, with a picture of the question on it. Touch handling ' + PAD_INPUT_BUILD + '.');
@@ -6854,7 +6862,7 @@ document.getElementById('data-note').textContent = dataNote(PAPERS);
 removeSplash();
 reader.install();
 startProgress();
-go(parseRoute(window.location.hash) || { tab: 'home' }, { replace: true });
+go({ tab: 'home' }, { replace: true }); // a fresh visit always opens on the home page, whatever address it arrived on
 window.addEventListener('hashchange', followAddress);
 window.addEventListener('popstate', followAddress);
 
