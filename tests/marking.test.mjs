@@ -3,7 +3,8 @@
 // Run with:  node tests/marking.test.mjs
 // It reads MARKING_PICTURES and DATA straight out of index.html and the strips out of m/. It cannot see the pictures; for that run
 //   python3 tests/marking_ink.py   (see the top of that file).
-// Not every paper has marking pictures (see tools/marking/README.md): a paper that has them must have them for every question.
+// Not every paper has marking pictures (see tools/marking/README.md): a paper that has them must have them for every question, except
+// the two papers whose marking-instruction file holds only some of the questions (PARTIAL below).
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -19,6 +20,11 @@ const take = (prefix) => {
 };
 const DATA = take('const DATA = ');
 const MARKING = take('const MARKING_PICTURES = ');
+// Papers whose marking instructions on file hold only Section A (Mechanics 2011) or only Section C (Mechanics 2004): the questions they do have.
+const PARTIAL = {
+  'mechanics-2011': Array.from({ length: 10 }, (_, i) => `A${i + 1}`),
+  'mechanics-2004': Array.from({ length: 9 }, (_, i) => `C${i + 1}`),
+};
 const PICTURE_WIDTH = 1000;
 const MAX_HEIGHT = 9000; // markingSpot() in index.html refuses anything taller
 const MIN_HEIGHT = 80;
@@ -47,12 +53,15 @@ for (const f of fs.readdirSync(path.join(root, 'm'))) {
   else assert.fail(`m/${f} is not a .webp strip`);
 }
 
-test('a paper with marking pictures is a real paper and has one for every one of its questions, in order', () => {
+test('a paper with marking pictures is a real paper and has one for every one of its questions (every one the file holds), in order', () => {
   const papers = new Map(DATA.papers.map((p) => [p.id, p]));
   assert.ok(Object.keys(MARKING).length > 0, 'no paper has marking pictures');
   for (const [id, entry] of Object.entries(MARKING)) {
     assert.ok(papers.has(id), `${id} has marking pictures but is not a paper`);
-    assert.deepEqual(Object.keys(entry.q), papers.get(id).questions.map((q) => q.n), `${id}: question list differs`);
+    const all = papers.get(id).questions.map((q) => q.n);
+    const expected = PARTIAL[id] || all;
+    assert.ok(expected.every((n) => all.includes(n)), `${id}: PARTIAL lists a question the paper does not have`);
+    assert.deepEqual(Object.keys(entry.q), all.filter((n) => expected.includes(n)), `${id}: question list differs`);
   }
 });
 

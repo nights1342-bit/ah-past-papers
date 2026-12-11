@@ -18,6 +18,7 @@ OVERHANG_PT = 25.0         # most a word may hang over the table's edge and stil
 MAX_STRIP_H = 12000          # webp allows 16383; keep clear of it
 GAP = 6                      # white rows between questions in a strip
 NUM = re.compile(r'^\d{1,2}\.?$')
+LETTER = re.compile(r'^[A-D]$')           # a section letter in the first column, with the question number in the column beside it (Mechanics 2013-2015)
 
 
 def words_of(page):
@@ -89,8 +90,42 @@ def hlines(gray, x0, x1, min_frac=0.88):
     return [(a + b) / 2 for a, b in out]
 
 
-def analyse(pdf_path, expected, dpi_hint=None):
+def next_label(full, i, label):
+    """Index in full of the label found next: the one expected, or a later one when the labels between are not on the site's list."""
+    for j in range(i, len(full)):
+        if full[j][0] == label:
+            return j
+        if full[j][1]:
+            return None
+    return None
+
+
+def fill_labels(expected):
+    """The site lists only the questions it has tagged, but a marking scheme prints every question. Returns [(label, on_site)] in the
+    order the scheme prints them: the site's labels with the numbers missing between them (and before the first one) filled in as
+    not-on-site, so a question the site leaves out still ends the picture of the one above it. Labels are 'N' or a letter then N."""
+    out, prev = [], None
+    for lab in expected:
+        m = re.fullmatch(r'([A-Za-z]*)(\d+)', lab)
+        if m:
+            pre, n = m.group(1), int(m.group(2))
+            lo = (prev[1] + 1) if prev and prev[0] == pre else 1
+            for k in range(lo, n):
+                out.append((f'{pre}{k}', False))
+            prev = (pre, n)
+        else:
+            prev = None
+        out.append((lab, True))
+    return out
+
+
+def analyse(pdf_path, expected, dpi_hint=None, fill=False, continuation=False, letters=False):
     """expected: list of site labels in order (all the papers in this file, one after another).
+    With letters, a section letter (A, B ...) in the first column and the number beside it make the label (A2).
+    With continuation, pages after the first heading row that have no heading row of their own (some schemes print it only on the first
+    page, or leave it off the last page) are read as more of the table, up to the page that says END OF.
+    With fill, numbers the site leaves out are looked for too (see fill_labels); res['site_idx'] lists, for each expected label, its
+    index in res['questions'].
     Returns dict(ok, problems, questions=[{label, pieces:[(page, y0_pt, y1_pt)], marks}], pages=..., crop=(x0, x1))."""
     pdf = pdfplumber.open(pdf_path)
     pages = []
@@ -99,13 +134,31 @@ def analyse(pdf_path, expected, dpi_hint=None):
         edges = [e for e in pg.edges if e['orientation'] == 'h' and (e['x1'] - e['x0']) > 100]
         hd = header_of(ws, edges)
         pages.append(dict(i=i, w=float(pg.width), h=float(pg.height), words=ws, header=hd, edges=edges))
+    for p in pages:
+        p['head_src'] = p['i']
+    if continuation:
+        prev, ended = None, False
+        for p in pages:
+            if p['header']:
+                prev = p
+                continue
+            if prev is None or ended:
+                continue
+            body = [w for w in p['words'] if 20 < w['top'] and w['bottom'] < p['h'] - 55]
+            if not body:
+                continue
+            t = min(w['top'] for w in body) - 4
+            p['header'] = (t, t, prev['header'][2])
+            p['head_src'] = prev['head_src']
+            if re.search(r'END OF', ' '.join(w['text'] for w in p['words']), re.I):
+                ended = True
     scheme = [p for p in pages if p['header']]
     if not scheme:
-        return dict(ok=False, problems=['no table heading rows found'], questions=[])
+        return dict(ok=False, problems=['no table heading rows found'], questions=[], site_idx=[])
     # where the question numbers sit: the commonest x of "N." words in the left fifth of scheme pages
     xs = [round(w['x0']) for p in scheme for w in p['words'] if NUM.match(w['text']) and w['x0'] < p['w'] * 0.2 and w['top'] > p['header'][1]]
     if not xs:
-        return dict(ok=False, problems=['no question numbers in the first column'], questions=[])
+        return dict(ok=False, problems=['no question numbers in the first column'], questions=[], site_idx=[])
     modal = statistics.mode(xs)
     for p in scheme:                                     # where the first column's text starts on this page (it can shift a little between pages)
         cand = [w['x0'] for w in p['words'] if w['top'] > p['header'][1] and w['bottom'] < p['h'] - 55 and w['x0'] > 20]
@@ -152,6 +205,7 @@ def analyse(pdf_path, expected, dpi_hint=None):
     questions = []     # dict(label, starts=[(page, top_pt)], marks, pieces)
     cur = None
     exp_i = 0
+    full = fill_labels(expected) if fill else [(lab, True) for lab in expected]
     in_notes = False
     in_commonly = False       # 'Commonly Observed Responses' lists numbered cases; it can run over a page break, and ends at the next real question
     problems = []
@@ -165,10 +219,15 @@ def analyse(pdf_path, expected, dpi_hint=None):
         ruled = len(ys) >= 3                      # a table with drawn row lines: a Notes cell ends at the next line
         band_of = lambda y: sum(1 for v in ys if v <= y + 1)
         notes_band = None
-        row_starts = sorted(v['top'] for v in body if 0 <= v['x0'] - p['col1'] <= 9 and (NUM.match(v['text']) or v['text'].rstrip(':') in ('Notes', 'Commonly')))
+        row_starts = sorted(v['top'] for v in body if 0 <= v['x0'] - p['col1'] <= 9 and (NUM.match(v['text']) or LETTER.match(v['text']) or v['text'].rstrip(':') in ('Notes', 'Commonly')))
         for w in body:
             t = w['text']
             col1 = 0 <= w['x0'] - p['col1'] <= 9
+            if letters and col1 and LETTER.match(t):
+                mate = [v for v in body if abs(v['top'] - w['top']) < 3 and 0 < v['x0'] - w['x1'] < 30 and NUM.match(v['text'])]
+                if not mate:
+                    continue
+                t = t + mate[0]['text']                            # 'A' and '2' read as the label A2
             if ruled:
                 in_notes = notes_band is not None and notes_band == band_of(w['top'])
             if col1 and t == 'Notes:':
@@ -182,26 +241,30 @@ def analyse(pdf_path, expected, dpi_hint=None):
             # a question's mark sits in the Max mark column on its first row (centred in a tall row, so up to 60 pt below the number), and
             # before the next row-starting word of the first column (another number, Notes, Commonly Observed Responses)
             nxt_start = min([t for t in row_starts if t > w['top'] + 2] or [p['h']])
-            mark_limit = max(min(nxt_start - 1, w['top'] + 60), w['top'] + 8)
+            mark_limit = max(min(nxt_start - 1, w['top'] + (400 if ruled else 150)), w['top'] + 8)
             on_line = any(w['top'] - 8 <= v['top'] <= mark_limit and abs((v['x0'] + v['x1']) / 2 - mark_x) <= 13 and re.fullmatch(r'\d{1,2}\.?', v['text']) for v in body)
-            if col1 and NUM.match(t) and ((not in_notes and not in_commonly) or on_line):   # a question's first row carries its mark on the same line; a numbered note does not
+            if col1 and (NUM.match(t) or (letters and re.fullmatch(r'[A-D]\d{1,2}', t))) and ((not in_notes and not in_commonly) or on_line or w['top'] < hb + 30):   # a question's first row carries its mark on the same line; a numbered note does not
                 label = t.rstrip('.')
                 if cur is not None and label == cur['label']:
                     continue                                    # the same question's row, carried over a page break
-                if exp_i < len(expected) and label == expected[exp_i]:
-                    cur = dict(label=label, marks=0, pieces=[], page0=p['i'])
+                j = next_label(full, exp_i, label)
+                if j is not None:
+                    cur = dict(label=label, marks=0, pieces=[], page0=p['i'], site=full[j][1])
                     in_commonly = False
+                    in_notes = False; notes_band = None
                     questions.append(cur)
                     p['starts'].append((w['top'], len(questions) - 1))
-                    exp_i += 1
+                    exp_i = j + 1
                 else:
-                    problems.append(f"page {p['i']+1}: unexpected number {label!r} (wanted {expected[exp_i] if exp_i < len(expected) else 'end'})")
+                    problems.append(f"page {p['i']+1}: unexpected number {label!r} (wanted {full[exp_i][0] if exp_i < len(full) else 'end'})")
                 continue
             if cur is not None and not in_notes and abs((w['x0'] + w['x1']) / 2 - mark_x) <= 13 and re.fullmatch(r'\d{1,2}\.?', t):
                 cur['marks'] += int(t.rstrip('.'))
-    if exp_i != len(expected):
-        problems.append(f"found {exp_i} of {len(expected)} questions; first missing {expected[exp_i]!r}")
-    return dict(ok=not problems, problems=problems, questions=questions, pages=pages, scheme=[p['i'] for p in scheme], crop=crop, modal=modal)
+    site_idx = [k for k, q in enumerate(questions) if q['site']]
+    if len(site_idx) != len(expected):
+        got = {questions[k]['label'] for k in site_idx}
+        problems.append(f"found {len(site_idx)} of {len(expected)} questions; first missing {next((l for l in expected if l not in got), None)!r}")
+    return dict(ok=not problems, problems=problems, questions=questions, site_idx=site_idx, pages=pages, scheme=[p['i'] for p in scheme], crop=crop, modal=modal)
 
 
 def render_pages(pdf_path, page_idx, width_pt, scale):
@@ -298,7 +361,7 @@ def cut_questions(pdf_path, res):
                 break
         if not pieces:
             continue
-        head_i = first_page
+        head_i = pages[first_page]['head_src']
         hinf = info[head_i]
         header = Image.fromarray(hinf['sub'][hinf['ht']:hinf['hb']])
         H = header.height + sum(pc.height for pc in pieces)
