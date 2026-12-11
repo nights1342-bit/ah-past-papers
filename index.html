@@ -483,6 +483,17 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .reader-panel h2 { margin: 0; font-size: 1.25rem; }
 .reader-panel p { margin: 0; max-width: 34rem; }
 .reader-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.reader-bar [hidden] { display: none; }
+/* On a phone the two bars used to take about a third of the screen. One row on top, a short note and two buttons below, and the rest is the document. */
+@media (max-width: 40rem) {
+  .reader-head { flex-wrap: nowrap; gap: 0.5rem; padding: 0.4rem 0.5rem; }
+  .reader-head .btn { flex: 0 0 auto; min-height: 40px; padding: 0.35rem 0.7rem; }
+  .reader-title { flex: 1 1 0; }
+  .reader-title strong { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.25; }
+  .reader-bar { gap: 0.4rem 0.5rem; padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); }
+  .reader-bar p { flex: 1 1 100%; font-size: 0.8rem; line-height: 1.3; }
+  .reader-bar .btn { flex: 1 1 8rem; min-height: 40px; }
+}
 @media print { .reader-dialog { display: none; } }
 
 </style>
@@ -3018,13 +3029,32 @@ function buildTabs(container, items, current, onSelect, idPrefix, cls) {
 // Google's public document viewer fetches a public PDF and shows it in a frame that is allowed, so an SQA PDF goes through it; the only
 // thing sent is the PDF's address.
 const SQA_PDF = (u) => /^(www\.)?sqa\.org\.uk$/i.test(u.hostname) && /\.pdf$/i.test(u.pathname);
-function readerAddress(url) {
+const GOOGLE_VIEWER = (url) => `https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(url)}`;
+// A phone or tablet cannot scroll a PDF that sits inside a frame: iPhone and iPad (every browser on them uses Safari's engine) draw only
+// the first page as a still picture, so the marking instructions opened but would not scroll. Google's viewer is a web page of its own
+// with its own scrolling, so on a touch screen every PDF goes through it. A desktop mouse-and-keyboard browser has a real PDF viewer.
+const onTouchScreen = () => {
+  let coarse = false;
+  try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (err) { coarse = false; }
+  // An iPad asks for the desktop site and calls itself a Mac, so it is told apart by having a touch screen.
+  const ipad = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+  return coarse || ipad || /iP(hone|ad|od)/.test(navigator.userAgent);
+};
+// mode 'viewer' = through Google's viewer, 'direct' = the file itself in the frame. 'direct' only changes a PDF on a site that
+// allows being framed; Qualifications Scotland's files always go through the viewer because their server refuses a frame.
+function readerAddress(url, mode) {
   const m = /^https:\/\/drive\.google\.com\/file\/d\/([\w-]+)\/(?:view|edit)/.exec(url);
   if (m) return `https://drive.google.com/file/d/${m[1]}/preview`;
   try {
-    if (SQA_PDF(new URL(url))) return `https://docs.google.com/viewer?embedded=true&url=${encodeURIComponent(url)}`;
+    const u = new URL(url);
+    if (SQA_PDF(u)) return GOOGLE_VIEWER(url);
+    if (mode === 'viewer' && /^https?:$/.test(u.protocol) && /\.pdf$/i.test(u.pathname)) return GOOGLE_VIEWER(url);
   } catch (err) { /* not an address: opened as it is */ }
   return url;
+}
+// True for a PDF that can be shown either way, so the reader offers the switch.
+function canSwitchView(url) {
+  try { const u = new URL(url); return /\.pdf$/i.test(u.pathname) && !SQA_PDF(u); } catch (err) { return false; }
 }
 const isPdfAddress = (url) => { try { return /\.pdf$/i.test(new URL(url).pathname); } catch (err) { return false; } };
 const hostName = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (err) { return ''; } };
@@ -3042,7 +3072,7 @@ const reader = (() => {
   const SLOW_MS = 12000;
   let dlg = null;
   let ui = null;
-  let current = null; // { url, embed, title }
+  let current = null; // { url, embed, title, touch, mode }
   let opener = null;
   let timer = 0;
   let run = 0; // bumped for every load, so a late event from an older load is ignored
@@ -3069,6 +3099,7 @@ const reader = (() => {
     const reloadBtn = h('button', { type: 'button', class: 'btn', onclick: () => load() }, 'Reload');
     const hint = h('p', { role: 'status' });
     const newTab = h('a', { class: 'btn', href: '#', target: '_blank', rel: 'noopener noreferrer', 'data-newtab': '' }, 'Open in a new tab');
+    const switchBtn = h('button', { type: 'button', class: 'btn', hidden: true, onclick: switchView });
     const panelTitle = h('h2', {});
     const panelText = h('p', {});
     const panelRetry = h('button', { type: 'button', class: 'btn primary', onclick: () => load() }, 'Try again');
@@ -3079,12 +3110,14 @@ const reader = (() => {
       h('div', { class: 'reader' },
         h('div', { class: 'reader-head' }, backBtn, h('div', { class: 'reader-title' }, title, host), reloadBtn),
         stage,
-        h('div', { class: 'reader-bar' }, hint, newTab)));
+        h('div', { class: 'reader-bar' }, hint, switchBtn, newTab)));
     dlg.addEventListener('close', cleanUp);
     document.body.append(dlg);
-    ui = { title, host, hint, newTab, panel, panelTitle, panelText, panelTab, stage, backBtn };
+    ui = { title, host, hint, newTab, switchBtn, panel, panelTitle, panelText, panelTab, stage, backBtn };
   }
   const HINT = 'If this stays blank or says it refused to connect, that site does not allow itself to be shown inside other pages.';
+  const TOUCH_HINT = 'Not scrolling, or blank? Open the PDF in your browser, which has its own scrolling and zoom.';
+  const idleHint = () => (current && current.touch && isPdfAddress(current.url) ? TOUCH_HINT : HINT);
   function showPanel(kind) {
     ui.panelTitle.textContent = 'This page cannot be shown inside this site';
     ui.panelText.textContent = kind === 'blocked'
@@ -3108,7 +3141,7 @@ const reader = (() => {
     const my = ++run;
     clearTimeout(timer);
     ui.panel.hidden = true;
-    ui.hint.textContent = `Loading ${hostName(current.url)}… ${HINT}`;
+    ui.hint.textContent = `Loading ${hostName(current.url)}… ${idleHint()}`;
     const attrs = { class: 'reader-frame', src: current.embed, title: current.title, referrerpolicy: 'no-referrer' };
     // The browser's own PDF viewer will not run inside a sandboxed frame, so a PDF goes in without one; a web page is kept from
     // sending this page somewhere else.
@@ -3117,21 +3150,38 @@ const reader = (() => {
     frame.addEventListener('load', () => {
       if (my !== run) return;
       clearTimeout(timer);
-      ui.hint.textContent = HINT;
+      ui.hint.textContent = idleHint();
     });
     ui.stage.replaceChildren(frame, ui.panel);
     timer = setTimeout(() => {
       if (my !== run) return;
-      ui.hint.textContent = `Still waiting for ${hostName(current.url)}. ${HINT}`;
+      ui.hint.textContent = `Still waiting for ${hostName(current.url)}. ${idleHint()}`;
     }, SLOW_MS);
+  }
+  // Shows which way the file is being displayed: the label of the switch button, the address line and the frame's address.
+  function describeView() {
+    ui.host.textContent = current.embed !== current.url && /docs\.google\.com$/.test(new URL(current.embed).hostname) ? `${hostName(current.url)}, shown through Google's viewer` : hostName(current.url);
+    ui.switchBtn.hidden = !(current.touch && canSwitchView(current.url));
+    ui.switchBtn.textContent = current.mode === 'viewer' ? 'Show the file itself' : "Show in Google's viewer";
+  }
+  function switchView() {
+    if (!current) return;
+    current.mode = current.mode === 'viewer' ? 'direct' : 'viewer';
+    current.embed = readerAddress(current.url, current.mode);
+    describeView();
+    load();
   }
   function open(url, title, trigger) {
     build();
-    current = { url, embed: readerAddress(url), title: title || hostName(url) };
+    const touch = onTouchScreen();
+    const mode = touch ? 'viewer' : 'direct';
+    current = { url, embed: readerAddress(url, mode), title: title || hostName(url), touch, mode };
     opener = trigger || document.activeElement;
     ui.title.textContent = current.title;
-    ui.host.textContent = current.embed !== url && /docs\.google\.com$/.test(new URL(current.embed).hostname) ? `${hostName(url)}, shown through Google's viewer` : hostName(url);
+    describeView();
     ui.newTab.href = url;
+    // On a touch screen with a PDF the browser's own viewer is the dependable way to scroll, so that button leads.
+    ui.newTab.className = touch && isPdfAddress(url) ? 'btn primary' : 'btn';
     ui.panelTab.href = url;
     document.addEventListener('securitypolicyviolation', onViolation);
     if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
