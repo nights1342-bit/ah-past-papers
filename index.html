@@ -156,6 +156,12 @@ main.wrap { padding-top: 1.25rem; padding-bottom: 2rem; }
   color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
 }
 .pill[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+/* Six section pills would take three or four rows on a phone, so on narrow screens they stay in one row that scrolls sideways. */
+@media (max-width: 600px) {
+  .subnav { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 2px; }
+  .subnav::-webkit-scrollbar { display: none; }
+  .pill { flex: 0 0 auto; white-space: nowrap; }
+}
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .filters { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); padding: 1rem; margin-bottom: 1rem; align-items: end; }
@@ -2876,7 +2882,7 @@ const SUBJECTS = {
   mechanics: { label: 'Mechanics', long: 'Advanced Higher Mathematics of Mechanics' },
 };
 const TAB_ITEMS = [['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['sketch', 'Sketch'], ['tracker', 'Tracker'], ['failed', 'Failed']];
-const SUB_ITEMS = [['papers', 'Past papers'], ['finder', 'Topic finder'], ['stats', 'Topic stats'], ['info', 'Revision info'], ['about', 'About']];
+const SUB_ITEMS = [['papers', 'Past papers'], ['finder', 'Topic finder'], ['daily', 'Question of the day'], ['stats', 'Topic stats'], ['info', 'Revision info'], ['about', 'About']];
 const PAGE_SIZE = 50;
 
 const PAPERS = DATA.papers;
@@ -3343,8 +3349,6 @@ function papersPanel(subject) {
 
   const out = h('div', {},
     form, status, aboutHint(subject), list);
-  const daily = dailyCard(subject);
-  if (daily) out.prepend(daily);
   function rebuild() { out.replaceWith(papersPanel(subject)); }
   update();
   return out;
@@ -3592,7 +3596,7 @@ function resultRow(r) {
     padControls(p, q));
 }
 
-// One tagged question a day for each subject, the same for everyone. It sits at the top of the past papers list.
+// One tagged question a day for each subject, the same for everyone. It has its own tab, so it only appears when someone opens it.
 // There is no streak or score: the page keeps nothing between visits that it could count.
 function dailyCard(subject) {
   const today = new Date();
@@ -3611,6 +3615,11 @@ function dailyCard(subject) {
     linkRow(p),
     padControls(p, q),
     h('p', { class: 'small muted', style: 'margin:0' }, 'Everyone gets the same question today. Open the paper, try it on paper or on the sketch pad, then check the marking instructions.'));
+}
+
+function dailyPanel(subject) {
+  return h('div', {}, dailyCard(subject)
+    || h('p', { class: 'callout' }, `There is no ${SUBJECTS[subject].label} question to show today.`));
 }
 
 /* ---------- topic stats ---------- */
@@ -3704,7 +3713,18 @@ function sectionFor(subject, sub) {
   if (sub === 'stats') return statsPanel(subject);
   if (sub === 'info') return infoPanel(subject);
   if (sub === 'about') return aboutPanel(subject);
+  if (sub === 'daily') return dailyPanel(subject);
   return papersPanel(subject);
+}
+
+// On a phone the section pills scroll sideways; keep the selected one in view (for example after the About hint button switches tabs).
+function keepSelectedVisible(nav) {
+  const on = nav.querySelector('[aria-selected="true"]');
+  if (!on || nav.scrollWidth <= nav.clientWidth) return;
+  const left = on.offsetLeft;
+  const right = left + on.offsetWidth;
+  if (left < nav.scrollLeft) nav.scrollLeft = Math.max(0, left - 8);
+  else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth + 8;
 }
 
 function renderSubject(subject) {
@@ -3718,6 +3738,7 @@ function renderSubject(subject) {
     buildTabs(nav, SUB_ITEMS, state.sub[subject], (id) => { state.sub[subject] = id; show(); }, `sub-${subject}`, 'pill');
     body.setAttribute('aria-labelledby', `sub-${subject}-${state.sub[subject]}`);
     body.replaceChildren(sectionFor(subject, state.sub[subject]));
+    requestAnimationFrame(() => keepSelectedVisible(nav));
   }
   show();
   return h('div', {},
