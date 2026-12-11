@@ -293,6 +293,26 @@ html:has(.q-zoom-dialog[open]) { overflow: hidden; }
 /* sketch */
 /* No pull-to-refresh or scroll chaining out of the page while the pad is open: a stylus stroke near the top edge must not reload the page. */
 body[data-subject="sketch"], html:has(body[data-subject="sketch"]) { overscroll-behavior-y: contain; }
+/* Full screen: the tools and the pad fill the screen and nothing behind them can scroll, so a hand or a stencil on the glass has nothing to move. */
+html.pad-full, html.pad-full body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+html.pad-full #sketch-root { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem; overflow: hidden; background: var(--bg); touch-action: pan-x pan-y; }
+html.pad-full #sketch-root > .subject-head, html.pad-full #sketch-root > .pad-card, html.pad-full #sketch-root > .image-bar, html.pad-full #sketch-root > .mark-card, html.pad-full #sketch-root > .pad-hint, html.pad-full #sketch-root > .preview { display: none; }
+html.pad-full #sketch-root > .pad-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
+html.pad-full .tray, html.pad-full .sketch-bar { flex: 0 0 auto; margin: 0; }
+html.pad-full .sketch-bar { padding: 0.4rem 0.5rem; }
+html.pad-full .workspace { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+html.pad-full .workspace .image-pane { position: static; flex: 0 1 40%; max-height: none; margin: 0; }
+html.pad-full .pad { flex: 1 1 auto; min-height: 0; max-width: none; margin: 0; display: flex; flex-direction: column; }
+html.pad-full .pad-scroll { flex: 1 1 auto; min-height: 0; height: auto !important; }
+html.pad-full .pad-grip { display: none; }
+@media (min-width: 52rem) {
+  html.pad-full .workspace.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+  html.pad-full .workspace.split .image-pane { max-height: none; }
+}
+/* A short note that stays in view whatever the page is doing: it names what the pad just did, with one button for what to do about it. */
+.pad-toast { position: fixed; left: 50%; bottom: 1rem; z-index: 70; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem; max-width: min(40rem, calc(100vw - 1.5rem)); padding: 0.6rem 0.9rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.pad-toast[hidden] { display: none; }
+.pad-toast span { flex: 1 1 14rem; }
 .sketch-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; padding: 0.75rem; margin-bottom: 0.75rem; }
 .group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--line); cursor: pointer; padding: 0; }
@@ -3759,6 +3779,9 @@ const MIN_PAD = 240; // shortest pad, in CSS pixels
 const TOUCH_SLOP = 8; // CSS pixels a finger may drift and still count as keeping still
 const TWO_FINGER_MS = 300; // two fingers that land within this long of each other, before either has moved, scroll the sheet
 const PEN_BUSY_MS = 1000; // after the last stylus event the page behind the pad still refuses to scroll or zoom for this long
+const FINGER_NOTE_MS = 10000; // the "fingers are off" note is only shown when the stylus has been quiet for this long
+const TOAST_MS = 9000;
+const PAD_INPUT_BUILD = 'v2'; // shown under the pad so it is clear which version of the touch handling a device has loaded
 
 // What a second finger means, given the first one (owner: { t: when it landed, travel: how far it has moved, in CSS pixels }).
 //   'writing': the first finger is drawing, so the newcomer is a resting hand and is ignored.
@@ -4468,12 +4491,14 @@ function mountSketch(root) {
     paneBody);
   const workspace = h('div', { class: 'workspace' }, imagePane, pad);
   const ctx = canvas.getContext('2d');
-  const status = h('p', { class: 'small muted', role: 'status' });
+  const status = h('p', { class: 'small muted pad-status', role: 'status' });
   const preview = h('div', { class: 'preview' });
-  const say = (msg) => { status.textContent = msg; };
+  const say = (msg) => { status.textContent = msg; if (full && msg) toast(msg); };
   const cur = () => currentSheet(sketch.sheets);
   let cssW = 0;
   let cssH = 0;
+  let full = false; // full screen: the page behind the pad is frozen
+  let fullScroll = 0; // where the page was scrolled to when full screen began
   let active = null; // the stroke being drawn: { id, stroke }
   let pan1 = null; // a drag with the Hand tool: { id, y, top }
   let pinch = null; // two fingers scrolling: { y } is the last centre
@@ -4563,9 +4588,17 @@ function mountSketch(root) {
     torn = true;
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onOrient);
-    document.removeEventListener('touchmove', lockPage, { passive: false });
-    document.removeEventListener('gesturestart', lockPage, { passive: false });
-    document.removeEventListener('gesturechange', lockPage, { passive: false });
+    document.removeEventListener('keydown', onEscape);
+    document.removeEventListener('touchmove', guardTouch, { passive: false });
+    document.removeEventListener('gesturestart', guardGesture, { passive: false });
+    document.removeEventListener('gesturechange', guardGesture, { passive: false });
+    document.removeEventListener('pointerdown', trackDown, true);
+    document.removeEventListener('pointerup', trackUp, true);
+    document.removeEventListener('pointercancel', trackUp, true);
+    document.removeEventListener('touchend', trackTouchEnd, true);
+    document.removeEventListener('touchcancel', trackTouchEnd, true);
+    clearTimeout(toastTimer);
+    if (full) { full = false; document.documentElement.classList.remove('pad-full'); }
     if (sketch.pictureReady === onPictureReady) sketch.pictureReady = null;
     if (observer) observer.disconnect();
     clearTimeout(clearTimer);
@@ -4600,6 +4633,11 @@ function mountSketch(root) {
       say(sketch.fingers ? 'Finger input is on: a finger draws and two fingers scroll the pad.' : 'Finger input is off: the pad ignores fingers. The Hand tool still scrolls it with a finger.');
     },
   }, 'Finger input');
+  const fullBtn = h('button', {
+    type: 'button', class: 'btn',
+    title: 'The tools and the pad fill the screen and the page behind them cannot scroll or zoom, so a hand or stencil on the screen cannot move anything.',
+    onclick: () => setFull(!full),
+  }, 'Full screen');
   const swatches = SKETCH_COLOURS.map(([name, hex]) => h('button', {
     type: 'button', class: 'swatch', style: `background:${hex}`, 'aria-label': `${name} pen`, 'data-colour': hex,
     onclick: () => { sketch.colour = hex; sketch.tool = 'pen'; refresh(); },
@@ -4616,6 +4654,7 @@ function mountSketch(root) {
     eraserBtn.setAttribute('aria-pressed', String(sketch.tool === 'eraser'));
     handBtn.setAttribute('aria-pressed', String(sketch.tool === 'hand'));
     fingerBtn.setAttribute('aria-pressed', String(sketch.fingers));
+    fullBtn.textContent = full ? 'Exit full screen' : 'Full screen';
     canvas.style.cursor = sketch.tool === 'hand' ? 'grab' : 'crosshair';
     for (const s of swatches) s.setAttribute('aria-pressed', String(sketch.tool === 'pen' && s.dataset.colour === sketch.colour));
     const empty = !sheetHasInk(cur());
@@ -4710,6 +4749,7 @@ function mountSketch(root) {
       document.body.append(a);
       a.click();
       a.remove();
+      setFull(false); // the picture to save from is shown below the pad, which full screen hides
       say('PNG created. If it did not download, save the picture shown below.');
     }, 'image/png');
   }
@@ -4810,7 +4850,7 @@ function mountSketch(root) {
 
   /* the tray of sheets: the free sketch and one sheet for each question put on the pad */
   const trayEl = h('div', { class: 'tray', role: 'group', 'aria-label': 'Sheets on the sketch pad' });
-  const cardEl = h('div', {});
+  const cardEl = h('div', { class: 'pad-card' });
   let removeArm = '';
   let removeTimer = 0;
   function renderTray() {
@@ -4915,7 +4955,30 @@ function mountSketch(root) {
       dropTouches();
       refresh();
       say('A stylus was detected, so the pad now ignores fingers: a resting hand or stencil cannot draw on it or move it. Use the Hand tool to scroll. Press Finger input to turn fingers back on.');
+      if (!full) toast('Pen detected. Fingers are now off on this tab, so a hand or stencil on the screen cannot scroll or zoom the page.', { label: 'Full screen', run: () => setFull(true) });
     }
+  }
+  /* Full screen and the note that goes with it. */
+  const rootEl = document.documentElement;
+  const toastEl = h('div', { class: 'pad-toast', role: 'status', hidden: true });
+  let toastTimer = 0;
+  let lastFingerNote = 0;
+  function toast(text, action) {
+    clearTimeout(toastTimer);
+    const parts = [h('span', {}, text)];
+    if (action) parts.push(h('button', { type: 'button', class: 'btn', onclick: () => { toastEl.hidden = true; action.run(); } }, action.label));
+    toastEl.replaceChildren(...parts);
+    toastEl.hidden = false;
+    toastTimer = setTimeout(() => { toastEl.hidden = true; }, TOAST_MS);
+  }
+  function setFull(on) {
+    if (on === full || torn) return;
+    full = on;
+    toastEl.hidden = true;
+    if (on) { fullScroll = window.scrollY; rootEl.classList.add('pad-full'); } else { rootEl.classList.remove('pad-full'); window.scrollTo(0, fullScroll); }
+    refresh();
+    if (on) status.textContent = 'Full screen: nothing behind the pad can scroll or zoom. Press Exit full screen, or the Escape key, when you are done.';
+    else say('Back to the page.');
   }
   // Forgets whatever fingers were doing (a dot a hand had started, a scroll) and ignores them until they lift.
   function dropTouches() {
@@ -5029,16 +5092,53 @@ function mountSketch(root) {
   canvas.addEventListener('pointercancel', finish);
   canvas.addEventListener('lostpointercapture', finish);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
-  // While the stylus is working, or a finger is writing, the page behind the pad must not scroll or zoom. A palm or a
-  // stencil hand that touches the page outside the pad would otherwise move the page, and the pad with it, under the pen.
+  /* The page behind the pad. Touch scrolling and pinch zoom of the page are refused (preventDefault on touchmove, which stops a
+     scroll that has not started yet) when
+       - the pad is full screen (everything except a one-finger scroll of the question picture and dialogs), or
+       - a stylus is working, or a finger is writing, or
+       - fingers are off (a stylus has been seen) and a finger is down: a resting hand or a stencil moving across the page.
+     A stylus on its own may still scroll the page outside the pad when fingers are off. */
+  const livePointers = new Map(); // every pointer that is down anywhere on the page: pointerId -> pointerType
+  const trackDown = (e) => { livePointers.set(e.pointerId, e.pointerType); };
+  const trackUp = (e) => { livePointers.delete(e.pointerId); };
+  const trackTouchEnd = (e) => {
+    if (e.touches.length) return;
+    for (const [id, kind] of livePointers) if (kind === 'touch') livePointers.delete(id); // a touch whose pointerup never came
+  };
+  const fingerIsDown = () => { for (const kind of livePointers.values()) if (kind === 'touch') return true; return false; };
+  const fingersOff = () => sketch.penSeen && !sketch.fingers;
   const pageLocked = () => active !== null || performance.now() < penBusyUntil;
-  const lockPage = (e) => { if (pageLocked() && e.cancelable) e.preventDefault(); };
-  document.addEventListener('touchmove', lockPage, { passive: false });
-  document.addEventListener('gesturestart', lockPage, { passive: false }); // Safari's pinch zoom
-  document.addEventListener('gesturechange', lockPage, { passive: false });
+  function guardTouch(e) {
+    if (!e.cancelable) return;
+    const target = e.target instanceof Element ? e.target : null;
+    if (target && target.closest('dialog[open]')) return; // a dialog scrolls on its own
+    let block;
+    if (full) block = !(e.touches.length === 1 && target && target.closest('.image-pane-body'));
+    else if (pageLocked()) block = true;
+    else if (fingersOff() && fingerIsDown()) {
+      block = true;
+      const now = performance.now();
+      if (now > penBusyUntil + FINGER_NOTE_MS && now > lastFingerNote + FINGER_NOTE_MS) {
+        lastFingerNote = now;
+        toast('Fingers are off on this tab because a stylus was used. Scroll with the stylus, or turn fingers back on.', { label: 'Finger input', run: () => { sketch.fingers = true; refresh(); } });
+      }
+    } else block = false;
+    if (block) e.preventDefault();
+  }
+  const guardGesture = (e) => { if (e.cancelable && (full || fingersOff() || pageLocked())) e.preventDefault(); }; // Safari's pinch zoom
+  document.addEventListener('pointerdown', trackDown, true);
+  document.addEventListener('pointerup', trackUp, true);
+  document.addEventListener('pointercancel', trackUp, true);
+  document.addEventListener('touchend', trackTouchEnd, true);
+  document.addEventListener('touchcancel', trackTouchEnd, true);
+  document.addEventListener('touchmove', guardTouch, { passive: false });
+  document.addEventListener('gesturestart', guardGesture, { passive: false });
+  document.addEventListener('gesturechange', guardGesture, { passive: false });
   root.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
   });
+  const onEscape = (e) => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.preventDefault(); setFull(false); } };
+  document.addEventListener('keydown', onEscape);
 
   /* the grip under the pad changes the pad's height: drag it, or use the arrow keys when it has focus */
   let gripDrag = null;
@@ -5066,14 +5166,14 @@ function mountSketch(root) {
 
   const bar = h('div', { class: 'card sketch-bar', role: 'group', 'aria-label': 'Drawing tools' },
     h('div', { class: 'group' }, penBtn, eraserBtn, handBtn),
-    h('div', { class: 'group' }, fingerBtn),
+    h('div', { class: 'group' }, fingerBtn, fullBtn),
     h('div', { class: 'group', role: 'group', 'aria-label': 'Pen colour' }, swatches),
     h('label', { class: 'width-field' }, 'Line width', widthInput, widthOut),
     h('div', { class: 'group' }, undoBtn, clearBtn, saveBtn),
     formulaeBar());
-  const hint = h('p', { class: 'small muted' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. When a stylus is detected the pad ignores fingers so a resting hand or stencil cannot draw on it or move it: scroll with the Hand tool, or press Finger input to use fingers again. Drag the bar under the pad to change its height. Questions you add from the Topic finder each get their own sheet above, with a picture of the question on it.');
+  const hint = h('p', { class: 'small muted pad-hint' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. When a stylus is detected the pad ignores fingers, and the page ignores finger scrolling and pinching on this tab, so a resting hand or stencil cannot draw on it or move it: scroll with the stylus or the Hand tool, or press Finger input to use fingers again. Press Full screen to freeze everything except the pad and its tools (Exit full screen, or the Escape key, brings the page back). Drag the bar under the pad to change its height. Questions you add from the Topic finder each get their own sheet above, with a picture of the question on it. Touch handling ' + PAD_INPUT_BUILD + '.');
   marking = createMarkingCard(cur);
-  root.append(trayEl, cardEl, imageBar, bar, workspace, marking.el, hint, status, preview);
+  root.append(trayEl, cardEl, imageBar, bar, workspace, marking.el, hint, status, preview, toastEl);
   renderTray();
   renderCard();
   applyImage();
