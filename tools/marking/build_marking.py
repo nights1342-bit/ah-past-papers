@@ -1,0 +1,100 @@
+"""Cuts the marking instructions PDFs listed in spec.py into the strips in m/ and writes where each question's rows are.
+
+    python3 tools/marking/build_marking.py --pdfs DIR [--out m] [--inject] [paper-id ...]
+
+Needs: pdfplumber, numpy, Pillow (pip install pdfplumber numpy pillow) and pdftoppm from poppler-utils.
+Reads the site's papers and question numbers from index.html (the DATA line), cuts every paper in spec.py (or only the ids named at
+the end), writes <out>/<paper>.webp or <out>/<paper>-<n>.webp, and with --inject replaces the MARKING_PICTURES line of index.html.
+A paper is written only when every question on the site's list is found in order. tools/marking/report.json lists, per paper, the
+questions whose marks added up from the Max mark column are fewer than the site's marks (the marks are a check, not a cut).
+"""
+import argparse
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+sys.path.insert(0, HERE)
+import cut_marking as cm
+from spec import SPEC
+
+
+def site_papers(index_html):
+    text = open(index_html, encoding='utf-8').read()
+    m = re.search(r'^const DATA = (\{.*\});$', text, re.M)
+    if not m:
+        sys.exit('no DATA line in index.html')
+    return {p['id']: p for p in json.loads(m.group(1))['papers']}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--pdfs', required=True, help='folder holding the marking instructions PDFs named in spec.py')
+    ap.add_argument('--out', default=os.path.join(ROOT, 'm'))
+    ap.add_argument('--index', default=os.path.join(ROOT, 'index.html'))
+    ap.add_argument('--inject', action='store_true', help='write the result into the MARKING_PICTURES line of index.html')
+    ap.add_argument('only', nargs='*', help='only these paper ids (or PDF names)')
+    a = ap.parse_args()
+    if a.inject and a.only:
+        sys.exit('--inject needs a run over every paper in spec.py, so leave the paper ids out')
+    papers = site_papers(a.index)
+    os.makedirs(a.out, exist_ok=True)
+    table, report = {}, {}
+    for f, ids in SPEC:
+        if a.only and not any(o == f or o in ids for o in a.only):
+            continue
+        path = os.path.join(a.pdfs, f)
+        if not os.path.exists(path):
+            print('MISSING FILE', f)
+            continue
+        exp = [q['n'] for i in ids for q in papers[i]['questions']]
+        res = cm.analyse(path, exp)
+        if len(res['questions']) != len(exp):
+            print('SKIP', f, res['problems'][:1])
+            continue
+        imgs = cm.cut_questions(path, res)
+        k = 0
+        for i in ids:
+            qs = papers[i]['questions']
+            mine, flags = {}, []
+            for j, pq in enumerate(qs):
+                idx = k + j
+                if idx not in imgs:
+                    flags.append(f"{pq['n']}: no image")
+                    continue
+                mine[j] = imgs[idx]
+                counted = res['questions'][idx]['marks']
+                if pq['marks'] is not None and counted < pq['marks']:
+                    flags.append(f"{pq['n']}: counted {counted} of {pq['marks']}")
+                if imgs[idx].height < 80 or imgs[idx].height > 6000:
+                    flags.append(f"{pq['n']}: height {imgs[idx].height}")
+            k += len(qs)
+            if len(mine) != len(qs):
+                print('SKIP paper', i, flags)
+                continue
+            for old in os.listdir(a.out):  # strips of an earlier run with more parts
+                if old == f'{i}.webp' or re.fullmatch(re.escape(i) + r'-\d+\.webp', old):
+                    os.remove(os.path.join(a.out, old))
+            parts, spots = cm.make_strips(mine, a.out, i)
+            table[i] = dict(parts=parts, q={qs[j]['n']: spots[j] for j in spots})
+            size = sum(os.path.getsize(os.path.join(a.out, x)) for x in os.listdir(a.out)
+                       if x == f'{i}.webp' or re.fullmatch(re.escape(i) + r'-\d+\.webp', x))
+            report[i] = dict(file=f, questions=len(qs), parts=parts, bytes=size, flags=flags)
+            print(f"{i:24} {len(qs):2}q parts={parts} {size / 1e6:5.2f} MB  flags={len(flags)} {'; '.join(flags[:4])}")
+    if not a.only:
+        json.dump(report, open(os.path.join(HERE, 'report.json'), 'w'), indent=1, sort_keys=True)
+    print('papers', len(table), 'total MB %.1f' % (sum(r['bytes'] for r in report.values()) / 1e6))
+    if a.inject:
+        text = open(a.index, encoding='utf-8').read()
+        line = 'const MARKING_PICTURES = ' + json.dumps({k: table[k] for k in sorted(table)}, separators=(',', ':')) + ';'
+        new, n = re.subn(r'^const MARKING_PICTURES = .*;$', lambda _: line, text, flags=re.M)
+        if n != 1:
+            sys.exit('expected exactly one MARKING_PICTURES line in index.html')
+        open(a.index, 'w', encoding='utf-8').write(new)
+        print('MARKING_PICTURES written to index.html')
+
+
+if __name__ == '__main__':
+    main()
