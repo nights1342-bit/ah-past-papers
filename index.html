@@ -2813,8 +2813,10 @@ function formulaeBar() {
     body.replaceChildren(hd,
       info.intro ? h('p', {}, info.intro) : null,
       h('div', { class: 'formulae-links' }, info.links.map((l) =>
-        readerButton(l.url, l.label, 'btn primary', `${l.label}, official Qualifications Scotland PDF, opens inside this site`, l.label))),
-      h('p', { class: 'small muted' }, 'The sheet opens inside this site, over the sketch pad. Press Back to the site to return to your working. If it stays blank, the site that holds it does not allow itself to be shown inside other pages, and the viewer gives you a link to open it on its own.'),
+        readerButton(l.url, l.label, 'btn primary', `${l.label}, ${info.isNew ? 'PDF' : 'official Qualifications Scotland PDF'}, opens inside this site`, l.label))),
+      h('p', { class: 'small muted' }, info.isNew
+        ? 'The sheet opens inside this site, over the sketch pad. Press Back to the site to return to your working. If it does not show or will not scroll, the viewer has an Open in a new tab button.'
+        : 'The sheet opens inside this site, over the sketch pad. Press Back to the site to return to your working. If it stays blank, the site that holds it does not allow itself to be shown inside other pages, and the viewer gives you a link to open it on its own.'),
       h('div', { class: 'formulae-actions' },
         h('button', { type: 'button', class: 'btn', onclick: () => { showPicker().focus(); } }, 'Choose another subject'),
         closeBtn()));
@@ -5033,11 +5035,19 @@ function crumbs(items) {
 
 /* ---------- a section of a subject ---------- */
 
-// Formula List: the person supplies the PDFs later. Each entry is { title, path } where path is a PDF kept next to this page,
-// for example { title: 'Maths formulae list', path: 'formulae/maths.pdf' }. While a subject's list is empty the tab says so and the
-// older official links (SHEET_LINKS) stay available; once it has an entry, the new PDFs are used everywhere instead, including
-// the Formulae & Data Sheet window on the sketch pad.
-const FORMULA_PDFS = { maths: [], physics: [], mechanics: [] };
+// Formula List: each entry is { title, path } where path is a PDF kept in the formulae folder next to this page. While a subject's
+// list is empty the tab says so and the older official links (SHEET_LINKS) stay available; once it has an entry, the PDFs are used
+// everywhere instead, including the Formulae & Data Sheet window on the sketch pad. Maths and Mechanics have one sheet each (the
+// Mechanics file is the Mechanics list: gravitation, simple harmonic motion and centre of mass, with the derivatives and integrals);
+// Physics has the relationships sheet and the data sheet.
+const FORMULA_PDFS = {
+  maths: [{ title: 'Maths formulae list', path: 'formulae/maths-formulae-list.pdf' }],
+  physics: [
+    { title: 'Physics relationships sheet', path: 'formulae/physics-relationships-sheet.pdf' },
+    { title: 'Physics data sheet', path: 'formulae/physics-data-sheet.pdf' },
+  ],
+  mechanics: [{ title: 'Mechanics formulae list', path: 'formulae/mechanics-formulae-list.pdf' }],
+};
 const formulaPdfs = (subject) => (Array.isArray(FORMULA_PDFS[subject]) ? FORMULA_PDFS[subject].filter((x) => x && x.title && x.path) : []);
 function pageAddress(path) {
   try { return new URL(path, document.baseURI).href; } catch (e) { return path; }
@@ -5046,7 +5056,7 @@ function pageAddress(path) {
 function formulaSheetsFor(subject) {
   const pdfs = formulaPdfs(subject);
   if (!pdfs.length) return { ...SHEET_LINKS[subject], isNew: false };
-  return { title: `${SUBJECTS[subject].label} formula list`, intro: '', links: pdfs.map((x) => ({ label: x.title, url: pageAddress(x.path) })), isNew: true };
+  return { title: SHEET_LINKS[subject].title, intro: '', links: pdfs.map((x) => ({ label: x.title, url: pageAddress(x.path) })), isNew: true };
 }
 
 // Extra Questions: empty on purpose. Questions will be added here later.
