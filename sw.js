@@ -1,20 +1,21 @@
 'use strict';
-/* Service worker for the past papers site. It lets the page open and the question pictures and formula sheets show without internet.
+/* Service worker for the past papers site. It lets the page open and the question pictures, their marking instructions and the formula
+   sheets show without internet.
    Only files from this site are handled; every other address (Qualifications Scotland, Google's viewer, the accounts service) goes
    straight to the network as before.
 
    - The page itself (index.html): network first, with the saved copy used when the network is down or slower than NAVIGATE_WAIT_MS.
-   - q/ pictures and formulae/ PDFs: saved copy first, fetched and saved on first use. The "Save for offline use" button on the home
-     page fills this cache ahead of time.
+   - q/ and m/ pictures and formulae/ PDFs: saved copy first, fetched and saved on first use. The "Save for offline use" button on the
+     home page fills this cache ahead of time.
 
    MEDIA_CACHE must be the cache name that offlineCacheName() in index.html gives for its OFFLINE_VERSION (tests/offline.test.mjs checks
-   it). Change both when any file in q/ or formulae/ changes, otherwise phones keep showing the old picture. */
+   it). Change both when any existing file in q/, m/ or formulae/ changes, otherwise phones keep showing the old picture. */
 
 const SHELL_CACHE = 'ah-shell-v1';
 const MEDIA_CACHE = 'ah-media-v1';
 const NAVIGATE_WAIT_MS = 4000;
 const SHELL_FILES = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
-const MEDIA_FOLDERS = ['q/', 'formulae/'];
+const MEDIA_FOLDERS = ['q/', 'm/', 'formulae/'];
 
 // Reads one "Range" request header against a file of `size` bytes. Returns { start, end } (end included), 'unsatisfiable', or null when
 // the header is absent or is not a single byte range (the whole file is then sent).
