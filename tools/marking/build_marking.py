@@ -18,6 +18,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, HERE)
 import cut_marking as cm
+import cut_free as cf
 from spec import SPEC
 
 
@@ -34,6 +35,7 @@ def main():
     ap.add_argument('--pdfs', required=True, help='folder holding the marking instructions PDFs named in spec.py')
     ap.add_argument('--out', default=os.path.join(ROOT, 'm'))
     ap.add_argument('--index', default=os.path.join(ROOT, 'index.html'))
+    ap.add_argument('--table', help='also write the table of pictures (what --inject would write) to this JSON file')
     ap.add_argument('--inject', action='store_true', help='write the result into the MARKING_PICTURES line of index.html')
     ap.add_argument('only', nargs='*', help='only these paper ids (or PDF names)')
     a = ap.parse_args()
@@ -42,50 +44,63 @@ def main():
     papers = site_papers(a.index)
     os.makedirs(a.out, exist_ok=True)
     table, report = {}, {}
-    for f, ids in SPEC:
+    for entry in SPEC:
+        f, ids = entry[0], entry[1]
+        opts = entry[2] if len(entry) > 2 else {}
         if a.only and not any(o == f or o in ids for o in a.only):
             continue
         path = os.path.join(a.pdfs, f)
         if not os.path.exists(path):
             print('MISSING FILE', f)
             continue
-        exp = [q['n'] for i in ids for q in papers[i]['questions']]
-        res = cm.analyse(path, exp)
-        if len(res['questions']) != len(exp):
+        only = opts.get('only')
+        items = [(i, j) for i in ids for j, q in enumerate(papers[i]['questions']) if only is None or q['n'] in only]
+        exp = [papers[i]['questions'][j]['n'] for i, j in items]
+        if opts.get('free'):
+            cutter = cf
+            res = cf.analyse(path, exp, start_re=opts.get('start_re'), ocr=bool(opts.get('ocr')),
+                          page_per_question=bool(opts.get('page_per_question')))
+        else:
+            cutter = cm
+            res = cm.analyse(path, exp, **{k: v for k, v in opts.items() if k in ('fill', 'continuation', 'letters')})
+        if len(res['site_idx']) != len(exp):
             print('SKIP', f, res['problems'][:1])
             continue
-        imgs = cm.cut_questions(path, res)
-        k = 0
+        imgs = cutter.cut_questions(path, res)
+        mine_by_paper, flags_by_paper = {i: {} for i in ids}, {i: [] for i in ids}
+        for k, (i, j) in enumerate(items):
+            pq = papers[i]['questions'][j]
+            idx = res['site_idx'][k]
+            if idx not in imgs:
+                flags_by_paper[i].append(f"{pq['n']}: no image")
+                continue
+            mine_by_paper[i][j] = imgs[idx]
+            counted = res['questions'][idx]['marks']
+            if cutter is cm and pq['marks'] is not None and counted < pq['marks']:
+                flags_by_paper[i].append(f"{pq['n']}: counted {counted} of {pq['marks']}")
+            if imgs[idx].height < 80 or imgs[idx].height > 6000:
+                flags_by_paper[i].append(f"{pq['n']}: height {imgs[idx].height}")
         for i in ids:
             qs = papers[i]['questions']
-            mine, flags = {}, []
-            for j, pq in enumerate(qs):
-                idx = k + j
-                if idx not in imgs:
-                    flags.append(f"{pq['n']}: no image")
-                    continue
-                mine[j] = imgs[idx]
-                counted = res['questions'][idx]['marks']
-                if pq['marks'] is not None and counted < pq['marks']:
-                    flags.append(f"{pq['n']}: counted {counted} of {pq['marks']}")
-                if imgs[idx].height < 80 or imgs[idx].height > 6000:
-                    flags.append(f"{pq['n']}: height {imgs[idx].height}")
-            k += len(qs)
-            if len(mine) != len(qs):
+            mine, flags = mine_by_paper[i], flags_by_paper[i]
+            wanted = [j for ii, j in items if ii == i]
+            if len(mine) != len(wanted):
                 print('SKIP paper', i, flags)
                 continue
             for old in os.listdir(a.out):  # strips of an earlier run with more parts
                 if old == f'{i}.webp' or re.fullmatch(re.escape(i) + r'-\d+\.webp', old):
                     os.remove(os.path.join(a.out, old))
             parts, spots = cm.make_strips(mine, a.out, i)
-            table[i] = dict(parts=parts, q={qs[j]['n']: spots[j] for j in spots})
+            table[i] = dict(parts=parts, q={qs[j]['n']: spots[j] for j in sorted(spots)})
             size = sum(os.path.getsize(os.path.join(a.out, x)) for x in os.listdir(a.out)
                        if x == f'{i}.webp' or re.fullmatch(re.escape(i) + r'-\d+\.webp', x))
-            report[i] = dict(file=f, questions=len(qs), parts=parts, bytes=size, flags=flags)
-            print(f"{i:24} {len(qs):2}q parts={parts} {size / 1e6:5.2f} MB  flags={len(flags)} {'; '.join(flags[:4])}")
+            report[i] = dict(file=f, cutter='free' if opts.get('free') else 'table', questions=len(wanted), of=len(qs), parts=parts, bytes=size, flags=flags)
+            print(f"{i:24} {len(wanted):2}q/{len(qs):2} parts={parts} {size / 1e6:5.2f} MB  flags={len(flags)} {'; '.join(flags[:4])}")
     if not a.only:
         json.dump(report, open(os.path.join(HERE, 'report.json'), 'w'), indent=1, sort_keys=True)
     print('papers', len(table), 'total MB %.1f' % (sum(r['bytes'] for r in report.values()) / 1e6))
+    if a.table:
+        json.dump({k: table[k] for k in sorted(table)}, open(a.table, 'w'), separators=(',', ':'))
     if a.inject:
         text = open(a.index, encoding='utf-8').read()
         line = 'const MARKING_PICTURES = ' + json.dumps({k: table[k] for k in sorted(table)}, separators=(',', ':')) + ';'

@@ -1,352 +1,826 @@
 {
+ "maths-2001": {
+  "bytes": 440638,
+  "cutter": "free",
+  "file": "2001-AH-Mark-scheme.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 2,
+  "questions": 16
+ },
+ "maths-2002": {
+  "bytes": 545220,
+  "cutter": "free",
+  "file": "AH-MI-2002.pdf",
+  "flags": [],
+  "of": 15,
+  "parts": 1,
+  "questions": 15
+ },
+ "maths-2003": {
+  "bytes": 290720,
+  "cutter": "free",
+  "file": "AH-MI-2003.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2004": {
+  "bytes": 287490,
+  "cutter": "free",
+  "file": "04miMathsAH.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2005": {
+  "bytes": 345290,
+  "cutter": "free",
+  "file": "mi_AH_Mathematics-2005.pdf",
+  "flags": [],
+  "of": 15,
+  "parts": 1,
+  "questions": 15
+ },
+ "maths-2006": {
+  "bytes": 268898,
+  "cutter": "free",
+  "file": "06miMathsAH.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2007": {
+  "bytes": 378900,
+  "cutter": "free",
+  "file": "07miMathsAH.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2008": {
+  "bytes": 317310,
+  "cutter": "free",
+  "file": "2008-mi-Maths-AH.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2009": {
+  "bytes": 331702,
+  "cutter": "free",
+  "file": "2009-mi-MathsAH.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2010": {
+  "bytes": 390900,
+  "cutter": "free",
+  "file": "mi_AH_Mathematics_all_2010.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2011": {
+  "bytes": 439612,
+  "cutter": "free",
+  "file": "mi_AH_Mathematics_all_2011.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2012": {
+  "bytes": 463764,
+  "cutter": "free",
+  "file": "mi_AH_Mathematics_all_2012.pdf",
+  "flags": [],
+  "of": 16,
+  "parts": 1,
+  "questions": 16
+ },
+ "maths-2013": {
+  "bytes": 1269658,
+  "cutter": "table",
+  "file": "mi_AH_Mathematics_all_20131.pdf",
+  "flags": [
+   "2: counted 0 of 3"
+  ],
+  "of": 17,
+  "parts": 2,
+  "questions": 17
+ },
+ "maths-2014": {
+  "bytes": 1272676,
+  "cutter": "table",
+  "file": "mi_AH_Mathematics_all_2014.pdf",
+  "flags": [
+   "9: counted 3 of 6"
+  ],
+  "of": 16,
+  "parts": 2,
+  "questions": 16
+ },
+ "maths-2015": {
+  "bytes": 1034070,
+  "cutter": "table",
+  "file": "mi_AH_Mathematics_mi_2015.pdf",
+  "flags": [],
+  "of": 18,
+  "parts": 2,
+  "questions": 18
+ },
  "maths-2016": {
   "bytes": 1445292,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics_mi_2016.pdf",
   "flags": [],
+  "of": 16,
   "parts": 3,
   "questions": 16
  },
  "maths-2017": {
   "bytes": 1341894,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics_mi_2017.pdf",
   "flags": [],
+  "of": 18,
   "parts": 3,
   "questions": 18
  },
  "maths-2018": {
   "bytes": 1516288,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics_mi_2018.pdf",
   "flags": [
    "12: counted 0 of 5"
   ],
+  "of": 17,
   "parts": 3,
   "questions": 17
  },
  "maths-2019": {
   "bytes": 1673084,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics_mi_2019.pdf",
   "flags": [],
+  "of": 18,
   "parts": 3,
   "questions": 18
  },
  "maths-2021-p1": {
   "bytes": 160642,
+  "cutter": "table",
   "file": "2021-AH-MS.pdf",
   "flags": [],
+  "of": 8,
   "parts": 1,
   "questions": 8
  },
  "maths-2021-p2": {
   "bytes": 322876,
+  "cutter": "table",
   "file": "2021-AH-MS.pdf",
   "flags": [
    "11: counted 9 of 10"
   ],
+  "of": 13,
   "parts": 1,
   "questions": 13
  },
  "maths-2022-p1": {
   "bytes": 484908,
+  "cutter": "table",
   "file": "AH-2022-Marking-Scheme.pdf",
   "flags": [],
+  "of": 7,
   "parts": 1,
   "questions": 7
  },
  "maths-2022-p2": {
   "bytes": 1015438,
+  "cutter": "table",
   "file": "AH-2022-Marking-Scheme.pdf",
   "flags": [],
+  "of": 13,
   "parts": 2,
   "questions": 13
  },
  "maths-2023-p1": {
   "bytes": 497048,
+  "cutter": "table",
   "file": "2023-AH-MS.pdf",
   "flags": [],
+  "of": 9,
   "parts": 1,
   "questions": 9
  },
  "maths-2023-p2": {
   "bytes": 1070898,
+  "cutter": "table",
   "file": "2023-AH-MS.pdf",
   "flags": [],
+  "of": 15,
   "parts": 2,
   "questions": 15
  },
  "maths-2024-p1": {
   "bytes": 554716,
+  "cutter": "table",
   "file": "2024-AH-Maths-MS.pdf",
   "flags": [],
+  "of": 8,
   "parts": 1,
   "questions": 8
  },
  "maths-2024-p2": {
   "bytes": 1232874,
+  "cutter": "table",
   "file": "2024-AH-Maths-MS.pdf",
   "flags": [],
+  "of": 15,
   "parts": 2,
   "questions": 15
  },
  "maths-2025-p1": {
   "bytes": 500116,
+  "cutter": "table",
   "file": "2025-AH-Maths-MS.pdf",
   "flags": [],
+  "of": 8,
   "parts": 1,
   "questions": 8
  },
  "maths-2025-p2": {
   "bytes": 1339500,
+  "cutter": "table",
   "file": "2025-AH-Maths-MS.pdf",
   "flags": [],
+  "of": 18,
   "parts": 2,
   "questions": 18
  },
  "maths-2026-p1": {
   "bytes": 474002,
+  "cutter": "table",
   "file": "2026-AH-Maths-2026-MS.pdf",
   "flags": [
    "4: counted 0 of 5"
   ],
+  "of": 7,
   "parts": 1,
   "questions": 7
  },
  "maths-2026-p2": {
   "bytes": 1339648,
+  "cutter": "table",
   "file": "2026-AH-Maths-2026-MS.pdf",
   "flags": [],
+  "of": 16,
   "parts": 2,
   "questions": 16
  },
+ "maths-exemplar-2016": {
+  "bytes": 919704,
+  "cutter": "table",
+  "file": "AH-Exemplar-Jan-2016-Marking-Scheme.pdf",
+  "flags": [],
+  "of": 18,
+  "parts": 2,
+  "questions": 18
+ },
+ "maths-specimen-2016": {
+  "bytes": 721280,
+  "cutter": "table",
+  "file": "AH-Specimen-Jan-2016-Marking-Scheme.pdf",
+  "flags": [],
+  "of": 17,
+  "parts": 2,
+  "questions": 17
+ },
  "maths-specimen-p1": {
   "bytes": 178890,
+  "cutter": "table",
   "file": "AH-MS-2019-Specimen.pdf",
   "flags": [],
+  "of": 8,
   "parts": 1,
   "questions": 8
  },
  "maths-specimen-p2": {
   "bytes": 343176,
+  "cutter": "table",
   "file": "AH-MS-2019-Specimen.pdf",
   "flags": [],
+  "of": 13,
   "parts": 1,
   "questions": 13
  },
+ "mechanics-2003": {
+  "bytes": 225982,
+  "cutter": "free",
+  "file": "2003_solutions (1).pdf",
+  "flags": [],
+  "of": 9,
+  "parts": 1,
+  "questions": 9
+ },
+ "mechanics-2004": {
+  "bytes": 183716,
+  "cutter": "free",
+  "file": "2004-solutions.pdf",
+  "flags": [],
+  "of": 12,
+  "parts": 1,
+  "questions": 9
+ },
+ "mechanics-2005": {
+  "bytes": 256192,
+  "cutter": "free",
+  "file": "2005-solutions.pdf",
+  "flags": [],
+  "of": 15,
+  "parts": 1,
+  "questions": 15
+ },
+ "mechanics-2006": {
+  "bytes": 265840,
+  "cutter": "free",
+  "file": "2006-solutions.pdf",
+  "flags": [],
+  "of": 13,
+  "parts": 1,
+  "questions": 13
+ },
+ "mechanics-2009": {
+  "bytes": 365942,
+  "cutter": "free",
+  "file": "2009-solutions (1).pdf",
+  "flags": [],
+  "of": 15,
+  "parts": 1,
+  "questions": 15
+ },
+ "mechanics-2010": {
+  "bytes": 357772,
+  "cutter": "free",
+  "file": "2010-solutions (1).pdf",
+  "flags": [],
+  "of": 14,
+  "parts": 1,
+  "questions": 14
+ },
+ "mechanics-2011": {
+  "bytes": 387692,
+  "cutter": "free",
+  "file": "2011-solutions (1).pdf",
+  "flags": [],
+  "of": 14,
+  "parts": 1,
+  "questions": 10
+ },
+ "mechanics-2012": {
+  "bytes": 414900,
+  "cutter": "free",
+  "file": "2012-solutions.pdf",
+  "flags": [],
+  "of": 13,
+  "parts": 2,
+  "questions": 13
+ },
+ "mechanics-2013": {
+  "bytes": 849802,
+  "cutter": "table",
+  "file": "2013-solutions.pdf",
+  "flags": [
+   "B6: counted 2 of 9"
+  ],
+  "of": 15,
+  "parts": 2,
+  "questions": 15
+ },
+ "mechanics-2014": {
+  "bytes": 838068,
+  "cutter": "table",
+  "file": "2014-solutions (1).pdf",
+  "flags": [
+   "A1: counted 0 of 4"
+  ],
+  "of": 13,
+  "parts": 2,
+  "questions": 13
+ },
+ "mechanics-2015": {
+  "bytes": 759836,
+  "cutter": "table",
+  "file": "mi_AH_Applied-Mathematics_Mechanics_2015 (1).pdf",
+  "flags": [
+   "A9: counted 8 of 10"
+  ],
+  "of": 14,
+  "parts": 2,
+  "questions": 14
+ },
  "mechanics-2016": {
   "bytes": 970530,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2016.pdf",
   "flags": [],
+  "of": 17,
   "parts": 3,
   "questions": 17
  },
  "mechanics-2017": {
   "bytes": 967286,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2017.pdf",
   "flags": [],
+  "of": 17,
   "parts": 3,
   "questions": 17
  },
  "mechanics-2018": {
   "bytes": 1120966,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2018.pdf",
   "flags": [],
+  "of": 17,
   "parts": 3,
   "questions": 17
  },
  "mechanics-2019": {
   "bytes": 796336,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2019.pdf",
   "flags": [],
+  "of": 17,
   "parts": 2,
   "questions": 17
  },
  "mechanics-2021": {
   "bytes": 480016,
+  "cutter": "table",
   "file": "Advanced Higher Mechanics marking instructions 2021 (1).pdf",
   "flags": [],
+  "of": 18,
   "parts": 1,
   "questions": 18
  },
  "mechanics-2022": {
   "bytes": 660444,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2022.pdf",
   "flags": [],
+  "of": 16,
   "parts": 2,
   "questions": 16
  },
  "mechanics-2023": {
   "bytes": 643850,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2023.pdf",
   "flags": [],
+  "of": 19,
   "parts": 2,
   "questions": 19
  },
  "mechanics-2024": {
   "bytes": 721510,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2024.pdf",
   "flags": [],
+  "of": 20,
   "parts": 2,
   "questions": 20
  },
  "mechanics-2025": {
   "bytes": 1191492,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2025.pdf",
   "flags": [],
+  "of": 20,
   "parts": 3,
   "questions": 20
  },
  "mechanics-2026": {
   "bytes": 1351386,
+  "cutter": "table",
   "file": "mi_NAH_Mathematics-of-Mechanics_mi_2026.pdf",
   "flags": [],
+  "of": 20,
   "parts": 3,
   "questions": 20
  },
+ "mechanics-exemplar-2015": {
+  "bytes": 888462,
+  "cutter": "table",
+  "file": "MathematicsofMechanicsEQPAH-1 (2).pdf",
+  "flags": [
+   "1: counted 0 of 4",
+   "6: counted 0 of 4",
+   "9: counted 2 of 6",
+   "12: counted 5 of 10"
+  ],
+  "of": 16,
+  "parts": 2,
+  "questions": 16
+ },
+ "mechanics-specimen": {
+  "bytes": 553806,
+  "cutter": "table",
+  "file": "AHSQPMathematicsofMechanics.pdf",
+  "flags": [],
+  "of": 18,
+  "parts": 2,
+  "questions": 18
+ },
+ "mechanics-specimen-2015": {
+  "bytes": 803802,
+  "cutter": "table",
+  "file": "MathsMechanicsSQPAH-specimen (2).pdf",
+  "flags": [
+   "11: counted 4 of 5",
+   "12: counted 1 of 6"
+  ],
+  "of": 17,
+  "parts": 2,
+  "questions": 17
+ },
+ "physics-2001": {
+  "bytes": 587484,
+  "cutter": "free",
+  "file": "2001_ms.pdf",
+  "flags": [],
+  "of": 11,
+  "parts": 1,
+  "questions": 11
+ },
+ "physics-2002": {
+  "bytes": 570684,
+  "cutter": "free",
+  "file": "2002_ms.pdf",
+  "flags": [],
+  "of": 10,
+  "parts": 1,
+  "questions": 10
+ },
+ "physics-2003": {
+  "bytes": 455902,
+  "cutter": "free",
+  "file": "2003_ms.pdf",
+  "flags": [],
+  "of": 12,
+  "parts": 2,
+  "questions": 12
+ },
+ "physics-2004": {
+  "bytes": 392714,
+  "cutter": "free",
+  "file": "2004_ms.pdf",
+  "flags": [],
+  "of": 12,
+  "parts": 1,
+  "questions": 12
+ },
+ "physics-2005": {
+  "bytes": 401530,
+  "cutter": "free",
+  "file": "2005_ms.pdf",
+  "flags": [],
+  "of": 11,
+  "parts": 1,
+  "questions": 11
+ },
+ "physics-2006": {
+  "bytes": 364610,
+  "cutter": "free",
+  "file": "2006_ms.pdf",
+  "flags": [],
+  "of": 10,
+  "parts": 1,
+  "questions": 10
+ },
+ "physics-2007": {
+  "bytes": 282262,
+  "cutter": "free",
+  "file": "2007_ms.pdf",
+  "flags": [],
+  "of": 10,
+  "parts": 1,
+  "questions": 10
+ },
+ "physics-2008": {
+  "bytes": 451556,
+  "cutter": "free",
+  "file": "2008_ms.pdf",
+  "flags": [],
+  "of": 10,
+  "parts": 2,
+  "questions": 10
+ },
+ "physics-2009": {
+  "bytes": 586250,
+  "cutter": "free",
+  "file": "2009_ms.pdf",
+  "flags": [],
+  "of": 10,
+  "parts": 2,
+  "questions": 10
+ },
  "physics-2010": {
   "bytes": 363744,
+  "cutter": "table",
   "file": "2010_ms.pdf",
   "flags": [
    "4: counted 0 of 11"
   ],
+  "of": 11,
   "parts": 2,
   "questions": 11
  },
  "physics-2011": {
   "bytes": 489392,
+  "cutter": "table",
   "file": "2011_ms.pdf",
   "flags": [],
+  "of": 10,
   "parts": 2,
   "questions": 10
  },
  "physics-2012": {
   "bytes": 579478,
+  "cutter": "table",
   "file": "2012_ms.pdf",
   "flags": [],
+  "of": 9,
   "parts": 2,
   "questions": 9
  },
  "physics-2013": {
   "bytes": 1721606,
+  "cutter": "table",
   "file": "2013_ms (2).pdf",
   "flags": [],
+  "of": 16,
   "parts": 5,
   "questions": 16
  },
  "physics-2013-old": {
   "bytes": 1266738,
+  "cutter": "table",
   "file": "2013_ms.pdf",
   "flags": [],
+  "of": 13,
   "parts": 4,
   "questions": 13
  },
  "physics-2014": {
   "bytes": 489616,
+  "cutter": "table",
   "file": "2014_ms (2).pdf",
   "flags": [
    "7: counted 9 of 12"
   ],
+  "of": 15,
   "parts": 2,
   "questions": 15
  },
  "physics-2014-old": {
   "bytes": 530030,
+  "cutter": "table",
   "file": "2014_ms.pdf",
   "flags": [
    "7: counted 11 of 12"
   ],
+  "of": 13,
   "parts": 2,
   "questions": 13
  },
  "physics-2015": {
   "bytes": 623748,
+  "cutter": "table",
   "file": "2015_ms (2).pdf",
   "flags": [],
+  "of": 12,
   "parts": 2,
   "questions": 12
  },
  "physics-2015-old": {
   "bytes": 466068,
+  "cutter": "table",
   "file": "2015_ms.pdf",
   "flags": [],
+  "of": 9,
   "parts": 2,
   "questions": 9
  },
  "physics-2016": {
   "bytes": 938226,
+  "cutter": "table",
   "file": "2016_ms.pdf",
   "flags": [
    "6: counted 0 of 3",
    "7: counted 0 of 7"
   ],
+  "of": 16,
   "parts": 2,
   "questions": 16
  },
  "physics-2017": {
   "bytes": 770158,
+  "cutter": "table",
   "file": "2017_ms.pdf",
   "flags": [],
+  "of": 14,
   "parts": 2,
   "questions": 14
  },
  "physics-2018": {
   "bytes": 859518,
+  "cutter": "table",
   "file": "2018_ms.pdf",
   "flags": [],
+  "of": 15,
   "parts": 2,
   "questions": 15
  },
  "physics-2019": {
   "bytes": 853498,
+  "cutter": "table",
   "file": "2019_ms.pdf",
   "flags": [],
+  "of": 16,
   "parts": 2,
   "questions": 16
  },
  "physics-2021": {
   "bytes": 970832,
+  "cutter": "table",
   "file": "2020_ms.pdf",
   "flags": [],
+  "of": 16,
   "parts": 2,
   "questions": 16
  },
  "physics-2022": {
   "bytes": 1023566,
+  "cutter": "table",
   "file": "2022_ms.pdf",
   "flags": [],
+  "of": 16,
   "parts": 2,
   "questions": 16
  },
  "physics-2023": {
   "bytes": 989676,
+  "cutter": "table",
   "file": "2023_ms.pdf",
   "flags": [],
+  "of": 16,
   "parts": 2,
   "questions": 16
  },
  "physics-2024": {
   "bytes": 976948,
+  "cutter": "table",
   "file": "2024_ms.pdf",
   "flags": [],
+  "of": 17,
   "parts": 2,
   "questions": 17
  },
  "physics-2025": {
   "bytes": 910048,
+  "cutter": "table",
   "file": "2025_ms.pdf",
   "flags": [],
+  "of": 16,
   "parts": 2,
   "questions": 16
  },
  "physics-2026": {
   "bytes": 971542,
+  "cutter": "table",
   "file": "2026_ms.pdf",
   "flags": [],
+  "of": 17,
   "parts": 2,
   "questions": 17
  },
  "physics-specimen": {
   "bytes": 739196,
+  "cutter": "table",
   "file": "ah-sqp-physics.pdf",
   "flags": [],
+  "of": 13,
   "parts": 2,
   "questions": 13
  }
