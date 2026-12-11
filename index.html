@@ -291,6 +291,8 @@ html:has(.q-zoom-dialog[open]) { overflow: hidden; }
 .countdown { margin: 0 0 0.5rem; font-weight: 700; font-size: 1.15rem; color: var(--accent); }
 
 /* sketch */
+/* No pull-to-refresh or scroll chaining out of the page while the pad is open: a stylus stroke near the top edge must not reload the page. */
+body[data-subject="sketch"], html:has(body[data-subject="sketch"]) { overscroll-behavior-y: contain; }
 .sketch-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; padding: 0.75rem; margin-bottom: 0.75rem; }
 .group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
 .swatch { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--line); cursor: pointer; padding: 0; }
@@ -3753,9 +3755,25 @@ function renderSubject(subject) {
 const SKETCH_COLOURS = [['Black', '#111111'], ['Blue', '#1d4ed8'], ['Red', '#c62828'], ['Green', '#15803d'], ['Orange', '#c2410c']];
 const RULE = 32; // spacing of the faint ruled lines, in CSS pixels
 const MIN_PAD = 240; // shortest pad, in CSS pixels
+// Touch handling on the pad. These are sensible defaults that have not been tuned on a real tablet.
+const TOUCH_SLOP = 8; // CSS pixels a finger may drift and still count as keeping still
+const TWO_FINGER_MS = 300; // two fingers that land within this long of each other, before either has moved, scroll the sheet
+const PEN_BUSY_MS = 1000; // after the last stylus event the page behind the pad still refuses to scroll or zoom for this long
+
+// What a second finger means, given the first one (owner: { t: when it landed, travel: how far it has moved, in CSS pixels }).
+//   'writing': the first finger is drawing, so the newcomer is a resting hand and is ignored.
+//   'scroll':  both fingers landed together and neither has moved, so this is the two-finger scroll.
+//   'resting': the first finger has sat still for a while, so it is the resting hand and the newcomer takes over.
+function secondTouchRole(owner, now) {
+  if (owner.travel >= TOUCH_SLOP) return 'writing';
+  return now - owner.t <= TWO_FINGER_MS ? 'scroll' : 'resting';
+}
+
 // Kept at module level so the drawing, the tool, the pad height and the place on the sheet survive switching tabs.
 const sketch = {
   sheets: createSheets(), tool: 'pen', colour: SKETCH_COLOURS[0][1], width: 3, padHeight: 0, markCheck: true,
+  fingers: true, // whether a finger may draw on the pad or scroll it; turns itself off the first time a stylus is seen
+  penSeen: false,
   pictureReady: null, // set by the mounted pad: called when a sheet's picture has arrived
 };
 
@@ -4545,6 +4563,9 @@ function mountSketch(root) {
     torn = true;
     window.removeEventListener('resize', onResize);
     window.removeEventListener('orientationchange', onOrient);
+    document.removeEventListener('touchmove', lockPage, { passive: false });
+    document.removeEventListener('gesturestart', lockPage, { passive: false });
+    document.removeEventListener('gesturechange', lockPage, { passive: false });
     if (sketch.pictureReady === onPictureReady) sketch.pictureReady = null;
     if (observer) observer.disconnect();
     clearTimeout(clearTimer);
@@ -4569,6 +4590,16 @@ function mountSketch(root) {
   const penBtn = h('button', { type: 'button', class: 'btn', onclick: () => { sketch.tool = 'pen'; refresh(); } }, 'Pen');
   const eraserBtn = h('button', { type: 'button', class: 'btn', onclick: () => { sketch.tool = 'eraser'; refresh(); } }, 'Eraser');
   const handBtn = h('button', { type: 'button', class: 'btn', onclick: () => { sketch.tool = 'hand'; refresh(); } }, 'Hand');
+  const fingerBtn = h('button', {
+    type: 'button', class: 'btn',
+    title: 'On: a finger draws and two fingers scroll the pad. Off: fingers are ignored, so a resting hand or stencil cannot draw or move it. Turns itself off when a stylus is detected.',
+    onclick: () => {
+      sketch.fingers = !sketch.fingers;
+      if (!sketch.fingers) dropTouches();
+      refresh();
+      say(sketch.fingers ? 'Finger input is on: a finger draws and two fingers scroll the pad.' : 'Finger input is off: the pad ignores fingers. The Hand tool still scrolls it with a finger.');
+    },
+  }, 'Finger input');
   const swatches = SKETCH_COLOURS.map(([name, hex]) => h('button', {
     type: 'button', class: 'swatch', style: `background:${hex}`, 'aria-label': `${name} pen`, 'data-colour': hex,
     onclick: () => { sketch.colour = hex; sketch.tool = 'pen'; refresh(); },
@@ -4584,6 +4615,7 @@ function mountSketch(root) {
     penBtn.setAttribute('aria-pressed', String(sketch.tool === 'pen'));
     eraserBtn.setAttribute('aria-pressed', String(sketch.tool === 'eraser'));
     handBtn.setAttribute('aria-pressed', String(sketch.tool === 'hand'));
+    fingerBtn.setAttribute('aria-pressed', String(sketch.fingers));
     canvas.style.cursor = sketch.tool === 'hand' ? 'grab' : 'crosshair';
     for (const s of swatches) s.setAttribute('aria-pressed', String(sketch.tool === 'pen' && s.dataset.colour === sketch.colour));
     const empty = !sheetHasInk(cur());
@@ -4860,43 +4892,101 @@ function mountSketch(root) {
     if (wasCurrent) loadSheet(); else renderTray();
   }
 
-  /* drawing with Pointer Events. One pointer draws at a time, so a resting palm does not draw. Two fingers scroll. */
+  /* Drawing with Pointer Events.
+     - A stylus or mouse draws. A stylus always wins: the first one seen turns Finger input off, and a stylus that touches
+       down takes over from whatever a resting hand had started.
+     - With Finger input off, fingers neither draw nor scroll the pad (only the Hand tool takes a finger), so a palm or a
+       stencil on the glass cannot move the sheet or end a stroke.
+     - With Finger input on, the first finger draws. A second finger only means "scroll" if both landed together, before
+       either moved (secondTouchRole). While a finger is writing, extra fingers are ignored; three fingers are a hand and
+       cancel any scroll. */
   const toPoint = (e) => {
     const r = canvas.getBoundingClientRect();
     return { x: (e.clientX - r.left) / cssW, y: (e.clientY - r.top + scroller.scrollTop) / cssW };
   };
-  const touchCentre = () => {
-    let y = 0;
-    for (const t of touches.values()) y += t.y;
-    return y / touches.size;
-  };
+  let penBusyUntil = 0;
+  // Every stylus event, hovering or touching, comes here.
+  function penNoticed() {
+    penBusyUntil = performance.now() + PEN_BUSY_MS;
+    if (sketch.penSeen) return;
+    sketch.penSeen = true;
+    if (sketch.fingers) {
+      sketch.fingers = false;
+      dropTouches();
+      refresh();
+      say('A stylus was detected, so the pad now ignores fingers: a resting hand or stencil cannot draw on it or move it. Use the Hand tool to scroll. Press Finger input to turn fingers back on.');
+    }
+  }
+  // Forgets whatever fingers were doing (a dot a hand had started, a scroll) and ignores them until they lift.
+  function dropTouches() {
+    if (active && active.kind === 'touch') active = null;
+    if (pan1 && pan1.kind === 'touch') pan1 = null;
+    pinch = null;
+    for (const t of touches.values()) t.role = 'ignore';
+    redraw();
+  }
+  function startStroke(e) {
+    disarmClear();
+    const erase = sketch.tool === 'eraser';
+    const stroke = { colour: sketch.colour, width: (erase ? eraserWidth(sketch.width) : sketch.width) / cssW, erase, points: [toPoint(e)] };
+    active = { id: e.pointerId, kind: e.pointerType, stroke };
+    drawStroke(ctx, stroke, cssW, scroller.scrollTop);
+  }
+  // Decides what a finger that has just landed is for. Returns nothing; it records the answer in touches.
+  function fingerDown(e) {
+    const t = { role: 'ignore', x0: e.clientX, y0: e.clientY, y: e.clientY, t: performance.now(), travel: 0 };
+    touches.set(e.pointerId, t);
+    if (sketch.tool === 'hand') {
+      // The Hand tool is the explicit way to scroll with one finger, whether or not Finger input is on.
+      if (!pan1 && !pinch) { t.role = 'pan'; pan1 = { id: e.pointerId, kind: 'touch', y: e.clientY, top: scroller.scrollTop }; }
+      return;
+    }
+    if (!sketch.fingers) return;
+    const others = [...touches].filter(([id, o]) => id !== e.pointerId && o.role !== 'ignore');
+    if (others.length === 0) { t.role = 'draw'; startStroke(e); return; }
+    if (others.length >= 2 || pinch) {
+      // A third finger: this is a hand or a stencil, not a gesture.
+      pinch = null;
+      for (const o of touches.values()) o.role = 'ignore';
+      return;
+    }
+    const [ownerId, owner] = others[0];
+    if (owner.role !== 'draw') return;
+    const role = secondTouchRole(owner, t.t);
+    if (role === 'writing') return;
+    active = null; // the dot the first finger started is not a stroke
+    if (role === 'resting') { owner.role = 'ignore'; t.role = 'draw'; redraw(); startStroke(e); return; }
+    owner.role = 'scroll';
+    t.role = 'scroll';
+    pinch = { a: ownerId, b: e.pointerId, y: (owner.y + t.y) / 2, pos: scroller.scrollTop };
+    redraw();
+  }
   canvas.addEventListener('pointerdown', (e) => {
     if (!cssW || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
     try { canvas.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
-    if (e.pointerType === 'touch') {
-      touches.set(e.pointerId, { y: e.clientY });
-      if (touches.size >= 2) {
-        active = null; // a second finger means scroll: drop the dot the first finger started
-        pan1 = null;
-        pinch = { y: touchCentre(), pos: scroller.scrollTop };
-        redraw();
-        return;
-      }
+    if (e.pointerType === 'pen') {
+      penNoticed();
+      dropTouches();
+    } else if (e.pointerType === 'touch') {
+      fingerDown(e);
+      return;
     }
     if (active || pan1 || pinch) return;
-    if (sketch.tool === 'hand') { pan1 = { id: e.pointerId, y: e.clientY, top: scroller.scrollTop }; return; }
-    disarmClear();
-    const erase = sketch.tool === 'eraser';
-    const stroke = { colour: sketch.colour, width: (erase ? eraserWidth(sketch.width) : sketch.width) / cssW, erase, points: [toPoint(e)] };
-    active = { id: e.pointerId, stroke };
-    drawStroke(ctx, stroke, cssW, scroller.scrollTop);
+    if (sketch.tool === 'hand') { pan1 = { id: e.pointerId, kind: e.pointerType, y: e.clientY, top: scroller.scrollTop }; return; }
+    startStroke(e);
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (e.pointerType === 'touch' && touches.has(e.pointerId)) touches.get(e.pointerId).y = e.clientY;
+    if (e.pointerType === 'pen') penNoticed();
+    const t = e.pointerType === 'touch' ? touches.get(e.pointerId) : null;
+    if (t) {
+      t.y = e.clientY;
+      t.travel = Math.max(t.travel, Math.hypot(e.clientX - t.x0, e.clientY - t.y0));
+    }
     if (pinch) {
+      if (e.pointerId !== pinch.a && e.pointerId !== pinch.b) return;
       e.preventDefault();
-      const c = touchCentre();
+      const c = (touches.get(pinch.a).y + touches.get(pinch.b).y) / 2;
       // Keep the exact position in pinch.pos: reading scrollTop back each time would round away half a pixel per event.
       pinch.pos = Math.min(Math.max(pinch.pos - (c - pinch.y), 0), Math.max(scroller.scrollHeight - scroller.clientHeight, 0));
       scroller.scrollTop = pinch.pos;
@@ -4922,12 +5012,13 @@ function mountSketch(root) {
   function finish(e) {
     if (e.pointerType === 'touch') {
       touches.delete(e.pointerId);
-      if (touches.size < 2) pinch = null;
+      if (pinch && (e.pointerId === pinch.a || e.pointerId === pinch.b)) pinch = null;
     }
     if (pan1 && e.pointerId === pan1.id) pan1 = null;
     if (!active || e.pointerId !== active.id) return;
     const s = active.stroke;
     active = null;
+    if (e.type === 'pointercancel' && e.pointerType === 'touch') { redraw(); return; } // the system took the touch for a palm or a gesture: keep nothing of it
     addStroke(cur().history, s);
     grow();
     redraw();
@@ -4938,6 +5029,13 @@ function mountSketch(root) {
   canvas.addEventListener('pointercancel', finish);
   canvas.addEventListener('lostpointercapture', finish);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  // While the stylus is working, or a finger is writing, the page behind the pad must not scroll or zoom. A palm or a
+  // stencil hand that touches the page outside the pad would otherwise move the page, and the pad with it, under the pen.
+  const pageLocked = () => active !== null || performance.now() < penBusyUntil;
+  const lockPage = (e) => { if (pageLocked() && e.cancelable) e.preventDefault(); };
+  document.addEventListener('touchmove', lockPage, { passive: false });
+  document.addEventListener('gesturestart', lockPage, { passive: false }); // Safari's pinch zoom
+  document.addEventListener('gesturechange', lockPage, { passive: false });
   root.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === 'z') { e.preventDefault(); doUndo(); }
   });
@@ -4968,11 +5066,12 @@ function mountSketch(root) {
 
   const bar = h('div', { class: 'card sketch-bar', role: 'group', 'aria-label': 'Drawing tools' },
     h('div', { class: 'group' }, penBtn, eraserBtn, handBtn),
+    h('div', { class: 'group' }, fingerBtn),
     h('div', { class: 'group', role: 'group', 'aria-label': 'Pen colour' }, swatches),
     h('label', { class: 'width-field' }, 'Line width', widthInput, widthOut),
     h('div', { class: 'group' }, undoBtn, clearBtn, saveBtn),
     formulaeBar());
-  const hint = h('p', { class: 'small muted' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. Drag the bar under the pad to change its height. Questions you add from the Topic finder each get their own sheet above, with a picture of the question on it.');
+  const hint = h('p', { class: 'small muted' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. When a stylus is detected the pad ignores fingers so a resting hand or stencil cannot draw on it or move it: scroll with the Hand tool, or press Finger input to use fingers again. Drag the bar under the pad to change its height. Questions you add from the Topic finder each get their own sheet above, with a picture of the question on it.');
   marking = createMarkingCard(cur);
   root.append(trayEl, cardEl, imageBar, bar, workspace, marking.el, hint, status, preview);
   renderTray();
