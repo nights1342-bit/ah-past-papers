@@ -623,6 +623,71 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .q-lazy.is-loaded { aspect-ratio: auto !important; }
 .q-lazy:not(.is-loaded) { background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; min-height: 3rem; margin-bottom: 1.6rem; }
 
+/* worksheet builder */
+.ws { display: grid; gap: 1rem; align-items: start; }
+.ws-filters { padding: 0.75rem 1rem 1rem; min-width: 0; }
+.ws-filters-head { display: none; align-items: center; gap: 0.5rem; margin: 0 0 0.6rem; font-size: 1.05rem; font-weight: 700; }
+.ws-filter-toggle { width: 100%; justify-content: flex-start; }
+.ws-filter-body { display: none; margin-top: 0.75rem; }
+.ws-filters.is-open .ws-filter-body { display: block; }
+.ws-count { margin: 0 0 0.25rem; padding: 0.6rem 0.75rem; border-radius: 8px; background: var(--surface-2); color: var(--muted); font-size: 0.9rem; font-weight: 600; }
+.ws-filter-title { margin: 1.1rem 0 0.3rem; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.ws-years { max-height: 13rem; overflow-y: auto; padding: 0 0.6rem; border: 1px solid var(--line); border-radius: 8px; }
+.ws-topics { margin-top: 0.4rem; }
+.ws .check { min-height: 40px; }
+.ws .check span:not(.count) { overflow-wrap: anywhere; }
+.ws-filters .btn { margin-top: 0.75rem; width: 100%; }
+@media (min-width: 56rem) {
+  .ws { grid-template-columns: 17.5rem minmax(0, 1fr); }
+  .ws-filters { position: sticky; top: 0.75rem; max-height: calc(100vh - 1.5rem); overflow-y: auto; }
+  .ws-filters-head { display: flex; }
+  .ws-filter-toggle { display: none; }
+  .ws-filter-body { display: block; margin-top: 0; }
+}
+.ws-main { min-width: 0; }
+.ws-tabs { display: flex; gap: 0.25rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line); overflow-x: auto; }
+.ws-tab { display: inline-flex; align-items: center; gap: 0.45rem; flex: none; min-height: 48px; padding: 0.5rem 0.9rem; font: inherit; font-weight: 600; color: var(--muted); background: none; border: 0; border-bottom: 3px solid transparent; cursor: pointer; }
+.ws-tab:hover { color: var(--text); }
+.ws-tab[aria-selected="true"] { color: var(--accent); border-bottom-color: var(--accent); }
+.ws-tab .tab-count[hidden] { display: none; }
+.ws-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1rem; padding: 0.75rem; margin-bottom: 1rem; }
+.ws-random { display: flex; align-items: center; gap: 0.5rem; }
+.ws-random input[type="number"] { width: 5rem; min-height: 44px; padding: 0.45rem 0.6rem; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.ws-show { margin: 0; }
+.ws-show summary { cursor: pointer; min-height: 40px; display: flex; align-items: center; font-weight: 600; color: var(--accent); }
+.ws-picture { margin-top: 0.4rem; }
+.ws-add[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.ws-make { display: grid; gap: 0.75rem; padding: 1rem; margin-bottom: 1rem; }
+.ws-make .field { margin: 0; }
+.ws-make p { margin: 0; }
+.ws-summary { font-size: 1.1rem; font-weight: 700; }
+.ws-items { counter-reset: none; }
+.ws-item { display: grid; grid-template-columns: 2.2rem minmax(0, 1fr); gap: 0.4rem 0.75rem; padding: 0.75rem 1rem; align-items: start; }
+.ws-num { font-size: 1.1rem; font-weight: 700; color: var(--accent); }
+.ws-item-text { display: grid; gap: 0.15rem; min-width: 0; }
+.ws-item-text strong, .ws-item-text span { overflow-wrap: anywhere; }
+.ws-item-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.ws-item-actions .btn { min-width: 44px; }
+@media (min-width: 40rem) {
+  .ws-item { grid-template-columns: 2.2rem minmax(0, 1fr) auto; }
+  .ws-item-actions { grid-column: auto; }
+}
+/* the window that shows the finished PDF (it uses the reader window's bars) */
+.ws-viewer .reader-stage { background: #2b2f3a; }
+.ws-pages { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1rem 0.5rem calc(1rem + env(safe-area-inset-bottom, 0px)); overflow: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.ws-page { display: block; flex: none; width: min(100%, 52rem); height: auto; background: #ffffff; box-shadow: 0 2px 14px rgba(0, 0, 0, 0.55); }
+.ws-pages-wait { margin: auto; color: #ffffff; }
+.ws-marking { flex: 1 1 100%; font-size: 0.875rem; }
+.ws-marking summary { cursor: pointer; min-height: 32px; display: flex; align-items: center; font-weight: 600; color: var(--text); }
+.ws-marking ul { margin: 0.25rem 0 0; padding-left: 1.2rem; }
+@media (max-width: 40rem) {
+  .ws-viewer .reader-head { flex-wrap: wrap; }
+  .ws-viewer .reader-head > :first-child { order: 1; }
+  .ws-viewer .reader-head > :last-child { order: 2; margin-left: auto; }
+  .ws-viewer .reader-title { order: 3; flex: 1 1 100%; }
+}
+@media print { .ws-viewer { display: none; } }
+
 </style>
 </head>
 <body data-subject="home">
@@ -2969,6 +3034,817 @@ function mountAccountBar(acc) {
   onAccount(acc.getState());
 }
 
+// ---- site/src/worksheet.js
+/* The Worksheet Builder's logic without the page: which questions match the filters, how the chosen questions are laid out on
+   A4 pages, and the PDF file itself. No DOM access, so it can be checked without a browser (tests/worksheet.test.mjs reads this
+   section straight out of index.html). Lengths on the page are in points (1/72 inch); the origin of every position is the top left
+   of the page. Uses newestFirst() and hasTopics() from filter.js. */
+
+const WS_MAX_QUESTIONS = 60; // the most questions one worksheet can hold
+const PDF_PAGE = { w: 595.28, h: 841.89, left: 42.5, right: 42.5, top: 70, bottom: 58 }; // A4
+const WS_GAP = 14; // space under each question
+const WS_CAPTION = 16; // the line above a question: its number on the worksheet and where it comes from
+const WS_MORE = 13; // the small line above the rest of a question that carries on to the next page
+const WS_MIN_PIECE = 90; // a question is not started on a page with less room than this unless it fits whole
+
+const worksheetKey = (paperId, n) => `${paperId}#${n}`;
+
+// Maths has a non-calculator and a calculator paper; the others have one paper a year, so there is no choice to offer there.
+function paperKind(p) {
+  if (/non-?calculator/i.test(p.paperLabel)) return 'noncalc';
+  if (/\bcalculator\b/i.test(p.paperLabel)) return 'calc';
+  return 'other';
+}
+const PAPER_KIND_LABEL = { noncalc: 'Paper 1 (non-calculator)', calc: 'Paper 2 (calculator)', other: 'Older and single-paper exams' };
+
+// f: { years: [numbers], kinds: ['noncalc'|'calc'|'other'], topicIds: [ids], topicMatch: 'any'|'all', includeSpecimen: boolean }.
+// An empty list means "all". Newest paper first, questions in paper order.
+function worksheetMatches(papers, subject, f) {
+  const years = new Set(f.years || []);
+  const kinds = new Set(f.kinds || []);
+  const wanted = f.topicIds || [];
+  const out = [];
+  const inScope = papers.filter((p) => p.subject === subject && p.tagged).sort(newestFirst);
+  for (const paper of inScope) {
+    if (!f.includeSpecimen && (paper.status === 'specimen' || paper.status === 'exemplar')) continue;
+    if (years.size && !years.has(paper.year)) continue;
+    if (kinds.size && !kinds.has(paperKind(paper))) continue;
+    for (const question of paper.questions) {
+      if (wanted.length && !hasTopics(question, wanted, f.topicMatch)) continue;
+      out.push({ paper, question, key: worksheetKey(paper.id, question.n) });
+    }
+  }
+  return out;
+}
+
+// count items chosen at random from the list, kept in the list's own order. rand() gives a number from 0 up to but not including 1.
+function randomPick(list, count, rand) {
+  const idx = list.map((_, i) => i);
+  for (let i = idx.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [idx[i], idx[j]] = [idx[j], idx[i]];
+  }
+  return idx.slice(0, Math.max(0, count)).sort((a, b) => a - b).map((i) => list[i]);
+}
+
+// True for a row of pixels that is all (nearly) white. data is RGBA, as getImageData gives it. A column that is dark in more than half of
+// the rows is a ruled line down the margin of the paper (Physics papers have one), not writing, so it is ignored.
+function blankRowsFromPixels(data, width, height, threshold = 238) {
+  const dark = (i) => data[i] < threshold || data[i + 1] < threshold || data[i + 2] < threshold;
+  const rule = new Uint8Array(width);
+  if (height >= 200) {
+    const inked = new Uint32Array(width);
+    for (let y = 0; y < height; y++) {
+      let i = y * width * 4;
+      for (let x = 0; x < width; x++, i += 4) if (dark(i)) inked[x] += 1;
+    }
+    for (let x = 0; x < width; x++) rule[x] = inked[x] > height / 2 ? 1 : 0;
+  }
+  const rows = new Uint8Array(height);
+  for (let y = 0; y < height; y++) {
+    let blank = 1;
+    let i = y * width * 4;
+    for (let x = 0; x < width; x++, i += 4) {
+      if (!rule[x] && dark(i)) { blank = 0; break; }
+    }
+    rows[y] = blank;
+  }
+  return rows;
+}
+
+// Where to cut a tall picture so the cut falls between lines: the last run of at least three blank rows that ends at or before idealY
+// and starts at or after minY. Falls back to idealY itself, and always returns a row after startY.
+function findCut(blank, startY, idealY, minY) {
+  const floor = Math.max(startY + 1, minY);
+  const ideal = Math.max(floor, Math.floor(idealY));
+  if (!blank) return ideal;
+  for (let y = Math.min(ideal, blank.length) - 1; y >= floor; y--) {
+    if (!blank[y]) continue;
+    let top = y;
+    while (top - 1 >= floor && blank[top - 1]) top--;
+    if (y - top + 1 >= 3) return Math.max(floor, Math.floor((top + y) / 2) + 1);
+    y = top;
+  }
+  return ideal;
+}
+
+// The text of a line, cut into lines no wider than maxWidth. measure(text, size, bold) gives a width in points. A word that is
+// wider than a line (a long web address) is broken wherever it has to be.
+function wrapLines(text, maxWidth, size, bold, measure) {
+  const lines = [];
+  let line = '';
+  for (const word of String(text).split(/\s+/).filter(Boolean)) {
+    const trial = line ? `${line} ${word}` : word;
+    if (measure(trial, size, bold) <= maxWidth) { line = trial; continue; }
+    if (line) { lines.push(line); line = ''; }
+    let rest = word;
+    while (measure(rest, size, bold) > maxWidth) {
+      let n = rest.length - 1;
+      while (n > 1 && measure(rest.slice(0, n), size, bold) > maxWidth) n--;
+      // prefer to break after a / _ - or . when one is near the end of what fits, so a web address does not split in the middle of a name
+      for (let k = n; k > n * 0.6; k--) if ('/_-.?&='.includes(rest[k - 1])) { n = k; break; }
+      lines.push(rest.slice(0, n));
+      rest = rest.slice(n);
+    }
+    line = rest;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/* Lays the questions out on pages.
+   blocks: [{ id, label, source, imgW, imgH, blank }] in worksheet order. label is the number on the worksheet ("1."), source the grey text after it
+   (empty to leave it out), imgW and imgH the picture's size in pixels, blank the rows from blankRowsFromPixels (or null).
+   Returns { pages: [{ ops }], scale } where an op is one of
+     { kind: 'text', x, y, size, bold, gray, text }                         (y is the baseline)
+     { kind: 'rule', x1, x2, y, gray }
+     { kind: 'image', id, x, y, w, h, srcY, srcH, imgW, imgH }              (the part of picture id from row srcY, srcH rows tall, drawn w by h at x, y) */
+function planWorksheet({ title, subtitle, blocks, sources, header, credit, measure }) {
+  const page = PDF_PAGE;
+  const contentW = page.w - page.left - page.right;
+  const bodyTop = page.top;
+  const bodyBottom = page.h - page.bottom;
+  const pages = [];
+  let cur = null;
+  let y = bodyTop;
+  let usedOnPage = false; // a question has been put on the current page
+  const startPage = () => { cur = { ops: [] }; pages.push(cur); y = bodyTop; usedOnPage = false; };
+  const text = (x, baseline, size, bold, gray, str) => cur.ops.push({ kind: 'text', x, y: baseline, size, bold, gray, text: str });
+
+  startPage();
+  // title block
+  for (const line of wrapLines(title, contentW, 20, true, measure).slice(0, 3)) { y += 20; text(page.left, y, 20, true, 0, line); y += 6; }
+  if (subtitle) { y += 12; text(page.left, y, 10, false, 0.35, subtitle); y += 6; }
+  y += 8;
+  cur.ops.push({ kind: 'rule', x1: page.left, x2: page.w - page.right, y, gray: 0.6 });
+  y += 16;
+  let titleOnly = true; // nothing but the title is on the first page so far
+
+  for (const b of blocks) {
+    const s = contentW / b.imgW;
+    const fullH = b.imgH * s;
+    const caption = (n, continued) => {
+      if (continued) { text(page.left, y + 9, 8.5, false, 0.45, `${b.label} (continued)`); y += WS_MORE; return; }
+      const labelW = measure(b.label, 10.5, true);
+      text(page.left, y + 11, 10.5, true, 0, b.label);
+      if (b.source) text(page.left + labelW + 6, y + 11, 9, false, 0.4, b.source);
+      y += WS_CAPTION;
+    };
+    const putPiece = (srcY, srcH) => {
+      cur.ops.push({ kind: 'image', id: b.id, x: page.left, y, w: contentW, h: srcH * s, srcY, srcH, imgW: b.imgW, imgH: b.imgH });
+      y += srcH * s;
+      usedOnPage = true;
+      titleOnly = false;
+    };
+    const room = bodyBottom - y;
+    if (WS_CAPTION + fullH <= room) {
+      caption(); putPiece(0, b.imgH); y += WS_GAP; continue;
+    }
+    if (WS_CAPTION + fullH <= bodyBottom - bodyTop && !titleOnly) {
+      startPage(); caption(); putPiece(0, b.imgH); y += WS_GAP; continue;
+    }
+    // too tall for the room left (or for a page): cut it between lines and carry it over
+    let srcY = 0;
+    let first = true;
+    while (srcY < b.imgH) {
+      const head = first ? WS_CAPTION : WS_MORE;
+      if (bodyBottom - y - head < WS_MIN_PIECE) startPage();
+      const availPx = Math.floor((bodyBottom - y - head) / s);
+      const cut = b.imgH - srcY <= availPx ? b.imgH : findCut(b.blank, srcY, srcY + availPx, srcY + Math.floor(availPx * 0.35));
+      caption(null, !first);
+      putPiece(srcY, cut - srcY);
+      srcY = cut;
+      first = false;
+      if (srcY < b.imgH) startPage();
+    }
+    y += WS_GAP;
+  }
+
+  // the papers used and where to find their marking instructions
+  if (sources && sources.length) {
+    startPage();
+    y += 14; text(page.left, y, 15, true, 0, 'Papers and marking instructions'); y += 14;
+    for (const src of sources) {
+      const blockLines = [];
+      blockLines.push({ bold: true, size: 10.5, lines: wrapLines(src.heading, contentW, 10.5, true, measure) });
+      for (const row of src.rows) blockLines.push({ bold: false, size: 9, lines: wrapLines(row, contentW - 12, 9, false, measure), indent: 12 });
+      const need = blockLines.reduce((n, g) => n + g.lines.length * (g.size + 3.5), 0) + 8;
+      if (y + need > bodyBottom) { startPage(); y += 6; }
+      for (const g of blockLines) for (const line of g.lines) { y += g.size + 3.5; text(page.left + (g.indent || 0), y, g.size, g.bold, g.bold ? 0 : 0.2, line); }
+      y += 8;
+    }
+  }
+
+  // every page: a line at the top and the credit at the bottom
+  pages.forEach((p, i) => {
+    cur = p;
+    const num = `Page ${i + 1} of ${pages.length}`;
+    text(page.left, 42, 8.5, false, 0.45, header);
+    text(page.w - page.right - measure(num, 8.5, false), 42, 8.5, false, 0.45, num);
+    for (const [k, line] of wrapLines(credit, contentW, 7.5, false, measure).entries()) text(page.left, page.h - 34 + k * 9.5, 7.5, false, 0.5, line);
+  });
+  return { pages, scale: contentW / 1000 };
+}
+
+/* ---- the PDF file ---- */
+
+// The bytes of a PDF text string in WinAnsi (what the built-in Helvetica fonts use), with ( ) and \ escaped. Anything WinAnsi cannot show becomes ?.
+const WIN_ANSI_HIGH = { 0x20ac: 0x80, 0x201a: 0x82, 0x0192: 0x83, 0x201e: 0x84, 0x2026: 0x85, 0x2020: 0x86, 0x2021: 0x87, 0x02c6: 0x88, 0x2030: 0x89, 0x0160: 0x8a, 0x2039: 0x8b, 0x0152: 0x8c, 0x017d: 0x8e, 0x2018: 0x91, 0x2019: 0x92, 0x201c: 0x93, 0x201d: 0x94, 0x2022: 0x95, 0x2013: 0x96, 0x2014: 0x97, 0x02dc: 0x98, 0x2122: 0x99, 0x0161: 0x9a, 0x203a: 0x9b, 0x0153: 0x9c, 0x017e: 0x9e, 0x0178: 0x9f };
+function winAnsiBytes(str) {
+  const out = [];
+  for (const ch of String(str)) {
+    const c = ch.codePointAt(0);
+    let b = 0x3f;
+    if (c >= 0x20 && c < 0x7f) b = c;
+    else if (c >= 0xa0 && c <= 0xff) b = c;
+    else if (WIN_ANSI_HIGH[c]) b = WIN_ANSI_HIGH[c];
+    if (b === 0x28 || b === 0x29 || b === 0x5c) out.push(0x5c);
+    out.push(b);
+  }
+  return out;
+}
+
+const pdfNum = (n) => String(Math.round(n * 100) / 100);
+const asciiBytes = (s) => { const a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 0xff; return a; };
+const utf16Hex = (s) => `FEFF${[...String(s)].map((ch) => { const c = ch.codePointAt(0); if (c > 0xffff) { const v = c - 0x10000; return (0xd800 + (v >> 10)).toString(16).padStart(4, '0') + (0xdc00 + (v & 0x3ff)).toString(16).padStart(4, '0'); } return c.toString(16).padStart(4, '0'); }).join('')}`;
+
+// images: { [id]: { w, h, jpeg: Uint8Array } } (baseline JPEG, three colour components). pages: from planWorksheet.
+function buildPdf({ title, pages, images, created }) {
+  const chunks = [];
+  const offsets = [];
+  let length = 0;
+  const push = (bytes) => { chunks.push(bytes); length += bytes.length; };
+  const pushText = (s) => push(asciiBytes(s));
+  const beginObject = (n) => { offsets[n] = length; pushText(`${n} 0 obj\n`); };
+
+  const imageIds = Object.keys(images);
+  const imageObj = Object.fromEntries(imageIds.map((id, i) => [id, 6 + i]));
+  let next = 6 + imageIds.length;
+  const pageObjs = pages.map(() => { const content = next++; const pg = next++; return { content, pg }; });
+  const total = next;
+
+  pushText('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
+  beginObject(1); pushText('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+  beginObject(2); pushText(`<< /Type /Pages /Kids [${pageObjs.map((p) => `${p.pg} 0 R`).join(' ')}] /Count ${pages.length} >>\nendobj\n`);
+  beginObject(3); pushText('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n');
+  beginObject(4); pushText('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n');
+  const d = created || new Date();
+  const pad = (n) => String(n).padStart(2, '0');
+  const stamp = `D:${d.getUTCFullYear()}${pad(d.getUTCMonth() + 1)}${pad(d.getUTCDate())}${pad(d.getUTCHours())}${pad(d.getUTCMinutes())}${pad(d.getUTCSeconds())}Z`;
+  beginObject(5); pushText(`<< /Title <${utf16Hex(title)}> /Producer (Worksheet Builder, in the browser) /CreationDate (${stamp}) >>\nendobj\n`);
+  for (const id of imageIds) {
+    const im = images[id];
+    beginObject(imageObj[id]);
+    pushText(`<< /Type /XObject /Subtype /Image /Width ${im.w} /Height ${im.h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${im.jpeg.length} >>\nstream\n`);
+    push(im.jpeg);
+    pushText('\nendstream\nendobj\n');
+  }
+  pages.forEach((p, i) => {
+    const used = new Set();
+    const body = [];
+    for (const op of p.ops) {
+      if (op.kind === 'text') {
+        body.push(`${pdfNum(op.gray)} g\nBT /${op.bold ? 'F2' : 'F1'} ${pdfNum(op.size)} Tf ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - op.y)} Td (`);
+        body.push(winAnsiBytes(op.text));
+        body.push(') Tj ET\n');
+      } else if (op.kind === 'rule') {
+        body.push(`${pdfNum(op.gray)} G 0.75 w ${pdfNum(op.x1)} ${pdfNum(PDF_PAGE.h - op.y)} m ${pdfNum(op.x2)} ${pdfNum(PDF_PAGE.h - op.y)} l S\n`);
+      } else if (op.kind === 'image') {
+        const s = op.w / op.imgW;
+        const fullH = op.imgH * s;
+        const top = op.y - op.srcY * s; // where the top of the whole picture would be
+        used.add(op.id);
+        body.push(`q ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - (op.y + op.h))} ${pdfNum(op.w)} ${pdfNum(op.h)} re W n ${pdfNum(op.w)} 0 0 ${pdfNum(fullH)} ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - top - fullH)} cm /Im${imageObj[op.id]} Do Q\n`);
+      }
+    }
+    const bytes = [];
+    for (const part of body) {
+      if (typeof part === 'string') for (let k = 0; k < part.length; k++) bytes.push(part.charCodeAt(k) & 0xff);
+      else bytes.push(...part);
+    }
+    const stream = Uint8Array.from(bytes);
+    beginObject(pageObjs[i].content);
+    pushText(`<< /Length ${stream.length} >>\nstream\n`);
+    push(stream);
+    pushText('\nendstream\nendobj\n');
+    beginObject(pageObjs[i].pg);
+    const xo = [...used].map((id) => `/Im${imageObj[id]} ${imageObj[id]} 0 R`).join(' ');
+    pushText(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_PAGE.w} ${PDF_PAGE.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pageObjs[i].content} 0 R >>\nendobj\n`);
+  });
+  const xrefAt = length;
+  pushText(`xref\n0 ${total}\n0000000000 65535 f \n`);
+  for (let n = 1; n < total; n++) pushText(`${String(offsets[n]).padStart(10, '0')} 00000 n \n`);
+  pushText(`trailer\n<< /Size ${total} /Root 1 0 R /Info 5 0 R >>\nstartxref\n${xrefAt}\n%%EOF\n`);
+  const out = new Uint8Array(length);
+  let at = 0;
+  for (const c of chunks) { out.set(c, at); at += c.length; }
+  return out;
+}
+
+// ---- site/src/worksheetUi.js
+/* The Worksheet Builder page: filters on the left, the questions and "My worksheet" on the right, and the window that shows the PDF.
+   The questions come from the same cut-out pictures as the rest of the site; the PDF is written in this browser by worksheet.js,
+   and nothing is sent anywhere. Uses h(), field(), icon(), PAPERS and the picture helpers from app.js (all called after the page has started).
+   All text from data is added with textContent (through h()), never as HTML. */
+
+const WS_STORAGE = 'ah-worksheet-v1';
+const WS_PAGE = 20; // questions shown at a time in Browse
+const wsStates = {};
+const wsImages = new Map(); // question key -> its picture as a JPEG, so making the PDF again does not fetch and cut everything again
+
+const wsPaper = (id) => PAPERS.find((p) => p.id === id) || null;
+function wsResolve(key) {
+  const [paperId, n] = String(key).split('#');
+  const paper = wsPaper(paperId);
+  const question = paper && paper.questions.find((q) => q.n === n);
+  return paper && question ? { paper, question, key } : null;
+}
+
+function wsLoadSaved(subject) {
+  const none = { items: [], title: '' };
+  const store = deviceStorage();
+  if (!store) return none;
+  try {
+    const all = JSON.parse(store.getItem(WS_STORAGE) || '{}');
+    const mine = all && all[subject];
+    if (!mine || !Array.isArray(mine.items)) return none;
+    const items = mine.items.filter((k, i) => typeof k === 'string' && mine.items.indexOf(k) === i && wsResolve(k) && wsResolve(k).paper.subject === subject).slice(0, WS_MAX_QUESTIONS);
+    return { items, title: typeof mine.title === 'string' ? mine.title.slice(0, 120) : '' };
+  } catch (e) { return none; }
+}
+function wsSave(subject) {
+  const store = deviceStorage();
+  if (!store) return;
+  try {
+    const all = JSON.parse(store.getItem(WS_STORAGE) || '{}') || {};
+    all[subject] = { items: wsStates[subject].items, title: wsStates[subject].title };
+    store.setItem(WS_STORAGE, JSON.stringify(all));
+  } catch (e) { /* kept for this visit only */ }
+}
+function wsState(subject) {
+  if (!wsStates[subject]) {
+    const saved = wsLoadSaved(subject);
+    wsStates[subject] = {
+      years: [], kinds: [], topicIds: [], topicMatch: 'any', includeSpecimen: false, topicSearch: '',
+      tab: 'browse', shown: WS_PAGE, items: saved.items, title: saved.title, showSource: true, addSources: true, busy: false, runId: 0,
+    };
+  }
+  return wsStates[subject];
+}
+
+// Opens the builder with one topic already chosen (from a topic's page).
+function startWorksheetFromTopic(subject, topicId) {
+  const ws = wsState(subject);
+  Object.assign(ws, { topicIds: [topicId], years: [], kinds: [], topicMatch: 'any', tab: 'browse', shown: WS_PAGE });
+  showSub(subject, 'worksheet');
+}
+
+const wsMeasureCtx = document.createElement('canvas').getContext('2d');
+function wsMeasure(text, size, bold) {
+  wsMeasureCtx.font = `${bold ? 'bold ' : ''}${size}px Helvetica, Arial, "Liberation Sans", sans-serif`;
+  return wsMeasureCtx.measureText(text).width;
+}
+
+// The question's picture as a JPEG for the PDF, plus which rows of it are blank (so a tall question is cut between lines).
+async function wsQuestionImage(paper, question, key) {
+  if (wsImages.has(key)) return wsImages.get(key);
+  const spot = pictureSpot(paper.id, question.n);
+  if (!spot) throw new Error('no picture');
+  const blob = await fetchStrip(stripAddress(paper.id, spot[0]));
+  const canvas = await cutFromStrip(blob, spot[1], spot[2]);
+  let blank = null;
+  if (canvas.height > 400) {
+    const px = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+    blank = blankRowsFromPixels(px.data, canvas.width, canvas.height);
+  }
+  const jpegBlob = await canvasBlob(canvas, 'image/jpeg', 0.88);
+  if (!jpegBlob) throw new Error('encode');
+  const out = { w: canvas.width, h: canvas.height, jpeg: new Uint8Array(await jpegBlob.arrayBuffer()), blank };
+  wsImages.set(key, out);
+  return out;
+}
+
+function wsDefaultTitle(subject, entries) {
+  const topics = new Set(entries.flatMap((e) => e.question.topicIds));
+  const label = SUBJECTS[subject].label;
+  if (entries.length && entries.every((e) => e.question.topicIds.length && e.question.topicIds.includes([...topics][0])) && topics.size >= 1) {
+    const common = [...topics].find((t) => entries.every((e) => e.question.topicIds.includes(t)));
+    if (common && TOPIC_NAME[common]) return `${label} worksheet: ${TOPIC_NAME[common]}`;
+  }
+  return `${label} worksheet`;
+}
+
+// Gets every picture, lays the pages out and writes the PDF. say(text) reports progress; shouldStop() is checked between steps.
+async function wsGenerate(subject, ws, say, shouldStop) {
+  const entries = ws.items.map(wsResolve).filter(Boolean);
+  if (!entries.length) throw new Error('Nothing on the worksheet yet.');
+  const images = {};
+  const blocks = [];
+  for (const [i, e] of entries.entries()) {
+    say(`Getting question ${i + 1} of ${entries.length}…`);
+    const img = await wsQuestionImage(e.paper, e.question, e.key);
+    if (shouldStop()) return null;
+    images[e.key] = img;
+    const marks = marksText(e.question);
+    blocks.push({
+      id: e.key, label: `${i + 1}.`, imgW: img.w, imgH: img.h, blank: img.blank,
+      source: ws.showSource ? `${paperTitleFor(e.paper)}, question ${e.question.n}${marks ? `, ${marks}` : ''}` : '',
+    });
+  }
+  say('Making the PDF…');
+  await new Promise((r) => setTimeout(r, 0)); // let the message appear before the page layout work
+  const title = (ws.title || '').trim() || wsDefaultTitle(subject, entries);
+  const totalMarks = entries.reduce((n, e) => n + (Number.isFinite(e.question.marks) ? e.question.marks : 0), 0);
+  const unknownMarks = entries.some((e) => !Number.isFinite(e.question.marks));
+  const subtitle = `${SUBJECTS[subject].long} · ${entries.length} ${entries.length === 1 ? 'question' : 'questions'}${totalMarks ? ` · ${totalMarks} marks${unknownMarks ? ' (where known)' : ''}` : ''} · made ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}`;
+  const papers = [...new Map(entries.map((e) => [e.paper.id, e.paper])).values()];
+  const sources = ws.addSources ? papers.map((p) => {
+    const used = entries.filter((e) => e.paper.id === p.id).map((e) => e.question.n);
+    const rows = [];
+    rows.push(p.paperUrl ? `Question paper: ${p.paperUrl}` : 'Question paper: no link listed');
+    if (p.markingUrl) rows.push(`Marking instructions: ${p.markingUrl}`);
+    else if (p.solutionsUrl) rows.push(`Marking instructions: none listed; worked solutions: ${p.solutionsUrl}`);
+    else rows.push('Marking instructions: none listed');
+    return { heading: `${paperTitleFor(p)}, ${used.length === 1 ? 'question' : 'questions'} ${used.join(', ')}`, rows };
+  }) : null;
+  const plan = planWorksheet({
+    title, subtitle, blocks, sources,
+    header: `${SUBJECTS[subject].long} worksheet`,
+    credit: 'Questions are taken from past papers published by Qualifications Scotland (SQA). This worksheet was made on an unofficial study site, not by Qualifications Scotland.',
+    measure: wsMeasure,
+  });
+  const bytes = buildPdf({ title, pages: plan.pages, images });
+  const slug = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'worksheet';
+  return { bytes, plan, images, title, filename: `${slug}.pdf`, papers, count: entries.length };
+}
+
+// Draws the pages of a finished worksheet as pictures (the same layout the PDF has), for screens where the browser's own PDF viewer is not available.
+async function wsPagePreviews(result) {
+  const K = 1.7;
+  const urls = [];
+  const bitmaps = new Map();
+  async function bitmapFor(id) {
+    if (bitmaps.has(id)) return bitmaps.get(id);
+    const blob = new Blob([result.images[id].jpeg], { type: 'image/jpeg' });
+    let bmp;
+    try { bmp = await createImageBitmap(blob); } catch (e) {
+      const url = URL.createObjectURL(blob);
+      bmp = await new Promise((resolve, reject) => { const el = new Image(); el.onload = () => resolve(el); el.onerror = reject; el.src = url; });
+      URL.revokeObjectURL(url);
+    }
+    return bmp;
+  }
+  for (const page of result.plan.pages) {
+    const c = document.createElement('canvas');
+    c.width = Math.round(PDF_PAGE.w * K);
+    c.height = Math.round(PDF_PAGE.h * K);
+    const g = c.getContext('2d');
+    g.fillStyle = '#ffffff';
+    g.fillRect(0, 0, c.width, c.height);
+    g.textBaseline = 'alphabetic';
+    for (const op of page.ops) {
+      const grey = (v) => { const n = Math.round(v * 255); return `rgb(${n},${n},${n})`; };
+      if (op.kind === 'text') {
+        g.font = `${op.bold ? 'bold ' : ''}${op.size * K}px Helvetica, Arial, "Liberation Sans", sans-serif`;
+        g.fillStyle = grey(op.gray);
+        g.fillText(op.text, op.x * K, op.y * K);
+      } else if (op.kind === 'rule') {
+        g.strokeStyle = grey(op.gray); g.lineWidth = 0.75 * K;
+        g.beginPath(); g.moveTo(op.x1 * K, op.y * K); g.lineTo(op.x2 * K, op.y * K); g.stroke();
+      } else if (op.kind === 'image') {
+        const bmp = await bitmapFor(op.id);
+        g.drawImage(bmp, 0, op.srcY, op.imgW, op.srcH, op.x * K, op.y * K, op.w * K, op.h * K);
+      }
+    }
+    const blob = await canvasBlob(c, 'image/jpeg', 0.9);
+    if (blob) urls.push(URL.createObjectURL(blob));
+  }
+  for (const b of bitmaps.values()) if (b && typeof b.close === 'function') b.close();
+  return urls;
+}
+
+// The window that shows a finished worksheet inside the site: the PDF itself where the browser can show one, otherwise the pages as pictures.
+function openWorksheetViewer(result, opener) {
+  const pdfUrl = URL.createObjectURL(new Blob([result.bytes], { type: 'application/pdf' }));
+  let pageUrls = null;
+  const touch = onTouchScreen();
+  let mode = !touch && navigator.pdfViewerEnabled !== false ? 'pdf' : 'pages';
+  const titleId = uid('ws-view');
+  const stage = h('div', { class: 'reader-stage' });
+  const hint = h('p', { role: 'status' });
+  const modeBtn = h('button', { type: 'button', class: 'btn', onclick: () => { mode = mode === 'pdf' ? 'pages' : 'pdf'; show(); } });
+  const printBtn = h('button', { type: 'button', class: 'btn', onclick: print }, 'Print');
+  const download = h('a', { class: 'btn primary', href: pdfUrl, download: result.filename }, 'Download PDF');
+  const back = h('button', { type: 'button', class: 'btn', onclick: () => close() }, 'Back to the builder');
+  const marking = h('details', { class: 'ws-marking' },
+    h('summary', {}, 'Marking instructions for these papers'),
+    h('ul', {}, result.papers.map((p) => h('li', {}, p.markingUrl
+      ? readerButton(p.markingUrl, `${paperTitleFor(p)}: marking instructions`, 'link-btn', null, paperTitleFor(p))
+      : h('span', { class: 'small muted' }, `${paperTitleFor(p)}: no marking instructions listed`)))));
+  const dlg = h('dialog', { class: 'reader-dialog ws-viewer', 'aria-labelledby': titleId },
+    h('div', { class: 'reader' },
+      h('div', { class: 'reader-head' }, back, h('div', { class: 'reader-title' }, h('strong', { id: titleId }, result.title), h('span', { class: 'reader-host' }, `${result.plan.pages.length} ${result.plan.pages.length === 1 ? 'page' : 'pages'} · ${result.count} ${result.count === 1 ? 'question' : 'questions'}`)), download),
+      stage,
+      h('div', { class: 'reader-bar' }, hint, marking, modeBtn, printBtn)));
+
+  function print() {
+    const frame = stage.querySelector('iframe');
+    try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { hint.textContent = 'This browser would not print from here. Download the PDF and print the file.'; }
+  }
+  async function show() {
+    modeBtn.textContent = mode === 'pdf' ? 'Show as page pictures' : 'Show as PDF';
+    modeBtn.hidden = mode === 'pages' && (touch || navigator.pdfViewerEnabled === false);
+    printBtn.hidden = mode !== 'pdf';
+    if (mode === 'pdf') {
+      hint.textContent = 'This is the PDF itself. If it stays blank, use Show as page pictures, or Download PDF.';
+      stage.replaceChildren(h('iframe', { class: 'reader-frame', src: pdfUrl, title: result.title }));
+      return;
+    }
+    hint.textContent = 'These are the pages of the PDF as pictures. Download PDF gives you the file to print or keep.';
+    stage.replaceChildren(h('div', { class: 'ws-pages', role: 'status' }, h('p', { class: 'ws-pages-wait' }, 'Drawing the pages…')));
+    try {
+      if (!pageUrls) pageUrls = await wsPagePreviews(result);
+      if (mode !== 'pages' || !dlg.isConnected) return;
+      stage.replaceChildren(h('div', { class: 'ws-pages', tabindex: '0', role: 'group', 'aria-label': 'Pages of the worksheet, scrollable' },
+        pageUrls.map((u, i) => h('img', { class: 'ws-page', src: u, alt: `Page ${i + 1} of ${pageUrls.length} of the worksheet` }))));
+    } catch (e) {
+      stage.replaceChildren(h('div', { class: 'reader-panel' }, h('h2', {}, 'The pages could not be drawn'), h('p', {}, 'Use Download PDF to get the file instead.')));
+    }
+  }
+  function cleanUp() {
+    URL.revokeObjectURL(pdfUrl);
+    for (const u of pageUrls || []) URL.revokeObjectURL(u);
+    dlg.remove();
+    if (opener && opener.isConnected) opener.focus();
+  }
+  function close() { if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); cleanUp(); } }
+  dlg.addEventListener('close', cleanUp);
+  document.body.append(dlg);
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  back.focus();
+  show();
+}
+
+/* ---------- the page ---------- */
+
+function worksheetPanel(subject) {
+  const meta = SUBJECTS[subject];
+  const ws = wsState(subject);
+  const tagged = PAPERS.filter((p) => p.subject === subject && p.tagged);
+  const allYears = [...new Set(tagged.map((p) => p.year))].sort((a, b) => b - a);
+  const kindsPresent = [...new Set(tagged.map(paperKind))];
+  const showKinds = kindsPresent.length > 1;
+  const kindOrder = ['noncalc', 'calc', 'other'].filter((k) => kindsPresent.includes(k));
+  const topicGroups = topicOptions(subject);
+
+  const filters = () => ({ years: ws.years, kinds: ws.kinds, topicIds: ws.topicIds, topicMatch: ws.topicMatch, includeSpecimen: ws.includeSpecimen });
+  const hasFilters = () => ws.years.length > 0 || ws.kinds.length > 0 || ws.topicIds.length > 0;
+  const matches = () => worksheetMatches(PAPERS, subject, filters());
+
+  const statusBox = h('p', { class: 'ws-count', role: 'status' });
+  const checkbox = (checked, onChange) => { const i = h('input', { type: 'checkbox' }); i.checked = checked; i.addEventListener('change', () => onChange(i.checked)); return i; };
+  const toggleIn = (list, value, on) => (on ? [...list.filter((x) => x !== value), value] : list.filter((x) => x !== value));
+
+  // filters
+  const yearRows = allYears.map((y) => {
+    const count = h('span', { class: 'count' });
+    const box = checkbox(ws.years.includes(y), (on) => { ws.years = toggleIn(ws.years, y, on); changed(); });
+    return { year: y, box, count, el: h('label', { class: 'check' }, box, h('span', {}, String(y)), count) };
+  });
+  const kindRows = kindOrder.map((k) => {
+    const count = h('span', { class: 'count' });
+    const box = checkbox(ws.kinds.includes(k), (on) => { ws.kinds = toggleIn(ws.kinds, k, on); changed(); });
+    return { kind: k, box, count, el: h('label', { class: 'check' }, box, h('span', {}, PAPER_KIND_LABEL[k]), count) };
+  });
+  const specimenBox = checkbox(ws.includeSpecimen, (on) => { ws.includeSpecimen = on; changed(); });
+  const anyRadio = h('input', { type: 'radio', name: uid('wsm'), value: 'any' });
+  const allRadio = h('input', { type: 'radio', name: anyRadio.name, value: 'all' });
+  for (const r of [anyRadio, allRadio]) r.addEventListener('change', () => { if (r.checked) { ws.topicMatch = r.value; changed(); } });
+  const matchBar = h('div', { class: 'match-mode', role: 'radiogroup', 'aria-label': 'How to combine the chosen topics' },
+    h('label', { class: 'check' }, anyRadio, h('span', {}, 'Any of the chosen topics')),
+    h('label', { class: 'check' }, allRadio, h('span', {}, 'All of the chosen topics')));
+  const topicSearch = h('input', { type: 'search', placeholder: 'Search topics', autocomplete: 'off', 'aria-label': 'Search topics' });
+  topicSearch.value = ws.topicSearch;
+  const topicRows = [];
+  const topicList = h('div', { class: 'ws-topics' }, topicGroups.map((g) => {
+    const rows = g.items.map((t) => {
+      const count = h('span', { class: 'count' });
+      const box = checkbox(ws.topicIds.includes(t.id), (on) => { ws.topicIds = toggleIn(ws.topicIds, t.id, on); changed(); });
+      const el = h('label', { class: 'check' }, box, h('span', {}, t.name), count);
+      const row = { topic: t, box, count, el };
+      topicRows.push(row);
+      return row;
+    });
+    const title = h('p', { class: 'unit-title' }, g.unit);
+    return h('div', { class: 'topic-group', role: 'group', 'aria-label': g.unit }, title, rows.map((r) => r.el));
+  }));
+  const topicGroupEls = [...topicList.children];
+  topicSearch.addEventListener('input', () => { ws.topicSearch = topicSearch.value; paintTopicSearch(); });
+  function paintTopicSearch() {
+    const needle = ws.topicSearch.trim().toLowerCase();
+    for (const r of topicRows) r.el.hidden = Boolean(needle) && !r.topic.name.toLowerCase().includes(needle);
+    for (const g of topicGroupEls) g.hidden = ![...g.querySelectorAll('label')].some((l) => !l.hidden);
+  }
+  const clearBtn = h('button', { type: 'button', class: 'btn', onclick: () => { Object.assign(ws, { years: [], kinds: [], topicIds: [], topicMatch: 'any', topicSearch: '' }); topicSearch.value = ''; changed(); syncBoxes(); } }, 'Clear all filters');
+  function syncBoxes() {
+    for (const r of yearRows) r.box.checked = ws.years.includes(r.year);
+    for (const r of kindRows) r.box.checked = ws.kinds.includes(r.kind);
+    for (const r of topicRows) r.box.checked = ws.topicIds.includes(r.topic.id);
+    specimenBox.checked = ws.includeSpecimen;
+    paintTopicSearch();
+  }
+  const filterBody = h('div', { class: 'ws-filter-body' },
+    statusBox,
+    h('p', { class: 'ws-filter-title' }, 'Year'),
+    h('div', { class: 'ws-years' }, yearRows.map((r) => r.el)),
+    showKinds ? h('p', { class: 'ws-filter-title' }, 'Paper') : null,
+    showKinds ? kindRows.map((r) => r.el) : null,
+    h('p', { class: 'ws-filter-title' }, 'Options'),
+    h('label', { class: 'check' }, specimenBox, h('span', {}, 'Include specimen and exemplar papers')),
+    h('p', { class: 'ws-filter-title' }, 'Topics'),
+    topicSearch, matchBar, topicList, clearBtn);
+  const toggleBtn = h('button', { type: 'button', class: 'btn ws-filter-toggle', 'aria-expanded': 'false', onclick: () => {
+    const open = filterBox.classList.toggle('is-open');
+    toggleBtn.setAttribute('aria-expanded', String(open));
+  } }, icon('filter', 18), 'Filters');
+  const filterBox = h('aside', { class: 'ws-filters card', 'aria-label': 'Filters' },
+    h('p', { class: 'ws-filters-head' }, icon('filter', 18), 'Filters'), toggleBtn, filterBody);
+
+  // main area
+  const tabBrowse = h('button', { type: 'button', role: 'tab', class: 'ws-tab', onclick: () => { ws.tab = 'browse'; paintMain(); } }, icon('search', 18), 'Browse questions');
+  const tabMine = h('button', { type: 'button', role: 'tab', class: 'ws-tab', onclick: () => { ws.tab = 'mine'; paintMain(); } }, icon('worksheet', 18), 'My worksheet ');
+  const mineCount = h('span', { class: 'tab-count' });
+  tabMine.append(mineCount);
+  const pane = h('div', { class: 'ws-pane', role: 'tabpanel' });
+  const main = h('div', { class: 'ws-main' },
+    h('div', { class: 'ws-tabs', role: 'tablist', 'aria-label': 'Worksheet builder' }, tabBrowse, tabMine), pane);
+
+  function changed() { ws.shown = WS_PAGE; paintCounts(); paintMain(); }
+
+  function paintCounts() {
+    const found = matches();
+    statusBox.replaceChildren(hasFilters() ? `Showing ${formatCount(found.length)} ${found.length === 1 ? 'question' : 'questions'}` : 'Choose a topic or a year to start');
+    const without = (drop) => worksheetMatches(PAPERS, subject, { ...filters(), ...drop });
+    const byYear = new Map();
+    for (const r of without({ years: [] })) byYear.set(r.paper.year, (byYear.get(r.paper.year) || 0) + 1);
+    for (const r of yearRows) r.count.textContent = `(${byYear.get(r.year) || 0})`;
+    const byKind = new Map();
+    for (const r of without({ kinds: [] })) { const k = paperKind(r.paper); byKind.set(k, (byKind.get(k) || 0) + 1); }
+    for (const r of kindRows) r.count.textContent = `(${byKind.get(r.kind) || 0})`;
+    const byTopic = new Map();
+    for (const r of without({ topicIds: [] })) for (const t of r.question.topicIds) byTopic.set(t, (byTopic.get(t) || 0) + 1);
+    for (const r of topicRows) r.count.textContent = `(${byTopic.get(r.topic.id) || 0})`;
+    anyRadio.checked = ws.topicMatch !== 'all';
+    allRadio.checked = ws.topicMatch === 'all';
+    matchBar.hidden = ws.topicIds.length < 2;
+    clearBtn.hidden = !hasFilters();
+  }
+
+  const inWorksheet = (key) => ws.items.includes(key);
+  function setItems(items, note) {
+    ws.items = items.slice(0, WS_MAX_QUESTIONS);
+    wsSave(subject);
+    paintMain(note);
+    paintCounts();
+  }
+  function addKeys(keys) {
+    const fresh = keys.filter((k) => !inWorksheet(k));
+    const room = WS_MAX_QUESTIONS - ws.items.length;
+    const take = fresh.slice(0, Math.max(0, room));
+    const note = take.length < fresh.length ? `A worksheet holds ${WS_MAX_QUESTIONS} questions, so ${take.length} of ${fresh.length} were added.` : (take.length ? `Added ${take.length} ${take.length === 1 ? 'question' : 'questions'}.` : 'Those questions are already on your worksheet.');
+    setItems([...ws.items, ...take], note);
+  }
+
+  function browseCard(r) {
+    const { paper: p, question: q, key } = r;
+    const addBtn = h('button', { type: 'button', class: 'btn ws-add' });
+    function paintAdd() {
+      const on = inWorksheet(key);
+      addBtn.textContent = on ? 'Added: remove' : '+ Add';
+      addBtn.setAttribute('aria-pressed', String(on));
+      addBtn.setAttribute('aria-label', `${on ? 'Remove' : 'Add'} question ${q.n} from ${p.year} ${p.paperLabel} ${on ? 'from' : 'to'} the worksheet`);
+    }
+    addBtn.addEventListener('click', () => {
+      if (inWorksheet(key)) setItems(ws.items.filter((k) => k !== key), '');
+      else if (ws.items.length >= WS_MAX_QUESTIONS) paintMain(`A worksheet holds ${WS_MAX_QUESTIONS} questions. Remove one first.`);
+      else setItems([...ws.items, key], '');
+      paintAdd();
+    });
+    paintAdd();
+    const where = h('div', { class: 'ws-picture' });
+    const details = h('details', { class: 'ws-show' }, h('summary', {}, 'Show the question'), where);
+    details.addEventListener('toggle', () => { if (details.open && !where.firstChild) where.append(questionPictureBlock(p, q)); });
+    return h('li', { class: 'card result ws-q' },
+      questionHead(p, q),
+      h('p', { style: 'margin:0' }, q.summary),
+      h('div', { class: 'chips' }, topicChips(q)),
+      details,
+      h('div', { class: 'pad-actions' }, addBtn));
+  }
+
+  function paintBrowse(note) {
+    if (!hasFilters()) {
+      return [h('div', { class: 'placeholder' },
+        h('span', { class: 'ph-icon' }, icon('worksheet', 28)),
+        h('h2', {}, 'Build your worksheet'),
+        h('p', {}, 'Use the filters to find questions by topic and year. Press + Add on a question to put it on your worksheet, then make the PDF from My worksheet.'),
+        h('p', {}, `${formatCount(worksheetMatches(PAPERS, subject, { includeSpecimen: ws.includeSpecimen }).length)} ${meta.label} questions to choose from.`))];
+    }
+    const found = matches();
+    if (!found.length) return [h('div', { class: 'empty' }, h('p', {}, 'No questions match these filters.'), h('button', { type: 'button', class: 'btn', onclick: () => clearBtn.click() }, 'Clear all filters'))];
+    const countBox = h('input', { type: 'number', min: '1', max: String(Math.min(found.length, WS_MAX_QUESTIONS)), step: '1', inputmode: 'numeric', value: String(Math.min(10, found.length, WS_MAX_QUESTIONS)), 'aria-label': 'How many questions to add at random' });
+    const tools = h('div', { class: 'ws-tools card' },
+      h('button', { type: 'button', class: 'btn primary', onclick: () => addKeys(found.map((r) => r.key)) }, `Add all ${found.length > WS_MAX_QUESTIONS ? `first ${WS_MAX_QUESTIONS}` : found.length}`),
+      h('div', { class: 'ws-random' },
+        h('button', { type: 'button', class: 'btn', onclick: () => {
+          const n = Math.max(1, Math.min(Number(countBox.value) || 1, found.length, WS_MAX_QUESTIONS));
+          addKeys(randomPick(found, n, Math.random).map((r) => r.key));
+        } }, 'Add at random:'), countBox));
+    const limit = ws.shown;
+    const kids = [tools, note ? h('p', { class: 'summary-line', role: 'status' }, note) : null, h('ul', { class: 'list' }, found.slice(0, limit).map(browseCard))];
+    if (found.length > limit) kids.push(h('p', {}, h('button', { type: 'button', class: 'btn', onclick: () => { ws.shown += WS_PAGE; paintMain(); } }, `Show ${Math.min(WS_PAGE, found.length - limit)} more`)));
+    return kids;
+  }
+
+  let makeNote = '';
+  let makeBusy = false;
+  function paintMine(note) {
+    const entries = ws.items.map(wsResolve).filter(Boolean);
+    if (!entries.length) {
+      return [h('div', { class: 'placeholder' },
+        h('span', { class: 'ph-icon' }, icon('worksheet', 28)),
+        h('h2', {}, 'Nothing on your worksheet yet'),
+        h('p', {}, 'Add questions from Browse questions. They are kept on this device, so they are still here next time.'),
+        h('button', { type: 'button', class: 'btn primary', onclick: () => { ws.tab = 'browse'; paintMain(); } }, 'Browse questions'))];
+    }
+    const marks = entries.reduce((n, e) => n + (Number.isFinite(e.question.marks) ? e.question.marks : 0), 0);
+    const defaultTitle = wsDefaultTitle(subject, entries);
+    const titleBox = h('input', { type: 'text', maxlength: '120', placeholder: defaultTitle });
+    titleBox.value = ws.title;
+    titleBox.addEventListener('input', () => { ws.title = titleBox.value; wsSave(subject); });
+    const srcBox = checkbox(ws.showSource, (on) => { ws.showSource = on; });
+    const marksBox = checkbox(ws.addSources, (on) => { ws.addSources = on; });
+    const status = h('p', { class: 'small muted', role: 'status' }, makeNote);
+    const go = h('button', { type: 'button', class: 'btn primary cta', disabled: makeBusy, onclick: async () => {
+      const mine = ++ws.runId;
+      makeBusy = true;
+      go.disabled = true;
+      let result = null;
+      try {
+        result = await wsGenerate(subject, ws, (t) => { if (mine === ws.runId) status.textContent = t; }, () => mine !== ws.runId);
+        makeNote = result ? `Made a ${result.plan.pages.length}-page PDF with ${result.count} ${result.count === 1 ? 'question' : 'questions'}.` : '';
+      } catch (e) {
+        makeNote = 'The PDF could not be made: a question picture could not be loaded. Check your connection and try again.';
+        result = null;
+      }
+      makeBusy = false;
+      if (pane.isConnected && ws.tab === 'mine') paintMain();
+      if (result) openWorksheetViewer(result, pane.querySelector('.ws-generate'));
+    } }, icon('papers', 20), 'Generate PDF');
+    go.classList.add('ws-generate');
+    const rows = entries.map((e, i) => h('li', { class: 'card ws-item' },
+      h('span', { class: 'ws-num' }, `${i + 1}.`),
+      h('div', { class: 'ws-item-text' },
+        h('strong', {}, `${e.paper.year} ${e.paper.paperLabel}, question ${e.question.n}`, marksText(e.question) ? ` · ${marksText(e.question)}` : ''),
+        h('span', { class: 'small muted' }, e.question.summary)),
+      h('div', { class: 'ws-item-actions' },
+        h('button', { type: 'button', class: 'btn', disabled: i === 0, 'aria-label': `Move question ${i + 1} up`, onclick: () => { const a = [...ws.items]; [a[i - 1], a[i]] = [a[i], a[i - 1]]; setItems(a, ''); } }, '↑'),
+        h('button', { type: 'button', class: 'btn', disabled: i === entries.length - 1, 'aria-label': `Move question ${i + 1} down`, onclick: () => { const a = [...ws.items]; [a[i + 1], a[i]] = [a[i], a[i + 1]]; setItems(a, ''); } }, '↓'),
+        h('button', { type: 'button', class: 'btn', 'aria-label': `Remove question ${i + 1} from the worksheet`, onclick: () => setItems(ws.items.filter((k) => k !== e.key), '') }, 'Remove'))));
+    return [
+      h('div', { class: 'card ws-make' },
+        h('p', { class: 'ws-summary' }, `${entries.length} ${entries.length === 1 ? 'question' : 'questions'}${marks ? ` · ${marks} marks${entries.some((e) => !Number.isFinite(e.question.marks)) ? ' (where known)' : ''}` : ''}`),
+        field('Worksheet title', titleBox, 'wide'),
+        h('label', { class: 'check' }, srcBox, h('span', {}, 'Show which paper each question comes from')),
+        h('label', { class: 'check' }, marksBox, h('span', {}, 'Add a last page with the papers and their marking instructions')),
+        h('div', { class: 'group' }, go,
+          h('button', { type: 'button', class: 'btn', onclick: () => { makeNote = ''; setItems([], 'Worksheet cleared.'); } }, 'Clear worksheet')),
+        status,
+        h('p', { class: 'small muted' }, 'The PDF is made in this browser from the pictures of the questions; nothing is uploaded. It opens here in the site, where you can download or print it.')),
+      note ? h('p', { class: 'summary-line', role: 'status' }, note) : null,
+      h('ol', { class: 'list ws-items' }, rows)];
+  }
+
+  function paintMain(note) {
+    const n = ws.items.map(wsResolve).filter(Boolean).length;
+    mineCount.textContent = String(n);
+    mineCount.hidden = n === 0;
+    tabBrowse.setAttribute('aria-selected', String(ws.tab === 'browse'));
+    tabMine.setAttribute('aria-selected', String(ws.tab === 'mine'));
+    pane.replaceChildren(...(ws.tab === 'mine' ? paintMine(note) : paintBrowse(note)).filter(Boolean));
+  }
+
+  const out = h('div', { class: 'ws-page-root' },
+    h('div', { class: 'section-head' },
+      h('h1', {}, meta.short, ' ', h('span', { class: 'accent' }, 'Worksheet Builder')),
+      h('p', {}, 'Find questions by topic and year, put the ones you want on a worksheet, then make a PDF of it. It opens right here.')),
+    h('div', { class: 'ws' }, filterBox, main));
+  syncBoxes();
+  paintCounts();
+  paintMain();
+  return out;
+}
+
 // ---- site/src/app.js
 /* Page logic. DATA ({ topics, papers, reports }) is injected by tools/build.mjs. All text from data is added with
    textContent (through h()), never as HTML. */
@@ -3660,6 +4536,7 @@ function topicQuestionsView(subject, topicId) {
       h('a', { class: 'btn', href: `#${subject}/topics` }, icon('arrow', 18), 'All topics'),
       h('p', { class: 'eyebrow' }, topic.unit),
       h('h1', {}, topic.name),
+      h('button', { type: 'button', class: 'btn primary', onclick: () => startWorksheetFromTopic(subject, topicId) }, icon('worksheet', 18), 'Make a worksheet from this topic'),
       h('div', { class: 'topic-jump' }, field('Go to another topic', jump))),
     form, status,
     aboutHint(subject, 'Questions left out and how they were tagged: see the About tab'),
@@ -4091,13 +4968,6 @@ function renderSubject(subject) {
       h('h1', {}, meta.short, ' ', h('span', { class: 'accent' }, SECTION_LABEL[sub])),
       SECTION_LEDE[sub] ? h('p', {}, SECTION_LEDE[sub]) : null),
     nav, body);
-}
-
-function worksheetPanel(subject) {
-  return h('div', { class: 'placeholder' },
-    h('span', { class: 'ph-icon' }, icon('worksheet', 28)),
-    h('h2', {}, 'Worksheet Builder'),
-    h('p', {}, 'Coming in the next step.'));
 }
 
 /* ---------- sketch tab ---------- */
