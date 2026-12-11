@@ -1323,6 +1323,9 @@ function friendlyError(err) {
     case 'capability_disabled':
     case 'capability_removed':
     case 'images_unavailable': return hide(HIDE);
+    case 'owner_only': return hide('Marking is not available on this account.');
+    case 'signin_needed': return keep('Sign in to the site, then try again.');
+    case 'signin_expired': return keep('Your sign-in has expired. Sign in again, then try again.');
     case 'cancelled': return keep('Stopped.');
     case 'rate_limited': return keep(err.reason === 'usage_limit'
       ? 'You have reached your Claude usage limit. Try again later.'
@@ -1946,7 +1949,17 @@ function createAccounts({
   // The same shape as window.claude, so the store can use it unchanged.
   const claude = { use: async (name) => (!session ? null : name === 'db' ? db : name === 'user' ? user : null) };
 
-  return { getState, subscribe, signUp, logIn, logOut, requestReset, setNewPassword, deleteAccount, handleReturn, restore, refresh, claude };
+  // The token of the signed-in account, renewed first when it is about to run out. null when nobody is signed in or it could not be renewed.
+  async function accessToken() {
+    if (!session) return null;
+    if (session.expires_at - nowSec() <= EXPIRY_MARGIN_S) {
+      const r = await refreshSession();
+      if (!r.ok) return null;
+    }
+    return session ? session.access_token : null;
+  }
+
+  return { getState, subscribe, signUp, logIn, logOut, requestReset, setNewPassword, deleteAccount, handleReturn, restore, refresh, accessToken, claude };
 }
 
 // ---- site/src/store.js
@@ -2318,6 +2331,7 @@ const TOTAL_BY_ID = new Map(DATA.papers.map((p) => [p.id, p.totalMarks]));
 const KIND_LABEL = { official: 'Official boundaries', estimate: 'Estimate', indicative: 'Indicative only' };
 
 let progress = null; // the store, made by startProgress()
+let ownerMarker = null; // null unless marking is switched on and this build has accounts; made by startProgress()
 let paintPanel = null; // repaints the Tracker or Failed tab while one is open
 const painters = new Set(); // repaint functions for buttons that show whether a question is saved
 
@@ -2355,6 +2369,7 @@ function makeProgressStore(acc) {
 function startProgress() {
   const acc = startAccounts(); // null unless this build has an account service
   if (acc) readEmailLink(acc);
+  ownerMarker = createOwnerMarker({ endpoint: MARKER_ENDPOINT, accounts: acc });
   progress = makeProgressStore(acc);
   progress.subscribe(onProgress);
   if (!acc) return;
@@ -3843,6 +3858,153 @@ function worksheetPanel(subject) {
   paintCounts();
   paintMain();
   return out;
+}
+
+// ---- site/src/ownerMarker.js
+// The owner-only "Mark my working". This page never holds a Claude key and never decides who the owner is. It sends the token of
+// whoever is signed in to the marking service (a small server program, see worker/README.md). That service asks the login service
+// who the token belongs to and answers only for the owner. Until it says "owner" nothing about marking is on the page.
+
+// The address of the marking service, with no slash at the end, for example 'https://marker-api.example.workers.dev'.
+// Empty means the feature is off for everyone and the page never contacts anything. It is filled in after the service is deployed.
+const MARKER_ENDPOINT = '';
+
+// What one marking request may hold. The service enforces its own, stricter-or-equal limits.
+const MARK_IMAGE_LIMITS = { maxCount: 8, maxInputBytes: 1500000, mediaTypes: ['image/png', 'image/jpeg'] };
+
+// Words for what the service answers when it refuses a request, in the codes friendlyError() already knows.
+function markerStatusCode(status, body) {
+  const said = body && typeof body.error === 'string' ? body.error : '';
+  if (status === 401) return said === 'signin_expired' ? 'signin_expired' : 'signin_needed';
+  if (status === 403) return 'owner_only';
+  if (status === 413) return ['too_long', 'prompt_too_large', 'image_rejected'].includes(said) ? said : 'too_long';
+  if (status === 429) return 'rate_limited';
+  return 'service_error';
+}
+
+// The service answers with one JSON object per line: {t:'text',d}, then {t:'done',truncated} or {t:'error',code}.
+// Calls onText({text}) with everything received so far. Rejects with {code, text}, where text is whatever arrived before the failure.
+async function readMarkStream(body, onText) {
+  if (!body || typeof body.getReader !== 'function') throw { code: 'service_error' };
+  const reader = body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = '';
+  let text = '';
+  const handle = (line) => {
+    let event = null;
+    try { event = JSON.parse(line); } catch (e) { return null; }
+    if (!event || typeof event !== 'object') return null;
+    if (event.t === 'text' && typeof event.d === 'string') {
+      text += event.d;
+      if (onText) onText({ text });
+      return null;
+    }
+    if (event.t === 'done') return { text, truncated: event.truncated === true };
+    if (event.t === 'error') throw { code: typeof event.code === 'string' ? event.code : 'service_error', text };
+    return null;
+  };
+  try {
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      for (let nl = buffer.indexOf('\n'); nl >= 0; nl = buffer.indexOf('\n')) {
+        const line = buffer.slice(0, nl).trim();
+        buffer = buffer.slice(nl + 1);
+        if (line) { const finished = handle(line); if (finished) return finished; }
+      }
+    }
+    buffer += decoder.decode();
+    if (buffer.trim()) { const finished = handle(buffer.trim()); if (finished) return finished; }
+  } catch (e) {
+    if (e && e.code) throw e;
+    throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network', text };
+  }
+  throw { code: 'network', text };
+}
+
+async function blobToImage(blob) {
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return { media_type: blob.type, data: btoa(binary) };
+}
+
+// A function with the same shape the marking card already uses: sample(promptOrTurns, { images, modelTier, signal, onText }) and
+// sample.limits(). The pictures belong to the first turn. getToken gives the signed-in account's access token, or null.
+function createRemoteSampler({ endpoint, getToken, fetchFn }) {
+  const base = String(endpoint || '').replace(/\/+$/, '');
+  async function sample(input, opts = {}) {
+    const turns = typeof input === 'string' ? [{ role: 'user', content: input }] : (input || []).map((t) => ({ role: t.role, content: String(t.content) }));
+    const token = await getToken();
+    if (!token) throw { code: 'signin_needed' };
+    const images = await Promise.all((opts.images || []).map(blobToImage));
+    let res;
+    try {
+      res = await fetchFn(`${base}/mark`, {
+        method: 'POST',
+        headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+        body: JSON.stringify({ turns, images, tier: opts.modelTier === 'complex' ? 'complex' : 'default' }),
+        signal: opts.signal,
+      });
+    } catch (e) {
+      throw { code: e && e.name === 'AbortError' ? 'cancelled' : 'network' };
+    }
+    if (!res.ok) {
+      let said = null;
+      try { said = await res.json(); } catch (e) { /* no readable body */ }
+      throw { code: markerStatusCode(res.status, said) };
+    }
+    return readMarkStream(res.body, opts.onText);
+  }
+  sample.limits = async () => ({ images: { ...MARK_IMAGE_LIMITS }, modelTiers: ['default', 'complex'] });
+  return sample;
+}
+
+// Finds out, once per signed-in account, whether the service says that account is the owner. Returns null when marking is off
+// (no address set, or this build has no accounts). Everyone else, signed in or not, stays "not the owner" and sees nothing.
+function createOwnerMarker({ endpoint, accounts, fetchFn = (...args) => window.fetch(...args) }) {
+  const base = String(endpoint || '').replace(/\/+$/, '');
+  if (!base || !accounts) return null;
+  const sample = createRemoteSampler({ endpoint: base, getToken: () => accounts.accessToken(), fetchFn });
+  const listeners = new Set();
+  let owner = false;
+  let settledFor = ''; // the account the last clear answer was about
+  let askingFor = '';
+  let seq = 0;
+  const set = (next) => { if (owner !== next) { owner = next; for (const fn of [...listeners]) fn(owner); } };
+
+  async function check() {
+    const st = accounts.getState();
+    if (st.status !== 'signedIn') { seq += 1; settledFor = ''; askingFor = ''; set(false); return; }
+    if (settledFor === st.userId || askingFor === st.userId) return;
+    const mine = ++seq;
+    askingFor = st.userId;
+    set(false); // while the answer for this account is unknown, marking stays hidden
+    let answer = null; // true or false when the service gave a clear answer, null when it could not be asked
+    try {
+      const token = await accounts.accessToken();
+      if (token) {
+        const res = await fetchFn(`${base}/whoami`, { method: 'POST', headers: { authorization: `Bearer ${token}` } });
+        if (res.status === 200) { const said = await res.json(); answer = Boolean(said && said.owner === true); }
+        else if (res.status === 401 || res.status === 403) answer = false;
+      }
+    } catch (e) { answer = null; }
+    if (mine !== seq) return;
+    askingFor = '';
+    if (answer === null) return; // not known: stay hidden and ask again the next time something changes
+    settledFor = st.userId;
+    set(answer);
+  }
+
+  accounts.subscribe(() => { check(); });
+  return {
+    sample,
+    isOwner: () => owner,
+    check,
+    // Calls fn(isOwner) now and whenever it changes. Returns a function that stops the calls.
+    subscribe(fn) { listeners.add(fn); fn(owner); check(); return () => { listeners.delete(fn); }; },
+  };
 }
 
 // ---- site/src/app.js
@@ -5361,8 +5523,8 @@ const paperTitleFor = (p) => {
   return `${subjectName(p)} ${p.year} ${p.paperLabel}${status}`;
 };
 
-// The card under the pad. It stays hidden unless this page can reach Claude with images (the hosted page can; a downloaded copy
-// cannot). getSheet gives the sheet being shown. Nothing is sent until the button is pressed.
+// The card under the pad. It stays hidden unless the marking service has confirmed that the signed-in account is the owner's (see
+// ownerMarker.js). getSheet gives the sheet being shown. Nothing is sent until the button is pressed.
 function createMarkingCard(getSheet) {
   let sample = null;
   let limits = null;
@@ -5425,7 +5587,7 @@ function createMarkingCard(getSheet) {
     h('div', { class: 'group' }, goBtn, stopBtn),
     note, checkPanel, out, outNote, recheckPanel);
   const blocked = h('p', { class: 'mark-blocked small', role: 'status', hidden: true });
-  const intro = h('p', { class: 'small muted', style: 'margin:0' }, 'Claude reads the working on this sheet, estimates the marks, corrects mistakes and gives advice. It is AI feedback, not official marking. Pressing the button sends your drawing, the picture of the question if the sheet has one cut from the paper, the question\u2019s short summary and anything typed here to Claude, and uses your own Claude usage. Nothing is sent before you press it.');
+  const intro = h('p', { class: 'small muted', style: 'margin:0' }, 'Claude reads the working on this sheet, estimates the marks, corrects mistakes and gives advice. It is AI feedback, not official marking. Pressing the button sends your drawing, the picture of the question if the sheet has one cut from the paper, the question\u2019s short summary and anything typed here to Claude through the site\u2019s own marking service, and uses the owner\u2019s Claude account. Nothing is sent before you press it.');
   const el = h('section', { class: 'card mark-card', hidden: true, 'aria-label': 'Mark my working' },
     h('h3', {}, 'Mark my working'), intro, blocked, body);
 
@@ -5646,25 +5808,38 @@ function createMarkingCard(getSheet) {
     });
   }
 
-  // Looks for the capability. Until it answers (or if it never does) the card stays hidden.
-  (async () => {
-    try {
-      if (!window.claude || typeof window.claude.use !== 'function') return;
-      const s = await window.claude.use('sample');
-      if (typeof s !== 'function' || typeof s.limits !== 'function') return;
-      const lim = await s.limits();
-      if (!lim || !lim.images || !(lim.images.maxCount >= 1)) return;
+  // The card stays hidden for everyone until the marking service has confirmed, on the server, that the signed-in account is the
+  // owner's. The old route through the viewer's own Claude is gone on purpose: it would have shown the card to every visitor.
+  let unsubscribe = () => {};
+  if (ownerMarker) {
+    unsubscribe = ownerMarker.subscribe(async (isOwner) => {
       if (torn) return;
-      sample = s;
-      limits = lim;
-      available = true;
-      sync();
-    } catch (err) { /* marking stays hidden */ }
-  })();
+      if (!isOwner) {
+        if (running) running.ctl.abort();
+        pending = null;
+        checkPanel.hidden = true;
+        sample = null;
+        limits = null;
+        available = false;
+        blockedNote = '';
+        sync();
+        return;
+      }
+      try {
+        const lim = await ownerMarker.sample.limits();
+        if (torn || !ownerMarker.isOwner()) return;
+        sample = ownerMarker.sample;
+        limits = lim;
+        available = true;
+        blockedNote = '';
+        sync();
+      } catch (err) { /* marking stays hidden */ }
+    });
+  }
 
   return {
     el, sync, syncButton,
-    abort() { torn = true; if (running) running.ctl.abort(); },
+    abort() { torn = true; unsubscribe(); if (running) running.ctl.abort(); },
   };
 }
 
