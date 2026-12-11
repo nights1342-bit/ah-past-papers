@@ -103,18 +103,6 @@ main:focus { outline: none; }
 .page { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1rem 2rem; }
 .subject-head { margin-bottom: 1rem; }
 .subject-head p { margin: 0.35rem 0 0; color: var(--muted); }
-.subnav { display: flex; gap: 0.5rem; flex-wrap: wrap; margin: 1rem 0; }
-.pill {
-  min-height: 44px; padding: 0.5rem 1rem; font: inherit; font-weight: 600; cursor: pointer;
-  color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 999px;
-}
-.pill[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-/* Six section pills would take three or four rows on a phone, so on narrow screens they stay in one row that scrolls sideways. */
-@media (max-width: 600px) {
-  .subnav { position: relative; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; padding-bottom: 2px; }
-  .subnav::-webkit-scrollbar { display: none; }
-  .pill { flex: 0 0 auto; white-space: nowrap; }
-}
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .filters { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); padding: 1rem; margin-bottom: 1rem; align-items: end; }
@@ -487,11 +475,46 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .reader-panel p { margin: 0; max-width: 34rem; }
 .reader-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
 .reader-bar [hidden] { display: none; }
+.reader-head [hidden] { display: none; }
+.reader-main { position: relative; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.reader-main > .reader-stage { flex: 1 1 0; min-width: 0; }
+/* The formula sheet: floating over the paper, or kept beside it (stacked on a narrow screen, side by side on a wide one). */
+.formula-view { display: flex; flex-direction: column; min-height: 0; color: var(--text); background: var(--surface); border: 1px solid var(--line); }
+.formula-view[hidden] { display: none; }
+.formula-view:focus { outline: none; }
+.reader-main > .formula-view.is-popup { position: absolute; z-index: 3; top: 0.5rem; right: 0.5rem; bottom: 0.5rem; width: min(38rem, calc(100% - 1rem)); border-radius: 12px; box-shadow: 0 14px 44px rgba(0, 0, 0, 0.55); }
+.reader-main > .formula-view.is-split { flex: 1 1 0; border-width: 1px 0 0; }
+@media (min-width: 56rem) {
+  .reader-main.is-split { flex-direction: row; }
+  .reader-main > .formula-view.is-split { border-width: 0 0 0 1px; }
+}
+.fv-head { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; padding: 0.5rem 0.6rem; border-bottom: 1px solid var(--line); }
+.fv-title { flex: 1 1 9rem; min-width: 0; }
+.fv-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.fv-tabs[hidden] { display: none; }
+.fv-head .btn { min-height: 40px; padding: 0.3rem 0.8rem; font-size: 0.9rem; }
+.fv-tab[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.fv-stage { position: relative; flex: 1 1 auto; min-height: 0; background: #ffffff; }
+.fv-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #ffffff; }
+.fv-note { margin: 0; padding: 0.35rem 0.6rem; font-size: 0.8rem; color: var(--muted); border-top: 1px solid var(--line); }
+/* The same panel on its own, opened from a subject page. */
+.formulae-viewer { width: min(64rem, calc(100vw - 1rem)); max-width: none; height: min(94vh, 64rem); height: min(94dvh, 64rem); max-height: none; margin: auto; padding: 0; overflow: hidden; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.formulae-viewer[open] { display: flex; flex-direction: column; }
+.formulae-viewer::backdrop { background: rgba(10, 14, 28, 0.6); }
+.formulae-viewer .formula-view { flex: 1 1 auto; border: 0; }
 /* On a phone the two bars used to take about a third of the screen. One row on top, a short note and two buttons below, and the rest is the document. */
 @media (max-width: 40rem) {
   .reader-head { flex-wrap: nowrap; gap: 0.5rem; padding: 0.4rem 0.5rem; }
   .reader-head .btn { flex: 0 0 auto; min-height: 40px; padding: 0.35rem 0.7rem; }
   .reader-title { flex: 1 1 0; }
+  /* With the Formulae button the title gets a row of its own, so it is not squeezed to a sliver. */
+  .reader-head.has-formulae { flex-wrap: wrap; }
+  .reader-head.has-formulae .reader-title { order: 3; flex: 1 1 100%; }
+  .reader-head.has-formulae .formulae-open { margin-left: auto; }
+  .fv-head { gap: 0.3rem; padding: 0.35rem 0.4rem; }
+  .fv-head .btn { min-height: 36px; padding: 0.2rem 0.6rem; font-size: 0.85rem; }
+  .fv-head:has(.fv-tabs:not([hidden])) .fv-title { display: none; }
+  .fv-note { display: none; }
   .reader-title strong { white-space: normal; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; line-height: 1.25; }
   .reader-bar { gap: 0.4rem 0.5rem; padding: 0.4rem 0.5rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); }
   .reader-bar p { flex: 1 1 100%; font-size: 0.8rem; line-height: 1.3; }
@@ -568,6 +591,10 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .crumbs a { color: var(--muted); text-decoration: none; }
 .crumbs a:hover, .crumbs a:focus-visible { color: var(--text); text-decoration: underline; }
 .crumbs [aria-current] { color: var(--text); }
+/* The bar at the top of a subject page: the breadcrumb on the left, the Formulae button on the right. */
+.page-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; margin: 0 0 1rem; }
+.page-top .crumbs { margin: 0; }
+.page-top .btn { min-height: 40px; padding: 0.35rem 0.9rem; }
 .banner { padding: 1.5rem 1.25rem; border-radius: 14px; color: #ffffff; background: linear-gradient(135deg, var(--banner-a), var(--banner-b)); }
 .banner[data-subject="maths"] { --banner-a: #1e3a8a; --banner-b: #2563eb; }
 .banner[data-subject="physics"] { --banner-a: #7f1d1d; --banner-b: #dc2626; }
@@ -580,6 +607,7 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .hub-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; grid-template-columns: 1fr; }
 .hub-card { display: grid; align-content: start; gap: 0.55rem; height: 100%; padding: 1.2rem; color: var(--text); text-decoration: none; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 12px; transition: border-color 0.15s ease, transform 0.15s ease; }
 .hub-card:hover, .hub-card:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+button.hub-card { width: 100%; font: inherit; text-align: left; cursor: pointer; appearance: none; }
 .hub-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 10px; background: var(--accent); color: var(--on-accent); }
 .hub-icon svg, .hub-arrow svg { display: block; }
 .hub-title { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin: 0.25rem 0 0; font-size: 1.15rem; font-weight: 700; }
@@ -3556,7 +3584,7 @@ function openWorksheetViewer(result, opener) {
   const marking = h('details', { class: 'ws-marking' },
     h('summary', {}, 'Marking instructions for these papers'),
     h('ul', {}, result.papers.map((p) => h('li', {}, p.markingUrl
-      ? readerButton(p.markingUrl, `${paperTitleFor(p)}: marking instructions`, 'link-btn', null, paperTitleFor(p))
+      ? forSubject(readerButton(p.markingUrl, `${paperTitleFor(p)}: marking instructions`, 'link-btn', null, paperTitleFor(p)), p.subject)
       : h('span', { class: 'small muted' }, `${paperTitleFor(p)}: no marking instructions listed`)))));
   const dlg = h('dialog', { class: 'reader-dialog ws-viewer', 'aria-labelledby': titleId },
     h('div', { class: 'reader' },
@@ -3852,9 +3880,6 @@ function worksheetPanel(subject) {
   }
 
   const out = h('div', { class: 'ws-page-root' },
-    h('div', { class: 'section-head' },
-      h('h1', {}, meta.short, ' ', h('span', { class: 'accent' }, 'Worksheet Builder')),
-      h('p', {}, 'Find questions by topic and year, put the ones you want on a worksheet, then make a PDF of it. It opens right here.')),
     h('div', { class: 'ws' }, filterBox, main));
   syncBoxes();
   paintCounts();
@@ -4238,6 +4263,11 @@ const hostName = (url) => { try { return new URL(url).hostname.replace(/^www\./,
 function readerButton(url, title, cls, label, ...kids) {
   return h('button', { type: 'button', class: cls, 'data-url': url, 'data-title': title, 'aria-haspopup': 'dialog', 'aria-label': label }, ...kids);
 }
+// Marks a reader button as belonging to a subject's past paper, which adds the Formulae button to the reader's top bar.
+function forSubject(button, subject) {
+  if (subject) button.setAttribute('data-subject', subject);
+  return button;
+}
 
 // A full-screen window over the page. Pages from other sites are shown in a frame. A site can refuse that (many send a header that
 // forbids it, and the page this one is hosted on may block outside frames altogether), and a page cannot be asked afterwards, so the
@@ -4246,10 +4276,12 @@ const reader = (() => {
   const SLOW_MS = 12000;
   let dlg = null;
   let ui = null;
-  let current = null; // { url, embed, title, touch, mode }
+  let current = null; // { url, embed, title, touch, mode, subject }
   let opener = null;
   let timer = 0;
   let run = 0; // bumped for every load, so a late event from an older load is ignored
+  let formulaOpen = false; // whether the formula sheet is showing over or beside the document
+  let formulaLoaded = ''; // the subject whose sheet is in the panel, so closing and reopening the panel keeps the place in the sheet
 
   function closeDialog() {
     if (!dlg) return;
@@ -4261,8 +4293,27 @@ const reader = (() => {
     document.removeEventListener('securitypolicyviolation', onViolation);
     if (ui) ui.stage.replaceChildren(ui.panel);
     current = null;
+    formulaOpen = false;
+    formulaLoaded = '';
+    if (ui) { ui.fv.unload(); layoutFormulae(); }
     if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
     opener = null;
+  }
+  // The formula sheet beside or over a past paper: shown as a pop-up that closes and reopens from the top bar, or kept beside the paper.
+  function layoutFormulae() {
+    const on = formulaOpen && !!current && !!current.subject;
+    const split = on && formulaChoice.pinned;
+    ui.fv.el.hidden = !on;
+    ui.fv.el.classList.toggle('is-split', split);
+    ui.fv.el.classList.toggle('is-popup', on && !split);
+    ui.main.classList.toggle('is-split', split);
+    ui.formBtn.setAttribute('aria-expanded', String(on));
+    ui.fv.setPinned(formulaChoice.pinned);
+  }
+  function setFormulae(on) {
+    formulaOpen = on;
+    if (on && current && current.subject && formulaLoaded !== current.subject) { ui.fv.show(current.subject); formulaLoaded = current.subject; }
+    layoutFormulae();
   }
   function build() {
     if (dlg) return;
@@ -4280,14 +4331,32 @@ const reader = (() => {
     const panelTab = h('a', { class: 'btn', href: '#', target: '_blank', rel: 'noopener noreferrer', 'data-newtab': '' }, 'Open in a new tab');
     const panel = h('div', { class: 'reader-panel', hidden: true }, panelTitle, panelText, h('div', { class: 'reader-actions' }, panelRetry, panelTab));
     const stage = h('div', { class: 'reader-stage' }, panel);
+    const fv = createFormulaView({
+      canPin: true,
+      onClose: () => { setFormulae(false); formBtn.focus(); },
+      onPin: (on) => { formulaChoice.pinned = on; layoutFormulae(); },
+    });
+    const formBtn = h('button', { type: 'button', class: 'btn formulae-open', hidden: true, 'aria-expanded': 'false', onclick: () => {
+      setFormulae(!formulaOpen);
+      if (formulaOpen) fv.el.focus();
+    } }, icon('formulae', 18), 'Formulae');
+    const main = h('div', { class: 'reader-main' }, stage, fv.el);
+    const head = h('div', { class: 'reader-head' }, backBtn, h('div', { class: 'reader-title' }, title, host), formBtn, reloadBtn);
     dlg = h('dialog', { class: 'reader-dialog', 'aria-labelledby': titleId },
       h('div', { class: 'reader' },
-        h('div', { class: 'reader-head' }, backBtn, h('div', { class: 'reader-title' }, title, host), reloadBtn),
-        stage,
+        head,
+        main,
         h('div', { class: 'reader-bar' }, hint, switchBtn, newTab)));
     dlg.addEventListener('close', cleanUp);
+    // Escape closes a pop-up sheet first; a sheet kept beside the paper stays with the paper, so Escape closes the whole reader.
+    dlg.addEventListener('cancel', (e) => {
+      if (!formulaOpen || formulaChoice.pinned) return;
+      e.preventDefault();
+      setFormulae(false);
+      formBtn.focus();
+    });
     document.body.append(dlg);
-    ui = { title, host, hint, newTab, switchBtn, panel, panelTitle, panelText, panelTab, stage, backBtn };
+    ui = { title, host, hint, newTab, switchBtn, panel, panelTitle, panelText, panelTab, stage, backBtn, main, fv, formBtn, head };
   }
   const HINT = 'If this stays blank or says it refused to connect, that site does not allow itself to be shown inside other pages.';
   const TOUCH_HINT = 'Not scrolling, or blank? Open the PDF in your browser, which has its own scrolling and zoom.';
@@ -4345,13 +4414,20 @@ const reader = (() => {
     describeView();
     load();
   }
-  function open(url, title, trigger) {
+  // subject: for a past paper, the subject it belongs to, which adds the Formulae button to the top bar.
+  function open(url, title, trigger, subject) {
     build();
     const touch = onTouchScreen();
     const mode = touch ? 'viewer' : 'direct';
-    current = { url, embed: readerAddress(url, mode), title: title || hostName(url), touch, mode };
+    current = { url, embed: readerAddress(url, mode), title: title || hostName(url), touch, mode, subject: subject && formulaPdfs(subject).length ? subject : '' };
     opener = trigger || document.activeElement;
     ui.title.textContent = current.title;
+    ui.formBtn.hidden = !current.subject;
+    ui.head.classList.toggle('has-formulae', !!current.subject);
+    // A sheet that was kept beside the last paper comes back beside this one.
+    formulaOpen = !!current.subject && formulaChoice.pinned;
+    if (formulaOpen && formulaLoaded !== current.subject) { ui.fv.show(current.subject); formulaLoaded = current.subject; }
+    layoutFormulae();
     describeView();
     ui.newTab.href = url;
     // On a touch screen with a PDF the browser's own viewer is the dependable way to scroll, so that button leads.
@@ -4372,7 +4448,7 @@ const reader = (() => {
       try { url = new URL(el.getAttribute('data-url')); } catch (err) { return; }
       if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
       e.preventDefault();
-      open(url.href, el.getAttribute('data-title') || el.textContent.replace(/\s+/g, ' ').trim(), el);
+      open(url.href, el.getAttribute('data-title') || el.textContent.replace(/\s+/g, ' ').trim(), el, el.getAttribute('data-subject') || '');
     });
   }
   return { open, install };
@@ -4417,6 +4493,7 @@ function linkRow(p) {
   }
   const report = courseReportUrl(p);
   if (report) links.push(extLink(report, 'Course report', 'official', 'Qualifications Scotland', context, false));
+  for (const l of links) if (l.hasAttribute('data-url')) forSubject(l, p.subject);
   return h('div', { class: 'links' }, links);
 }
 
@@ -4590,7 +4667,6 @@ function topicGrid(subject) {
   const index = topicIndex(subject);
   const f = subjectFacts(subject);
   const untagged = untaggedCount(PAPERS, subject);
-  const pictured = PAPERS.filter((p) => p.subject === subject && p.tagged).reduce((n, p) => n + p.questions.filter((q) => pictureSpot(p.id, q.n)).length, 0);
   const units = topicOptions(subject).flatMap((g) => [
     h('h2', { class: 'hub-label' }, g.unit),
     h('ul', { class: 'topic-grid' }, g.items.map((t) => {
@@ -4602,10 +4678,6 @@ function topicGrid(subject) {
     })),
   ]);
   return h('div', {},
-    h('div', { class: 'section-head' },
-      h('p', { class: 'eyebrow' }, 'Questions by topic'),
-      h('h1', {}, meta.short, ' ', h('span', { class: 'accent' }, 'Questions by Topic')),
-      h('p', {}, `${formatCount(f.questions)} questions across ${f.topics} topics. ${pictured === f.questions ? 'Every question has its picture from the published paper.' : `${formatCount(pictured)} of them have their picture from the published paper.`} Choose a topic to see its questions.`)),
     untagged > 0 ? h('div', { class: 'callout' }, h('p', {}, `${untagged} of the ${f.papers} papers listed for ${meta.label} are not tagged yet, so their questions are not here.`),
       h('button', { type: 'button', class: 'btn', onclick: () => showSub(subject, 'papers') }, 'Browse all papers instead')) : null,
     units);
@@ -5009,15 +5081,21 @@ function hubView(subject) {
     h('ul', { class: `hub-grid ${cls}`.trim() }, ids.map((id) => {
       const c = HUB_CARDS[id];
       const soon = (id === 'extra' && !(EXTRA_QUESTIONS[subject] || []).length) || (id === 'formulae' && !formulaPdfs(subject).length);
-      return h('li', {}, h('a', { class: `hub-card${soon ? ' is-soon' : ''}`, href: hubHref(subject, id) },
+      const inside = [
         h('span', { class: 'hub-icon' }, icon(c.icon, 24)),
         h('span', { class: 'hub-title' }, SECTION_LABEL[id], h('span', { class: 'hub-arrow' }, icon('arrow', 18))),
         h('span', { class: 'hub-desc' }, c.desc),
-        h('span', { class: 'hub-meta' }, c.meta(subject, f))));
+        h('span', { class: 'hub-meta' }, c.meta(subject, f)),
+      ];
+      // The formula sheets open straight from the card, in one click, instead of on a page of their own.
+      if (id === 'formulae' && !soon) {
+        return h('li', {}, h('button', { type: 'button', class: 'hub-card', 'aria-haspopup': 'dialog', onclick: (e) => formulaeViewer.open(subject, e.currentTarget) }, inside));
+      }
+      return h('li', {}, h('a', { class: `hub-card${soon ? ' is-soon' : ''}`, href: hubHref(subject, id) }, inside));
     })),
   ]);
   return h('div', { class: 'page' },
-    crumbs([['Home', '#home'], [meta.short]]),
+    pageTop(subject, [['Home', '#home'], [meta.short]]),
     h('section', { class: 'banner', 'data-subject': subject, 'aria-labelledby': 'hub-title' },
       h('h1', { id: 'hub-title' }, meta.short),
       h('p', {}, `Everything for ${meta.long}: past papers, questions by topic, worksheets and the tools to revise with.`),
@@ -5035,16 +5113,16 @@ function crumbs(items) {
 
 /* ---------- a section of a subject ---------- */
 
-// Formula List: each entry is { title, path } where path is a PDF kept in the formulae folder next to this page. While a subject's
-// list is empty the tab says so and the older official links (SHEET_LINKS) stay available; once it has an entry, the PDFs are used
-// everywhere instead, including the Formulae & Data Sheet window on the sketch pad. Maths and Mechanics have one sheet each (the
-// Mechanics file is the Mechanics list: gravitation, simple harmonic motion and centre of mass, with the derivatives and integrals);
-// Physics has the relationships sheet and the data sheet.
+// Formula List: each entry is { title, short, path } where path is a PDF kept in the formulae folder next to this page and short is the
+// label on its button when a subject has more than one. While a subject's list is empty the tab says so and the older official links
+// (SHEET_LINKS) stay available; once it has an entry, the PDFs are used everywhere instead, including the Formulae & Data Sheet window on
+// the sketch pad. Maths and Mechanics have one sheet each (the Mechanics file is the Mechanics list: gravitation, simple harmonic motion
+// and centre of mass, with the derivatives and integrals); Physics has the relationships sheet and the data sheet.
 const FORMULA_PDFS = {
   maths: [{ title: 'Maths formulae list', path: 'formulae/maths-formulae-list.pdf' }],
   physics: [
-    { title: 'Physics relationships sheet', path: 'formulae/physics-relationships-sheet.pdf' },
-    { title: 'Physics data sheet', path: 'formulae/physics-data-sheet.pdf' },
+    { title: 'Physics relationships sheet', short: 'Relationships', path: 'formulae/physics-relationships-sheet.pdf' },
+    { title: 'Physics data sheet', short: 'Data sheet', path: 'formulae/physics-data-sheet.pdf' },
   ],
   mechanics: [{ title: 'Mechanics formulae list', path: 'formulae/mechanics-formulae-list.pdf' }],
 };
@@ -5061,6 +5139,111 @@ function formulaSheetsFor(subject) {
 
 // Extra Questions: empty on purpose. Questions will be added here later.
 const EXTRA_QUESTIONS = { maths: [], physics: [], mechanics: [] };
+
+/* ---------- the formula sheet pop-up ---------- */
+
+// What the student last chose, kept while the page stays open: the sheet shown for each subject, and whether the sheet is kept beside the paper.
+const formulaChoice = { pinned: false, sheet: {} };
+
+// The address a sheet is shown from. On a touch screen a PDF in a frame only draws its first page, so it goes through the viewer, as other PDFs do.
+function formulaFrameAddress(path) {
+  const url = pageAddress(path);
+  const embed = readerAddress(url, onTouchScreen() ? 'viewer' : 'direct');
+  return { url, embed: embed === url ? `${url}#view=FitH` : embed };
+}
+
+// One panel for the formula sheets of a subject, used over a past paper (a pop-up, or kept beside the paper) and on its own from a
+// subject page. With two sheets (Physics) a button for each switches between them. canPin adds the button that keeps it beside the paper.
+function createFormulaView({ canPin, onClose, onPin }) {
+  let subject = '';
+  let pinned = false;
+  const title = h('strong', { class: 'fv-title' });
+  const tabs = h('div', { class: 'fv-tabs', role: 'group', 'aria-label': 'Which sheet', hidden: true });
+  const pin = canPin ? h('button', { type: 'button', class: 'btn fv-pin', onclick: () => onPin(!pinned) }, 'Split screen') : null;
+  const newTab = h('a', { class: 'btn', href: '#', target: '_blank', rel: 'noopener noreferrer', 'aria-label': 'Open the sheet in a new tab' }, 'New tab');
+  const close = h('button', { type: 'button', class: 'btn fv-close', onclick: () => onClose() }, 'Close');
+  const stage = h('div', { class: 'fv-stage' });
+  const el = h('section', { class: 'formula-view', 'aria-label': 'Formula sheet', tabindex: '-1', hidden: true },
+    h('div', { class: 'fv-head' }, title, tabs, pin, newTab, close),
+    stage,
+    h('p', { class: 'fv-note' }, 'Blank, or will not scroll? Use New tab.'));
+
+  function showSheet(i) {
+    const list = formulaPdfs(subject);
+    if (!list.length) { stage.replaceChildren(); return; }
+    const at = Math.min(Math.max(i, 0), list.length - 1);
+    formulaChoice.sheet[subject] = at;
+    const x = list[at];
+    const { url, embed } = formulaFrameAddress(x.path);
+    title.textContent = x.title;
+    newTab.href = url;
+    Array.from(tabs.children).forEach((b, n) => b.setAttribute('aria-pressed', String(n === at)));
+    stage.replaceChildren(h('iframe', { class: 'fv-frame', src: embed, title: x.title, referrerpolicy: 'no-referrer' }));
+  }
+  function show(next) {
+    subject = next;
+    const list = formulaPdfs(subject);
+    tabs.replaceChildren(...(list.length > 1 ? list.map((x, n) => h('button', { type: 'button', class: 'btn fv-tab', 'aria-pressed': 'false', onclick: () => showSheet(n) }, x.short || x.title)) : []));
+    tabs.hidden = list.length < 2;
+    showSheet(Number.isInteger(formulaChoice.sheet[subject]) ? formulaChoice.sheet[subject] : 0);
+  }
+  return {
+    el,
+    show,
+    unload() { subject = ''; stage.replaceChildren(); },
+    setPinned(on) {
+      pinned = on;
+      if (!pin) return;
+      pin.textContent = on ? 'Pop-up' : 'Split screen';
+      pin.title = on ? 'Show the sheet as a pop-up over the paper' : 'Keep the sheet beside the paper';
+    },
+  };
+}
+
+// A subject's formula sheets on their own, in a window over the page: the one click from the Formulae button on a subject page.
+const formulaeViewer = (() => {
+  let dlg = null;
+  let fv = null;
+  let opener = null;
+  function finish() {
+    if (fv) fv.unload();
+    if (opener && opener.isConnected && typeof opener.focus === 'function') opener.focus();
+    opener = null;
+  }
+  function close() {
+    if (!dlg) return;
+    if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); finish(); }
+  }
+  function build() {
+    if (dlg) return;
+    fv = createFormulaView({ canPin: false, onClose: close });
+    fv.el.hidden = false;
+    dlg = h('dialog', { class: 'formulae-viewer', 'aria-label': 'Formula sheet' }, fv.el);
+    dlg.addEventListener('close', finish);
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) close(); }); // a click on the dimmed area outside the box
+    document.body.append(dlg);
+  }
+  function open(subject, trigger) {
+    build();
+    opener = trigger || document.activeElement;
+    fv.show(subject);
+    if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
+    fv.el.focus();
+  }
+  return { open };
+})();
+
+// The button that opens a subject's formula sheets, or nothing while the subject has none.
+function formulaeButton(subject) {
+  if (!formulaPdfs(subject).length) return null;
+  return h('button', { type: 'button', class: 'btn formulae-open', 'aria-haspopup': 'dialog', onclick: (e) => formulaeViewer.open(subject, e.currentTarget) },
+    icon('formulae', 18), 'Formulae');
+}
+
+// The bar at the top of a subject page: the breadcrumb on the left and the Formulae button on the right.
+function pageTop(subject, items) {
+  return h('div', { class: 'page-top' }, crumbs(items), formulaeButton(subject));
+}
 
 function formulaePanel(subject) {
   const info = formulaSheetsFor(subject);
@@ -5104,42 +5287,19 @@ function sectionFor(subject, sub) {
   return papersPanel(subject);
 }
 
-// On a phone the section pills scroll sideways; keep the selected one in view (for example after the About hint button switches tabs).
-function keepSelectedVisible(nav) {
-  const on = nav.querySelector('[aria-selected="true"]');
-  if (!on || nav.scrollWidth <= nav.clientWidth) return;
-  const left = on.offsetLeft;
-  const right = left + on.offsetWidth;
-  if (left < nav.scrollLeft) nav.scrollLeft = Math.max(0, left - 8);
-  else if (right > nav.scrollLeft + nav.clientWidth) nav.scrollLeft = right - nav.clientWidth + 8;
-}
-
-// The text under a section's heading. Questions by Topic and the Worksheet Builder bring their own headings.
-const SECTION_LEDE = {
-  papers: 'Every paper with links to the question paper, the marking instructions and the course report.',
-  daily: 'One question a day.',
-  stats: 'How often each topic has been asked.',
-  info: 'Exam date, what the course covers and the official links.',
-  about: 'Notes on where the links come from and how the papers and questions were rated and tagged.',
-  formulae: 'The formulae you are given in the exam.',
-  extra: 'Extra practice questions.',
-};
-
+// A section of a subject shows the breadcrumb (with the Formulae button) and then its content. The section's own title, its one-line
+// description and the row of section buttons are not shown: the subject's page is where the sections are chosen from.
 function renderSubject(subject) {
   const meta = SUBJECTS[subject];
   const sub = state.sub[subject];
   if (sub === 'hub') return hubView(subject);
-  const nav = h('div', { class: 'subnav', role: 'tablist', 'aria-label': `${meta.long} sections` });
-  buildTabs(nav, SECTIONS, sub, (id) => (id === 'sketch' ? selectTab('sketch') : showSub(subject, id)), `sub-${subject}`, 'pill');
-  requestAnimationFrame(() => keepSelectedVisible(nav));
-  const body = h('div', { role: 'tabpanel', 'aria-labelledby': `sub-${subject}-${sub}` }, sectionFor(subject, sub));
+  const body = h('div', {}, sectionFor(subject, sub));
   const topicCrumb = sub === 'topics' && state.topic[subject] ? [[SECTION_LABEL.topics, `#${subject}/topics`], [TOPIC_NAME[state.topic[subject]]]] : [[SECTION_LABEL[sub]]];
+  // The title is not drawn, but a screen reader still gets one unless the section brings its own (a topic's page does).
+  const heading = body.querySelector('h1') ? null : h('h1', { class: 'visually-hidden' }, `${meta.short} ${SECTION_LABEL[sub]}`);
   return h('div', { class: 'page' },
-    crumbs([['Home', '#home'], [meta.label, `#${subject}`], ...topicCrumb]),
-    sub === 'topics' || sub === 'worksheet' ? null : h('div', { class: 'section-head' },
-      h('h1', {}, meta.short, ' ', h('span', { class: 'accent' }, SECTION_LABEL[sub])),
-      SECTION_LEDE[sub] ? h('p', {}, SECTION_LEDE[sub]) : null),
-    nav, body);
+    pageTop(subject, [['Home', '#home'], [meta.label, `#${subject}`], ...topicCrumb]),
+    heading, body);
 }
 
 /* ---------- sketch tab ---------- */
@@ -5659,7 +5819,7 @@ function createMarkingCard(getSheet) {
     marksBox.value = sh.markIn.marks;
     marksField.hidden = Boolean(data && data.q.marks);
     markingLink.replaceChildren(...(data && data.p.markingUrl
-      ? [extLink(data.p.markingUrl, 'Open the marking instructions', data.p.markingSource, data.p.markingSourceName, `${data.p.year} ${data.p.paperLabel}`, false)]
+      ? [forSubject(extLink(data.p.markingUrl, 'Open the marking instructions', data.p.markingSource, data.p.markingSourceName, `${data.p.year} ${data.p.paperLabel}`, false), data.p.subject)]
       : []));
     showFeedback(sh);
     syncButton();

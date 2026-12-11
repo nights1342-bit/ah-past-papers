@@ -33,6 +33,16 @@ let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok  ', name); };
 const subjects = Object.keys(SUBJECTS);
 
+test('a subject with more than one PDF gives each one a short label for the sheet buttons', () => {
+  for (const s of subjects) {
+    const list = api.FORMULA_PDFS[s];
+    if (list.length < 2) continue;
+    const labels = list.map((x) => x.short);
+    assert.ok(labels.every((l) => typeof l === 'string' && l.length > 0 && l.length <= 20), `${s}: a PDF has no short label`);
+    assert.equal(new Set(labels).size, labels.length, `${s}: short labels repeat`);
+  }
+});
+
 test('every subject has at least one formula PDF, with a title and a path in formulae/', () => {
   for (const s of subjects) {
     const list = api.FORMULA_PDFS[s];
