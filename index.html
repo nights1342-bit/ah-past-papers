@@ -241,6 +241,23 @@ select, input[type="search"], input[type="text"] {
 .daily { margin: 0 0 1rem; border-left: 4px solid var(--accent); }
 .daily-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.25rem 0.75rem; }
 .daily-head h3 { margin: 0; font-size: 1.05rem; }
+.q-figure { margin: 0; display: grid; gap: 0.4rem; justify-items: start; }
+.q-figure .q-summary { margin: 0; }
+.q-figure .small { margin: 0; }
+.q-picture { width: 100%; box-sizing: border-box; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.q-picture .q-canvas { display: block; width: 100%; height: auto; }
+.q-picture-wait { display: flex; align-items: center; justify-content: center; min-height: 3rem; color: #4d5568; font-size: 0.9rem; }
+.q-picture-btn { display: block; padding: 0; font: inherit; cursor: zoom-in; }
+.q-zoom-dialog { width: 100vw; max-width: 100vw; height: 100vh; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; color: var(--text); background: var(--bg); overflow: hidden; }
+.q-zoom-dialog:not([open]) { display: none; }
+.q-zoom-dialog::backdrop { background: rgba(10, 14, 28, 0.55); }
+html:has(.q-zoom-dialog[open]) { overflow: hidden; }
+.q-zoom { display: flex; flex-direction: column; height: 100%; }
+.q-zoom-head { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.5rem 0.75rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.q-zoom-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; background: #ffffff; }
+.q-zoom-canvas { display: block; width: max(100%, 640px); max-width: 1000px; height: auto; margin: 0 auto; }
+.q-zoom-hint { margin: 0; padding: 0.4rem 0.75rem calc(0.4rem + env(safe-area-inset-bottom, 0px)); background: var(--surface); border-top: 1px solid var(--line); }
+@media print { .q-zoom-dialog { display: none; } }
 
 /* revision info */
 .info-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); }
@@ -3542,7 +3559,7 @@ function dailyCard(subject) {
       h('span', { class: 'small muted' }, day)),
     questionHead(p, q),
     h('p', { class: 'small muted', style: 'margin:0' }, `Course: ${p.courseVersion}`),
-    h('p', { class: 'q-summary', style: 'margin:0' }, q.summary),
+    questionPictureBlock(p, q),
     h('div', { class: 'chips' }, topicChips(q)),
     linkRow(p),
     padControls(p, q),
@@ -3825,6 +3842,69 @@ function retryQuestionPicture(sheet) {
   sheet.pictureState = 'none';
   startQuestionPicture(sheet);
   if (sketch.pictureReady) sketch.pictureReady(sheet);
+}
+
+// Full-screen view of one question picture. On a phone the picture in the card is about a third of its real size, so this shows it
+// at a readable width and lets the viewer scroll or pinch around it. It works on its own copy of the picture and removes itself on close.
+function openPictureViewer(source, name, opener) {
+  const copy = document.createElement('canvas');
+  copy.width = source.width;
+  copy.height = source.height;
+  copy.getContext('2d').drawImage(source, 0, 0);
+  copy.className = 'q-zoom-canvas';
+  const titleId = uid('qz');
+  const done = () => { dlg.remove(); if (opener.isConnected) opener.focus(); };
+  const close = () => { if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); done(); } };
+  const closeBtn = h('button', { type: 'button', class: 'btn', onclick: close }, 'Close');
+  const dlg = h('dialog', { class: 'q-zoom-dialog', 'aria-labelledby': titleId },
+    h('div', { class: 'q-zoom' },
+      h('div', { class: 'q-zoom-head' }, h('strong', { id: titleId }, name), closeBtn),
+      h('div', { class: 'q-zoom-scroll', tabindex: '0', role: 'group', 'aria-label': 'The question picture, scrollable' }, copy),
+      h('p', { class: 'q-zoom-hint small muted' }, 'Scroll to move around the picture, or pinch to zoom.')));
+  dlg.addEventListener('close', done);
+  document.body.append(dlg);
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+}
+
+// The picture of one question for a card on the page itself (the question of the day). It is the same cut-out of the published paper
+// that the sketch pad puts on a sheet: found with pictureSpot, read from the strips in q/ through the same cache, cut with cutFromStrip.
+// With no cut-out, or when it cannot be loaded, the card falls back to the site's short summary and says so.
+function questionPictureBlock(p, q) {
+  const name = `Question ${q.n}, ${p.year} ${p.paperLabel}`;
+  const spot = pictureSpot(p.id, q.n);
+  const figure = h('figure', { class: 'q-figure' });
+  let attempt = 0; // a late answer to an earlier try is ignored
+
+  function showSummary(why, retry) {
+    figure.replaceChildren(
+      h('p', { class: 'q-summary' }, q.summary),
+      h('p', { class: 'small muted' }, why),
+      retry ? h('button', { type: 'button', class: 'btn', onclick: load }, 'Try again') : null);
+  }
+
+  async function load() {
+    const mine = ++attempt;
+    figure.replaceChildren(h('div', { class: 'q-picture q-picture-wait', role: 'status', style: `aspect-ratio: ${PICTURE_WIDTH} / ${spot[2]}` }, 'Loading the question…'));
+    try {
+      const blob = await fetchStrip(stripAddress(p.id, spot[0]));
+      const canvas = await cutFromStrip(blob, spot[1], spot[2]);
+      if (mine !== attempt) return;
+      canvas.className = 'q-canvas';
+      const opener = h('button', {
+        type: 'button', class: 'q-picture q-picture-btn',
+        'aria-label': `Enlarge the picture of ${name}, as printed in the paper. ${q.summary}`,
+        onclick: () => openPictureViewer(canvas, name, opener),
+      }, canvas);
+      figure.replaceChildren(opener, h('figcaption', { class: 'small muted' }, 'The question as printed in the paper. Press the picture to enlarge it.'));
+    } catch (err) {
+      if (mine !== attempt) return;
+      showSummary('The picture of this question could not be loaded, so this is a short summary written for this site, not the question as printed. Open the question paper to read it in full.', true);
+    }
+  }
+
+  if (!spot) showSummary('There is no picture of this question yet, so this is a short summary written for this site, not the question as printed. Open the question paper to read it in full.', false);
+  else load();
+  return figure;
 }
 
 // The picture Claude is sent with a marking request: only a cut-out of the paper, never the summary card.
