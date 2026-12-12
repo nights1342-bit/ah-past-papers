@@ -6,12 +6,18 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080d">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Past Papers">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Advanced Higher Past Papers</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Advanced Higher Past Papers">
+<meta property="og:title" content="Advanced Higher Past Papers">
 <meta name="claude:search" content="An unofficial student resource for Advanced Higher Mathematics, Physics and Mathematics of Mechanics. It lists past papers and marking instructions with links to Qualifications Scotland and archive sites, and has questions sorted by topic for tagged exam questions, revision information, a sketch pad for rough working with links to the official formulae and data sheets, a past paper tracker that adds up marks and shows a percentage and grade, and a list of failed questions to try again. Tabs switch between the subjects, the sketch pad, the tracker and the failed questions; it reads like a clean study guide with a coloured accent for each subject. Also known as a past paper index or an exam revision hub.">
 <meta name="description" content="An unofficial, free student resource for Scottish Advanced Higher Mathematics, Physics and Mathematics of Mechanics: a past paper index, questions sorted by topic, a worksheet builder that makes a PDF, revision information, a sketch pad, a past paper tracker and a failed questions list.">
 <style>
@@ -787,6 +793,71 @@ button.hub-card { width: 100%; font: inherit; text-align: left; cursor: pointer;
 }
 @media print { .ws-viewer { display: none; } }
 
+
+/* ---------- site name, daily quote, password gate, notes ---------- */
+:root { --notes: #facc15; }
+body[data-subject="notes"] { --accent: var(--notes); }
+.tab[data-tab="notes"] { --tab-accent: var(--notes); }
+
+.brand { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: 0.75rem; padding: 0.3rem 0; color: var(--text); font-weight: 800; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
+.brand[hidden] { display: none; }
+.brand-icon, .gate-icon { display: block; width: 28px; height: 28px; border-radius: 7px; }
+/* With a name set, the header has two rows on a wide screen (name and account, then the tabs) and three on a phone (name, tabs, account). */
+@media (max-width: 720px) { .brand { flex: 0 0 100%; margin-right: 0; padding-top: 0.5rem; } }
+@media (min-width: 721px) {
+  .topbar.has-brand { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand account" "tabs tabs"; align-items: center; }
+  .topbar.has-brand .brand { grid-area: brand; justify-self: start; }
+  .topbar.has-brand .account-bar { grid-area: account; }
+  .topbar.has-brand .tabs-wrap { grid-area: tabs; }
+}
+.hero-quote .hl { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+
+.hero-quote-wrap { margin: 0 0 1.25rem; }
+.hero-quote-wrap .hero-quote { margin: 0; }
+.hero-quote.long { font-size: clamp(1.85rem, 5.4vw, 3.1rem); line-height: 1.1; }
+.hero-quote-by { margin: 0.9rem 0 0; font-size: 1rem; font-weight: 600; color: var(--muted); }
+
+body.locked .site-header, body.locked main, body.locked .site-footer, body.locked .skip { display: none; }
+.gate { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 1rem; overflow-y: auto;
+  background: radial-gradient(40rem 24rem at 85% 0%, rgba(79, 140, 255, 0.16), transparent 62%), radial-gradient(30rem 20rem at 0% 100%, rgba(255, 122, 122, 0.10), transparent 62%), var(--bg); }
+.gate-card { width: min(26rem, 100%); padding: 1.5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.gate-card h1 { font-size: 1.6rem; margin: 0 0 0.6rem; }
+.gate-brand { display: flex; align-items: center; gap: 0.5rem; margin: 0 0 1rem; font-weight: 800; }
+.gate-form { margin-top: 1rem; }
+.link-btn[disabled] { opacity: 0.55; cursor: default; text-decoration: none; }
+
+.notes-banner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; }
+.notes-banner.is-warning { border-left-color: var(--warn-fg); }
+.notes-status { margin: 0; flex: 1 1 18rem; }
+.notes-banner .btn { margin-top: 0; }
+.notes-banner .btn[hidden] { display: none; }
+.notes-message:empty { display: none; }
+.notes-message { margin: 0 0 0.75rem; }
+.notes-layout { display: grid; grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.notes-list-pane, .notes-editor-pane { padding: 0.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+.notes-tools { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
+.notes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; max-height: 70vh; overflow-y: auto; }
+.notes-empty { padding: 0.75rem; text-align: center; color: var(--muted); }
+.note-item { width: 100%; display: grid; gap: 0.1rem; min-height: 44px; padding: 0.5rem 0.7rem; text-align: left; font: inherit; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.note-item:hover, .note-item[aria-current="true"] { border-color: var(--accent); }
+.note-item-title { font-weight: 700; overflow-wrap: anywhere; }
+.note-item-meta, .note-item-snippet { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notes-editor { display: grid; gap: 0.75rem; }
+.notes-fields { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: 0.75rem; }
+.notes-body { width: 100%; min-height: 50vh; padding: 0.7rem; font: inherit; line-height: 1.55; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
+.note-symbols { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.note-symbol { min-width: 40px; min-height: 40px; padding: 0 0.4rem; font: inherit; font-size: 1.05rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+.note-symbol:hover { border-color: var(--accent); }
+.notes-actions { align-items: center; }
+.notes-confirm-text { font-weight: 600; }
+.notes-back { display: none; justify-self: start; }
+.notes-placeholder { padding: 2rem 1rem; text-align: center; color: var(--muted); }
+@media (max-width: 859px) {
+  .notes-layout { grid-template-columns: minmax(0, 1fr); }
+  .notes-layout.is-editing .notes-list-pane, .notes-layout:not(.is-editing) .notes-editor-pane { display: none; }
+  .notes-back { display: inline-flex; }
+  .notes-fields { grid-template-columns: minmax(0, 1fr); }
+}
 </style>
 </head>
 <body data-subject="home">
@@ -795,6 +866,7 @@ button.hub-card { width: 100%; font: inherit; text-align: left; cursor: pointer;
 
 <header class="site-header">
   <div class="wrap topbar">
+    <a class="brand" id="site-brand" href="#home" hidden><img class="brand-icon" src="icons/icon-192.png" alt="" width="28" height="28"><span class="brand-name"></span></a>
     <nav class="tabs-wrap" aria-label="Main">
       <div class="tabs" role="tablist" id="main-tabs"></div>
     </nav>
@@ -1608,6 +1680,104 @@ function listFailed(papers, failed) {
   return rows.sort((a, b) => b.savedAt - a.savedAt || a.key.localeCompare(b.key));
 }
 
+// ---- site/src/siteConfig.js
+/* The two things most likely to be edited by hand: the site's name, and the list of daily quotes.
+
+   THE NAME. SITE is the one place the name is set. To change it, run
+       node tools/site-config.mjs --name "The Name" --short "Short name"
+   which rewrites SITE and also the plain files that cannot read this constant: <title>, the link-preview tags in the page head and
+   manifest.webmanifest (the name under the icon on a phone's home screen). tests/site.test.mjs fails if they drift apart.
+   A blank name ('') switches the brand off: no name in the header or the gate, and `descriptor` stands in for it everywhere.
+   The address of the site (https://<owner>.github.io/<folder>/) is not set here: it comes from the repository's name or a custom
+   domain, and nothing in the page depends on it (see docs/site-name-and-url.md). */
+const SITE = {
+  name: '',
+  shortName: '',
+  descriptor: 'Advanced Higher Past Papers',
+};
+
+const siteBrand = (site = SITE) => String(site.name || '').trim(); // '' while no name has been chosen
+const siteLabel = (site = SITE) => siteBrand(site) || String(site.descriptor || '').trim();
+// The label under the icon on a home screen is cut short on a phone, so it has a name of its own.
+const siteShortLabel = (site = SITE) => String(site.shortName || '').trim() || siteBrand(site) || 'Past Papers';
+// The text of the browser tab and of a history entry. The home page carries the whole line; every other page puts its own name first.
+function pageTitle(section, site = SITE) {
+  const brand = siteBrand(site);
+  const descriptor = String(site.descriptor || '').trim();
+  if (!section) return brand && descriptor ? `${brand} · ${descriptor}` : (brand || descriptor);
+  return `${section} · ${siteLabel(site)}`;
+}
+
+/* THE DAILY QUOTE. The home page shows one entry of DAILY_QUOTES, and the entry changes at midnight (the visitor's own midnight).
+   Day after day the list is walked in order and starts again at the top when it ends, so the more entries, the longer before a repeat.
+   Each entry is either
+       'A plain sentence.'
+   or  { text: 'A sentence.', by: 'Who said it' }
+   Put *stars* round the words that should get the coloured underline, for example 'Do the *hard questions* first.'
+   Add, remove or reword entries freely. Keep each one under about 90 characters so it fits the big heading on a phone.
+   Only add a name in `by` when you are sure the person said it: an unsigned line is better than a wrong signature. */
+const DAILY_QUOTES = [
+  '*Hard work* beats talent where talent fails to work hard.',
+  { text: 'The only way to learn mathematics is to *do mathematics*.', by: 'Paul Halmos' },
+  'One past paper a day is *a lot* by the end of the month.',
+  'A question you got wrong today is *a mark you will win* on the day.',
+  { text: 'If I have seen further, it is by *standing on the shoulders* of giants.', by: 'Isaac Newton' },
+  'Stuck? *Write down what you know*, then look at what the question gives you.',
+  'Small sessions, every day, beat *one huge session* the night before.',
+  { text: '*Pure mathematics* is, in its way, the poetry of logical ideas.', by: 'Albert Einstein' },
+  'Mistakes are the *marking scheme* of what to practise next.',
+  'You do not need to feel ready. *Start the question.*',
+  'Read the question twice. *Most lost marks* are lost before the working starts.',
+  { text: 'Genius is one per cent inspiration and *ninety-nine per cent perspiration*.', by: 'Thomas Edison' },
+  'Check the marking instructions *after* a real attempt, not before.',
+  'Every topic feels hard *until the third time* you meet it.',
+  'Draw the diagram. *It is nearly always worth a mark.*',
+  'Rest is part of revision. *Sleep* is when it sticks.',
+  'Show every step. *The method marks* are the easiest ones to win.',
+  'Do the paper under time. *Speed is a skill* and it only comes from practice.',
+  'Look back at a topic you could not do in September. *Notice the difference.*',
+  'A wrong answer you understand is *worth more* than a right answer you guessed.',
+  'Keep a list of *what you keep forgetting*, and read it before the exam.',
+  'Ask for help early. *Teachers want you to.*',
+  'Units, signs, brackets. *Check them last*, every time.',
+  'Confidence is built *one solved question* at a time.',
+  'Revise the *formula list* until you know where everything is on it.',
+  'Explain it out loud. *If you can teach it, you know it.*',
+  'Today only needs *one good hour*. Make it a focused one.',
+  'Progress is rarely smooth. *Keep going* through the flat weeks.',
+  'The paper is the same difficulty for *everyone*. Prepare for it better.',
+  'Finish what you start. *One completed question* beats three half-done ones.',
+  'Be kind to yourself on a bad day, then *do the next question*.',
+];
+
+// The number of a calendar day. Two moments on the same local date give the same number, whatever the time of day.
+function calendarDay(date = new Date()) {
+  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000);
+}
+
+// One list entry as { parts: [{ text, mark }], plain, by }, or null when it is not usable (so a typo in the list cannot break the page).
+function parseQuote(entry) {
+  const raw = typeof entry === 'string' ? entry : entry && typeof entry === 'object' ? entry.text : null;
+  if (typeof raw !== 'string' || raw.trim() === '') return null;
+  const parts = [];
+  raw.trim().split(/\*([^*]+)\*/).forEach((piece, i) => { if (piece !== '') parts.push({ text: piece, mark: i % 2 === 1 }); });
+  const by = entry && typeof entry === 'object' && typeof entry.by === 'string' ? entry.by.trim() : '';
+  return { parts, plain: parts.map((p) => p.text).join(''), by };
+}
+
+// Today's quote from a list, or null when the list has nothing usable in it.
+function quoteForDay(quotes, date = new Date()) {
+  const usable = (Array.isArray(quotes) ? quotes : []).map(parseQuote).filter(Boolean);
+  if (usable.length === 0) return null;
+  return usable[((calendarDay(date) % usable.length) + usable.length) % usable.length];
+}
+
+// Milliseconds from `now` to the start of the next local day (a moment after, so the date has certainly changed).
+function msUntilNextDay(now = new Date()) {
+  const next = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
+  return Math.max(1000, next.getTime() - now.getTime() + 500);
+}
+
 // ---- site/src/accounts.js
 // Sign-up, log-in and log-out for the site's own accounts, and the place the marks are kept for each account.
 // It talks to a Supabase project with plain fetch calls (no library): the sign-in service at /auth/v1 and one table,
@@ -1634,6 +1804,9 @@ const MESSAGES = {
   deleteOff: 'Deleting accounts is not set up on this site. Ask the site owner.',
   deleted: 'Your account and its saved marks were deleted.',
   confirmed: 'Your email address is confirmed and you are logged in.',
+  codeFormat: 'Enter the code from the email: the digits only.',
+  codeBad: 'That code is not right, or it has run out. Use the code in the newest email, or ask for a new email.',
+  resendWait: 'An email was sent a moment ago. Wait a minute, then ask for another.',
 };
 
 const LIST_PATH = /^data\/users\/([^/]+)\/lists\/(tracker|failed)$/;
@@ -1642,6 +1815,10 @@ const MAX_PAGES = 50;
 
 const copyJson = (x) => JSON.parse(JSON.stringify(x));
 const cleanEmail = (e) => String(e ?? '').trim().toLowerCase();
+// The code in the sign-up email: digits only (6 by default, up to 10 if the project's setting is raised). Mail apps show it as
+// "123 456" or "123-456", and a pasted code may carry spaces, so those are taken out.
+const cleanCode = (c) => String(c ?? '').replace(/[\s-]/g, '');
+const validCode = (c) => /^\d{6,10}$/.test(c);
 const validEmail = (e) => /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e) && e.length <= 254;
 
 // The address an email link brings the student back to carries the session after the #. Ordinary page fragments (#tracker)
@@ -1799,6 +1976,7 @@ function createAccounts({
     if (e.network || e.code === 'unavailable' && e.status === 0) return MESSAGES.network;
     const c = String(e.errorCode || '');
     if (e.status === 429 || /rate_limit/.test(c)) return MESSAGES.rate;
+    if (context === 'verify' && (e.status === 400 || e.status === 401 || e.status === 403 || e.status === 422 || /otp|token/.test(c))) return MESSAGES.codeBad;
     if (c === 'invalid_credentials' || c === 'invalid_grant') return MESSAGES.badLogin;
     if (c === 'email_not_confirmed') return MESSAGES.unconfirmed;
     if (c === 'user_already_exists' || c === 'email_exists') return MESSAGES.exists;
@@ -1847,7 +2025,50 @@ function createAccounts({
         patch({});
         return { ok: true };
       } catch (err) {
-        return { ok: false, error: messageFor(err, 'logIn') };
+        // An account whose email was never confirmed cannot log in: the page then offers the code and a new email.
+        return { ok: false, error: messageFor(err, 'logIn'), needsConfirm: err.errorCode === 'email_not_confirmed', email: e };
+      }
+    });
+  }
+
+  // Confirms the email address with the code from the sign-up email, which logs the student in. The server decides whether the code
+  // is right; until it has said so, the account cannot be used (with "Confirm email" switched on in the Supabase project, see
+  // docs/accounts-setup.md, it will not even log in).
+  async function verifyCode(email, code) {
+    const e = cleanEmail(email);
+    const token = cleanCode(code);
+    if (!validEmail(e)) return { ok: false, error: MESSAGES.email };
+    if (!validCode(token)) return { ok: false, error: MESSAGES.codeFormat };
+    return busy(async () => {
+      try {
+        let data;
+        try {
+          ({ data } = await raw('POST', '/auth/v1/verify', { body: { type: 'email', email: e, token } }));
+        } catch (first) {
+          // Only a server that does not know the 'email' type is asked again with the older name; a wrong code is not retried.
+          if (first.errorCode !== 'validation_failed' || first.status === 0) throw first;
+          ({ data } = await raw('POST', '/auth/v1/verify', { body: { type: 'signup', email: e, token } }));
+        }
+        if (!data || !data.access_token || !data.refresh_token) return { ok: false, error: MESSAGES.generic };
+        setSession(await sessionFrom(data, e));
+        patch({ notice: MESSAGES.confirmed, error: '' });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: messageFor(err, 'verify') };
+      }
+    });
+  }
+
+  // Sends the sign-up email again (a new code and a new link; the older ones stop working). The server allows one a minute.
+  async function resendConfirmation(email) {
+    const e = cleanEmail(email);
+    if (!validEmail(e)) return { ok: false, error: MESSAGES.email };
+    return busy(async () => {
+      try {
+        await raw('POST', '/auth/v1/resend', { query: redirectQuery(), body: { type: 'signup', email: e } });
+        return { ok: true };
+      } catch (err) {
+        return { ok: false, error: err.status === 429 ? MESSAGES.resendWait : messageFor(err, 'resend') };
       }
     });
   }
@@ -2060,7 +2281,11 @@ function createAccounts({
     return session ? session.access_token : null;
   }
 
-  return { getState, subscribe, signUp, logIn, logOut, requestReset, setNewPassword, deleteAccount, handleReturn, restore, refresh, accessToken, claude };
+  // A request to the account service as the signed-in student, with the login renewed first when it is about to run out. For features
+  // that keep their own table, such as the notes (supabase/notes.sql). Throws { code, status } like the rest of this file.
+  const rest = (method, path, opts) => authed(method, path, opts);
+
+  return { getState, subscribe, signUp, logIn, verifyCode, resendConfirmation, logOut, requestReset, setNewPassword, deleteAccount, handleReturn, restore, refresh, accessToken, rest, claude };
 }
 
 // ---- site/src/store.js
@@ -2473,6 +2698,7 @@ function startProgress() {
   ownerMarker = createOwnerMarker({ endpoint: MARKER_ENDPOINT, accounts: acc });
   progress = makeProgressStore(acc);
   progress.subscribe(onProgress);
+  startNotes(acc); // the Notes tab's own store: it keeps notes apart from the marks
   if (!acc) return;
   // Logging in or out starts a new store, so marks never carry over from one person to the next.
   const who = (st) => (st.status === 'signedIn' ? st.userId : '');
@@ -2975,7 +3201,7 @@ function formulaeBar() {
    saving through the person's Claude account.
    Uses h(), field() and uid() from app.js, deviceStorage() from progressUi.js and createAccounts() from accounts.js. */
 
-const ACCOUNT_PRIVACY = 'We keep your email address, and the marks and failed questions you save, so that you can log in on any device. We use them for nothing else and we do not share them. You can delete your account, and everything saved in it, at any time from the Account screen.';
+const ACCOUNT_PRIVACY = 'We keep your email address, and the marks, failed questions and notes you save, so that you can log in on any device. We use them for nothing else and we do not share them. You can delete your account, and everything saved in it, at any time from the Account screen.';
 
 // The screens that only make sense while logged out, and the ones that only make sense while logged in.
 const OUT_SCREENS = ['login', 'signup', 'forgot', 'checkEmail', 'resetSent'];
@@ -3016,6 +3242,7 @@ function mountAccountBar(acc) {
 
   let screen = '';
   let opener = null;
+  const resendAt = new Map(); // email -> when a new sign-up email may be asked for (the server allows one a minute)
 
   const isOpen = () => dlg.hasAttribute('open');
   const closeDialog = () => { if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); afterClose(); } };
@@ -3033,7 +3260,7 @@ function mountAccountBar(acc) {
 
   // One form: its fields, the button, and a line for what went wrong. onSubmit returns { ok, error }.
   function form({ fields, submit, onSubmit, showPasswordToggle }) {
-    const inputs = fields.map((f) => h('input', { type: f.type, name: f.name, autocomplete: f.autocomplete, required: true, value: f.value || null, autocapitalize: f.type === 'email' ? 'off' : null, spellcheck: f.type === 'email' || f.type === 'password' ? 'false' : null, minlength: f.minlength || null }));
+    const inputs = fields.map((f) => h('input', { type: f.type, name: f.name, autocomplete: f.autocomplete, required: true, value: f.value || null, autocapitalize: f.type === 'email' ? 'off' : null, spellcheck: f.type === 'email' || f.type === 'password' ? 'false' : null, minlength: f.minlength || null, maxlength: f.maxlength || null, inputmode: f.inputmode || null, pattern: f.pattern || null }));
     const error = h('p', { class: 'account-error', role: 'alert' });
     const button = h('button', { type: 'submit', class: 'btn primary' }, submit);
     const toggle = showPasswordToggle ? h('label', { class: 'show-password' },
@@ -3062,10 +3289,15 @@ function mountAccountBar(acc) {
       const f = form({
         submit: 'Log in', showPasswordToggle: true,
         fields: [{ label: 'Email address', type: 'email', name: 'email', autocomplete: 'email' }, { label: 'Password', type: 'password', name: 'password', autocomplete: 'current-password' }],
-        onSubmit: async (v) => { const r = await acc.logIn(v.email, v.password); if (r.ok) closeDialog(); return r; },
+        onSubmit: async (v) => {
+          const r = await acc.logIn(v.email, v.password);
+          if (r.ok) closeDialog();
+          else if (r.needsConfirm) show('checkEmail', { email: r.email, fromLogin: true });
+          return r;
+        },
       });
       return { title: 'Log in', first: f.first, nodes: [
-        h('p', {}, 'Log in to save your marks and failed questions to your account, and to see them on any device.'), f.el,
+        h('p', {}, 'Log in to save your marks, failed questions and notes to your account, and to see them on any device.'), f.el,
         h('div', { class: 'account-links' }, linkButton('Create an account', 'signup'), linkButton('Forgot your password?', 'forgot')),
         h('div', { class: 'formulae-actions' }, h('button', { type: 'button', class: 'btn', onclick: closeDialog }, 'Close'))] };
     },
@@ -3075,21 +3307,52 @@ function mountAccountBar(acc) {
         fields: [{ label: 'Email address', type: 'email', name: 'email', autocomplete: 'email' }, { label: 'Password (at least 8 characters)', type: 'password', name: 'password', autocomplete: 'new-password', minlength: 8 }],
         onSubmit: async (v) => {
           const r = await acc.signUp(v.email, v.password);
-          if (r.ok && r.needsConfirm) show('checkEmail', { email: v.email.trim().toLowerCase() });
+          if (r.ok && r.needsConfirm) { resendAt.set(v.email.trim().toLowerCase(), Date.now() + 60000); show('checkEmail', { email: v.email.trim().toLowerCase() }); }
           else if (r.ok) closeDialog();
           return r;
         },
       });
       return { title: 'Create an account', first: f.first, nodes: [
-        h('p', {}, 'An account keeps your tracker marks and failed questions safe, and the same on every device you log in on.'), f.el,
+        h('p', {}, 'An account keeps your tracker marks, failed questions and notes safe, and the same on every device you log in on.'), f.el,
         h('p', { class: 'small muted' }, ACCOUNT_PRIVACY),
         h('div', { class: 'account-links' }, linkButton('I already have an account', 'login'))] };
     },
     checkEmail(extra) {
-      return { title: 'Check your email', nodes: [
-        h('p', {}, `We have sent a link to ${extra.email}. Open it to finish creating your account.`),
-        h('p', { class: 'small muted' }, 'It can take a minute. Look in your junk folder too. When you open the link you will be logged in.'),
-        h('div', { class: 'account-links' }, linkButton('Back to log in', 'login')),
+      const email = extra.email;
+      const f = form({
+        submit: 'Confirm my email',
+        fields: [{ label: 'Code from the email', type: 'text', name: 'code', autocomplete: 'one-time-code', inputmode: 'numeric', maxlength: 14 }],
+        onSubmit: async (v) => { const r = await acc.verifyCode(email, v.code); if (r.ok) closeDialog(); return r; },
+      });
+      // A new email can be asked for once a minute. The line under the button says what happened.
+      const result = h('p', { class: 'account-note', role: 'status', hidden: true });
+      const resend = h('button', { type: 'button', class: 'link-btn', 'data-action': 'resend' }, 'Send a new email');
+      const paintResend = () => {
+        const left = Math.ceil(((resendAt.get(email) || 0) - Date.now()) / 1000);
+        resend.disabled = left > 0;
+        resend.textContent = left > 0 ? `Send a new email (wait ${left}s)` : 'Send a new email';
+      };
+      paintResend();
+      const tick = setInterval(() => { if (!resend.isConnected) clearInterval(tick); else paintResend(); }, 1000);
+      resend.addEventListener('click', async () => {
+        resend.disabled = true;
+        result.hidden = true;
+        const r = await acc.resendConfirmation(email);
+        if (r.ok) resendAt.set(email, Date.now() + 60000);
+        if (!resend.isConnected) return;
+        paintResend();
+        result.className = r.ok ? 'account-note' : 'account-error';
+        result.textContent = r.ok ? `We have sent a new email to ${email}. Only the code in the newest email works.` : r.error || '';
+        result.hidden = false;
+      });
+      return { title: 'Confirm your email', first: f.first, nodes: [
+        extra.fromLogin
+          ? h('p', {}, `The email address ${email} has not been confirmed yet, so this account cannot be used yet. Enter the code from the email we sent when you signed up, or ask for a new email.`)
+          : h('p', {}, `We have sent an email to ${email} with a code in it. Enter the code here. Your account can be used as soon as it is confirmed.`),
+        f.el,
+        h('p', { class: 'small muted' }, 'The email also has a link: opening it confirms you too. If it opens in a different browser or app from this one, use the code instead. Look in your junk folder if it has not arrived after a minute. If you opened the link and the code no longer works, your email is already confirmed: log in.'),
+        h('div', { class: 'account-links' }, resend, linkButton('Use a different email', 'signup'), linkButton('Back to log in', 'login')),
+        result,
         h('div', { class: 'formulae-actions' }, h('button', { type: 'button', class: 'btn', onclick: closeDialog }, 'Close'))] };
     },
     forgot() {
@@ -3127,7 +3390,7 @@ function mountAccountBar(acc) {
       return { title: 'Your account', nodes: [
         extra && extra.note ? h('p', { class: 'account-note', role: 'status' }, extra.note) : null,
         h('p', {}, 'Logged in as ', h('strong', {}, st.email || ''), '.'),
-        h('p', { class: 'small muted' }, 'Your tracker marks and failed questions are saved to this account, and you will see them on any device you log in on. Sketch pad drawings are never saved.'),
+        h('p', { class: 'small muted' }, 'Your tracker marks, failed questions and notes are saved to this account, and you will see them on any device you log in on. Sketch pad drawings are never saved.'),
         h('div', { class: 'formulae-actions' },
           h('button', { type: 'button', class: 'btn primary', onclick: async () => { closeDialog(); await acc.logOut(); } }, 'Log out'),
           h('button', { type: 'button', class: 'btn', onclick: () => show('deleteConfirm') }, 'Delete my account'),
@@ -3144,7 +3407,7 @@ function mountAccountBar(acc) {
         if (r.ok) closeDialog(); else error.textContent = r.error || '';
       });
       return { title: 'Delete your account?', nodes: [
-        h('p', {}, 'This permanently deletes your account and every tracker mark and failed question saved in it. It cannot be undone.'), error,
+        h('p', {}, 'This permanently deletes your account and every tracker mark, failed question and note saved in it. It cannot be undone.'), error,
         h('div', { class: 'formulae-actions' }, yes, h('button', { type: 'button', class: 'btn primary', onclick: () => show('account') }, 'Keep my account'))] };
     },
   };
@@ -4221,6 +4484,180 @@ function createOwnerMarker({ endpoint, accounts, fetchFn = (...args) => window.f
   };
 }
 
+// ---- site/src/gate.js
+/* The site password gate: the page's side of it. The checking is done by the Worker in worker/ (worker/src/gate.js), which holds the
+   password as a secret; nothing about the password is in this file.
+
+   Honest limits, also in worker/README.md:
+   - It keeps visitors who do not know the password from using the page, and the password can be changed or switched off at any time
+     on the server without touching this page.
+   - It does NOT make the site's files secret. This page, the question pictures and the PDFs are plain files on GitHub Pages, and
+     anyone who knows an address can still fetch them. The check that matters happens on the Worker; the hiding that happens here is
+     only a screen in front of the page.
+   - It is separate from student accounts, which are checked by the account service (Supabase).
+
+   The gate exists only when GATE_ENDPOINT is set and the Worker has SITE_PASSWORD. With no endpoint, or with the Worker's gate switched
+   off, the page opens as it always did. */
+
+const GATE_ENDPOINT = MARKER_ENDPOINT; // the same Worker as the marker: set that one line once the Worker is deployed
+const GATE_KEY = 'ah-gate-v1';
+
+const GATE_MESSAGES = {
+  empty: 'Type the site password.',
+  wrong: 'That is not the site password. Check it and try again.',
+  network: 'Could not reach the access service. Check your connection and try again.',
+  notConfigured: 'The access service is not set up properly yet. Ask the site owner.',
+  generic: 'Something went wrong. Try again.',
+};
+const gateRateText = (seconds) => {
+  const minutes = Math.max(1, Math.ceil(Number(seconds) / 60) || 1);
+  return `Too many wrong tries. Wait ${minutes} ${minutes === 1 ? 'minute' : 'minutes'}, then try again.`;
+};
+
+// null when this build has no gate service. Otherwise:
+//   begin()          -> 'open' | 'locked' | 'unreachable' | 'misconfigured'
+//   unlock(password) -> { ok: true } | { ok: false, error }
+//   recheck(onLost)  -> asks the Worker whether the saved token still works; calls onLost() if it was refused
+function createGate({ endpoint, storage = null, fetch: fetchFn = (...args) => globalThis.fetch(...args), now = Date.now } = {}) {
+  const base = String(endpoint || '').trim().replace(/\/+$/, '');
+  if (!base) return null;
+
+  // The saved token, unless it has run out. The expiry is read only to avoid pointless calls; the Worker decides whether it is valid.
+  function readToken() {
+    if (!storage) return null;
+    try {
+      const raw = storage.getItem(GATE_KEY);
+      if (!raw) return null;
+      const t = JSON.parse(raw);
+      if (!t || typeof t.token !== 'string' || !t.token || !Number.isFinite(t.expiresAt)) return null;
+      if (t.expiresAt * 1000 <= now()) { storage.removeItem(GATE_KEY); return null; }
+      return { token: t.token, expiresAt: t.expiresAt };
+    } catch { return null; }
+  }
+  const saveToken = (t) => { if (storage) { try { storage.setItem(GATE_KEY, JSON.stringify(t)); } catch { /* the page then asks again next time */ } } };
+  const clearToken = () => { if (storage) { try { storage.removeItem(GATE_KEY); } catch { /* nothing to do */ } } };
+
+  async function call(path, body) {
+    let res;
+    try {
+      res = await fetchFn(`${base}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    } catch { return { network: true }; }
+    let data = null;
+    try { data = await res.json(); } catch { data = null; }
+    return { status: res.status, data: data && typeof data === 'object' ? data : {} };
+  }
+
+  async function begin() {
+    if (readToken()) return 'open'; // the page opens at once; recheck() confirms in the background
+    const r = await call('/gate/status');
+    if (r.network) return 'unreachable';
+    if (r.status === 200 && r.data.required === false) return 'open';
+    if (r.status === 200 && r.data.required === true) return 'locked';
+    if (r.status === 503 && r.data.error === 'not_configured') return 'misconfigured';
+    return 'unreachable';
+  }
+
+  async function unlock(password) {
+    const text = String(password ?? '');
+    if (text.trim() === '') return { ok: false, error: GATE_MESSAGES.empty };
+    const r = await call('/gate/unlock', { password: text });
+    if (r.network) return { ok: false, error: GATE_MESSAGES.network };
+    if (r.status === 200 && r.data.ok === true && typeof r.data.token === 'string' && Number.isFinite(r.data.expiresAt)) {
+      saveToken({ token: r.data.token, expiresAt: r.data.expiresAt });
+      return { ok: true };
+    }
+    if (r.status === 409) return { ok: true }; // the gate was switched off a moment ago
+    if (r.status === 401) return { ok: false, error: GATE_MESSAGES.wrong };
+    if (r.status === 429) return { ok: false, error: gateRateText(r.data.retryAfter) };
+    if (r.status === 503) return { ok: false, error: GATE_MESSAGES.notConfigured };
+    return { ok: false, error: GATE_MESSAGES.generic };
+  }
+
+  async function recheck(onLost) {
+    const saved = readToken();
+    if (!saved) return;
+    const r = await call('/gate/check', { token: saved.token });
+    if (r.network) return; // offline: the saved token stands until it runs out
+    if (r.status === 401) { clearToken(); onLost(); }
+  }
+
+  return { begin, unlock, recheck, forget: clearToken };
+}
+
+// Puts the gate in front of the page. `start` runs once, the first time the page is let in.
+function runGate(gate, start, { doc = document } = {}) {
+  const body = doc.body;
+  body.classList.add('locked');
+  let overlay = null;
+  let started = false;
+  let decided = false;
+
+  const open = () => {
+    body.classList.remove('locked');
+    if (overlay) { overlay.remove(); overlay = null; }
+    if (!started) { started = true; start(); }
+  };
+
+  function mount(card) {
+    const brand = siteBrand();
+    const node = h('div', { class: 'gate', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gate-title' },
+      h('div', { class: 'gate-card' },
+        brand ? h('p', { class: 'gate-brand' }, h('img', { class: 'gate-icon', src: 'icons/icon-192.png', alt: '', width: 28, height: 28 }), brand) : null,
+        card));
+    if (overlay) overlay.replaceWith(node); else body.append(node);
+    overlay = node;
+    return node;
+  }
+
+  function showMessage(title, text, retryLabel) {
+    const retry = retryLabel ? h('button', { type: 'button', class: 'btn primary', onclick: () => check() }, retryLabel) : null;
+    mount([h('h1', { id: 'gate-title' }, title), h('p', { class: 'muted', role: 'status' }, text), retry ? h('div', { class: 'formulae-actions' }, retry) : null]);
+    if (retry) retry.focus();
+  }
+
+  function showForm(startMessage) {
+    const input = h('input', { type: 'password', name: 'site-password', autocomplete: 'off', required: true, spellcheck: 'false', autocapitalize: 'off', enterkeyhint: 'go' });
+    const error = h('p', { class: 'account-error', role: 'alert' });
+    error.textContent = startMessage || '';
+    const button = h('button', { type: 'submit', class: 'btn primary cta' }, 'Open the site');
+    const toggle = h('label', { class: 'show-password' }, h('input', { type: 'checkbox', onchange: (e) => { input.type = e.target.checked ? 'text' : 'password'; } }), ' Show password');
+    const form = h('form', { class: 'account-form gate-form', novalidate: true },
+      field('Site password', input), toggle, error, h('div', { class: 'formulae-actions' }, button));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      error.textContent = '';
+      button.disabled = true;
+      button.textContent = 'Checking…';
+      const r = await gate.unlock(input.value);
+      if (r.ok) { open(); return; }
+      button.disabled = false;
+      button.textContent = 'Open the site';
+      error.textContent = r.error || '';
+      input.focus();
+      input.select();
+    });
+    mount([
+      h('h1', { id: 'gate-title' }, 'Enter the site password'),
+      h('p', { class: 'muted' }, 'This is the password for the site itself. It is separate from your student login, which you use later to save your marks and notes.'),
+      form]);
+    input.focus();
+  }
+
+  async function check() {
+    decided = false;
+    const slow = setTimeout(() => { if (!decided) showMessage('One moment', 'Checking access…', null); }, 250);
+    const state = await gate.begin();
+    decided = true;
+    clearTimeout(slow);
+    if (state === 'open') { open(); gate.recheck(() => { body.classList.add('locked'); showForm('The site password has changed. Enter the new one.'); }); return; }
+    if (state === 'locked') showForm('');
+    else if (state === 'misconfigured') showMessage('Not available yet', GATE_MESSAGES.notConfigured, 'Try again');
+    else showMessage('Cannot check access', GATE_MESSAGES.network, 'Try again');
+  }
+
+  check();
+}
+
 // ---- site/src/timer.js
 // The paper timer without the page: a countdown or a stopwatch that can be paused. It is worked out from the clock each time it is
 // read, so it stays right when the page is slow, hidden or reloaded. No page or storage access, so tests/timer.test.mjs can run it.
@@ -4554,6 +4991,658 @@ function sketchAssignKey(map, id, combo) {
   return { map: next, displaced: other && other !== id ? other : '' };
 }
 
+// ---- site/src/notes.js
+/* Students' notes: the model and the store. No DOM here, so tests/notes.test.mjs runs it as it is.
+
+   Where notes live:
+   - Not logged in: in this browser only (localStorage, key NOTES_DEVICE_KEY). Nothing is sent anywhere.
+   - Logged in: in the student's account, in the Supabase table user_notes (supabase/notes.sql makes it, and its row rules limit every
+     student to their own rows). A copy is kept in this browser (key notesAccountKey(userId)), so the notes open at once, can be edited
+     offline, and are sent when the connection is back. Nothing typed is ever held only in memory: it is written to this browser first.
+   - Notes written before logging in stay in the device list. The student chooses whether to add them to the account, because the
+     device may be shared (the same rule the tracker follows).
+
+   Two devices editing the same note: the newer edit (by the time on each device's clock) replaces the older one, a whole note at a time.
+   A note deleted on one device disappears from the others the next time they sync. */
+
+const NOTE_LIMITS = { title: 120, body: 50000, maxNotes: 500 };
+const NOTE_SUBJECTS = ['maths', 'physics', 'mechanics'];
+const NOTES_DEVICE_KEY = 'ah-notes-device-v1';
+const notesAccountKey = (userId) => `ah-notes-acct-${userId}-v1`;
+const NOTES_PAGE_SIZE = 1000;
+
+function newNoteId() {
+  try {
+    if (globalThis.crypto && typeof globalThis.crypto.randomUUID === 'function') return globalThis.crypto.randomUUID();
+  } catch { /* falls through to the plain version */ }
+  let id = '';
+  for (let i = 0; i < 32; i++) id += Math.floor(Math.random() * 16).toString(16);
+  return id;
+}
+
+// One note read back from storage or from the server, or null when it is not a note. Text is kept as it is (limits apply when writing).
+function cleanNote(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(raw.id)) return null;
+  const createdAt = Number.isFinite(raw.createdAt) ? raw.createdAt : 0;
+  return {
+    id: raw.id,
+    title: typeof raw.title === 'string' ? raw.title : '',
+    body: typeof raw.body === 'string' ? raw.body : '',
+    subject: NOTE_SUBJECTS.includes(raw.subject) ? raw.subject : '',
+    createdAt,
+    updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : createdAt,
+  };
+}
+
+// A table row from the server, and back.
+function noteFromRow(row) {
+  if (!row || typeof row !== 'object') return null;
+  return cleanNote({ id: row.note_id, title: row.title, body: row.body, subject: row.subject, createdAt: Date.parse(row.created_at), updatedAt: Date.parse(row.updated_at) });
+}
+function noteToRow(note, userId) {
+  return {
+    user_id: userId, note_id: note.id, title: note.title, body: note.body, subject: note.subject || null,
+    created_at: new Date(note.createdAt).toISOString(), updated_at: new Date(note.updatedAt).toISOString(),
+  };
+}
+
+// Joins what this browser holds with what the other side (the server, or another tab) holds.
+//  - a note with a change not yet sent (dirty) is kept as it is;
+//  - otherwise the newer of the two copies wins;
+//  - a note this side has, that the other side no longer has and that has no unsent change, was deleted over there, so it goes;
+//  - a note only the other side has comes in, unless it was deleted here and the deletion is not sent yet (tombstones).
+function mergeNotes(local, incoming, dirty, tombstones) {
+  const there = new Map(incoming.map((n) => [n.id, n]));
+  const out = new Map();
+  for (const [id, mine] of local) {
+    if (dirty.has(id)) { out.set(id, mine); continue; }
+    const theirs = there.get(id);
+    if (!theirs) continue;
+    out.set(id, theirs.updatedAt > mine.updatedAt ? theirs : mine);
+  }
+  for (const [id, theirs] of there) if (!out.has(id) && !tombstones.has(id)) out.set(id, theirs);
+  return out;
+}
+
+// What the note list shows: newest edit first. A search matches the title, the text and the subject's name.
+const sortedNotes = (notes) => [...notes].sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
+function filterNotes(notes, { query = '', subject = 'all' } = {}) {
+  const words = String(query).toLowerCase().split(/\s+/).filter(Boolean);
+  return notes.filter((n) => {
+    if (subject !== 'all' && n.subject !== (subject === 'none' ? '' : subject)) return false;
+    if (!words.length) return true;
+    const hay = `${n.title}\n${n.body}\n${n.subject}`.toLowerCase();
+    return words.every((w) => hay.includes(w));
+  });
+}
+const noteHeading = (n) => n.title.trim() || n.body.trim().split('\n')[0].slice(0, 60) || 'Untitled note';
+const noteSnippet = (n) => n.body.replace(/\s+/g, ' ').trim().slice(0, 90);
+
+// The text of a note as a download, and a file name for it.
+const noteAsText = (n) => `${n.title.trim() || 'Untitled note'}\n${n.subject ? `Subject: ${n.subject}\n` : ''}\n${n.body}\n`;
+function noteFileName(n) {
+  const slug = noteHeading(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  return `${slug || 'note'}.txt`;
+}
+
+// Turns a failure from the account service into the store's own words.
+function noteFailure(e) {
+  if (e && e.code === 'revoked') return 'signedOut';
+  if (e && (e.code === 'unavailable' || e.network)) return 'offline';
+  if (e && e.status === 404) return 'notSetUp'; // the user_notes table does not exist yet: supabase/notes.sql has not been run
+  return 'error';
+}
+
+const FAILURE_RANK = { error: 1, notSetUp: 2, offline: 3, signedOut: 4 };
+const worseFailure = (a, b) => (!a || (FAILURE_RANK[b] || 0) > (FAILURE_RANK[a] || 0) ? b : a);
+
+// The calls the store makes on the account, in one small object so tests can fake it.
+//   rest(method, path, { query, body, headers }) is acc.rest from accounts.js (it renews the login when needed).
+function createNotesRemote({ rest, userId, pageSize = NOTES_PAGE_SIZE }) {
+  return {
+    async list() {
+      const all = [];
+      for (let page = 0, offset = 0; page < 50; page++) {
+        const { data } = await rest('GET', '/rest/v1/user_notes', { query: { select: 'note_id,title,body,subject,created_at,updated_at', order: 'updated_at.desc,note_id.asc', limit: String(pageSize), offset: String(offset) } });
+        const rows = Array.isArray(data) ? data : [];
+        if (rows.length === 0) break;
+        all.push(...rows);
+        offset += rows.length;
+      }
+      return all.map(noteFromRow).filter(Boolean);
+    },
+    async upsert(note) {
+      await rest('POST', '/rest/v1/user_notes', { query: { on_conflict: 'user_id,note_id' }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: noteToRow(note, userId) });
+    },
+    async remove(id) {
+      await rest('DELETE', '/rest/v1/user_notes', { query: { note_id: `eq.${id}` } });
+    },
+  };
+}
+
+// The store. `remote` is null for the device list (not logged in).
+//   getState() -> { mode: 'device'|'account', notes (newest first), sync: { state, pending }, storage: 'ok'|'none'|'full', devicePending }
+//   sync.state: 'saved' | 'saving' | 'loading' | 'offline' | 'notSetUp' | 'error' | 'signedOut'   (device mode is always 'saved')
+function createNotesStore({
+  storage = null, userId = null, remote = null, now = Date.now, newId = newNoteId,
+  timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) }, saveDelayMs = 300, pushDelayMs = 1500,
+} = {}) {
+  const account = Boolean(userId && remote);
+  const key = account ? notesAccountKey(userId) : NOTES_DEVICE_KEY;
+  let notes = new Map();
+  const dirty = new Set(); // ids whose latest text the server has not confirmed
+  const tombstones = new Set(); // ids deleted here that the server has not confirmed
+  let syncState = account ? 'loading' : 'saved';
+  let storageState = storage ? 'ok' : 'none';
+  let devicePending = 0;
+  let closed = false;
+  let saveTimer = null;
+  let pushTimer = null;
+  let chain = Promise.resolve();
+  const subs = new Set();
+
+  const exclusive = (fn) => { const run = chain.then(fn, fn); chain = run.catch(() => {}); return run; };
+
+  function readRecord(k) {
+    if (!storage) return null;
+    try {
+      const raw = storage.getItem(k);
+      if (!raw) return null;
+      const rec = JSON.parse(raw);
+      return rec && typeof rec === 'object' && Array.isArray(rec.notes) ? rec : null;
+    } catch { return null; }
+  }
+  function writeRecord() {
+    if (!storage || closed) return;
+    try {
+      storage.setItem(key, JSON.stringify({ v: 1, notes: [...notes.values()], dirty: [...dirty], tombstones: [...tombstones] }));
+      storageState = 'ok';
+    } catch { storageState = 'full'; }
+  }
+  const countDevice = () => { const rec = readRecord(NOTES_DEVICE_KEY); return rec ? rec.notes.map(cleanNote).filter(Boolean).length : 0; };
+
+  // Start from what this browser holds.
+  const saved = readRecord(key);
+  if (saved) {
+    for (const n of saved.notes.map(cleanNote).filter(Boolean)) notes.set(n.id, n);
+    if (account) {
+      for (const id of Array.isArray(saved.dirty) ? saved.dirty : []) if (notes.has(id)) dirty.add(id);
+      for (const id of Array.isArray(saved.tombstones) ? saved.tombstones : []) if (typeof id === 'string' && !notes.has(id)) tombstones.add(id);
+    }
+  }
+  if (account) devicePending = countDevice();
+
+  function getState() {
+    return {
+      mode: account ? 'account' : 'device',
+      notes: sortedNotes(notes.values()),
+      sync: { state: syncState, pending: dirty.size + tombstones.size },
+      storage: storageState,
+      devicePending,
+    };
+  }
+  function notify() {
+    if (closed) return;
+    const st = getState();
+    for (const fn of [...subs]) fn(st);
+  }
+  function subscribe(fn) { subs.add(fn); return () => { subs.delete(fn); }; }
+  function setSync(state) { if (state !== syncState) { syncState = state; notify(); } }
+
+  function scheduleSave() {
+    if (saveTimer !== null) return;
+    saveTimer = timers.set(() => { saveTimer = null; writeRecord(); notify(); }, saveDelayMs);
+  }
+  function schedulePush() {
+    if (!account) return;
+    if (pushTimer !== null) timers.clear(pushTimer);
+    pushTimer = timers.set(() => { pushTimer = null; return exclusive(pushAll).catch(() => {}); }, pushDelayMs);
+  }
+
+  // Sends every unsent change. One note the server refuses does not stop the others; a lost connection or login does.
+  async function pushAll() {
+    if (!account || closed) return;
+    if (dirty.size + tombstones.size === 0) { if (syncState !== 'loading') setSync('saved'); return; }
+    setSync('saving');
+    let failure = null;
+    const fail = (e) => { const f = noteFailure(e); failure = worseFailure(failure, f); return f !== 'error'; }; // true: stop here
+    for (const id of [...tombstones]) {
+      try { await remote.remove(id); tombstones.delete(id); } catch (e) { if (fail(e)) break; }
+    }
+    if (failure === null || failure === 'error') {
+      for (const id of [...dirty]) {
+        const note = notes.get(id);
+        if (!note) { dirty.delete(id); continue; }
+        const sent = { ...note };
+        try {
+          await remote.upsert(sent);
+          const latest = notes.get(id);
+          if (latest && latest.updatedAt === sent.updatedAt) dirty.delete(id); // edited again meanwhile: stays unsent
+        } catch (e) { if (fail(e)) break; }
+      }
+    }
+    writeRecord();
+    setSync(failure || (dirty.size + tombstones.size > 0 ? 'saving' : 'saved'));
+    notify();
+    if (!failure && dirty.size + tombstones.size > 0) schedulePush(); // edits made while sending
+  }
+
+  // Sends what is unsent, then reads the whole list from the account and joins it with what is here.
+  function sync() {
+    if (!account || closed) return Promise.resolve();
+    return exclusive(async () => {
+      if (closed) return;
+      const first = syncState === 'loading';
+      if (!first) setSync('saving');
+      await pushAll();
+      if (syncState === 'offline' || syncState === 'notSetUp' || syncState === 'signedOut') return;
+      let incoming;
+      try { incoming = await remote.list(); } catch (e) { setSync(noteFailure(e)); return; }
+      if (closed) return;
+      notes = mergeNotes(notes, incoming, dirty, tombstones);
+      writeRecord();
+      setSync(dirty.size + tombstones.size > 0 ? 'error' : 'saved');
+      notify();
+    });
+  }
+
+  function create({ subject = '' } = {}) {
+    if (notes.size >= NOTE_LIMITS.maxNotes) return null;
+    const t = now();
+    const id = newId();
+    notes.set(id, { id, title: '', body: '', subject: NOTE_SUBJECTS.includes(subject) ? subject : '', createdAt: t, updatedAt: t });
+    dirty.add(id);
+    writeRecord();
+    notify();
+    schedulePush();
+    return id;
+  }
+
+  // patch may hold title, body and subject. The text is cut to the limits (the page's fields already stop at them).
+  function update(id, patch) {
+    const n = notes.get(id);
+    if (!n || closed) return false;
+    const next = { ...n };
+    if (typeof patch.title === 'string') next.title = patch.title.slice(0, NOTE_LIMITS.title);
+    if (typeof patch.body === 'string') next.body = patch.body.slice(0, NOTE_LIMITS.body);
+    if (patch.subject !== undefined) next.subject = NOTE_SUBJECTS.includes(patch.subject) ? patch.subject : '';
+    if (next.title === n.title && next.body === n.body && next.subject === n.subject) return true;
+    next.updatedAt = Math.max(now(), n.updatedAt + 1);
+    notes.set(id, next);
+    dirty.add(id);
+    scheduleSave();
+    schedulePush();
+    notify();
+    return true;
+  }
+
+  function remove(id) {
+    if (!notes.has(id) || closed) return false;
+    notes.delete(id);
+    dirty.delete(id);
+    if (account) tombstones.add(id);
+    writeRecord();
+    notify();
+    schedulePush();
+    return true;
+  }
+
+  // Writes to this browser at once and sends everything unsent. Called when the student leaves the page or the tab.
+  async function flush() {
+    if (saveTimer !== null) { timers.clear(saveTimer); saveTimer = null; }
+    if (pushTimer !== null) { timers.clear(pushTimer); pushTimer = null; }
+    writeRecord();
+    if (account) await exclusive(pushAll).catch(() => {});
+  }
+
+  // Another tab of this browser wrote the list: take over what is newer there.
+  function reloadFromStorage() {
+    const rec = readRecord(key);
+    if (!rec || closed) return;
+    notes = mergeNotes(notes, rec.notes.map(cleanNote).filter(Boolean), dirty, tombstones);
+    notify();
+  }
+
+  function adoptDevice() {
+    const rec = readRecord(NOTES_DEVICE_KEY);
+    if (!account || !rec) return 0;
+    let added = 0;
+    for (const n of rec.notes.map(cleanNote).filter(Boolean)) {
+      if (notes.size >= NOTE_LIMITS.maxNotes) break;
+      if (notes.has(n.id)) continue;
+      notes.set(n.id, n);
+      dirty.add(n.id);
+      added++;
+    }
+    try { storage.removeItem(NOTES_DEVICE_KEY); } catch { /* it stays, and is offered again */ }
+    devicePending = countDevice();
+    writeRecord();
+    notify();
+    schedulePush();
+    return added;
+  }
+  function discardDevice() {
+    if (!account || !storage) return;
+    try { storage.removeItem(NOTES_DEVICE_KEY); } catch { /* it stays, and is offered again */ }
+    devicePending = countDevice();
+    notify();
+  }
+
+  // Stops the store (logging out, or another person logging in). A last write goes to this browser first.
+  function close() {
+    if (closed) return;
+    if (saveTimer !== null) { timers.clear(saveTimer); saveTimer = null; }
+    if (pushTimer !== null) { timers.clear(pushTimer); pushTimer = null; }
+    writeRecord();
+    closed = true;
+    subs.clear();
+  }
+  // After logging out: the account's copy is taken off this device unless it still holds changes the server has not received.
+  function forgetIfSent() {
+    if (!account || !storage || dirty.size + tombstones.size > 0) return false;
+    try { storage.removeItem(key); return true; } catch { return false; }
+  }
+
+  if (account) sync().catch(() => {});
+
+  const get = (id) => (notes.has(id) ? { ...notes.get(id) } : null);
+
+  return { key, getState, get, subscribe, create, update, remove, flush, sync, reloadFromStorage, adoptDevice, discardDevice, close, forgetIfSent };
+}
+
+// ---- site/src/notesUi.js
+/* The Notes tab: a list of the student's notes and an editor. Uses h(), field() and select() from app.js, deviceStorage() from
+   progressUi.js and the store from notes.js. All note text is added with textContent / .value, never as HTML. */
+
+const NOTES_TEXTS = {
+  device: 'Saved on this device only, in this browser, so they are not tied to you. Log in to keep your notes in your account and see them on any device.',
+  deviceOnly: 'Saved on this device only, in this browser.',
+  saved: 'Saved to your account, so they follow you to any device you log in on.',
+  saving: 'Saving to your account…',
+  loading: 'Loading your notes…',
+  offline: 'Could not reach your account just now. Your notes are saved on this device and will be sent to your account when the connection is back.',
+  notSetUp: 'Your account cannot store notes yet: the notes table has not been set up on the server. Your notes are saved on this device for now. Tell the site owner.',
+  error: 'Some notes could not be saved to your account. They are kept on this device and will be tried again.',
+  signedOut: 'You were logged out. Your notes are saved on this device. Log in again to keep them in your account.',
+  full: 'This browser has no room left to save notes. Download the ones you want to keep.',
+  none: 'This browser cannot save notes here (private browsing, perhaps), so they will be lost when you close the page. Download the ones you want to keep.',
+  limit: `You have reached the limit of ${NOTE_LIMITS.maxNotes} notes. Delete some to add more.`,
+};
+
+// The symbols students ask for most in maths and physics notes: a phone keyboard makes most of them hard to type.
+const NOTE_SYMBOLS = [
+  ['²', 'squared'], ['³', 'cubed'], ['√', 'square root'], ['π', 'pi'], ['θ', 'theta'], ['α', 'alpha'], ['β', 'beta'], ['λ', 'lambda'],
+  ['μ', 'mu'], ['ω', 'omega'], ['Δ', 'delta'], ['∫', 'integral'], ['Σ', 'sum'], ['∞', 'infinity'], ['±', 'plus or minus'], ['×', 'times'],
+  ['÷', 'divide'], ['≤', 'less than or equal to'], ['≥', 'greater than or equal to'], ['≠', 'not equal to'], ['≈', 'approximately'], ['→', 'arrow'],
+];
+
+let notesStore = null; // made by startNotes()
+let notesTeardown = null; // set by an open Notes tab; renderPanel() calls it when another tab opens
+const notesView = { selectedId: null, query: '', subject: 'all' }; // kept while the page is open, so a tab switch does not lose the place
+
+function notesSyncText(st) {
+  if (st.storage === 'none' && st.mode === 'device') return NOTES_TEXTS.none;
+  if (st.storage === 'full') return NOTES_TEXTS.full;
+  if (st.mode === 'device') return DATA.accounts ? NOTES_TEXTS.device : NOTES_TEXTS.deviceOnly;
+  return NOTES_TEXTS[st.sync.state] || NOTES_TEXTS.saved;
+}
+
+const noteWhen = (ms) => {
+  if (!Number.isFinite(ms) || ms <= 0) return '';
+  return new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+};
+
+function downloadNote(note) {
+  const url = URL.createObjectURL(new Blob([noteAsText(note)], { type: 'text/plain;charset=utf-8' }));
+  const a = h('a', { href: url, download: noteFileName(note) });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function insertAtCursor(area, text) {
+  const max = Number(area.getAttribute('maxlength')) || Infinity;
+  if (area.value.length - (area.selectionEnd - area.selectionStart) + text.length > max) return;
+  area.focus();
+  area.setRangeText(text, area.selectionStart, area.selectionEnd, 'end');
+  area.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
+function notesPanel() {
+  const store = notesStore;
+  const status = h('p', { class: 'notes-status', role: 'status' });
+  const retry = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => store.sync() }, 'Try again');
+  const choice = h('div', { class: 'callout pending-choice', hidden: true });
+  const banner = h('div', { class: 'callout store-note notes-banner' }, status, retry);
+  const message = h('p', { class: 'account-error notes-message', role: 'alert' });
+  const listEl = h('ul', { class: 'notes-list', role: 'list' });
+  const editorHost = h('div', { class: 'notes-editor-pane' });
+  const searchEl = h('input', { type: 'search', value: notesView.query, placeholder: 'Search notes', 'aria-label': 'Search notes', autocomplete: 'off' });
+  const subjectEl = select([['all', 'All subjects'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['none', 'No subject']], notesView.subject, (v) => { notesView.subject = v; paintList(); });
+  const layout = h('div', { class: 'notes-layout' });
+  let editor = null; // { id, el, refresh(note), focus() }
+  let shownList = '';
+
+  function say(text) { message.textContent = text || ''; }
+
+  function paintStatus(st) {
+    status.textContent = notesSyncText(st);
+    const stuck = st.mode === 'account' && ['offline', 'error'].includes(st.sync.state) && st.storage !== 'full';
+    retry.hidden = !stuck;
+    banner.classList.toggle('is-warning', st.storage !== 'ok' || ['notSetUp', 'error', 'offline', 'signedOut'].includes(st.sync.state));
+    const n = st.mode === 'account' ? st.devicePending : 0;
+    if (n === 0) { choice.hidden = true; choice.replaceChildren(); return; }
+    if (!choice.hidden && choice.dataset.n === String(n)) return;
+    choice.dataset.n = String(n);
+    choice.hidden = false;
+    choice.replaceChildren(
+      h('p', {}, `This device has ${n} ${n === 1 ? 'note' : 'notes'} saved from before you logged in. If they are yours, add them to your account. If this is a shared computer and they belong to someone else, discard them.`),
+      h('div', { class: 'formulae-actions' },
+        h('button', { type: 'button', class: 'btn primary', 'data-pending': 'adopt', onclick: () => { const added = store.adoptDevice(); if (added < n) say(NOTES_TEXTS.limit); } }, 'Add them to my account'),
+        h('button', { type: 'button', class: 'btn', 'data-pending': 'discard', onclick: () => store.discardDevice() }, 'Discard them')));
+  }
+
+  function paintList(st = store.getState()) {
+    const shown = filterNotes(st.notes, { query: notesView.query, subject: notesView.subject });
+    const key = JSON.stringify([shown.map((n) => [n.id, n.title, n.updatedAt, n.subject]), notesView.selectedId, st.notes.length]);
+    if (key === shownList) return;
+    shownList = key;
+    if (st.notes.length === 0) {
+      listEl.replaceChildren(h('li', { class: 'notes-empty' }, h('p', {}, 'No notes yet. Press New note to write your first one.')));
+      return;
+    }
+    if (shown.length === 0) {
+      listEl.replaceChildren(h('li', { class: 'notes-empty' }, h('p', {}, 'No notes match.'), h('button', { type: 'button', class: 'btn', onclick: () => {
+        notesView.query = ''; notesView.subject = 'all'; searchEl.value = ''; subjectEl.value = 'all'; paintList();
+      } }, 'Clear search')));
+      return;
+    }
+    listEl.replaceChildren(...shown.map((n) => h('li', {},
+      h('button', { type: 'button', class: 'note-item', 'data-id': n.id, 'aria-current': n.id === notesView.selectedId ? 'true' : null, onclick: () => openNote(n.id) },
+        h('span', { class: 'note-item-title' }, noteHeading(n)),
+        h('span', { class: 'note-item-meta' }, [n.subject ? SUBJECTS[n.subject].label : '', noteWhen(n.updatedAt)].filter(Boolean).join(' · ')),
+        noteSnippet(n) ? h('span', { class: 'note-item-snippet' }, noteSnippet(n)) : null))));
+  }
+
+  // An empty note that was never written in is dropped when the student moves away from it.
+  function dropIfBlank(id) {
+    const n = id ? store.get(id) : null;
+    if (n && n.title.trim() === '' && n.body.trim() === '') store.remove(id);
+  }
+
+  function openNote(id) {
+    if (notesView.selectedId && notesView.selectedId !== id) { dropIfBlank(notesView.selectedId); store.flush(); }
+    notesView.selectedId = id;
+    say('');
+    paintEditor();
+    paintList();
+    if (editor) editor.focus();
+  }
+
+  function leaveEditor() {
+    dropIfBlank(notesView.selectedId);
+    store.flush();
+    notesView.selectedId = null;
+    paintEditor();
+    paintList();
+  }
+
+  function newNote() {
+    const id = store.create({ subject: SUBJECTS[notesView.subject] ? notesView.subject : '' });
+    if (!id) { say(NOTES_TEXTS.limit); return; }
+    if (notesView.query || notesView.subject === 'none') { notesView.query = ''; searchEl.value = ''; if (notesView.subject === 'none') { notesView.subject = 'all'; subjectEl.value = 'all'; } }
+    openNote(id);
+  }
+
+  function buildEditor(note) {
+    const id = note.id;
+    let seen = note.updatedAt; // the version of the note the fields show; a newer one from the account replaces them
+    const titleEl = h('input', { type: 'text', value: note.title, maxlength: NOTE_LIMITS.title, autocomplete: 'off', placeholder: 'Title' });
+    const bodyEl = h('textarea', { rows: 14, maxlength: NOTE_LIMITS.body, spellcheck: 'true', class: 'notes-body', placeholder: 'Write your note here. It is saved as you type.' });
+    bodyEl.value = note.body;
+    const subjectPick = select([['', 'No subject'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics']], note.subject, () => push());
+    const counter = h('span', { class: 'small muted notes-count', 'aria-live': 'off' });
+    const actions = h('div', { class: 'formulae-actions notes-actions' });
+
+    function push() {
+      store.update(id, { title: titleEl.value, body: bodyEl.value, subject: subjectPick.value });
+      const now = store.get(id);
+      if (now) seen = now.updatedAt;
+      counter.textContent = `${bodyEl.value.length.toLocaleString('en-GB')} / ${NOTE_LIMITS.body.toLocaleString('en-GB')} characters`;
+    }
+    titleEl.addEventListener('input', push);
+    bodyEl.addEventListener('input', push);
+
+    const symbols = h('div', { class: 'note-symbols', role: 'group', 'aria-label': 'Insert a symbol' },
+      NOTE_SYMBOLS.map(([ch, name]) => h('button', { type: 'button', class: 'note-symbol', 'aria-label': name, title: name, onclick: () => insertAtCursor(bodyEl, ch) }, ch)));
+
+    function paintActions(confirming) {
+      if (confirming) {
+        actions.replaceChildren(
+          h('span', { class: 'notes-confirm-text', role: 'alert' }, 'Delete this note for good?'),
+          h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-delete', onclick: () => { store.remove(id); notesView.selectedId = null; paintEditor(); paintList(); } }, 'Yes, delete it'),
+          h('button', { type: 'button', class: 'btn', onclick: () => paintActions(false) }, 'Keep it'));
+        return;
+      }
+      actions.replaceChildren(
+        h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { push(); store.flush(); say(''); } }, 'Save now'),
+        h('button', { type: 'button', class: 'btn', 'data-action': 'download', onclick: () => { const n = store.get(id); if (n) downloadNote(n); } }, 'Download as text'),
+        h('button', { type: 'button', class: 'btn', 'data-action': 'delete', onclick: () => paintActions(true) }, 'Delete'));
+    }
+    paintActions(false);
+
+    const el = h('div', { class: 'notes-editor' },
+      h('button', { type: 'button', class: 'btn notes-back', onclick: leaveEditor }, '‹ All notes'),
+      h('div', { class: 'notes-fields' }, field('Title', titleEl), field('Subject', subjectPick)),
+      symbols,
+      field('Note', bodyEl),
+      counter,
+      actions);
+    counter.textContent = `${note.body.length.toLocaleString('en-GB')} / ${NOTE_LIMITS.body.toLocaleString('en-GB')} characters`;
+
+    return {
+      id, el,
+      focus: () => (note.title === '' && note.body === '' ? titleEl : bodyEl).focus({ preventScroll: true }),
+      // The store changed: if this note was edited somewhere else (newer than what the fields show), show that version.
+      refresh(latest) {
+        if (!latest || latest.updatedAt <= seen) return;
+        seen = latest.updatedAt;
+        if (titleEl.value !== latest.title) titleEl.value = latest.title;
+        if (bodyEl.value !== latest.body) { const at = bodyEl.selectionStart; bodyEl.value = latest.body; try { bodyEl.setSelectionRange(at, at); } catch { /* not focused */ } }
+        if (subjectPick.value !== latest.subject) subjectPick.value = latest.subject;
+      },
+    };
+  }
+
+  function paintEditor() {
+    const note = notesView.selectedId ? store.get(notesView.selectedId) : null;
+    if (!note) {
+      notesView.selectedId = null;
+      editor = null;
+      layout.classList.remove('is-editing');
+      editorHost.replaceChildren(h('div', { class: 'notes-placeholder' }, h('p', {}, 'Pick a note from the list, or press New note.')));
+      return;
+    }
+    editor = buildEditor(note);
+    layout.classList.add('is-editing');
+    editorHost.replaceChildren(editor.el);
+  }
+
+  function onStore(st) {
+    paintStatus(st);
+    if (notesView.selectedId) {
+      const latest = store.get(notesView.selectedId);
+      if (!latest) { say('That note was deleted on another device.'); paintEditor(); } else if (editor) editor.refresh(latest);
+    }
+    paintList(st);
+  }
+
+  searchEl.addEventListener('input', () => { notesView.query = searchEl.value; paintList(); });
+
+  layout.append(
+    h('div', { class: 'notes-list-pane' },
+      h('div', { class: 'notes-tools' },
+        h('button', { type: 'button', class: 'btn primary', id: 'note-new', onclick: newNote }, '+ New note'),
+        searchEl, subjectEl),
+      listEl),
+    editorHost);
+
+  const root = h('div', { id: 'notes-root' },
+    h('div', { class: 'subject-head' },
+      h('h2', {}, 'Notes'),
+      h('p', {}, 'Write your own revision notes: formulae you keep forgetting, worked examples, a checklist for each topic. Notes save as you type.')),
+    banner, choice, message, layout);
+
+  const unsubscribe = store.subscribe(onStore);
+  paintStatus(store.getState());
+  if (notesView.selectedId && !store.get(notesView.selectedId)) notesView.selectedId = null;
+  paintEditor();
+  paintList();
+  notesTeardown = () => {
+    unsubscribe();
+    dropIfBlank(notesView.selectedId);
+    store.flush();
+    notesTeardown = null;
+  };
+  return root;
+}
+
+// Makes the store for whoever is logged in now (or for this device when nobody is).
+function makeNotesStore(acc) {
+  const st = acc ? acc.getState() : null;
+  const userId = st && st.status === 'signedIn' ? st.userId : null;
+  return createNotesStore({
+    storage: deviceStorage(),
+    userId,
+    remote: userId ? createNotesRemote({ rest: (...args) => acc.rest(...args), userId }) : null,
+  });
+}
+
+function startNotes(acc) {
+  notesStore = makeNotesStore(acc);
+  const flushNow = () => { notesStore.flush(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flushNow(); else notesStore.sync(); });
+  window.addEventListener('pagehide', flushNow);
+  window.addEventListener('online', () => notesStore.sync());
+  window.addEventListener('storage', (e) => { if (e.key === notesStore.key) notesStore.reloadFromStorage(); });
+  if (!acc) return;
+  // Logging in or out starts a new store, so notes never carry over from one person to the next.
+  const who = (st) => (st.status === 'signedIn' ? st.userId : '');
+  let current = who(acc.getState());
+  acc.subscribe((st) => {
+    if (who(st) === current) return;
+    const wasSignedIn = current !== '';
+    current = who(st);
+    const old = notesStore;
+    old.close();
+    if (wasSignedIn) old.forgetIfSent();
+    notesStore = makeNotesStore(acc);
+    if (state.tab === 'notes') renderPanel(); // the open tab starts again on the new store
+  });
+}
+
 // ---- site/src/app.js
 /* Page logic. DATA ({ topics, papers, reports }) is injected by tools/build.mjs. All text from data is added with
    textContent (through h()), never as HTML. */
@@ -4563,7 +5652,7 @@ const SUBJECTS = {
   physics: { label: 'Physics', short: 'Advanced Higher Physics', long: 'Advanced Higher Physics' },
   mechanics: { label: 'Mechanics', short: 'Advanced Higher Mechanics', long: 'Advanced Higher Mathematics of Mechanics' },
 };
-const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['sketch', 'Sketch'], ['tracker', 'Tracker'], ['failed', 'Failed']];
+const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['sketch', 'Sketch'], ['notes', 'Notes'], ['tracker', 'Tracker'], ['failed', 'Failed']];
 // The sections of a subject, in the order the subject's navigation lists them. 'hub' is the subject's own page (the grid of cards).
 // 'sketch' is not a page of the subject: it opens the sketch pad, which is shared by all three subjects.
 const SECTIONS = [
@@ -5564,7 +6653,7 @@ function homeView() {
     h('div', { class: 'hero-grid' },
       h('div', { class: 'hero-copy' },
         h('p', { class: 'eyebrow' }, 'Scottish Advanced Higher · Maths, Physics, Mechanics'),
-        h('h1', { id: 'home-quote', class: 'hero-quote' }, h('span', { class: 'hl' }, 'Hard work'), ' beats talent where talent fails to work hard'),
+        h('div', { class: 'hero-quote-wrap', id: 'home-quote-wrap' }, quoteNodes()),
         h('p', { class: 'hero-lede' }, 'Past papers and marking instructions, every question sorted by topic, and a worksheet builder that makes a PDF of the questions you choose.'),
         h('div', { class: 'hero-actions' },
           chooseBtn,
@@ -8009,10 +9098,12 @@ const tabsEl = document.getElementById('main-tabs');
 
 function renderPanel() {
   if (sketchTeardown) { sketchTeardown(); sketchTeardown = null; }
+  if (notesTeardown) notesTeardown();
   releasePanel();
   let view;
   if (state.tab === 'home') view = homeView();
   else if (state.tab === 'sketch') view = h('div', { class: 'page' }, renderSketch());
+  else if (state.tab === 'notes') view = h('div', { class: 'page' }, notesPanel());
   else if (state.tab === 'tracker') view = h('div', { class: 'page' }, trackerPanel());
   else if (state.tab === 'failed') view = h('div', { class: 'page' }, failedPanel());
   else view = renderSubject(state.tab);
@@ -8022,13 +9113,13 @@ function renderPanel() {
 
 /* ---------- where the page is: the address after the # ---------- */
 
-// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/topics/<topic id>, #sketch, #tracker, #failed.
+// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/topics/<topic id>, #sketch, #notes, #tracker, #failed.
 // #maths/finder is the old name of #maths/topics.
 function parseRoute(hash) {
   const parts = String(hash || '').replace(/^#/, '').split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const [head, second, third] = parts;
   if (!head || head === 'home') return { tab: 'home' };
-  if (head === 'sketch' || head === 'tracker' || head === 'failed') return { tab: head };
+  if (head === 'sketch' || head === 'notes' || head === 'tracker' || head === 'failed') return { tab: head };
   if (!SUBJECTS[head]) return null;
   const sub = second === 'finder' ? 'topics' : second;
   if (!sub) return { tab: head, sub: 'hub', topic: null };
@@ -8056,8 +9147,55 @@ function applyRoute(r) {
   }
 }
 
+// The words that go before the site's name in the browser tab: the page the student is on ('' for the home page).
+function titleSection() {
+  if (state.tab === 'home') return '';
+  const tab = TAB_ITEMS.find(([id]) => id === state.tab);
+  const parts = [tab ? tab[1] : ''];
+  if (SUBJECTS[state.tab] && state.sub[state.tab] && state.sub[state.tab] !== 'hub') parts.push(SECTION_LABEL[state.sub[state.tab]] || '');
+  return parts.filter(Boolean).join(' · ');
+}
+
+// Puts the site's name in the header and on the iPhone home screen label. A blank name leaves both as they were.
+function mountBrand() {
+  const label = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (label) label.setAttribute('content', siteShortLabel());
+  const el = document.getElementById('site-brand');
+  const name = siteBrand();
+  if (!el) return;
+  el.hidden = !name;
+  const bar = el.closest('.topbar');
+  if (bar) bar.classList.toggle('has-brand', Boolean(name));
+  const text = el.querySelector('.brand-name');
+  if (text) text.textContent = name;
+}
+
+// The big heading on the home page: today's quote (it changes at midnight), or the site's name when the quote list is empty.
+function quoteNodes(date = new Date()) {
+  const q = quoteForDay(DAILY_QUOTES, date);
+  if (!q) return [h('h1', { id: 'home-quote', class: 'hero-quote', 'data-day': 'none' }, siteLabel())];
+  return [
+    h('h1', { id: 'home-quote', class: `hero-quote${q.plain.length > 70 ? ' long' : ''}`, 'data-day': String(calendarDay(date)) },
+      q.parts.map((p) => (p.mark ? h('span', { class: 'hl' }, p.text) : p.text))),
+    q.by ? h('p', { class: 'hero-quote-by' }, `— ${q.by}`) : null,
+  ];
+}
+function refreshQuote() {
+  const wrap = document.getElementById('home-quote-wrap');
+  const heading = document.getElementById('home-quote');
+  if (!wrap || !heading || heading.dataset.day === String(calendarDay())) return;
+  wrap.replaceChildren(...quoteNodes());
+}
+// The page may stay open past midnight, or a phone may be asleep through it: the quote is checked at midnight and when the page comes back.
+function watchQuoteDay() {
+  const again = () => { setTimeout(() => { refreshQuote(); again(); }, msUntilNextDay()); };
+  again();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshQuote(); });
+}
+
 function renderAll() {
   document.body.dataset.subject = state.tab;
+  document.title = pageTitle(titleSection());
   buildTabs(tabsEl, TAB_ITEMS, state.tab, selectTab, 'tab', 'tab');
   updateSketchTabCount();
   updateFailedTabCount();
@@ -8099,15 +9237,23 @@ function removeLaunchFade() {
   setTimeout(remove, 1500);
 }
 
-document.getElementById('data-note').textContent = dataNote(PAPERS);
+// Everything that makes the page work. It runs at once when there is no password gate, and after the password otherwise.
+function startSite() {
+  document.getElementById('data-note').textContent = dataNote(PAPERS);
+  mountBrand();
+  reader.install();
+  mountTimerChip();
+  startProgress();
+  phoneCtl.start();
+  go({ tab: 'home' }, { replace: true }); // a fresh visit always opens on the home page, whatever address it arrived on
+  window.addEventListener('hashchange', followAddress);
+  window.addEventListener('popstate', followAddress);
+  watchQuoteDay();
+}
+
 removeLaunchFade();
-reader.install();
-mountTimerChip();
-startProgress();
-phoneCtl.start();
-go({ tab: 'home' }, { replace: true }); // a fresh visit always opens on the home page, whatever address it arrived on
-window.addEventListener('hashchange', followAddress);
-window.addEventListener('popstate', followAddress);
+const siteGate = createGate({ endpoint: GATE_ENDPOINT, storage: deviceStorage() }); // null while no service address is set
+if (siteGate) runGate(siteGate, startSite); else startSite();
 
 })();
 </script>

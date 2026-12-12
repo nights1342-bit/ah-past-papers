@@ -184,10 +184,14 @@ test('the page links the manifest and icon, and every file the worker saves at i
   assert.ok(html.includes("register('sw.js', { scope: './' })"));
 });
 
-test('the page has no site name, logo or brand text added by this feature', () => {
-  const manifest = fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8');
-  assert.ok(!/logo|brand/i.test(manifest));
-  assert.equal(JSON.parse(manifest).name, 'Advanced Higher Past Papers');
+// This used to insist on "no site name or brand text". The site now has a name that lives in one place (SITE in index.html), so the
+// manifest only has to agree with it; tests/site.test.mjs covers the whole set of places the name is written.
+const { evaluateSite } = await import('../tools/site-config.mjs');
+test('the manifest name and short name are the ones SITE gives', () => {
+  const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+  const derived = evaluateSite(html);
+  assert.equal(manifest.name, derived.label);
+  assert.equal(manifest.short_name, derived.short);
 });
 
 console.log(`\n${passed} checks passed`);

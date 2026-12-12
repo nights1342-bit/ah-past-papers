@@ -1,0 +1,135 @@
+#!/usr/bin/env python3
+"""Makes every icon the site uses from ONE picture, icons/icon-source.png.
+
+    python3 tools/make-icons.py                    make all the sizes from the picture that is there now
+    python3 tools/make-icons.py my-icon.png        use your picture instead (it replaces icons/icon-source.png), then make all the sizes
+    python3 tools/make-icons.py --placeholder      draw the plain placeholder icon again (the one in the repository)
+
+Your picture: a PNG, JPG or WebP, square, at least 512 x 512 pixels (1024 x 1024 is best). Give it as a plain full square with its
+own background, not with rounded corners: phones round or crop the corners themselves (iOS rounds them, Android cuts a circle or a
+squircle out of the middle), so keep anything important within the middle 70% of the picture.
+
+Needs Python 3 and the Pillow library (pip install pillow). Writes into icons/:
+    icon-192.png, icon-512.png        the app icon with rounded corners: the install prompt and the site header
+    icon-maskable-512.png             the full square, for Android's shaped icons
+    apple-touch-icon.png (180 x 180)  the iPhone and iPad home screen icon (no transparency: iOS fills it with black)
+    favicon-16.png, favicon-32.png, favicon.ico   the browser tab icon
+After changing the picture the site's own copy refreshes by itself on the next visit. A phone that already has the site installed may
+keep showing the old icon on its home screen until the app is removed and added again (iPhone) or updates itself (Android).
+"""
+import sys
+from pathlib import Path
+
+try:
+    from PIL import Image, ImageDraw
+except ImportError:
+    sys.exit('This needs the Pillow library: pip install pillow')
+
+ICONS = Path(__file__).resolve().parent.parent / 'icons'
+SOURCE = ICONS / 'icon-source.png'
+THEME_BG = (7, 8, 13, 255)  # the site's background colour, used behind transparent pictures
+MIN_SIDE = 512
+
+
+def draw_placeholder(size=1024):
+    """A plain document icon in the site's colours, as a full-bleed square (the phone rounds or crops the corners itself).
+    Drawn four times too large and shrunk, for smooth edges."""
+    k = 4
+    big = size * k
+    u = big / 512 * 0.88  # the artwork was laid out on a 512-pixel grid; 0.88 keeps it well inside the part a round crop leaves
+    c = big / 2
+    X = lambda v: c + (v - 256) * u
+    img = Image.new('RGBA', (big, big))
+    top, bottom = (21, 26, 46), (9, 12, 21)
+    px = img.load()
+    for y in range(big):
+        t = y / (big - 1)
+        row = tuple(round(top[i] + (bottom[i] - top[i]) * t) for i in range(3)) + (255,)
+        for x in range(big):
+            px[x, y] = row
+    # the page: a rounded rectangle with its top right corner cut off, then the folded corner drawn over the cut
+    left, right, page_top, page_bottom, fold = X(126), X(387), X(88), X(426), 80 * u
+    page = Image.new('L', (big, big), 0)
+    pd = ImageDraw.Draw(page)
+    pd.rounded_rectangle((left, page_top, right, page_bottom), radius=24 * u, fill=255)
+    pd.polygon([(right - fold, page_top - 2 * u), (right + 2 * u, page_top - 2 * u), (right + 2 * u, page_top + fold)], fill=0)
+    img.paste(Image.new('RGBA', (big, big), (237, 240, 248, 255)), (0, 0), page)
+    d = ImageDraw.Draw(img)
+    d.polygon([(right - fold, page_top), (right, page_top + fold), (right - fold, page_top + fold)], fill=(200, 206, 228, 255))
+    # three lines of text
+    for (x0, x1, y0, colour) in ((172, 342, 210, (79, 140, 255)), (172, 342, 271, (255, 122, 122)), (172, 277, 330, (255, 169, 77))):
+        d.rounded_rectangle((X(x0), X(y0), X(x1), X(y0 + 27)), radius=13.5 * u, fill=colour + (255,))
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def load_source(path):
+    img = Image.open(path)
+    img.load()
+    img = img.convert('RGBA')
+    w, h = img.size
+    if w != h:
+        sys.exit(f'{path} is {w} x {h}: the picture must be square.')
+    if w < MIN_SIDE:
+        sys.exit(f'{path} is only {w} pixels wide: use one that is at least {MIN_SIDE} x {MIN_SIDE}.')
+    return img
+
+
+def background_for(img):
+    """The colour put behind transparent parts of the picture: the site's own background."""
+    return THEME_BG
+
+
+def resized(img, side):
+    return img.resize((side, side), Image.LANCZOS)
+
+
+def flat(img, side):
+    """The picture on an opaque background, for the icons that may not have transparency."""
+    canvas = Image.new('RGBA', (side, side), background_for(img))
+    art = resized(img, side)
+    canvas.paste(art, (0, 0), art)
+    return canvas.convert('RGB')
+
+
+def rounded(img, side):
+    """The picture with its corners rounded, for the icons that are shown as they are (the install prompt, the page header)."""
+    art = resized(img, side).convert('RGBA')
+    mask = Image.new('L', (side * 4, side * 4), 0)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, side * 4 - 1, side * 4 - 1), radius=round(side * 4 * 0.2237), fill=255)
+    art.putalpha(Image.composite(art.getchannel('A'), Image.new('L', (side, side), 0), mask.resize((side, side), Image.LANCZOS)))
+    return art
+
+
+def make_all(source):
+    rounded(source, 192).save(ICONS / 'icon-192.png')
+    rounded(source, 512).save(ICONS / 'icon-512.png')
+    flat(source, 512).save(ICONS / 'icon-maskable-512.png')  # full square: Android cuts the shape out of it
+    flat(source, 180).save(ICONS / 'apple-touch-icon.png')  # full square: iOS rounds it
+    for side in (16, 32):
+        resized(source, side).save(ICONS / f'favicon-{side}.png')
+    resized(source, 48).save(ICONS / 'favicon.ico', sizes=[(16, 16), (32, 32), (48, 48)])
+    for name in ('icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'favicon-16.png', 'favicon-32.png', 'favicon.ico'):
+        print('wrote icons/' + name)
+
+
+def main(argv):
+    args = argv[1:]
+    ICONS.mkdir(exist_ok=True)
+    if args == ['--placeholder']:
+        draw_placeholder().save(SOURCE)
+        print('wrote icons/icon-source.png (the placeholder)')
+    elif len(args) == 1 and not args[0].startswith('-'):
+        picture = load_source(Path(args[0]))
+        if picture.width > 1024:
+            picture = resized(picture, 1024)
+        picture.save(SOURCE)
+        print('your picture is now icons/icon-source.png')
+    elif args:
+        sys.exit(__doc__)
+    elif not SOURCE.exists():
+        sys.exit('icons/icon-source.png is missing: run with --placeholder, or give your own picture.')
+    make_all(load_source(SOURCE))
+
+
+if __name__ == '__main__':
+    main(sys.argv)
