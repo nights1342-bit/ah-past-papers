@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { html, runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['gate'], ['createGate', 'GATE_ENDPOINT', 'GATE_KEY', 'GATE_MESSAGES'], { MARKER_ENDPOINT: '' });
+const api = runSections(['gate'], ['createGate', 'GATE_ENDPOINT', 'GATE_KEY', 'GATE_MESSAGES'], { API_ENDPOINT: '' });
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const BASE = 'https://gate.example';
 

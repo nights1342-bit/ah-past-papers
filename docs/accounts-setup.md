@@ -66,6 +66,8 @@ What it sets up: one row per note, **row rules** so that each student can only r
 
 Until this is done, the Notes tab still works: students' notes are saved on their device, and the page says in words that the account cannot store notes yet.
 
+Whiteboards, imported pictures and PDFs, and units and categories need a second file, `supabase/notes-v2.sql`, run the same way after `notes.sql`. It is described, with the limits and the checks to do, in `docs/notes-setup.md`.
+
 ## 3. Check that it works
 
 These are the checks I could not run for you. Do them once, in a private browser window so nothing is left over from your own login.

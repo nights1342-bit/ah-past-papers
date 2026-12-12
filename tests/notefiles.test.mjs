@@ -1,0 +1,162 @@
+// Checks the Markdown reader and the import helpers without a browser: what a note's text turns into, that nothing in it can become HTML or
+// a script, what the formatting buttons do, and which files can be imported and how. Run with:  node tests/notefiles.test.mjs
+import assert from 'node:assert/strict';
+import { runSections, counter } from './_sections.mjs';
+
+const { test, done } = counter();
+const api = runSections(['notes', 'noteFiles'], ['NOTE_LIMITS', 'parseInline', 'parseMarkdown', 'applyMarkdownEdit', 'IMPORT_LIMITS', 'IMPORT_ACCEPT', 'IMPORT_REASONS', 'fileExtension', 'importKind', 'titleFromFileName', 'decodeTextBytes', 'noteFromText', 'looksLikePdf', 'planImage', 'IMAGE_ATTEMPTS']);
+const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
+const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
+const enc = (s) => new TextEncoder().encode(s);
+const text = (s) => ({ t: 'text', s });
+
+await test('inline: bold, italic, code and links become nodes; everything else stays text exactly as typed', () => {
+  same(api.parseInline('plain'), [text('plain')]);
+  same(api.parseInline('a **bold** b'), [text('a '), { t: 'b', kids: [text('bold')] }, text(' b')]);
+  same(api.parseInline('an *italic* word'), [text('an '), { t: 'i', kids: [text('italic')] }, text(' word')]);
+  same(api.parseInline('`x^2 + 1`'), [{ t: 'code', s: 'x^2 + 1' }]);
+  same(api.parseInline('see [the spec](https://example.org/a?b=c)'), [text('see '), { t: 'a', href: 'https://example.org/a?b=c', kids: [text('the spec')] }]);
+  same(api.parseInline('**bold and *italic***'), [{ t: 'b', kids: [text('bold and '), { t: 'i', kids: [text('italic')] }] }]);
+});
+
+await test('inline: things that only look like marks are left alone (a times b, snake_case, one star, stray brackets, an escaped star)', () => {
+  same(api.parseInline('2 * 3 * 4'), [text('2 * 3 * 4')]);
+  same(api.parseInline('snake_case_name and more_here'), [text('snake_case_name and more_here')]);
+  same(api.parseInline('a * b'), [text('a * b')]);
+  same(api.parseInline('[not a link] (nor this)'), [text('[not a link] (nor this)')]);
+  same(api.parseInline('\\*not italic\\*'), [text('*not italic*')]);
+  same(api.parseInline('unclosed **bold'), [text('unclosed **bold')]);
+  same(api.parseInline('``'), [text('``')]);
+  same(api.parseInline('_under_ and __double__'), [{ t: 'i', kids: [text('under')] }, text(' and '), { t: 'b', kids: [text('double')] }]);
+});
+
+await test('inline: only web addresses become links; script, data and file addresses stay as the text they were; nothing becomes HTML', () => {
+  for (const bad of ['javascript:alert(1)', 'data:text/html,x', 'file:///etc/passwd', 'HTTP-ish://x', 'vbscript:x']) {
+    const out = api.parseInline(`[click](${bad})`);
+    assert.equal(out.every((n) => n.t === 'text'), true, bad);
+    assert.equal(out.map((n) => n.s).join(''), `[click](${bad})`);
+  }
+  const html = '<img src=x onerror=alert(1)> <script>alert(1)</script>';
+  same(api.parseInline(html), [text(html)], 'tags are just characters');
+  const out = api.parseInline(`[x](https://a.example/${'b'.repeat(600)})`);
+  assert.equal(out.every((n) => n.t === 'text'), true, 'a very long address is left as text');
+  let deep = 'x';
+  for (let i = 0; i < 30; i++) deep = `**${deep}**`;
+  assert.doesNotThrow(() => api.parseInline(deep));
+  assert.doesNotThrow(() => api.parseInline('*'.repeat(5000)));
+  assert.doesNotThrow(() => api.parseInline('['.repeat(5000)));
+});
+
+await test('blocks: headings, paragraphs with their line breaks, lists, quotes, rules and fenced code', () => {
+  const md = '# Title\nsome *text*\nnext line\n\n- one\n- two\n\n1. first\n2) second\n\n> quoted\n\n---\n\n```\ncode **not bold**\n\nstill code\n```\n### Small';
+  const b = api.parseMarkdown(md);
+  same(b.map((x) => x.t), ['h', 'p', 'ul', 'ol', 'quote', 'hr', 'code', 'h']);
+  assert.equal(b[0].level, 1);
+  same(b[1].kids, [text('some '), { t: 'i', kids: [text('text')] }, { t: 'br' }, text('next line')]);
+  same(b[2].items, [[text('one')], [text('two')]]);
+  same(b[3].items, [[text('first')], [text('second')]]);
+  same(b[4].kids, [text('quoted')]);
+  assert.equal(b[6].s, 'code **not bold**\n\nstill code');
+  assert.equal(b[7].level, 3);
+  same(api.parseMarkdown(''), []);
+  same(api.parseMarkdown('\n\n  \n'), []);
+  same(api.parseMarkdown('####### seven'), [{ t: 'p', kids: [text('####### seven')] }], 'only three levels of heading');
+  same(api.parseMarkdown('a\r\nb'), [{ t: 'p', kids: [text('a'), { t: 'br' }, text('b')] }], 'Windows line ends');
+  same(api.parseMarkdown('```\nnever closed'), [{ t: 'code', s: 'never closed' }]);
+  same(api.parseMarkdown('x  \n- a\ny'), [{ t: 'p', kids: [text('x')] }, { t: 'ul', items: [[text('a')]] }, { t: 'p', kids: [text('y')] }], 'a list ends a paragraph');
+  assert.ok(api.parseMarkdown('x\n\n'.repeat(10000)).length <= 3000, 'a huge note cannot make an endless page');
+});
+
+await test('formatting buttons: wrap a selection, or write the example word selected; lines get their mark, or lose it when they all have it', () => {
+  const e = api.applyMarkdownEdit;
+  same(e('say hello now', 4, 9, 'bold'), { value: 'say **hello** now', start: 6, end: 11 });
+  same(e('say  now', 4, 4, 'bold'), { value: 'say **bold text** now', start: 6, end: 15 });
+  same(e('say **hello** now', 4, 13, 'bold'), { value: 'say hello now', start: 4, end: 9 }, 'pressing it again takes it off');
+  same(e('x', 0, 1, 'italic'), { value: '*x*', start: 1, end: 2 });
+  same(e('x', 0, 1, 'code'), { value: '`x`', start: 1, end: 2 });
+  same(e('one\ntwo\nthree', 0, 0, 'bullet'), { value: '- one\ntwo\nthree', start: 0, end: 5 }, 'no selection: the line the cursor is on');
+  same(e('one\ntwo\nthree', 0, 9, 'bullet').value, '- one\n- two\n- three', 'a selection that ends inside line three marks that line too');
+  same(e('one\ntwo\nthree', 2, 12, 'number').value, '1. one\n2. two\n3. three');
+  same(e('- one\n- two', 0, 11, 'bullet').value, 'one\ntwo', 'all lines have it: it comes off');
+  same(e('- one\ntwo', 0, 9, 'bullet').value, '- one\n- two', 'some lines have it: all get it');
+  same(e('1. a\n2. b', 0, 9, 'bullet').value, '- a\n- b', 'a different list mark is replaced');
+  same(e('a heading', 3, 3, 'h2').value, '## a heading');
+  same(e('## a heading', 3, 3, 'h2').value, 'a heading');
+  same(e('quote me', 0, 0, 'quote').value, '> quote me');
+  same(e('abc', 1, 2, 'unknown'), { value: 'abc', start: 1, end: 2 });
+  same(e('abc', 99, 5, 'bold').value, 'abc**bold text**', 'a selection outside the text is pulled back inside');
+});
+
+await test('import: what kind of file it is from its name or its type, and why the others are refused', () => {
+  const k = (n, t = '') => plain(api.importKind(n, t));
+  same(k('notes.txt'), { kind: 'text' });
+  same(k('README.MD'), { kind: 'text' });
+  same(k('x.markdown'), { kind: 'text' });
+  same(k('noext', 'text/plain'), { kind: 'text' });
+  same(k('photo.JPG'), { kind: 'image' });
+  same(k('scan.jpeg'), { kind: 'image' });
+  same(k('a.webp'), { kind: 'image' });
+  same(k('blob', 'image/png'), { kind: 'image' });
+  same(k('paper.pdf'), { kind: 'pdf' });
+  same(k('blob', 'application/pdf'), { kind: 'pdf' });
+  same(k('IMG_0001.HEIC'), { kind: null, reason: 'heic' });
+  same(k('essay.docx'), { kind: null, reason: 'document' });
+  same(k('slides.pptx'), { kind: null, reason: 'document' });
+  same(k('virus.exe'), { kind: null, reason: 'unknown' });
+  same(k('archive.zip', 'application/zip'), { kind: null, reason: 'unknown' });
+  same(k(''), { kind: null, reason: 'unknown' });
+  for (const r of ['heic', 'document', 'unknown', 'empty', 'binary', 'too_long', 'too_big', 'not_pdf', 'not_image', 'no_files', 'total', 'count', 'storage_full', 'limit', 'type']) assert.ok(api.IMPORT_REASONS[r].length > 20, r);
+  assert.equal(api.fileExtension('a.b.PDF'), 'pdf');
+  assert.equal(api.fileExtension('.hidden'), 'hidden');
+  assert.equal(api.fileExtension('none'), '');
+  assert.match(api.IMPORT_ACCEPT, /\.pdf/);
+});
+
+await test('import: a file name becomes a title; a Markdown heading is used when there is one; a note too long to hold is refused, not cut', () => {
+  assert.equal(api.titleFromFileName('C:\\Users\\me\\Chain_rule  notes.md'), 'Chain rule notes');
+  assert.equal(api.titleFromFileName('weird.name.with.dots.txt'), 'weird.name.with.dots');
+  assert.equal(api.titleFromFileName('x'.repeat(300) + '.txt').length, api.NOTE_LIMITS.title);
+  assert.equal(api.titleFromFileName(''), '');
+  same(api.noteFromText('week3.md', '# Integration by parts\n\n∫u dv = uv − ∫v du'), { ok: true, title: 'Integration by parts', body: '# Integration by parts\n\n∫u dv = uv − ∫v du' });
+  same(api.noteFromText('week3.txt', 'no heading here'), { ok: true, title: 'week3', body: 'no heading here' });
+  same(api.noteFromText('big.txt', 'x'.repeat(api.NOTE_LIMITS.body + 1)), { ok: false, reason: 'too_long' });
+  assert.equal(api.noteFromText('ok.txt', 'x'.repeat(api.NOTE_LIMITS.body)).ok, true);
+});
+
+await test('import: bytes become text in UTF-8, UTF-16 or the old Windows encoding; binary files and empty files are refused', () => {
+  const d = api.decodeTextBytes;
+  same(d(enc('θ = π/2 ∫')), { ok: true, text: 'θ = π/2 ∫', lossy: false });
+  same(d(new Uint8Array([0xef, 0xbb, 0xbf, ...enc('with mark')])), { ok: true, text: 'with mark', lossy: false });
+  same(d(enc('a\r\nb\rc')), { ok: true, text: 'a\nb\nc', lossy: false }, 'every kind of line end becomes one');
+  const utf16le = new Uint8Array([0xff, 0xfe, ...[...'hi θ'].flatMap((c) => [c.charCodeAt(0) & 255, c.charCodeAt(0) >> 8])]);
+  same(d(utf16le), { ok: true, text: 'hi θ', lossy: false });
+  const utf16be = new Uint8Array([0xfe, 0xff, ...[...'hi θ'].flatMap((c) => [c.charCodeAt(0) >> 8, c.charCodeAt(0) & 255])]);
+  same(d(utf16be), { ok: true, text: 'hi θ', lossy: false });
+  same(d(new Uint8Array([0x63, 0x61, 0x66, 0xe9])), { ok: true, text: 'café', lossy: true }, 'Windows-1252 é');
+  same(d(new Uint8Array(0)), { ok: false, reason: 'empty' });
+  same(d(enc('   \n  ')), { ok: false, reason: 'empty' });
+  same(d(new Uint8Array(Array.from({ length: 500 }, (_, i) => (i % 7 === 0 ? 1 : i % 256)))), { ok: false, reason: 'binary' });
+  assert.equal(d(new Uint8Array([0x61, 0, 0x62])).text, 'ab', 'NUL characters are dropped');
+});
+
+await test('import: a PDF must start like one; a picture is kept as it is when it is small enough and shrunk in steps when it is not', () => {
+  assert.equal(api.looksLikePdf(enc('%PDF-1.7\n...')), true);
+  assert.equal(api.looksLikePdf(enc('\ufeff  %PDF-1.4')), true, 'a few stray bytes before it are allowed');
+  assert.equal(api.looksLikePdf(enc('<html>')), false);
+  assert.equal(api.looksLikePdf(new Uint8Array(0)), false);
+  same(api.planImage({ width: 1000, height: 800, bytes: 200000, type: 'image/png' }), { action: 'keep' });
+  same(api.planImage({ width: 2600, height: 100, bytes: 100, type: 'image/jpeg' }), { action: 'keep' });
+  assert.equal(api.planImage({ width: 0, height: 5, bytes: 1, type: 'image/png' }).action, 'refuse');
+  assert.equal(api.planImage({ width: 5, height: 5, bytes: NaN, type: 'image/png' }).action, 'refuse');
+  const big = api.planImage({ width: 4000, height: 3000, bytes: 9_000_000, type: 'image/jpeg' });
+  assert.equal(big.action, 'resize');
+  same(big.attempts[0], { width: 2200, height: 1650, quality: 0.86, type: 'image/jpeg' });
+  assert.equal(big.attempts.length, api.IMAGE_ATTEMPTS.length);
+  assert.ok(big.attempts.every((a, i, all) => i === 0 || a.width <= all[i - 1].width), 'each try is no bigger than the one before');
+  const smallButHeavy = api.planImage({ width: 800, height: 600, bytes: api.NOTE_LIMITS.fileBytes + 1, type: 'image/png' });
+  assert.equal(smallButHeavy.action, 'resize');
+  assert.equal(smallButHeavy.attempts[0].width, 800, 'a small picture is never made bigger');
+  assert.equal(api.planImage({ width: 800, height: 600, bytes: 100, type: 'image/bmp' }).action, 'resize', 'a type the page does not keep is converted');
+});
+
+done();

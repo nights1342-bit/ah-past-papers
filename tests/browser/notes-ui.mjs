@@ -1,0 +1,619 @@
+// The Notes tab in a real browser (headless Chromium): typed notes, whiteboards, imports and organising, first with nobody logged in
+// (everything stays in this browser) and then logged in against a stand-in for the account service (see harness.mjs).
+// Needs Playwright (npm i playwright, or the Claude Code on the web image). Run with:  node tests/browser/notes-ui.mjs
+// Skips with a message when Playwright is not installed. It checks what the page does; it does not replace trying the site on a phone,
+// a tablet with a stylus and the real account service.
+import assert from 'node:assert/strict';
+import { counter } from '../_sections.mjs';
+import { playwright, serveSite, fakeAccounts, openSite, openNotes, until } from './harness.mjs';
+
+const pw = playwright();
+if (!pw) { console.log('Playwright is not installed: browser checks skipped.'); process.exit(0); }
+
+const { test, done } = counter();
+const site = await serveSite();
+const browser = await pw.chromium.launch();
+const fake = fakeAccounts();
+
+const noErrors = (s) => assert.deepEqual(s.errors, [], `the page reported errors:\n${s.errors.join('\n')}`);
+const PDF = Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 200 200]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n');
+
+// A picture made inside the page: a flat colour (small), or noise (big once it is a PNG).
+async function makePicture(page, { width, height, noise = false, type = 'image/png' }) {
+  const b64 = await page.evaluate(async ({ width, height, noise, type }) => {
+    const c = document.createElement('canvas');
+    c.width = width; c.height = height;
+    const ctx = c.getContext('2d');
+    if (noise) {
+      const img = ctx.createImageData(width, height);
+      let x = 12345;
+      for (let i = 0; i < img.data.length; i++) { x = (x * 1103515245 + 12345) & 0x7fffffff; img.data[i] = i % 4 === 3 ? 255 : (x >> 16) & 255; }
+      ctx.putImageData(img, 0, 0);
+    } else { ctx.fillStyle = '#3366cc'; ctx.fillRect(0, 0, width, height); ctx.fillStyle = '#fff'; ctx.fillRect(width / 4, height / 4, width / 2, height / 2); }
+    const blob = await new Promise((r) => c.toBlob(r, type, 0.95));
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    let s = '';
+    for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    return btoa(s);
+  }, { width, height, noise, type });
+  return Buffer.from(b64, 'base64');
+}
+
+const inkPixels = (page) => page.evaluate(async () => {
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); // the board draws on the next frame
+  const c = document.querySelector('.board-ink');
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let n = 0;
+  for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+  return n;
+});
+async function drag(page, from, to, steps = 12) {
+  const box = await page.locator('.board-ink').boundingBox();
+  await page.mouse.move(box.x + from[0], box.y + from[1]);
+  await page.mouse.down();
+  await page.mouse.move(box.x + to[0], box.y + to[1], { steps });
+  await page.mouse.up();
+}
+const inkBounds = (page) => page.evaluate(async () => {
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const c = document.querySelector('.board-ink');
+  const k = c.width / c.getBoundingClientRect().width;
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let minX = 1e9, minY = 1e9, maxX = -1, maxY = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 0) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+  return { minX: minX / k, maxX: maxX / k, minY: minY / k, maxY: maxY / k };
+});
+// Where the ruler is on the overlay canvas, in CSS pixels from the board's top left.
+const rulerBox = (page) => page.evaluate(async () => {
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  const c = document.querySelector('.board-over');
+  const k = c.width / c.getBoundingClientRect().width;
+  const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  let minX = 1e9, minY = 1e9, maxX = -1, maxY = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 0) { if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; }
+  return { minX: minX / k, maxX: maxX / k, minY: minY / k, maxY: maxY / k };
+});
+const tool = (page, name) => page.click(`[data-tool="${name}"]`);
+const savedText = (page) => page.locator('.board-save').textContent();
+const waitSaved = (page) => page.waitForFunction(() => document.querySelector('.board-save') && document.querySelector('.board-save').textContent === 'Saved.', null, { timeout: 8000 });
+const deviceNotes = (page) => page.evaluate(() => JSON.parse(localStorage.getItem('ah-notes-device-v1') || '{"notes":[]}').notes);
+
+try {
+  // ---------------------------------------------------------------- not logged in
+  await test('device: the Notes tab opens with the three ways to add a note, and says plainly that notes stay in this browser', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      for (const id of ['#note-new', '#note-new-board', '#note-import']) assert.equal(await s.page.locator(id).count(), 1, id);
+      assert.match(await s.page.locator('.notes-status').textContent(), /this device only/i);
+      assert.match(await s.page.locator('.notes-empty').textContent(), /No notes yet/);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('device: a typed note saves as you type, with subject, unit and category; formatting buttons and Preview work; a reload keeps it', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      const { page } = s;
+      await page.click('#note-new');
+      await page.fill('.notes-fields input[placeholder="Title"]', 'Integration by parts');
+      await page.selectOption('.notes-fields select', 'maths');
+      assert.ok((await page.locator('datalist option').evaluateAll((os) => os.map((o) => o.value))).includes('Calculus'), 'the course units are offered once a subject is chosen');
+      await page.fill('input[list]:near(:text("Unit"))', 'Calculus');
+      await page.fill('input[placeholder="e.g. Formulae, Homework"]', 'Formulae');
+      await page.fill('textarea.notes-body', 'first line');
+      await page.click('textarea.notes-body');
+      await page.keyboard.press('Control+A');
+      await page.click('[data-format="bold"]');
+      assert.equal(await page.inputValue('textarea.notes-body'), '**first line**');
+      await page.fill('textarea.notes-body', '# Rule\n\n∫u dv = uv − ∫v du\n\n- **u**: easy to differentiate\n- *dv*: easy to integrate\n\n<script>window.hacked = 1</script> [site](https://example.com) [bad](javascript:alert(1))');
+      await page.click('[data-mode="preview"]');
+      assert.equal(await page.locator('.notes-preview h3').textContent(), 'Rule');
+      assert.equal(await page.locator('.notes-preview li strong').textContent(), 'u');
+      assert.equal(await page.locator('.notes-preview li em').textContent(), 'dv');
+      assert.equal(await page.locator('.notes-preview a').count(), 1, 'only the web link became a link');
+      assert.equal(await page.locator('.notes-preview a').getAttribute('rel'), 'noopener noreferrer');
+      assert.equal(await page.evaluate(() => window.hacked), undefined, 'nothing a note says runs');
+      assert.match(await page.locator('.notes-preview').textContent(), /<script>window\.hacked = 1<\/script>/, 'the text is shown as text');
+      await page.click('[data-mode="write"]');
+      await page.waitForTimeout(500);
+      const notes = await deviceNotes(page);
+      assert.equal(notes.length, 1);
+      assert.deepEqual([notes[0].kind, notes[0].subject, notes[0].unit, notes[0].category, notes[0].title], ['text', 'maths', 'Calculus', 'Formulae', 'Integration by parts']);
+      await page.reload();
+      await openNotes(page);
+      assert.match(await page.locator('.note-item').first().textContent(), /Integration by parts/);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('device: a whiteboard draws with the mouse, undoes, redoes, and a reload brings the drawing back from this browser\'s file store', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      const { page } = s;
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      assert.equal(await inkPixels(page), 0, 'a new board is blank');
+      await drag(page, [100, 100], [400, 200]);
+      const one = await inkPixels(page);
+      assert.ok(one > 200, `the pen leaves ink (${one})`);
+      await drag(page, [100, 250], [400, 260]);
+      const two = await inkPixels(page);
+      assert.ok(two > one, 'a second stroke adds ink');
+      await page.click('button:text-is("Undo")');
+      await page.waitForTimeout(100);
+      assert.equal(await inkPixels(page), one, 'undo takes the last stroke back');
+      await page.click('button:text-is("Redo")');
+      await page.waitForTimeout(100);
+      assert.equal(await inkPixels(page), two, 'redo puts it back');
+      await tool(page, 'er');
+      await drag(page, [250, 60], [250, 300], 20);
+      assert.ok(await inkPixels(page) < two, 'the eraser removes ink');
+      await page.click('button:text-is("Undo")');
+      await page.fill('.notes-fields input[placeholder="Title"]', 'Free body diagram');
+      await waitSaved(page);
+      const notes = await deviceNotes(page);
+      assert.equal(notes.length, 1);
+      assert.equal(notes[0].kind, 'board');
+      assert.match(notes[0].file.path, /^device\/.+\.json$/);
+      assert.ok(notes[0].file.size > 50);
+      await page.reload();
+      await openNotes(page);
+      await page.click('.note-item');
+      await page.waitForSelector('.board-ink');
+      await page.waitForFunction(() => { const c = document.querySelector('.board-ink'); return c && c.width > 0; });
+      await page.waitForTimeout(300);
+      assert.ok(await inkPixels(page) > one, 'the drawing is there after a reload');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('device: shapes show their length and angle; the ruler can be moved and turned; a line started on its edge comes out straight', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      const { page } = s;
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      await tool(page, 'shape');
+      await page.selectOption('.board-bar select[aria-label="Shape"]', 'line');
+      const box = await page.locator('.board-ink').boundingBox();
+      await page.mouse.move(box.x + 100, box.y + 100);
+      await page.mouse.down();
+      await page.mouse.move(box.x + 300, box.y + 100, { steps: 5 });
+      assert.match(await page.locator('.board-readout').textContent(), /Length \d+\.\d · Angle 0\.0°/);
+      await page.mouse.up();
+      const flat = await inkBounds(page);
+      assert.ok(flat.maxY - flat.minY < 8 && flat.maxX - flat.minX > 190, 'a horizontal line');
+      await page.click('button:text-is("Clear")');
+      await page.click('[data-action="confirm-clear"]');
+      assert.equal(await inkPixels(page), 0, 'clear empties the board');
+      await page.click('button:text-is("Undo")');
+      assert.ok(await inkPixels(page) > 0, 'and undo brings it back');
+      await page.click('button:text-is("Clear")');
+      await page.click('[data-action="confirm-clear"]');
+      await tool(page, 'ruler');
+      assert.match(await page.locator('.board-hint').textContent(), /Ruler:/);
+      const ruler = await rulerBox(page);
+      const edge = ruler.minY + 1; // the ruler's upper edge
+      await tool(page, 'pen');
+      await drag(page, [ruler.minX + 80, edge + 2], [ruler.maxX - 120, edge + 70]);
+      const snapped = await inkBounds(page);
+      assert.ok(snapped.maxY - snapped.minY < 9, `drawn along the ruler it is straight (${snapped.maxY - snapped.minY}px tall)`);
+      assert.ok(snapped.maxX - snapped.minX > ruler.maxX - ruler.minX - 260, 'and it runs the whole way');
+      assert.match(await page.locator('.board-readout').textContent(), /Angle 0\.0°/);
+      await page.click('button:text-is("Undo")');
+      await drag(page, [ruler.minX + 80, edge + 40], [ruler.maxX - 120, edge + 110]);
+      const away = await inkBounds(page);
+      assert.ok(away.maxY - away.minY > 40, 'a line that starts well away from the ruler is not pulled onto it');
+      await page.click('button:text-is("Undo")');
+      await page.click('button:text-is("Hide ruler")');
+      assert.equal(await page.locator('.board-hint').textContent(), '');
+      await drag(page, [ruler.minX + 80, edge + 2], [ruler.maxX - 120, edge + 70]);
+      const free = await inkBounds(page);
+      assert.ok(free.maxY - free.minY > 40, 'without the ruler the same drag is a slanted line');
+      await page.click('button:text-is("Undo")');
+      // turn the ruler by its round end, then move it by its body
+      await tool(page, 'ruler');
+      const again = await rulerBox(page);
+      await drag(page, [again.maxX - 18, (again.minY + again.maxY) / 2], [again.maxX - 18, again.minY - 150], 10);
+      const turned = await page.locator('.board-readout').textContent();
+      assert.match(turned, /Ruler angle -?\d+\.\d°/);
+      assert.doesNotMatch(turned, /angle 0\.0°/, 'the ruler turned');
+      const rotated = await rulerBox(page);
+      assert.ok(rotated.maxY - rotated.minY > again.maxY - again.minY + 100, 'and it is drawn turned');
+      await drag(page, [(rotated.minX + rotated.maxX) / 2, (rotated.minY + rotated.maxY) / 2], [(rotated.minX + rotated.maxX) / 2 + 60, (rotated.minY + rotated.maxY) / 2 + 40], 6);
+      const moved = await rulerBox(page);
+      assert.ok(Math.abs(moved.minX - rotated.minX - 60) < 4, `dragging its body moves it (${moved.minX - rotated.minX}px across)`);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('device: one finger draws, two fingers scroll, and once a stylus has been seen a finger or a palm draws nothing', async () => {
+    const s = await openSite(browser, site, fake, { hasTouch: true });
+    try {
+      const { page } = s;
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      const run = (steps) => page.evaluate((steps) => new Promise((resolve) => {
+        const c = document.querySelector('.board-ink');
+        const scroller = document.querySelector('.board-scroll');
+        const r = c.getBoundingClientRect();
+        const fire = (type, id, x, y, kind = 'touch') => c.dispatchEvent(new PointerEvent(type, { pointerId: id, pointerType: kind, clientX: r.left + x, clientY: r.top + y, bubbles: true, cancelable: true, isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1 }));
+        const out = { scrollBefore: scroller.scrollTop };
+        for (const [type, id, x, y, kind] of steps) fire(type, id, x, y, kind);
+        out.scrolled = scroller.scrollTop - out.scrollBefore;
+        out.message = document.querySelector('.notes-message').textContent;
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve(out)));
+      }), steps);
+      assert.equal(await inkPixels(page), 0);
+      await run([['pointerdown', 1, 100, 100], ['pointermove', 1, 200, 140], ['pointermove', 1, 300, 150], ['pointerup', 1, 300, 150]]);
+      const withFinger = await inkPixels(page);
+      assert.ok(withFinger > 100, `one finger draws (${withFinger})`);
+      const two = await run([['pointerdown', 2, 100, 400], ['pointerdown', 3, 200, 400], ['pointermove', 2, 100, 300], ['pointermove', 3, 200, 300], ['pointerup', 2, 100, 300], ['pointerup', 3, 200, 300]]);
+      assert.ok(two.scrolled > 50, `two fingers scroll the board (${two.scrolled}px)`);
+      await page.evaluate(() => { document.querySelector('.board-scroll').scrollTop = 0; });
+      assert.equal(await inkPixels(page), withFinger, 'and draw nothing while doing it');
+      const pen = await run([['pointerdown', 4, 100, 300, 'pen'], ['pointermove', 4, 200, 300, 'pen'], ['pointerup', 4, 200, 300, 'pen']]);
+      assert.match(pen.message, /stylus was detected/);
+      const withPen = await inkPixels(page);
+      assert.ok(withPen > withFinger, 'the stylus draws');
+      await run([['pointerdown', 5, 100, 200], ['pointermove', 5, 300, 200], ['pointerup', 5, 300, 200]]);
+      assert.equal(await inkPixels(page), withPen, 'a finger draws nothing once a stylus has been seen');
+      await page.click('button:text-is("Fingers")');
+      await run([['pointerdown', 6, 100, 120], ['pointermove', 6, 300, 120], ['pointerup', 6, 300, 120]]);
+      assert.ok(await inkPixels(page) > withPen, 'Fingers turns finger drawing back on');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  // ---------------------------------------------------------------- importing
+  await test('device: importing text, Markdown, a picture, a big picture and a PDF makes notes; a Word file, a fake PDF and an empty file are refused with a reason each', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      const { page } = s;
+      const small = await makePicture(page, { width: 400, height: 300 });
+      const big = await makePicture(page, { width: 3600, height: 2600, noise: true });
+      assert.ok(big.length > 5 * 1024 * 1024, `the test picture is over the file limit (${big.length})`);
+      await page.setInputFiles('.notes-file-input', [
+        { name: 'week3.md', mimeType: 'text/markdown', buffer: Buffer.from('# Integration by parts\n\n∫u dv = uv − ∫v du\n') },
+        { name: 'plain_notes.txt', mimeType: 'text/plain', buffer: Buffer.from('just some words') },
+        { name: 'diagram.png', mimeType: 'image/png', buffer: small },
+        { name: 'IMG_0001.png', mimeType: 'image/png', buffer: big },
+        { name: 'formulae.pdf', mimeType: 'application/pdf', buffer: PDF },
+        { name: 'essay.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', buffer: Buffer.from('PK..') },
+        { name: 'fake.pdf', mimeType: 'application/pdf', buffer: Buffer.from('this is not a pdf') },
+        { name: 'empty.txt', mimeType: 'text/plain', buffer: Buffer.alloc(0) },
+      ]);
+      await page.waitForFunction(() => /Imported \d+ file/.test(document.querySelector('.notes-import-result')?.textContent || ''), null, { timeout: 60000 });
+      const result = await page.locator('.notes-import-result').textContent();
+      assert.match(result, /Imported 5 files/);
+      assert.match(result, /essay\.docx: .*PDF/);
+      assert.match(result, /fake\.pdf: .*not one/);
+      assert.match(result, /empty\.txt: .*empty/);
+      const notes = await deviceNotes(page);
+      const by = Object.fromEntries(notes.map((n) => [n.title, n]));
+      assert.equal(by['Integration by parts'].kind, 'text');
+      assert.match(by['Integration by parts'].body, /∫u dv/);
+      assert.equal(by['plain notes'].kind, 'text');
+      assert.equal(by['diagram'].kind, 'file');
+      assert.equal(by['diagram'].file.type, 'image/png');
+      assert.equal(by['IMG 0001'].file.type, 'image/jpeg', 'the big picture was shrunk to a JPEG');
+      assert.ok(by['IMG 0001'].file.size <= 5 * 1024 * 1024, `and now fits (${by['IMG 0001'].file.size})`);
+      assert.equal(by['formulae'].file.type, 'application/pdf');
+      // open the imported picture and the PDF
+      await page.click('.note-item[data-kind="file"]:has-text("diagram")');
+      await page.waitForSelector('img.note-image');
+      assert.ok(await page.locator('img.note-image').evaluate((img) => img.complete && img.naturalWidth === 400), 'the picture shows');
+      await page.fill('textarea.notes-caption', 'Free body diagram for question 4');
+      await page.waitForTimeout(500);
+      assert.equal((await deviceNotes(page)).find((n) => n.title === 'diagram').body, 'Free body diagram for question 4');
+      await page.click('.notes-back').catch(() => {});
+      await page.click('.note-item[data-kind="file"]:has-text("formulae")');
+      await page.waitForSelector('iframe.note-pdf');
+      assert.ok((await page.locator('iframe.note-pdf').getAttribute('src')).startsWith('blob:'));
+      assert.ok(await page.locator('a[data-action="open"]').count());
+      const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="download-file"]')]);
+      assert.equal(download.suggestedFilename(), 'formulae.pdf');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('device: drag and drop imports too, and a file dropped on the list is not opened by the browser', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      const { page } = s;
+      const dt = await page.evaluateHandle(() => { const d = new DataTransfer(); d.items.add(new File(['dropped text'], 'dropped.txt', { type: 'text/plain' })); return d; });
+      await page.dispatchEvent('.notes-list-pane', 'dragover', { dataTransfer: dt });
+      assert.ok(await page.locator('.notes-list-pane.is-dropping').count(), 'the list shows where to drop');
+      await page.dispatchEvent('.notes-list-pane', 'drop', { dataTransfer: dt });
+      await page.waitForFunction(() => /Imported 1 file/.test(document.querySelector('.notes-import-result')?.textContent || ''));
+      assert.equal((await deviceNotes(page))[0].body, 'dropped text');
+      assert.equal(await page.locator('.notes-list-pane.is-dropping').count(), 0);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  // ---------------------------------------------------------------- organising
+  await test('device: notes are sorted under subject and unit headings, can be filtered by unit, category and type, and regrouped by category or type', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      const { page } = s;
+      const make = async (subject, unit, category, title) => {
+        await page.click('#note-new');
+        await page.fill('.notes-fields input[placeholder="Title"]', title);
+        await page.selectOption('.notes-fields select', subject);
+        await page.fill('input[placeholder="Pick one or type your own"]', unit);
+        await page.fill('input[placeholder="e.g. Formulae, Homework"]', category);
+        await page.fill('textarea.notes-body', `${title} text`);
+        await page.click('.notes-back').catch(() => {});
+        await page.evaluate(() => { document.querySelector('.notes-back')?.click(); });
+      };
+      await make('maths', 'Calculus', 'Formulae', 'Chain rule');
+      await make('maths', 'calculus', 'Homework', 'Sheet 4');
+      await make('physics', 'Quanta and waves', 'Formulae', 'de Broglie');
+      await make('', '', '', 'Loose thoughts');
+      const headings = () => page.locator('.notes-group-title').allTextContents().then((a) => a.map((t) => t.trim()));
+      assert.deepEqual(await headings(), ['Maths › Calculus (2)', 'Physics › Quanta and waves (1)', 'No subject (1)'], 'unit spellings that differ only in capitals are one heading');
+      await page.selectOption('.notes-filters select[aria-label="Category"]', 'Formulae');
+      assert.deepEqual(await headings(), ['Maths › Calculus (1)', 'Physics › Quanta and waves (1)']);
+      await page.selectOption('.notes-filters select[aria-label="Category"]', 'all');
+      await page.selectOption('.notes-filters select[aria-label="Grouping"]', 'category');
+      assert.deepEqual(await headings(), ['Formulae (2)', 'Homework (1)', 'No category (1)']);
+      await page.selectOption('.notes-filters select[aria-label="Grouping"]', 'none');
+      assert.equal(await page.locator('.notes-group-title').count(), 0);
+      assert.equal(await page.locator('.note-item').count(), 4);
+      await page.selectOption('.notes-filters select[aria-label="Type"]', 'board');
+      assert.match(await page.locator('.notes-empty').textContent(), /No notes match/);
+      await page.click('.notes-empty .btn');
+      assert.equal(await page.locator('.note-item').count(), 4, 'Clear search and filters shows everything again');
+      // a new note made while a unit filter is on starts in that unit
+      await page.selectOption('.notes-filters select[aria-label="Unit"]', 'Quanta and waves');
+      await page.click('#note-new');
+      assert.equal(await page.inputValue('input[placeholder="Pick one or type your own"]'), 'Quanta and waves');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('device: a typed note nobody wrote in is dropped, a whiteboard nobody drew on is dropped, and a drawn one is kept when you leave it', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      const { page } = s;
+      await page.click('#note-new');
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      assert.equal((await deviceNotes(page)).length, 0, 'both blank notes are gone');
+      assert.equal(await page.locator('.notes-message').textContent(), '', 'and nothing claims they were deleted somewhere else');
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      await drag(page, [100, 100], [300, 160]);
+      await page.evaluate(() => document.querySelector('.notes-back').click()); // leave at once, before the drawing was saved
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('ah-notes-device-v1') || '{"notes":[]}').notes.some((n) => n.file));
+      const notes = await deviceNotes(page);
+      assert.equal(notes.length, 1);
+      assert.equal(notes[0].kind, 'board');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  // ---------------------------------------------------------------- logged in
+  await test('account: typed notes, a whiteboard and imported files reach the account with the right fields, the file always before the note that points at it', async () => {
+    const acct = fakeAccounts();
+    const s = await openSite(browser, site, acct, { signedInAs: 'user-1' });
+    try {
+      const { page } = s;
+      await page.waitForFunction(() => /Saved to your account/.test(document.querySelector('.notes-status')?.textContent || ''));
+      await page.click('#note-new');
+      await page.fill('.notes-fields input[placeholder="Title"]', 'Kinematics');
+      await page.selectOption('.notes-fields select', 'mechanics');
+      await page.fill('input[placeholder="Pick one or type your own"]', 'Straight line, periodic and parabolic motion');
+      await page.fill('input[placeholder="e.g. Formulae, Homework"]', 'Summary');
+      await page.fill('textarea.notes-body', 'v = u + at');
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      await page.fill('.notes-fields input[placeholder="Title"]', 'Forces on a ramp');
+      await drag(page, [100, 100], [400, 220]);
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      await page.setInputFiles('.notes-file-input', [
+        { name: 'ramp.png', mimeType: 'image/png', buffer: await makePicture(page, { width: 300, height: 200 }) },
+        { name: 'sheet.pdf', mimeType: 'application/pdf', buffer: PDF },
+      ]);
+      await until(() => acct.db.rows.size === 4 && acct.db.files.size === 3, 'four notes and three files on the server');
+      const rows = [...acct.db.rows.values()];
+      const by = Object.fromEntries(rows.map((r) => [r.title, r]));
+      assert.deepEqual([by.Kinematics.kind, by.Kinematics.subject, by.Kinematics.unit, by.Kinematics.category, by.Kinematics.file_path], ['text', 'mechanics', 'Straight line, periodic and parabolic motion', 'Summary', null]);
+      assert.equal(by['Forces on a ramp'].kind, 'board');
+      assert.match(by['Forces on a ramp'].file_path, /^user-1\/.+\.json$/);
+      assert.equal(by['Forces on a ramp'].file_type, 'application/json');
+      assert.equal(by.ramp.kind, 'file');
+      assert.equal(by.ramp.file_type, 'image/png');
+      assert.equal(by.sheet.file_type, 'application/pdf');
+      for (const r of rows) if (r.file_path) assert.ok(acct.db.files.has(r.file_path), `${r.title}: the file is in the bucket`);
+      assert.equal(acct.db.files.get(by.sheet.file_path).bytes.compare(PDF), 0, 'the PDF in the bucket is byte for byte the one imported');
+      const board = JSON.parse(acct.db.files.get(by['Forces on a ramp'].file_path).bytes.toString('utf8'));
+      assert.equal(board.v, 1);
+      assert.ok(board.items.length >= 1);
+      assert.deepEqual(acct.db.refused, [], 'the account refused nothing');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('account: on another device the notes arrive, the whiteboard is fetched and drawn, the picture and the PDF open; another student sees none of it', async () => {
+    const acct = fakeAccounts();
+    const one = await openSite(browser, site, acct, { signedInAs: 'user-1' });
+    try {
+      await one.page.click('#note-new-board');
+      await one.page.waitForSelector('.board-ink');
+      await one.page.fill('.notes-fields input[placeholder="Title"]', 'Circuit sketch');
+      await drag(one.page, [100, 100], [500, 300]);
+      await one.page.evaluate(() => document.querySelector('.notes-back').click());
+      await one.page.setInputFiles('.notes-file-input', [{ name: 'photo.png', mimeType: 'image/png', buffer: await makePicture(one.page, { width: 320, height: 240 }) }, { name: 'paper.pdf', mimeType: 'application/pdf', buffer: PDF }]);
+      await until(() => acct.db.rows.size === 3 && acct.db.files.size === 3, 'three notes on the server');
+    } finally { await one.close(); }
+    const two = await openSite(browser, site, acct, { signedInAs: 'user-1' });
+    try {
+      const { page } = two;
+      await page.waitForFunction(() => document.querySelectorAll('.note-item').length === 3);
+      assert.equal(await page.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('ah-notes-acct-user-1')).length), 1);
+      await page.click('.note-item[data-kind="board"]');
+      await page.waitForSelector('.board-ink');
+      await page.waitForFunction(() => document.querySelector('.board-ink')?.width > 0);
+      await page.waitForTimeout(400);
+      assert.ok(await inkPixels(page) > 300, 'the drawing came from the account and is on the screen');
+      assert.ok(acct.db.log.some((l) => l.startsWith('GET /storage/v1/object/authenticated/note-files/user-1/')), 'it was fetched with the logged-in route');
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      await page.click('.note-item[data-kind="file"]:has-text("photo")');
+      await page.waitForSelector('img.note-image');
+      assert.ok(await page.locator('img.note-image').evaluate((img) => img.complete && img.naturalWidth === 320));
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      await page.click('.note-item[data-kind="file"]:has-text("paper")');
+      await page.waitForSelector('iframe.note-pdf');
+      noErrors(two);
+    } finally { await two.close(); }
+    const stranger = await openSite(browser, site, acct, { signedInAs: 'user-2' });
+    try {
+      await stranger.page.waitForFunction(() => /Saved to your account/.test(document.querySelector('.notes-status')?.textContent || ''));
+      assert.equal(await stranger.page.locator('.note-item').count(), 0, 'another student sees none of them');
+      assert.deepEqual(acct.db.refused, []);
+    } finally { await stranger.close(); }
+  });
+
+  await test('account: deleting a whiteboard and an imported file removes the rows and the files from the account', async () => {
+    const acct = fakeAccounts();
+    const s = await openSite(browser, site, acct, { signedInAs: 'user-1' });
+    try {
+      const { page } = s;
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      await drag(page, [100, 100], [300, 200]);
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      await page.setInputFiles('.notes-file-input', [{ name: 'gone.pdf', mimeType: 'application/pdf', buffer: PDF }]);
+      await until(() => acct.db.rows.size === 2 && acct.db.files.size === 2, 'both on the server');
+      await page.waitForSelector('iframe.note-pdf');
+      await page.click('[data-action="delete"]');
+      await page.click('[data-action="confirm-delete"]');
+      await page.click('.note-item[data-kind="board"]');
+      await page.waitForSelector('.board-ink');
+      await page.click('[data-action="delete"]');
+      await page.click('[data-action="confirm-delete"]');
+      await until(() => acct.db.rows.size === 0 && acct.db.files.size === 0, 'the account to be empty again');
+      assert.equal(await page.locator('.notes-message').textContent(), '', 'deleting your own note is not reported as a deletion elsewhere');
+      assert.equal(await page.locator('.note-item').count(), 0);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('account: with no connection a whiteboard and an import are kept on this device and sent, file first, when the connection returns', async () => {
+    const acct = fakeAccounts();
+    const s = await openSite(browser, site, acct, { signedInAs: 'user-1' });
+    try {
+      const { page } = s;
+      await page.waitForFunction(() => /Saved to your account/.test(document.querySelector('.notes-status')?.textContent || ''));
+      acct.db.offline = true;
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      await page.fill('.notes-fields input[placeholder="Title"]', 'Made offline');
+      await drag(page, [100, 100], [400, 200]);
+      await waitSaved(page);
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      await page.setInputFiles('.notes-file-input', [{ name: 'offline.pdf', mimeType: 'application/pdf', buffer: PDF }]);
+      await page.waitForFunction(() => /Imported 1 file/.test(document.querySelector('.notes-import-result')?.textContent || ''));
+      await page.waitForFunction(() => /could not reach your account|connection/i.test(document.querySelector('.notes-status')?.textContent || ''), null, { timeout: 15000 });
+      assert.equal(acct.db.rows.size, 0);
+      assert.equal(await page.locator('.note-item').count(), 2, 'both notes are on the screen');
+      acct.db.offline = false;
+      await page.click('.notes-banner .btn:text-is("Try again")');
+      await until(() => acct.db.rows.size === 2 && acct.db.files.size === 2, 'the account to catch up');
+      assert.deepEqual(acct.db.refused, [], 'the files went up before the notes that point at them');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('account: a table that is still the first version keeps typed notes and says plainly that whiteboards and imports are not set up, losing nothing', async () => {
+    const acct = fakeAccounts();
+    acct.db.legacyTable = true;
+    const s = await openSite(browser, site, acct, { signedInAs: 'user-1' });
+    try {
+      const { page } = s;
+      await page.click('#note-new');
+      await page.fill('.notes-fields input[placeholder="Title"]', 'Plain note');
+      await page.fill('textarea.notes-body', 'still saves');
+      await page.evaluate(() => document.querySelector('.notes-back').click());
+      await until(() => acct.db.rows.size === 1, 'the typed note on the server');
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      await page.fill('.notes-fields input[placeholder="Title"]', 'Board while not set up');
+      await drag(page, [100, 100], [300, 200]);
+      await waitSaved(page);
+      await page.waitForFunction(() => /not been fully set up/.test(document.querySelector('.notes-status')?.textContent || ''), null, { timeout: 15000 });
+      assert.equal(acct.db.rows.size, 1, 'the whiteboard stays on this device');
+      assert.equal((await page.evaluate(() => JSON.parse(localStorage.getItem('ah-notes-acct-user-1-v1')).notes.length)), 2);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('the other tabs still open without errors in both copies (sketch pad, tracker, a subject page), and the marker is not on the student copy\'s sketch pad', async () => {
+    for (const sitePath of ['/index.html', '/owner.html']) {
+      const s = await openSite(browser, site, fakeAccounts(), { path: sitePath });
+      try {
+        const { page } = s;
+        for (const hash of ['#sketch', '#tracker', '#failed', '#maths', '#maths/papers', '#notes']) {
+          await page.evaluate((h) => { window.location.hash = h; }, hash);
+          await page.waitForTimeout(250);
+        }
+        await page.evaluate(() => { window.location.hash = '#sketch'; });
+        await page.waitForSelector('#sketch-canvas');
+        assert.equal(await page.locator('.mark-card:visible').count(), 0, `${sitePath}: no marker card is shown to a visitor who is not the owner`);
+        assert.equal(await page.locator('.mark-card').count(), sitePath === '/index.html' ? 0 : 1, sitePath === '/index.html' ? 'the student copy does not even hold the card' : 'the owner copy holds the card, hidden until the server says owner');
+        noErrors(s);
+      } finally { await s.close(); }
+    }
+  });
+
+  await test('marker: the student copy never asks the marking service anything, even for a logged-in account; the owner copy asks, and shows nothing unless the server says owner', async () => {
+    const student = await openSite(browser, site, fakeAccounts(), { signedInAs: 'user-1', whoami: { status: 200, body: { owner: true } } });
+    try {
+      await student.page.evaluate(() => { window.location.hash = '#sketch'; });
+      await student.page.waitForSelector('#sketch-canvas');
+      await student.page.waitForTimeout(800);
+      assert.deepEqual(student.workerLog.filter((l) => /whoami|mark/.test(l)), [], 'no owner check and no marking request, though the server would have said owner');
+      assert.equal(await student.page.locator('.mark-card').count(), 0);
+      noErrors(student);
+    } finally { await student.close(); }
+    const stranger = await openSite(browser, site, fakeAccounts(), { path: '/owner.html', signedInAs: 'user-2', whoami: { status: 403, body: { error: 'owner_only', owner: false } } });
+    try {
+      await stranger.page.evaluate(() => { window.location.hash = '#sketch'; });
+      await stranger.page.waitForSelector('#sketch-canvas');
+      await until(() => stranger.workerLog.some((l) => l === 'POST /whoami'), 'the owner copy to ask the server who the owner is');
+      await stranger.page.waitForTimeout(500);
+      assert.equal(await stranger.page.locator('.mark-card:visible').count(), 0, 'the server said no, so nothing is shown');
+      assert.deepEqual(stranger.workerLog.filter((l) => /mark$/.test(l)), [], 'and no marking request was sent');
+    } finally { await stranger.close(); }
+    const owner = await openSite(browser, site, fakeAccounts(), { path: '/owner.html', signedInAs: 'user-1', whoami: { status: 200, body: { owner: true } } });
+    try {
+      await owner.page.evaluate(() => { window.location.hash = '#sketch'; });
+      await owner.page.waitForSelector('#sketch-canvas');
+      await until(() => owner.workerLog.some((l) => l === 'POST /whoami'), 'the owner copy to ask');
+      assert.equal(owner.workerLog.filter((l) => l === 'POST /whoami').length >= 1, true);
+    } finally { await owner.close(); }
+  });
+
+  await test('owner copy: the Notes tab works the same in owner.html, and that copy carries the Owner marks', async () => {
+    const s = await openSite(browser, site, fakeAccounts(), { path: '/owner.html' });
+    try {
+      const { page } = s;
+      assert.match(await page.title(), /Owner/);
+      await page.click('#note-new');
+      await page.fill('textarea.notes-body', 'owner copy note');
+      await page.waitForTimeout(500);
+      assert.equal((await deviceNotes(page)).length, 1);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+} finally {
+  await browser.close();
+  await site.close();
+}
+done();

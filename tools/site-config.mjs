@@ -15,6 +15,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { writeOwnerFiles } from './build-owner.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HTML = path.join(root, 'index.html');
@@ -114,6 +115,7 @@ function main(argv) {
   if (Object.keys(changes).length) {
     const d = applyAll(changes);
     console.log('updated index.html and manifest.webmanifest');
+    writeOwnerFiles((line) => console.log(line)); // the owner copy is made from index.html, so it follows
     if (d.short.length > 12) console.log(`note: "${d.short}" is ${d.short.length} characters; a phone home screen shows about 12, so give a shorter one with --short`);
   }
   const d = evaluateSite(fs.readFileSync(HTML, 'utf8'));
