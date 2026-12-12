@@ -14,7 +14,7 @@
 const SHELL_CACHE = 'ah-shell-v1';
 const MEDIA_CACHE = 'ah-media-v2';
 const NAVIGATE_WAIT_MS = 4000;
-const SHELL_FILES = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
+const SHELL_FILES = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.ico', 'icons/favicon-32.png', 'icons/favicon-16.png'];
 const MEDIA_FOLDERS = ['q/', 'm/', 'formulae/'];
 
 // Reads one "Range" request header against a file of `size` bytes. Returns { start, end } (end included), 'unsatisfiable', or null when

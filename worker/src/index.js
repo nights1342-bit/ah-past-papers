@@ -2,12 +2,17 @@
 //
 //   POST /whoami  -> 200 {"owner":true} only for the owner's signed-in account, otherwise 401/403 {"owner":false}
 //   POST /mark    -> owner only: streams Claude's feedback back as one JSON object per line
+//   POST /gate/status  -> {"required":true|false}: whether the site password gate is switched on (it is when SITE_PASSWORD is set)
+//   POST /gate/unlock  -> {"password":"..."} gives {"ok":true,"token":"...","expiresAt":<seconds>} or 401 for a wrong password
+//   POST /gate/check   -> {"token":"..."} gives {"valid":true|false}
+// The gate (src/gate.js) is separate from the owner check: it needs only SITE_PASSWORD and GATE_SECRET, not Claude or Supabase.
 //
 // Who is calling is decided here, on the server: the page sends the Supabase access token of whoever is signed in, this file
 // asks Supabase who that token belongs to, and compares the answer with OWNER_USER_ID / OWNER_EMAIL. Nothing the browser says
 // about itself is trusted. The Claude key (ANTHROPIC_API_KEY) is a Worker secret and never leaves this file.
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, bearerToken, buildMessages, checkOwner, configProblems, corsHeaders, createLimiter, originAllowed, parseOrigins, validateMarkRequest } from './policy.js';
+import { GATE_LIMITS, createFailureLimiter, gateConfigProblems, gateEnabled, issueToken, passwordMatches, verifyToken } from './gate.js';
 
 const DEFAULT_MODEL = 'claude-opus-5-5';
 const FALLBACK_BETA = 'server-side-fallback-2026-07-01';
@@ -28,6 +33,8 @@ export function createHandler({
   fetch: fetchFn = (...args) => fetch(...args),
   makeClient = (env, f) => new Anthropic({ apiKey: env.ANTHROPIC_API_KEY, fetch: f, maxRetries: 1 }),
   limiter = createLimiter({ max: 30, windowMs: 10 * 60 * 1000 }),
+  now = () => Date.now(),
+  gateLimiter = createFailureLimiter({ max: GATE_LIMITS.unlockMaxWrong, windowMs: GATE_LIMITS.unlockWindowMs, now }),
 } = {}) {
   // Asks Supabase who the token belongs to. A token Supabase rejects (expired, signed out, forged) never gets past here.
   async function authenticate(request, env) {
@@ -48,6 +55,52 @@ export function createHandler({
     const verdict = checkOwner(user, env);
     if (!verdict.ok) return { ok: false, status: 403, error: 'owner_only' };
     return { ok: true };
+  }
+
+  // ---------- the site password gate ----------
+
+  // The body of a gate request is tiny; anything bigger is refused before it is parsed.
+  async function readSmallJson(request) {
+    const text = await request.text();
+    if (text.length > 2000) return null;
+    try { const value = JSON.parse(text); return value && typeof value === 'object' && !Array.isArray(value) ? value : null; } catch { return null; }
+  }
+
+  async function gateRoute(request, url, env, cors) {
+    if (request.method !== 'POST') return json(404, { error: 'not_found' }, cors);
+    const route = url.pathname;
+    if (route !== '/gate/status' && route !== '/gate/unlock' && route !== '/gate/check') return json(404, { error: 'not_found' }, cors);
+    if (!gateEnabled(env)) {
+      // The gate is off. The page is told so and shows the site; nothing else about the gate is available.
+      return route === '/gate/status' ? json(200, { required: false }, cors) : json(409, { error: 'gate_off' }, cors);
+    }
+    const problems = gateConfigProblems(env);
+    if (problems.length) {
+      console.error('gate: settings missing or too weak:', problems.join(', '));
+      return json(503, { error: 'not_configured', required: true }, cors); // fail closed: a half-set-up gate does not let anyone in
+    }
+    if (route === '/gate/status') return json(200, { required: true }, cors);
+
+    const body = await readSmallJson(request);
+    if (!body) return json(400, { error: 'bad_request' }, cors);
+    const nowSeconds = Math.floor(now() / 1000);
+
+    if (route === '/gate/check') {
+      const valid = await verifyToken(body.token, env, nowSeconds);
+      return json(valid ? 200 : 401, { valid }, cors);
+    }
+
+    // /gate/unlock
+    const visitor = request.headers.get('cf-connecting-ip') || 'unknown';
+    const state = gateLimiter.peek(visitor);
+    if (state.blocked) return json(429, { error: 'rate_limited', retryAfter: state.retryAfterSeconds }, { ...cors, 'retry-after': String(state.retryAfterSeconds) });
+    if (typeof body.password !== 'string') return json(400, { error: 'bad_request' }, cors);
+    if (!(await passwordMatches(body.password, env))) {
+      gateLimiter.record(visitor);
+      return json(401, { error: 'wrong_password' }, cors);
+    }
+    const { token, expiresAt } = await issueToken(env, nowSeconds);
+    return json(200, { ok: true, token, expiresAt }, cors);
   }
 
   async function mark(request, env, cors) {
@@ -114,6 +167,7 @@ export function createHandler({
     if (request.method === 'GET' && url.pathname === '/') return json(200, { ok: true });
     // A browser on any other site is turned away before anything else happens.
     if (origin && !originAllowed(origin, allowed)) return json(403, { error: 'origin_not_allowed' });
+    if (url.pathname.startsWith('/gate/')) return gateRoute(request, url, env, cors);
     if (request.method !== 'POST' || (url.pathname !== '/whoami' && url.pathname !== '/mark')) return json(404, { error: 'not_found' }, cors);
 
     const problems = configProblems(env);
