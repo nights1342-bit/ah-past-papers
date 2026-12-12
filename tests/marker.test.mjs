@@ -39,9 +39,9 @@ const bodyOf = (pieces, { failWith = null } = {}) => {
 const line = (o) => `${JSON.stringify(o)}\n`;
 
 // ---------- the page holds nothing it should not ----------
-await test('the page has no Claude key in it, and the service address is empty until the service exists', () => {
+await test('the page has no Claude key in it, and the service address is either empty or a plain https address with no slash at the end', () => {
   assert.equal(/sk-ant-[A-Za-z0-9_-]{8,}/.test(html), false);
-  assert.equal(api.MARKER_ENDPOINT, '');
+  assert.match(api.MARKER_ENDPOINT, /^(|https:\/\/[a-z0-9.-]+[a-z0-9])$/);
 });
 
 await test('the old way in, the viewer’s own Claude, is gone: nothing asks window.claude for sampling', () => {
