@@ -324,6 +324,16 @@
   "parts": 1,
   "questions": 13
  },
+ "mechanics-2002": {
+  "bytes": 291334,
+  "cutter": "manual",
+  "file": "2002-solutions (1).pdf",
+  "flags": [],
+  "of": 10,
+  "parts": 1,
+  "questions": 10,
+  "worked": true
+ },
  "mechanics-2003": {
   "bytes": 225982,
   "cutter": "free",
@@ -334,13 +344,13 @@
   "questions": 9
  },
  "mechanics-2004": {
-  "bytes": 183716,
+  "bytes": 234572,
   "cutter": "free",
-  "file": "2004-solutions.pdf",
+  "file": "2004-solutions.pdf + mi_AH_Mathematics-2004.pdf",
   "flags": [],
   "of": 12,
   "parts": 1,
-  "questions": 9
+  "questions": 12
  },
  "mechanics-2005": {
   "bytes": 256192,
@@ -359,6 +369,26 @@
   "of": 13,
   "parts": 1,
   "questions": 13
+ },
+ "mechanics-2007": {
+  "bytes": 542248,
+  "cutter": "manual",
+  "file": "2007-solutions.pdf",
+  "flags": [],
+  "of": 15,
+  "parts": 2,
+  "questions": 15,
+  "worked": true
+ },
+ "mechanics-2008": {
+  "bytes": 277596,
+  "cutter": "manual",
+  "file": "2008 Mechanics with worked solutions.pdf",
+  "flags": [],
+  "of": 14,
+  "parts": 1,
+  "questions": 14,
+  "worked": true
  },
  "mechanics-2009": {
   "bytes": 365942,
@@ -379,13 +409,19 @@
   "questions": 14
  },
  "mechanics-2011": {
-  "bytes": 387692,
-  "cutter": "free",
-  "file": "2011-solutions (1).pdf",
+  "bytes": 432650,
+  "cutter": "free+manual",
+  "file": "2011-solutions (1).pdf + 2011 Mechanics with worked solutions.pdf",
   "flags": [],
   "of": 14,
   "parts": 1,
-  "questions": 10
+  "questions": 14,
+  "worked": [
+   "B1",
+   "B3",
+   "B5",
+   "B6"
+  ]
  },
  "mechanics-2012": {
   "bytes": 414900,

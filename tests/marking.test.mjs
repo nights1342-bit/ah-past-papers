@@ -3,8 +3,8 @@
 // Run with:  node tests/marking.test.mjs
 // It reads MARKING_PICTURES and DATA straight out of index.html and the strips out of m/. It cannot see the pictures; for that run
 //   python3 tests/marking_ink.py   (see the top of that file).
-// Not every paper has marking pictures (see tools/marking/README.md): a paper that has them must have them for every question, except
-// the two papers whose marking-instruction file holds only some of the questions (PARTIAL below).
+// Every paper has marking pictures for every one of its questions (see tools/marking/README.md). Where the SQA published no marking
+// instructions the picture is a worked solution from another source, and WORKED_MARKING in index.html says which: those are checked here too.
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -20,11 +20,7 @@ const take = (prefix) => {
 };
 const DATA = take('const DATA = ');
 const MARKING = take('const MARKING_PICTURES = ');
-// Papers whose marking instructions on file hold only Section A (Mechanics 2011) or only Section C (Mechanics 2004): the questions they do have.
-const PARTIAL = {
-  'mechanics-2011': Array.from({ length: 10 }, (_, i) => `A${i + 1}`),
-  'mechanics-2004': Array.from({ length: 9 }, (_, i) => `C${i + 1}`),
-};
+const WORKED = take('const WORKED_MARKING = ');
 const PICTURE_WIDTH = 1000;
 const MAX_HEIGHT = 9000; // markingSpot() in index.html refuses anything taller
 const MIN_HEIGHT = 80;
@@ -53,16 +49,35 @@ for (const f of fs.readdirSync(path.join(root, 'm'))) {
   else assert.fail(`m/${f} is not a .webp strip`);
 }
 
-test('a paper with marking pictures is a real paper and has one for every one of its questions (every one the file holds), in order', () => {
+test('a paper with marking pictures is a real paper and has one for every one of its questions, in order', () => {
   const papers = new Map(DATA.papers.map((p) => [p.id, p]));
   assert.ok(Object.keys(MARKING).length > 0, 'no paper has marking pictures');
   for (const [id, entry] of Object.entries(MARKING)) {
     assert.ok(papers.has(id), `${id} has marking pictures but is not a paper`);
-    const all = papers.get(id).questions.map((q) => q.n);
-    const expected = PARTIAL[id] || all;
-    assert.ok(expected.every((n) => all.includes(n)), `${id}: PARTIAL lists a question the paper does not have`);
-    assert.deepEqual(Object.keys(entry.q), all.filter((n) => expected.includes(n)), `${id}: question list differs`);
+    assert.deepEqual(Object.keys(entry.q), papers.get(id).questions.map((q) => q.n), `${id}: question list differs`);
   }
+});
+
+test('every paper on the site has marking pictures, so every question card has the Show marking instructions button', () => {
+  const missing = DATA.papers.filter((p) => !MARKING[p.id]).map((p) => p.id);
+  assert.deepEqual(missing, [], 'papers without marking pictures (run tools/marking/build_marking.py --inject)');
+  assert.equal(DATA.papers.reduce((n, p) => n + p.questions.length, 0), Object.values(MARKING).reduce((n, e) => n + Object.keys(e.q).length, 0));
+});
+
+test('WORKED_MARKING names only real pictures: a paper (true) or some of its questions (a list), and says what was asked for', () => {
+  const papers = new Map(DATA.papers.map((p) => [p.id, p]));
+  for (const [id, w] of Object.entries(WORKED)) {
+    assert.ok(MARKING[id], `${id} is in WORKED_MARKING but has no marking pictures`);
+    if (w === true) continue;
+    assert.ok(Array.isArray(w) && w.length > 0 && new Set(w).size === w.length, `${id}: expected true or a list of different question numbers`);
+    const all = papers.get(id).questions.map((q) => q.n);
+    for (const n of w) assert.ok(all.includes(n), `${id}: ${n} is not a question of the paper`);
+    assert.ok(w.length < all.length, `${id}: every question is worked, so it should be true`);
+  }
+  // Mechanics 2002, 2007 and 2008 have no SQA marking instructions at all; 2011's file lacks Section B (only the questions the site lists)
+  assert.deepEqual(Object.keys(WORKED).sort(), ['mechanics-2002', 'mechanics-2007', 'mechanics-2008', 'mechanics-2011']);
+  for (const id of ['mechanics-2002', 'mechanics-2007', 'mechanics-2008']) assert.equal(WORKED[id], true, id);
+  assert.deepEqual(WORKED['mechanics-2011'], ['B1', 'B3', 'B5', 'B6']);
 });
 
 test('every strip an entry points at exists, is 1000 px wide and within the height limit, and no strip is left unused', () => {
@@ -116,9 +131,10 @@ const grab = (from, to) => {
 const ctx = vm.createContext({});
 vm.runInContext([
   lines.find((l) => l.startsWith('const MARKING_PICTURES = ')),
+  lines.find((l) => l.startsWith('const WORKED_MARKING = ')),
   grab('const stripFile = ', '\n\n'),
   grab('const MARKING_MAX_HEIGHT', 'function fetchStrip'),
-  'globalThis.api = { markingSpot, markingAddress, MARKING_MAX_HEIGHT };',
+  'globalThis.api = { markingSpot, markingAddress, isWorkedSolution, MARKING_MAX_HEIGHT };',
 ].join('\n'), ctx);
 const api = ctx.api;
 
@@ -131,6 +147,16 @@ test('markingSpot gives the table entry for a covered question, and nothing for 
   assert.equal(api.markingSpot('__proto__', 'constructor'), null, 'names that exist on every object');
   assert.equal(api.markingSpot('toString', '1'), null);
   assert.equal(api.MARKING_MAX_HEIGHT, MAX_HEIGHT);
+});
+
+test('isWorkedSolution is true for a worked paper, for the listed questions of a mixed one, and for nothing else', () => {
+  assert.equal(api.isWorkedSolution('mechanics-2007', 'A5'), true);
+  assert.equal(api.isWorkedSolution('mechanics-2011', 'B3'), true);
+  assert.equal(api.isWorkedSolution('mechanics-2011', 'A3'), false, 'a Section A question of 2011 has the official marking instructions');
+  assert.equal(api.isWorkedSolution('mechanics-2004', 'D2'), false, 'Section D of 2004 is from the SQA');
+  assert.equal(api.isWorkedSolution('maths-2026-p1', '1'), false);
+  assert.equal(api.isWorkedSolution('__proto__', 'constructor'), false);
+  assert.equal(api.isWorkedSolution('toString', '1'), false);
 });
 
 test('markingAddress is the strip file in m/ for the part, the same name the files on disk have', () => {

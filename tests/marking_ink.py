@@ -25,6 +25,8 @@ except ImportError as err:  # the check is optional
 # Paper pictures cut from scans (read with OCR, see tools/marking/README.md). A scan's table lines are slightly tilted and its paper is
 # speckled, so ink at the very edge of a picture is normal there and this test cannot tell it from a cut; those pictures were checked by eye.
 SCANNED = {'maths-2001', 'maths-2002', 'mechanics-2004', 'mechanics-2006', 'physics-2001', 'physics-2002'}
+# Mechanics 2004 is a scan for Section C only; Section D came from a typeset PDF, so its pictures are checked like any other.
+TYPESET_IN_SCANNED = {'mechanics-2004': {'D2', 'D4', 'D5'}}
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..'))
 if len(sys.argv) == 3:
@@ -57,10 +59,12 @@ def edge_ink(rows):
 
 failures, checked = [], 0
 for paper, entry in sorted(table.items()):
-    if paper in SCANNED:
+    if paper in SCANNED and paper not in TYPESET_IN_SCANNED:
         continue
     strips = {}
     for n, (part, y, h) in entry['q'].items():
+        if paper in SCANNED and n not in TYPESET_IN_SCANNED[paper]:
+            continue
         name = f'{paper}.webp' if entry['parts'] == 1 else f'{paper}-{part + 1}.webp'
         if name not in strips:
             strips[name] = np.array(Image.open(os.path.join(STRIPS, name)).convert('L'))

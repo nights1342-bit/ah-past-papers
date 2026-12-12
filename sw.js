@@ -12,7 +12,7 @@
    it). Change both when any existing file in q/, m/ or formulae/ changes, otherwise phones keep showing the old picture. */
 
 const SHELL_CACHE = 'ah-shell-v1';
-const MEDIA_CACHE = 'ah-media-v1';
+const MEDIA_CACHE = 'ah-media-v2';
 const NAVIGATE_WAIT_MS = 4000;
 const SHELL_FILES = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const MEDIA_FOLDERS = ['q/', 'm/', 'formulae/'];
