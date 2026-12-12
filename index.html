@@ -801,6 +801,7 @@ body[data-subject="notes"] { --accent: var(--notes); }
 
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: 0.75rem; padding: 0.3rem 0; color: var(--text); font-weight: 800; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
 .brand[hidden] { display: none; }
+.owner-pill { padding: 0.1rem 0.5rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #07080d; background: var(--sketch); border-radius: 999px; }
 .brand-icon, .gate-icon { display: block; width: 28px; height: 28px; border-radius: 7px; }
 /* With a name set, the header has two rows on a wide screen (name and account, then the tabs) and three on a phone (name, tabs, account). */
 @media (max-width: 720px) { .brand { flex: 0 0 100%; margin-right: 0; padding-top: 0.5rem; } }
@@ -4342,9 +4343,19 @@ function worksheetPanel(subject) {
 // whoever is signed in to the marking service (a small server program, see worker/README.md). That service asks the login service
 // who the token belongs to and answers only for the owner. Until it says "owner" nothing about marking is on the page.
 
-// The address of the marking service, with no slash at the end, for example 'https://marker-api.example.workers.dev'.
-// Empty means the feature is off for everyone and the page never contacts anything. It is filled in after the service is deployed.
-const MARKER_ENDPOINT = 'https://marker-api.nights1342.workers.dev';
+// Which copy of the site this file is. The student copy (index.html, the one students are given) has no marker in it at all: it never
+// asks the service who is the owner and never sends a marking request. The owner copy is the same file with this one word changed,
+// written by tools/build-owner.mjs as owner.html. This word only decides what the page shows; the lock that keeps students out of the
+// marker, and keeps them from running up the Claude bill, is the service itself (it checks the login on every request, see worker/README.md).
+const SITE_VARIANT = 'student'; // 'student' or 'owner'
+const OWNER_COPY = SITE_VARIANT === 'owner';
+
+// The address of the small server program (the Worker, worker/README.md): it holds the entry password check for everybody and the
+// owner-only marker. With no slash at the end, for example 'https://marker-api.example.workers.dev'. Empty turns both off.
+const API_ENDPOINT = 'https://marker-api.nights1342.workers.dev';
+
+// The address the marker talks to. Empty in the student copy, so the marker feature is off there: nothing is contacted and nothing shows.
+const MARKER_ENDPOINT = OWNER_COPY ? API_ENDPOINT : '';
 
 // What one marking request may hold. The service enforces its own, stricter-or-equal limits.
 const MARK_IMAGE_LIMITS = { maxCount: 8, maxInputBytes: 1500000, mediaTypes: ['image/png', 'image/jpeg'] };
@@ -4499,7 +4510,7 @@ function createOwnerMarker({ endpoint, accounts, fetchFn = (...args) => window.f
    The gate exists only when GATE_ENDPOINT is set and the Worker has SITE_PASSWORD. With no endpoint, or with the Worker's gate switched
    off, the page opens as it always did. */
 
-const GATE_ENDPOINT = MARKER_ENDPOINT; // the same Worker as the marker: set that one line once the Worker is deployed
+const GATE_ENDPOINT = API_ENDPOINT; // the same Worker as the marker, but both copies of the site use the password gate
 const GATE_KEY = 'ah-gate-v1';
 
 const GATE_MESSAGES = {
@@ -9168,6 +9179,12 @@ function mountBrand() {
   if (bar) bar.classList.toggle('has-brand', Boolean(name));
   const text = el.querySelector('.brand-name');
   if (text) text.textContent = name;
+  // The owner copy says so in the header, so it is never mistaken for the page students are given.
+  if (OWNER_COPY) {
+    el.hidden = false;
+    if (bar) bar.classList.add('has-brand');
+    if (!el.querySelector('.owner-pill')) el.append(h('span', { class: 'owner-pill', title: 'This is the owner copy of the site. Students are given the other address.' }, 'Owner'));
+  }
 }
 
 // The big heading on the home page: today's quote (it changes at midnight), or the site's name when the quote list is empty.
@@ -9195,7 +9212,7 @@ function watchQuoteDay() {
 
 function renderAll() {
   document.body.dataset.subject = state.tab;
-  document.title = pageTitle(titleSection());
+  document.title = pageTitle(titleSection()) + (OWNER_COPY ? ' · Owner' : '');
   buildTabs(tabsEl, TAB_ITEMS, state.tab, selectTab, 'tab', 'tab');
   updateSketchTabCount();
   updateFailedTabCount();
