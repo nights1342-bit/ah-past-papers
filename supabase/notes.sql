@@ -10,8 +10,8 @@
 --
 -- What was checked: this file was run twice on a local PostgreSQL 16 (with a stand-in for Supabase's `auth` schema and its two
 -- roles), and the row rules, size limits, the 1,000-note cap, the "insert or update" the page uses, and the delete-with-account
--- cascade behaved as described above. It has NOT been run on your Supabase project, which is what matters. After running it, follow
--- "Check that it works" in docs/accounts-setup.md.
+-- cascade behaved as described above. It was then run on the real Supabase project, where a check showed that Supabase's default
+-- permissions had left TRUNCATE, REFERENCES and TRIGGER on the table for logged-in users; the revoke line below now takes them away.
 
 create table if not exists public.user_notes (
   user_id    uuid        not null default auth.uid() references auth.users (id) on delete cascade,
@@ -48,9 +48,10 @@ begin
   end if;
 end $$;
 
--- Table-level permission: logged-in students only. The row rules above then narrow it to their own rows.
-revoke all on public.user_notes from anon;
-revoke all on public.user_notes from public;
+-- Table-level permission: logged-in students only, and only the four things the page does. The row rules above then narrow it to
+-- their own rows. Supabase gives every new table in `public` ALL permissions for anon and authenticated by default (including
+-- TRUNCATE, which row rules do not cover), so everything is taken away first and the four are granted back.
+revoke all on public.user_notes from anon, authenticated, public;
 grant select, insert, update, delete on public.user_notes to authenticated;
 
 -- One student cannot fill the database: at most 1,000 notes each (the page's own limit is 500). Changing a note that already
