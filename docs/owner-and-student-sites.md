@@ -1,0 +1,77 @@
+# Two copies of the site: one for students, one for you (with the AI marker)
+
+## The short version
+
+| | Student copy | Owner copy |
+| --- | --- | --- |
+| Address | `https://nights1342-bit.github.io/ah-past-papers/` | `https://nights1342-bit.github.io/ah-past-papers/owner.html` |
+| File | `index.html` | `owner.html` (made from `index.html`) |
+| "Mark my working" (the AI marker) | **Not in the page at all.** It never contacts the marking service. | On the sketch pad, **only after you log in as the owner account**. |
+| Who it is for | Give this address to students. | Keep this address to yourself. |
+
+(The addresses assume GitHub Pages publishes this repository from its main branch, which is what Settings → Pages shows. If that screen shows a different address, use that address and add `owner.html` for the second one.)
+
+Both copies are built from the same code, so every other feature (notes, whiteboards, sketch pad, tracker, worksheets) is identical. The owner copy has an "Owner" label in the header and "Owner" in its tab title, so you can tell which one you have open.
+
+## What actually keeps students out of the marker, and off your Claude bill
+
+Be clear about this part, because the site's files are public:
+
+- **The owner address is not a secret.** The repository is public, so anyone who looks at the file list can see `owner.html`. Do not rely on the address staying unknown.
+- **What protects the marker is the server, not the page.** Every marking request goes to the small server program in `worker/` (a Cloudflare Worker). It asks the login service (Supabase) who the login token belongs to, and compares the answer with *your* account (`OWNER_USER_ID`). Anyone else gets "403 not allowed" and nothing is sent to Claude. A student who opens `owner.html` sees the same site as in the student copy, with no marker card, and cannot make one work by editing the page, because the check is on the server. `worker/test` has a test for exactly this ("a stranger never reaches Claude").
+- **The Claude key is only ever on the Worker**, as a secret. It is not in the repository or in either copy of the page.
+- **In the student copy the marker code is switched off**, so it does not even ask the Worker who the owner is. The only thing the student copy still asks the Worker is the entry password check, if you have that turned on.
+- **Money.** The only account that can make the Worker call Claude is yours. The real limit on what that can cost is the **monthly spend limit you set in the Claude Console** (below). The Worker also has a small brake against a runaway loop, but that is not a budget.
+
+If you ever need the owner page itself to be private (not just the marker), that needs a different host that checks who you are before it sends any file, for example Cloudflare Pages behind Cloudflare Access. It is a bigger change; see "Later: a private address" at the end.
+
+## What you have to do (in this order)
+
+Nothing here is done yet. **The Claude key and the spend limit do not exist yet**, so today the marker is switched off for everybody, including you: the Worker answers "not set up" and the page shows nothing.
+
+1. **Claude Console account and spend limit.** Sign in at https://platform.claude.com , add credit under billing (API use is billed separately from a claude.ai subscription), then in the Console's limits settings set a **monthly spend limit**. Set the limit *before* you create the key. Pick a number you would be happy to lose, for example £10.
+2. **Create a key** (Console → *API keys*). Copy it once.
+3. **Put the key on the Worker**, in one place only:
+   - Cloudflare dashboard → *Workers & Pages* → `marker-api` → *Settings* → *Variables and Secrets* → add a **Secret** named `ANTHROPIC_API_KEY`, paste the key, deploy; or
+   - from a computer with Node: `cd worker && npx wrangler secret put ANTHROPIC_API_KEY`.
+   Never paste the key into a chat, an issue or a file in this repository.
+4. **Tell the Worker who you are.** Supabase dashboard → *Authentication* → *Users* → your row → copy the **User UID**. Then add a **Secret** named `OWNER_USER_ID` with that value the same way as step 3. (You can use `OWNER_EMAIL` instead, or as well; see `worker/README.md`.)
+5. **Publish this change** (merge the pull request). GitHub Pages publishes the two copies a minute or two later.
+6. **Try it.**
+   - Open the owner address, log in with your own account, open **Sketch**, draw something and press **Mark my working**. Expect feedback to stream in. *(This is the one check I could not run: it needs the key.)*
+   - Open the student address in a private window. Expect: no marker card, ever, even logged in as you.
+   - Log in as a second account on the owner address. Expect: no marker card.
+7. **Check the bill** in the Console after the first day, and again after a week.
+
+To turn the marker off again at any time: delete the `ANTHROPIC_API_KEY` secret (the Worker then answers "not set up"), or revoke the key in the Console.
+
+## Keeping the two copies in step
+
+`owner.html` is **generated** from `index.html`; never edit it by hand.
+
+```
+node tools/build-owner.mjs           # rewrite owner.html and owner.webmanifest after any change to index.html
+node tools/build-owner.mjs --check   # say whether they are up to date (tests/variants.test.mjs does this too)
+```
+
+`node tools/site-config.mjs` (the name and icon tool in `docs/site-name-and-url.md`) rebuilds the owner copy by itself. If you forget, `node tests/variants.test.mjs` fails with a message that says what to run. The owner copy differs from the student copy in four lines of the page (the copy word, the title, the home-screen label, the manifest link) plus a `noindex` tag so search engines skip it, and its own `owner.webmanifest` so installing it on a phone makes a separate app called "… Owner". The offline service worker only caches the student copy's files, so the owner page is never kept offline for anybody.
+
+## Why the same address and not a second site
+
+Both copies are on the same web address (the same *origin*), so:
+
+- logins, notes saved on the device, `ALLOWED_ORIGINS` on the Worker and the Supabase redirect addresses all keep working with no changes;
+- a student's account works on either copy (it is the same account service), but only your account passes the Worker's owner check.
+
+The cost of this choice is the one named above: the owner address is not hidden. If that matters, see below.
+
+## Later: a private address
+
+Do this only if the owner page itself must not be reachable. One way: publish the same files to a second host that asks for your login first (for example Cloudflare Pages with Cloudflare Access, which is free for a few users). You would then add that host's address to `ALLOWED_ORIGINS` in `worker/wrangler.toml`, to Supabase's *Redirect URLs*, and remove `owner.html` from the GitHub Pages copy. Nothing in the page needs to change except which files go where. Say so if you want it done.
+
+## Not checked
+
+- A real call to Claude from the owner copy (no key exists yet).
+- The Worker's `/whoami` and `/mark` against your real Supabase login (its tests use a stand-in login service).
+- The owner copy on a real phone or as an installed app.
+- That GitHub Pages serves `owner.html` and `owner.webmanifest` at the addresses above: the files are in the repository, and the browser checks in `tests/browser/` load them from a local server, but nobody has opened the published address.

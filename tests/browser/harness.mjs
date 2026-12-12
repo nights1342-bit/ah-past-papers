@@ -148,13 +148,16 @@ export function fakeAccounts({ ready = true } = {}) {
 export const sessionFor = (id) => JSON.stringify({ access_token: `token-${id}`, refresh_token: `refresh-${id}`, expires_at: Math.floor(Date.now() / 1000) + 86400, user: { id, email: `${id}@example.test` } });
 
 // A page with the site open. `signedInAs` seeds a stored login before the page starts. Returns { page, context, errors, close }.
-export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false } = {}) {
+export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch, acceptDownloads: true });
   const errors = [];
+  const workerLog = []; // every request the page made to the Worker (the marking and entry-password service)
   await context.route(/^https:\/\/marker-api\.nights1342\.workers\.dev\//, (route) => {
     const u = new URL(route.request().url());
     const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': '*' };
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
+    workerLog.push(`${route.request().method()} ${u.pathname}`);
+    if (u.pathname === '/whoami') return route.fulfill({ status: whoami.status, contentType: 'application/json', headers: cors, body: JSON.stringify(whoami.body) });
     if (u.pathname === '/gate/status') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ required: false }) });
     return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: '{}' });
   });
@@ -167,7 +170,7 @@ export async function openSite(browser, site, fake, { path: sitePath = '/index.h
   await page.goto(`${site.url}${sitePath}`);
   await page.waitForSelector('#site-brand, .tabs-wrap');
   await openNotes(page);
-  return { page, context, errors, close: () => context.close() };
+  return { page, context, errors, workerLog, close: () => context.close() };
 }
 
 // The page starts on Home whatever the address says; the Notes tab is opened the way a student does it, through the address bar's hash.

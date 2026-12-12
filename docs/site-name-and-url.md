@@ -14,6 +14,7 @@ node tools/site-config.mjs --name "The Real Name"
 
 That rewrites the one real setting (the `SITE` block in `index.html`) and the plain-text copies of it that the page cannot read for itself (the `<title>`, the iPhone home-screen label and link-preview tags in the `<head>`, and `manifest.webmanifest`). It needs Node.js only.
 
+- The same command rebuilds the owner copy of the site (`owner.html` and `owner.webmanifest`, see `docs/owner-and-student-sites.md`) so it keeps the new name too. Commit those two files with the rest.
 - A shorter label under the home-screen icon: add `--short "Short"`. Phones cut it off at about 12 characters, and the tool warns when it is longer. Without `--short`, it is the same as the name.
 - Change the line that describes the site (the part after the name in the tab title, and the name stand-in when there is no name): `--descriptor "..."`.
 - **No brand at all**, as it was before: `node tools/site-config.mjs --blank`. The header shows no name, and the descriptor stands in everywhere.

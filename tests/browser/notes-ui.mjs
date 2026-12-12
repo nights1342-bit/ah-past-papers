@@ -553,6 +553,52 @@ try {
     } finally { await s.close(); }
   });
 
+  await test('the other tabs still open without errors in both copies (sketch pad, tracker, a subject page), and the marker is not on the student copy\'s sketch pad', async () => {
+    for (const sitePath of ['/index.html', '/owner.html']) {
+      const s = await openSite(browser, site, fakeAccounts(), { path: sitePath });
+      try {
+        const { page } = s;
+        for (const hash of ['#sketch', '#tracker', '#failed', '#maths', '#maths/papers', '#notes']) {
+          await page.evaluate((h) => { window.location.hash = h; }, hash);
+          await page.waitForTimeout(250);
+        }
+        await page.evaluate(() => { window.location.hash = '#sketch'; });
+        await page.waitForSelector('#sketch-canvas');
+        assert.equal(await page.locator('.mark-card:visible').count(), 0, `${sitePath}: no marker card is shown to a visitor who is not the owner`);
+        assert.equal(await page.locator('.mark-card').count(), sitePath === '/index.html' ? 0 : 1, sitePath === '/index.html' ? 'the student copy does not even hold the card' : 'the owner copy holds the card, hidden until the server says owner');
+        noErrors(s);
+      } finally { await s.close(); }
+    }
+  });
+
+  await test('marker: the student copy never asks the marking service anything, even for a logged-in account; the owner copy asks, and shows nothing unless the server says owner', async () => {
+    const student = await openSite(browser, site, fakeAccounts(), { signedInAs: 'user-1', whoami: { status: 200, body: { owner: true } } });
+    try {
+      await student.page.evaluate(() => { window.location.hash = '#sketch'; });
+      await student.page.waitForSelector('#sketch-canvas');
+      await student.page.waitForTimeout(800);
+      assert.deepEqual(student.workerLog.filter((l) => /whoami|mark/.test(l)), [], 'no owner check and no marking request, though the server would have said owner');
+      assert.equal(await student.page.locator('.mark-card').count(), 0);
+      noErrors(student);
+    } finally { await student.close(); }
+    const stranger = await openSite(browser, site, fakeAccounts(), { path: '/owner.html', signedInAs: 'user-2', whoami: { status: 403, body: { error: 'owner_only', owner: false } } });
+    try {
+      await stranger.page.evaluate(() => { window.location.hash = '#sketch'; });
+      await stranger.page.waitForSelector('#sketch-canvas');
+      await until(() => stranger.workerLog.some((l) => l === 'POST /whoami'), 'the owner copy to ask the server who the owner is');
+      await stranger.page.waitForTimeout(500);
+      assert.equal(await stranger.page.locator('.mark-card:visible').count(), 0, 'the server said no, so nothing is shown');
+      assert.deepEqual(stranger.workerLog.filter((l) => /mark$/.test(l)), [], 'and no marking request was sent');
+    } finally { await stranger.close(); }
+    const owner = await openSite(browser, site, fakeAccounts(), { path: '/owner.html', signedInAs: 'user-1', whoami: { status: 200, body: { owner: true } } });
+    try {
+      await owner.page.evaluate(() => { window.location.hash = '#sketch'; });
+      await owner.page.waitForSelector('#sketch-canvas');
+      await until(() => owner.workerLog.some((l) => l === 'POST /whoami'), 'the owner copy to ask');
+      assert.equal(owner.workerLog.filter((l) => l === 'POST /whoami').length >= 1, true);
+    } finally { await owner.close(); }
+  });
+
   await test('owner copy: the Notes tab works the same in owner.html, and that copy carries the Owner marks', async () => {
     const s = await openSite(browser, site, fakeAccounts(), { path: '/owner.html' });
     try {

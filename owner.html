@@ -10911,7 +10911,8 @@ function mountSketch(root) {
     formulaeBar());
   const hint = h('p', { class: 'small muted pad-hint' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. When a stylus is detected the pad ignores fingers, and the page ignores finger scrolling and pinching on this tab, so a resting hand or stencil cannot draw on it or move it: scroll with the stylus or the Hand tool, or press Finger input to use fingers again. Press Full screen to freeze everything except the pad and its tools (Exit full screen, or the Escape key, brings the page back). Drag the bar under the pad to change its height. Questions you add from Questions by Topic each get their own sheet above, with a picture of the question on it, and Show solution opens the solution to that question when the site has one. On a computer every tool has a keyboard shortcut (Keyboard shortcuts shows them and lets you change them). Touch handling ' + PAD_INPUT_BUILD + '.');
   marking = createMarkingCard(cur);
-  root.append(trayEl, cardEl, imageBar, bar, workspace, marking.el, hint, status, preview, toastEl);
+  // The student copy has no marker (ownerMarker is null there), so the card is not put on the page at all, not even hidden.
+  root.append(trayEl, cardEl, imageBar, bar, workspace, ...(ownerMarker ? [marking.el] : []), hint, status, preview, toastEl);
   renderTray();
   renderCard();
   applyImage();

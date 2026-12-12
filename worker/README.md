@@ -57,10 +57,12 @@ Secrets are kept across later deploys. The plain settings in `wrangler.toml` are
 Open `https://marker-api.<your-subdomain>.workers.dev/` in a browser. It should show `{"ok":true}`. If it does, tell the person helping you that address; it is public, not a secret. It goes into one line of `index.html`:
 
 ```js
-const MARKER_ENDPOINT = 'https://marker-api.<your-subdomain>.workers.dev';
+const API_ENDPOINT = 'https://marker-api.<your-subdomain>.workers.dev';
 ```
 
-While that line is empty (as it is now), the site never contacts this service: nobody sees the marker and there is no entry password page. The same line serves both jobs. After it is set, sign in to the site as the owner and open the sketch pad: the "Mark my working" card appears under the pad. Signed out, or signed in as anyone else, it does not appear.
+That line serves both jobs and is already set to this Worker. With it empty, the page never contacts the service: no marker and no entry password page.
+
+The marker exists only in the **owner copy** of the site, `owner.html` (made from `index.html` by `node tools/build-owner.mjs`). The student copy, `index.html`, never asks this service who the owner is and never sends a marking request; it uses the service only for the entry password. See `docs/owner-and-student-sites.md` for the two addresses and the steps. After the secrets above are set, open `owner.html`, log in as the owner and open the sketch pad: the "Mark my working" card appears under the pad. Logged out, or logged in as anyone else, it does not. Until `ANTHROPIC_API_KEY` and `OWNER_USER_ID` are both set, this service answers `/whoami` with 503 "not set up" and nobody sees the marker.
 
 ## Settings
 
@@ -91,7 +93,7 @@ A visitor sees a password page first. They type the password, the Worker checks 
    npx wrangler secret put SITE_PASSWORD     # the password you will give students
    npx wrangler secret put GATE_SECRET       # the long random key from step 1
    ```
-3. Make sure the `MARKER_ENDPOINT` line in `index.html` holds this Worker's address ("Check it", above), and that `ALLOWED_ORIGINS` is the site's address. Then deploy the site.
+3. Make sure the `API_ENDPOINT` line in `index.html` holds this Worker's address ("Check it", above), and that `ALLOWED_ORIGINS` is the site's address. Then deploy the site.
 
 Never paste the password or the key into a chat, an issue or a file in this repository. If the key is not set, or is shorter than 32 characters, or `ALLOWED_ORIGINS` is empty, the Worker answers "not set up" and the page tells the visitor so instead of letting anyone in.
 
@@ -117,7 +119,7 @@ If the files themselves must be private, the site has to be served from somewher
 - `POST /mark` takes `{ turns, images, tier }` only. The model, the token limit and the effort are set here, never by the page. At most 8 pictures, 12 turns, about 20 MB in total.
 - `POST /gate/status`, `/gate/unlock` and `/gate/check` are the entry password: whether one is needed, trading the password for a signed token, and checking a saved token. They answer only to pages on `ALLOWED_ORIGINS`. When `SITE_PASSWORD` is not set they say no password is needed.
 - A best-effort limit of 30 marking requests per 10 minutes per running copy of the Worker. Cloudflare may run several copies, so treat it as a brake on a runaway loop, not as a budget. The Console spend limit is the budget.
-- Only pages on `ALLOWED_ORIGINS` may call it from a browser. The Claude artifact copy of the site is on a different address, so the marker does not appear there.
+- Only pages on `ALLOWED_ORIGINS` may call it from a browser. The Claude artifact copy of the site is on a different address, so the marker does not appear there. Neither does it appear in the student copy of the site, which never asks for it.
 
 ## Tests
 
