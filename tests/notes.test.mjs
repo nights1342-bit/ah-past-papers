@@ -746,7 +746,9 @@ await test('account: a file the browser lost before it was sent leaves the note 
   c.tick();
   await settle(store);
   assert.equal(store.get(id).file, null);
+  assert.equal(store.get(id).kind, 'text', 'an imported file with nothing left to show keeps its title and caption as a typed note');
   assert.equal(remote.rows.get(id).file, null);
+  assert.equal(remote.rows.get(id).kind, 'text');
   assert.equal(remote.files.size, 0);
 });
 
@@ -885,6 +887,21 @@ await test('account: adding the notes saved on this device moves their files int
   await settle(cc.store);
   assert.equal(cc.store.adoptDevice(), 1);
   assert.equal(cc.store.get(id3).file, null);
+  assert.equal(cc.store.get(id3).kind, 'text', 'an imported file that has no room becomes a typed note, never a file note without a file');
+});
+
+await test('an imported-file note whose import has not finished is not sent, and one left over from a cut-short import turns into a typed note when the page reopens', async () => {
+  const { store, remote, storage, files, c } = fileAccount();
+  await settle(store);
+  const id = store.create({ kind: 'file', subject: 'maths' });
+  store.update(id, { title: 'Chapter 4', body: 'caption' });
+  await store.flush();
+  assert.equal(remote.rows.has(id), false, 'nothing is sent while the note has no file');
+  assert.equal(store.getState().sync.state, 'saving');
+  const again = api.createNotesStore({ storage, userId: 'u1', remote: fakeRemote2(), files, now: c.now, newId: ids, timers: c.timers });
+  assert.equal(again.get(id).kind, 'text');
+  assert.equal(again.get(id).title, 'Chapter 4');
+  assert.equal(again.get(id).file, null);
 });
 
 await test('account: logging out with everything sent takes this student\'s files off the device too; another student\'s files are not touched', async () => {

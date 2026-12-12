@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'BOARD_COLOURS', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem']);
+const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'BOARD_COLOURS', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE']);
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 const near = (a, b, m, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${m || ''} ${a} is not ${b}`);
@@ -303,6 +303,18 @@ await test('the paper is drawn as lines in two strengths, nothing for plain pape
   api.drawPaper(ctx, 'grid', 1000, 700, 0);
   assert.equal(names(ctx).filter((n) => n === 'stroke').length, 2);
   assert.ok(names(ctx).filter((n) => n === 'moveTo').length > 20);
+});
+
+await test('line width sliders map to board widths that are always inside the allowed range, thicker as the slider goes up', () => {
+  const R = api.BOARD_WIDTH_RANGE;
+  let last = 0;
+  for (let s = 1; s <= 16; s++) { const w = api.boardPenWidth(s); assert.ok(w >= R.min && w <= R.max, `pen ${s}`); assert.ok(w > last, `pen ${s} thicker`); last = w; }
+  last = 0;
+  for (let s = 1; s <= 18; s++) { const w = api.boardEraserWidth(s); assert.ok(w >= R.min && w <= R.max, `eraser ${s}`); assert.ok(w > last, `eraser ${s} bigger`); last = w; }
+  assert.equal(api.boardPenWidth(-5), api.boardPenWidth(1));
+  assert.equal(api.boardPenWidth(999), api.boardPenWidth(16));
+  assert.equal(api.boardEraserWidth('x'), api.boardEraserWidth(1));
+  assert.ok(api.boardEraserWidth(18) > api.boardPenWidth(16), 'the biggest eraser is bigger than the thickest pen');
 });
 
 done();

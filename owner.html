@@ -845,7 +845,56 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .note-item-title { font-weight: 700; overflow-wrap: anywhere; }
 .note-item-meta, .note-item-snippet { font-size: 0.8rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notes-editor { display: grid; gap: 0.75rem; }
-.notes-fields { display: grid; grid-template-columns: minmax(0, 1fr) 11rem; gap: 0.75rem; }
+.notes-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; }
+.notes-field-title { grid-column: 1 / -1; }
+.notes-new { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.notes-new .btn { margin-top: 0; flex: 1 1 auto; }
+.notes-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
+.notes-filters select { width: 100%; min-width: 0; }
+.notes-filters [hidden] { display: none; }
+.notes-list-pane.is-dropping { outline: 3px dashed var(--accent); outline-offset: -3px; }
+.notes-group { display: grid; gap: 0.35rem; }
+.notes-group-title { margin: 0.4rem 0 0; font-size: 0.9rem; color: var(--muted); overflow-wrap: anywhere; }
+.notes-group-count { font-weight: 400; }
+.notes-group-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.note-kind { display: inline-block; margin-right: 0.45rem; padding: 0 0.45rem; font-size: 0.72rem; font-weight: 700; border-radius: 999px; background: var(--archive-bg); color: var(--archive-fg); }
+.note-kind-board { background: var(--official-bg); color: var(--official-fg); }
+.note-kind-file { background: var(--modified-bg); color: var(--modified-fg); }
+.notes-usage:empty, .notes-files-note[hidden] { display: none; }
+.notes-usage { margin: 0.6rem 0 0; }
+.notes-import-result ul { margin: 0 0 0.5rem; padding-left: 1.2rem; }
+.notes-import-result[hidden] { display: none; }
+.notes-mode, .notes-formats { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.notes-mode .btn, .notes-formats .btn { margin-top: 0; min-width: 44px; }
+.note-format { font-weight: 700; }
+.notes-writing { display: grid; gap: 0.5rem; }
+.notes-typed, .notes-filebody { display: grid; gap: 0.6rem; }
+.notes-typed [hidden], .notes-filebody [hidden] { display: none; }
+.notes-preview-box { padding: 0.7rem 0.9rem; min-height: 12rem; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }
+.notes-preview > :first-child { margin-top: 0; }
+.notes-preview h3, .notes-preview h4, .notes-preview h5 { margin: 1rem 0 0.4rem; }
+.notes-preview blockquote { margin: 0.6rem 0; padding: 0.2rem 0.9rem; border-left: 4px solid var(--line); color: var(--muted); }
+.notes-preview pre { padding: 0.6rem 0.8rem; overflow-x: auto; background: var(--surface-2); border-radius: 8px; }
+.notes-preview code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.92em; }
+.notes-caption { min-height: 6rem; }
+.note-file-view { display: grid; gap: 0.6rem; }
+.note-image { max-width: 100%; height: auto; justify-self: start; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; }
+.note-pdf { width: 100%; height: 70vh; min-height: 22rem; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; }
+.board-editor { display: grid; gap: 0.6rem; min-width: 0; }
+.board-bar { margin-bottom: 0; }
+.board-bar [hidden] { display: none; }
+.board-bar select { min-height: 44px; }
+.board-pad { max-width: none; margin: 0; }
+.board-pad .pad-scroll { height: 68vh; min-height: 20rem; max-height: 60rem; }
+.board-layer { height: 100%; }
+.board-canvas { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.board-ink { z-index: 1; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.board-ink:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+.board-over { z-index: 2; pointer-events: none; }
+.board-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; }
+.board-readout, .board-hint { margin: 0; }
+.board-readout:empty, .board-hint:empty { display: none; }
+.board-confirm[hidden] { display: none; }
 .notes-body { width: 100%; min-height: 50vh; padding: 0.7rem; font: inherit; line-height: 1.55; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .note-symbols { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .note-symbol { min-width: 40px; min-height: 40px; padding: 0 0.4rem; font: inherit; font-size: 1.05rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
@@ -859,6 +908,7 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
   .notes-layout.is-editing .notes-list-pane, .notes-layout:not(.is-editing) .notes-editor-pane { display: none; }
   .notes-back { display: inline-flex; }
   .notes-fields { grid-template-columns: minmax(0, 1fr); }
+  .board-pad .pad-scroll { height: 62vh; }
 }
 </style>
 </head>
@@ -5096,6 +5146,9 @@ function cleanNote(raw) {
   };
 }
 
+// The note with its file taken away: a whiteboard goes back to a blank page; an imported file keeps its title and caption as a typed note.
+const withoutFile = (n) => ({ ...n, kind: n.kind === 'file' ? 'text' : n.kind, file: null });
+
 // A table row from the server, and back.
 function noteFromRow(row) {
   if (!row || typeof row !== 'object') return null;
@@ -5382,7 +5435,7 @@ function createNotesStore({
   // Start from what this browser holds.
   const saved = readRecord(key);
   if (saved) {
-    for (const n of saved.notes.map(cleanNote).filter(Boolean)) notes.set(n.id, n);
+    for (const n of saved.notes.map(cleanNote).filter(Boolean)) notes.set(n.id, n.kind === 'file' && !n.file ? withoutFile(n) : n); // a file note whose file is gone (an import cut short)
     if (account) {
       for (const id of Array.isArray(saved.dirty) ? saved.dirty : []) if (notes.has(id)) dirty.add(id);
       for (const id of Array.isArray(saved.tombstones) ? saved.tombstones : []) if (typeof id === 'string' && !notes.has(id)) tombstones.add(id);
@@ -5445,13 +5498,15 @@ function createNotesStore({
       for (const id of [...dirty]) {
         let note = notes.get(id);
         if (!note) { dirty.delete(id); continue; }
+        if (note.kind === 'file' && !note.file) continue; // an import still being read: the account refuses an imported-file note without its file
         try {
           if (fileDirty.has(id) && note.file) {
             const bytes = files ? await files.get(note.file.path).catch(() => null) : null;
             if (!bytes) {
-              // The browser lost the file before it could be sent (storage cleared). The note is kept, without the file.
+              // The browser lost the file before it could be sent (storage cleared). A whiteboard is kept, blank; an imported file keeps
+              // its title and caption as a typed note, because the account does not accept an imported-file note without its file.
               fileDirty.delete(id);
-              note = { ...note, file: null, updatedAt: Math.max(now(), note.updatedAt + 1) };
+              note = { ...withoutFile(note), updatedAt: Math.max(now(), note.updatedAt + 1) };
               notes.set(id, note);
             } else {
               await remote.putFile(note.file, bytes);
@@ -5654,7 +5709,7 @@ function createNotesStore({
       let mine = n;
       if (n.file) {
         const room = files && filesState !== 'none' && bytes + n.file.size <= NOTE_LIMITS.totalFileBytes && held < NOTE_LIMITS.maxFileNotes;
-        if (!room) mine = { ...n, file: null }; // no room for the file: the note comes without it
+        if (!room) mine = withoutFile(n); // no room for the file: the note comes without it
         else {
           const from = n.file.path;
           const to = notePayloadPath(owner, n.id, Math.max(now(), n.updatedAt + 1), n.file.type);
@@ -5736,6 +5791,10 @@ const BOARD_UNITS = 100; // the board is this many "units" wide when a length is
 const BOARD_MIN_STEP = 0.0008; // points of a stroke closer than this are dropped, so a slow hand does not make a huge file
 const BOARD_WIDTH_RANGE = { min: 0.0015, max: 0.03 };
 const COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+// The line width sliders (pen 1 to 16, eraser 1 to 18) as board widths, so a line is as thick on a phone as on a big screen.
+const boardPenWidth = (slider) => boardWidth(0.0008 + Math.min(16, Math.max(1, Math.round(Number(slider) || 1))) * 0.0008);
+const boardEraserWidth = (slider) => boardWidth(0.006 + (Math.min(18, Math.max(1, Math.round(Number(slider) || 1))) - 1) * 0.0014);
 
 const boardRound = (n) => Math.round(n * 10000) / 10000;
 const boardClampX = (n) => Math.min(1, Math.max(0, n));
@@ -6239,9 +6298,518 @@ function planImage({ width, height, bytes, type }) {
   }) };
 }
 
+// ---- site/src/boardUi.js
+/* The whiteboard of a whiteboard note: a white page that grows downwards, with pen, highlighter, eraser, shapes, a ruler and undo. The drawing
+   model and the maths are in whiteboard.js; the file is kept by the notes store (notes.js). Uses h() and select() from app.js, exportSize()
+   and sheetHeightFor() from the sketch pad's helpers, and canvasBlob(). Three canvases are stacked: the paper (white and its lines), the ink
+   (strokes and shapes, so the eraser removes ink and never the paper) and an overlay (the ruler and the guide of the shape being drawn). Only
+   the part of the page that is on screen is drawn, so a long board costs no more than a short one. */
+
+const boardPrefs = { tool: 'pen', shape: 'line', colour: '#111111', width: 4, eraser: 8, snap: false }; // kept while the page is open
+const BOARD_TOOL_LIST = [['pen', 'Pen'], ['hi', 'Highlighter'], ['er', 'Eraser'], ['shape', 'Shapes'], ['ruler', 'Ruler'], ['hand', 'Hand']];
+const BOARD_SAVE_MS = 700;
+const BOARD_TEXTS = {
+  loading: 'Opening your whiteboard…',
+  offline: 'Your whiteboard is kept in your account, but this device could not reach it just now. Check the connection and try again.',
+  signedOut: 'You were logged out, so the whiteboard could not be fetched from your account. Log in again, then open it.',
+  missing: 'The drawing of this whiteboard is not on this device and could not be found in your account. You can start it again on a blank page.',
+  error: 'The whiteboard could not be opened. Try again in a moment.',
+  damaged: 'The drawing of this whiteboard is damaged and cannot be read. You can start it again on a blank page.',
+  full: 'The whiteboard is full. Clear some of it, or start a new whiteboard.',
+  saved: 'Saved.',
+  saving: 'Saving…',
+  unsaved: 'Not saved yet…',
+  penSeen: 'A stylus was detected, so fingers are off: a resting hand cannot draw or scroll. Two fingers still do nothing here; use the Hand tool, or press Fingers to turn them back on.',
+  fingersOn: 'Fingers are on: one finger draws and two fingers scroll the page.',
+  fingersOff: 'Fingers are off. The Hand tool still scrolls with a finger.',
+  rulerHelp: 'Ruler: drag the bar to move it and the round end to turn it. Then choose Pen or Shapes and start on an edge of the ruler to draw a straight line along it.',
+};
+const BOARD_SAVE_ERRORS = {
+  too_big: `This whiteboard is too big to save (the limit is ${Math.round(NOTE_LIMITS.boardBytes / 1048576)} MB). Clear some of it, or start a new whiteboard.`,
+  total: IMPORT_REASONS.total,
+  storage_full: IMPORT_REASONS.storage_full,
+  no_files: IMPORT_REASONS.no_files,
+  count: IMPORT_REASONS.count,
+  gone: 'This whiteboard was deleted, so it was not saved.',
+  closed: 'You logged in or out while this was open, so it was not saved. Open the whiteboard again.',
+  type: 'The whiteboard could not be saved.',
+};
+
+// What the line readout says for a shape being drawn: length and angle for a line or arrow, the two sides for the others (board units: the board is 100 wide).
+function shapeReadout(shape, a, b) {
+  if (shape === 'line' || shape === 'arrow') return lineStatsText(a, b);
+  return `Width ${(Math.abs(b.x - a.x) * BOARD_UNITS).toFixed(1)} · Height ${(Math.abs(b.y - a.y) * BOARD_UNITS).toFixed(1)}`;
+}
+
+// The ruler on the overlay canvas: a see-through bar with marks along its top edge, numbered every 10, and a round end to turn it by.
+function drawBoardRuler(ctx, r, W, top) {
+  const L = r.length * W;
+  const T = r.thickness * W;
+  ctx.save();
+  ctx.translate(r.x * W, r.y * W - top);
+  ctx.rotate(r.angle);
+  ctx.fillStyle = 'rgba(255, 228, 120, 0.55)';
+  ctx.strokeStyle = '#8a6d00';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.rect(-L / 2, -T / 2, L, T);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = '#5c4800';
+  ctx.strokeStyle = '#5c4800';
+  ctx.lineWidth = 1;
+  ctx.font = `${Math.max(9, Math.round(T * 0.26))}px system-ui, sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  ctx.beginPath();
+  for (const t of rulerTicks(r)) {
+    const x = t.u * W;
+    ctx.moveTo(x, -T / 2);
+    ctx.lineTo(x, -T / 2 + T * (t.major ? 0.3 : 0.16));
+  }
+  ctx.stroke();
+  for (const t of rulerTicks(r)) if (t.label) ctx.fillText(t.label, t.u * W, -T / 2 + T * 0.34);
+  ctx.beginPath();
+  ctx.arc(L / 2, 0, RULER_HANDLE_RADIUS * W * 0.7, 0, Math.PI * 2);
+  ctx.fillStyle = '#c2410c';
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+}
+
+// Saves a file made in the page (a picture, a download) under a name. The link is clicked once and the address freed after a moment.
+function saveBlobAs(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = h('a', { href: url, download: name });
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
+
+/* mountBoard({ note, store, say }) -> { el, teardown, focus }
+   el is added to the page by the caller. It shows a short message while the drawing is fetched, then the board. Nothing here edits the note's
+   title, subject, unit or category: the note screen does. */
+function mountBoard({ note, store, say }) {
+  const id = note.id;
+  const host = h('div', { class: 'board-editor' });
+  let torn = false;
+  let board = null;
+  let ruler = null; // the ruler on show, or null
+  let act = null; // what the pointer is doing right now
+  let fingers = true;
+  let penNoticed = false;
+  let sheetUnits = 0;
+  let cssW = 0;
+  let cssH = 0;
+  let frame = 0;
+  let saveTimer = 0;
+  let dirty = false;
+  let observer = null;
+  const touches = new Map(); // fingers on the board: pointerId -> { x, y, ignore }
+  const past = []; // what can be undone: { op: 'add', item } | { op: 'clear', items }
+  const future = [];
+
+  /* ----- the three canvases ----- */
+  const paperCanvas = h('canvas', { class: 'board-canvas board-paper', 'aria-hidden': 'true' });
+  const inkCanvas = h('canvas', { class: 'board-canvas board-ink', tabindex: '0', role: 'img', 'aria-label': 'Whiteboard. Draw with a mouse, a finger or a stylus. Scroll down for more room. Press Control and Z to undo.' });
+  const overCanvas = h('canvas', { class: 'board-canvas board-over', 'aria-hidden': 'true' });
+  const layer = h('div', { class: 'pad-layer board-layer' }, paperCanvas, inkCanvas, overCanvas);
+  const sheet = h('div', { class: 'pad-sheet' }, layer);
+  const scroller = h('div', { class: 'pad-scroll board-scroll' }, sheet);
+  const pad = h('div', { class: 'pad board-pad' }, scroller);
+  const paperCtx = paperCanvas.getContext('2d');
+  const inkCtx = inkCanvas.getContext('2d');
+  const overCtx = overCanvas.getContext('2d');
+
+  const readout = h('p', { class: 'small muted board-readout' });
+  const saveLine = h('span', { class: 'small muted board-save', role: 'status' });
+  const hint = h('p', { class: 'small muted board-hint' });
+
+  const toPoint = (e) => {
+    const r = inkCanvas.getBoundingClientRect();
+    return { x: (e.clientX - r.left) / cssW, y: (e.clientY - r.top + scroller.scrollTop) / cssW };
+  };
+
+  /* ----- drawing the screen ----- */
+  function queue() {
+    if (frame || torn) return;
+    frame = requestAnimationFrame(() => { frame = 0; draw(); });
+  }
+  function liveItem() {
+    if (!act) return null;
+    if (act.mode === 'stroke') return makeStroke({ kind: act.skind, colour: act.colour, width: act.width, points: act.pts });
+    if (act.mode === 'shape') return makeShape({ shape: act.shape, colour: act.colour, width: act.width, from: act.from, to: act.to });
+    return null;
+  }
+  function draw() {
+    if (torn || !cssW || !board) return;
+    const top = scroller.scrollTop;
+    paperCtx.fillStyle = '#ffffff';
+    paperCtx.fillRect(0, 0, cssW, cssH);
+    drawPaper(paperCtx, board.paper, cssW, cssH, top);
+    inkCtx.clearRect(0, 0, cssW, cssH);
+    for (const it of boardItemsInView(board, top / cssW, (top + cssH) / cssW)) drawBoardItem(inkCtx, it, cssW, top);
+    const live = liveItem();
+    if (live) drawBoardItem(inkCtx, live, cssW, top);
+    overCtx.clearRect(0, 0, cssW, cssH);
+    if (ruler) drawBoardRuler(overCtx, ruler, cssW, top);
+  }
+  // The page is at least two screens tall and always one screen longer than the lowest thing drawn, up to the limit.
+  function grow() {
+    if (!cssW || !board) return;
+    sheetUnits = sheetHeightFor({ current: sheetUnits, used: boardUsedHeight(board), bottom: (scroller.scrollTop + cssH) / cssW, viewport: cssH / cssW, max: BOARD_MAX_UNITS });
+    const px = `${Math.max(Math.ceil(sheetUnits * cssW), cssH + 1)}px`;
+    if (sheet.style.height !== px) sheet.style.height = px;
+  }
+  function resize() {
+    if (torn || !board) return;
+    const w = scroller.clientWidth;
+    const hv = scroller.clientHeight;
+    if (w < 2 || hv < 2) return;
+    const topUnits = cssW ? scroller.scrollTop / cssW : 0;
+    cssW = w;
+    cssH = hv;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(8e6 / (w * hv)));
+    for (const [c, ctx] of [[paperCanvas, paperCtx], [inkCanvas, inkCtx], [overCanvas, overCtx]]) {
+      c.width = Math.round(w * dpr);
+      c.height = Math.round(hv * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    layer.style.height = `${hv}px`;
+    grow();
+    scroller.scrollTop = Math.round(topUnits * cssW);
+    queue();
+  }
+  scroller.addEventListener('scroll', () => { grow(); queue(); }, { passive: true });
+
+  /* ----- saving ----- */
+  function setSaveText(text) { if (!torn) saveLine.textContent = text; }
+  async function save() {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    if (!dirty || !board) return;
+    dirty = false;
+    setSaveText(BOARD_TEXTS.saving);
+    const blob = new Blob([serializeBoard(board)], { type: 'application/json' });
+    const r = await store.setFile(id, blob, { name: 'whiteboard.json', type: 'application/json' });
+    if (r.ok) { if (!dirty) setSaveText(BOARD_TEXTS.saved); return; }
+    dirty = true; // the next change tries again
+    setSaveText('Not saved.');
+    if (!torn) say(BOARD_SAVE_ERRORS[r.error] || BOARD_SAVE_ERRORS.type);
+  }
+  function changed() {
+    dirty = true;
+    setSaveText(BOARD_TEXTS.unsaved);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, BOARD_SAVE_MS);
+    grow();
+    queue();
+    refreshBar();
+  }
+
+  /* ----- history ----- */
+  function commit(item) {
+    if (!item) return;
+    if (!boardAdd(board, item)) { say(BOARD_TEXTS.full); return; }
+    past.push({ op: 'add', item });
+    if (past.length > 200) past.shift();
+    future.length = 0;
+    changed();
+  }
+  function undo() {
+    const op = past.pop();
+    if (!op) return;
+    if (op.op === 'add') boardUndo(board); else board.items.push(...op.items);
+    future.push(op);
+    changed();
+  }
+  function redo() {
+    const op = future.pop();
+    if (!op) return;
+    if (op.op === 'add') boardRedo(board, op.item); else boardClear(board);
+    past.push(op);
+    changed();
+  }
+  function clearAll() {
+    if (!board.items.length) return;
+    past.push({ op: 'clear', items: boardClear(board) });
+    future.length = 0;
+    changed();
+  }
+
+  /* ----- the pointer ----- */
+  function pan(e) { act = { mode: 'pan', id: e.pointerId, kind: e.pointerType, y: e.clientY, top: scroller.scrollTop }; }
+  function begin(e) {
+    const p = toPoint(e);
+    readout.textContent = '';
+    const tool = boardPrefs.tool;
+    if (tool === 'hand') { pan(e); return; }
+    if (tool === 'ruler') {
+      if (!ruler) return;
+      if (rulerOnHandle(ruler, p)) act = { mode: 'turn', id: e.pointerId, kind: e.pointerType };
+      else if (rulerContains(ruler, p, 0.015)) act = { mode: 'move', id: e.pointerId, kind: e.pointerType, dx: p.x - ruler.x, dy: p.y - ruler.y };
+      return;
+    }
+    const side = tool === 'er' || !ruler ? 0 : rulerEdgeNear(ruler, p);
+    const start = side ? rulerSnapPoint(ruler, p, side) : p;
+    const base = { id: e.pointerId, kind: e.pointerType, side, colour: boardPrefs.colour };
+    if (tool === 'shape') act = { ...base, mode: 'shape', shape: boardPrefs.shape, from: start, to: start, width: boardPenWidth(boardPrefs.width) };
+    else act = { ...base, mode: 'stroke', skind: tool, pts: [start], width: tool === 'er' ? boardEraserWidth(boardPrefs.eraser) : boardPenWidth(boardPrefs.width) };
+    queue();
+  }
+  function touchDown(e) {
+    if (boardPrefs.tool === 'hand') { if (!act) begin(e); return; } // the Hand tool is the sure way to scroll with one finger
+    if (!fingers) return;
+    if ([...touches.values()].some((t) => t.ignore)) { touches.set(e.pointerId, { x: e.clientX, y: e.clientY, ignore: true }); return; }
+    touches.set(e.pointerId, { x: e.clientX, y: e.clientY, ignore: false });
+    if (touches.size === 1) { if (!act) begin(e); return; }
+    act = null; // the dot or line the first finger started was the start of a scroll, not a drawing
+    queue();
+    if (touches.size === 2) {
+      const [a, b] = [...touches.keys()];
+      act = { mode: 'pan2', kind: 'touch', a, b, y: (touches.get(a).y + touches.get(b).y) / 2, pos: scroller.scrollTop };
+      return;
+    }
+    for (const t of touches.values()) t.ignore = true; // three fingers: a hand or a sleeve, so everything on the board is ignored until it lifts
+  }
+  function dropTouches() {
+    if (act && act.kind === 'touch') act = null;
+    touches.clear();
+    queue();
+  }
+  function penSeen() {
+    if (penNoticed) return;
+    penNoticed = true;
+    if (!fingers) return;
+    fingers = false;
+    dropTouches();
+    refreshBar();
+    say(BOARD_TEXTS.penSeen);
+  }
+  inkCanvas.addEventListener('pointerdown', (e) => {
+    if (!cssW || !board || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    try { inkCanvas.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
+    if (e.pointerType === 'pen') { penSeen(); dropTouches(); }
+    else if (e.pointerType === 'touch') { touchDown(e); return; }
+    if (act) return;
+    begin(e);
+  });
+  inkCanvas.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'pen') penSeen();
+    const t = touches.get(e.pointerId);
+    if (t) { t.x = e.clientX; t.y = e.clientY; }
+    if (!act) return;
+    if (act.mode === 'pan2') {
+      if (!t || (e.pointerId !== act.a && e.pointerId !== act.b)) return;
+      e.preventDefault();
+      const c = (touches.get(act.a).y + touches.get(act.b).y) / 2;
+      act.pos = Math.min(Math.max(act.pos - (c - act.y), 0), Math.max(scroller.scrollHeight - scroller.clientHeight, 0));
+      scroller.scrollTop = act.pos;
+      act.y = c;
+      return;
+    }
+    if (e.pointerId !== act.id) return;
+    e.preventDefault();
+    if (act.mode === 'pan') { scroller.scrollTop = act.top - (e.clientY - act.y); return; }
+    if (act.mode === 'move') { ruler = rulerClamp({ ...ruler, x: toPoint(e).x - act.dx, y: toPoint(e).y - act.dy }); readout.textContent = rulerReadout(); queue(); return; }
+    if (act.mode === 'turn') { ruler = rulerClamp(rulerTurnedTo(ruler, toPoint(e))); readout.textContent = rulerReadout(); queue(); return; }
+    if (act.mode === 'stroke') {
+      const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
+      for (const ev of events.length ? events : [e]) {
+        const p = toPoint(ev);
+        if (act.side) act.pts = [act.pts[0], rulerSnapPoint(ruler, p, act.side)]; else act.pts.push(p);
+      }
+      if (act.side) readout.textContent = lineStatsText(act.pts[0], act.pts[1]);
+    } else if (act.mode === 'shape') {
+      let to = toPoint(e);
+      if (act.side) to = rulerSnapPoint(ruler, to, act.side);
+      else if (boardPrefs.snap) to = act.shape === 'line' || act.shape === 'arrow' ? snapAngle(act.from, to, 15) : squareTo(act.from, to);
+      act.to = to;
+      readout.textContent = shapeReadout(act.shape, act.from, to);
+    }
+    queue();
+  });
+  function finish(e) {
+    if (e.pointerType === 'touch') {
+      touches.delete(e.pointerId);
+      if (act && act.mode === 'pan2' && (e.pointerId === act.a || e.pointerId === act.b)) { act = null; return; }
+    }
+    if (!act || e.pointerId !== act.id) return;
+    const a = act;
+    act = null;
+    queue();
+    if (e.type === 'pointercancel' && e.pointerType === 'touch') return; // the system took the touch for a palm or a gesture: keep nothing of it
+    if (a.mode === 'stroke') commit(makeStroke({ kind: a.skind, colour: a.colour, width: a.width, points: a.pts }));
+    else if (a.mode === 'shape') commit(makeShape({ shape: a.shape, colour: a.colour, width: a.width, from: a.from, to: a.to }));
+  }
+  inkCanvas.addEventListener('pointerup', finish);
+  inkCanvas.addEventListener('pointercancel', finish);
+  inkCanvas.addEventListener('lostpointercapture', finish);
+  inkCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  inkCanvas.addEventListener('keydown', (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const k = e.key.toLowerCase();
+    if (k === 'z') { e.preventDefault(); if (e.shiftKey) redo(); else undo(); } else if (k === 'y') { e.preventDefault(); redo(); }
+  });
+  function rulerReadout() {
+    const turn = lineStats({ x: 0, y: 0 }, { x: Math.cos(ruler.angle), y: Math.sin(ruler.angle) });
+    return `Ruler angle ${turn.angle.toFixed(1)}°`;
+  }
+
+  /* ----- the toolbar ----- */
+  const toolButtons = new Map(BOARD_TOOL_LIST.map(([name, label]) => [name, h('button', { type: 'button', class: 'btn', 'data-tool': name, onclick: () => setTool(name) }, label)]));
+  const shapePick = select(BOARD_SHAPES.map(([name, , label]) => [name, label]), boardPrefs.shape, (v) => { boardPrefs.shape = v; boardPrefs.tool = 'shape'; refreshBar(); });
+  shapePick.setAttribute('aria-label', 'Shape');
+  const swatches = BOARD_COLOURS.map(([name, hex]) => h('button', { type: 'button', class: 'swatch', style: `background:${hex}`, 'aria-label': name, 'data-colour': hex, onclick: () => { boardPrefs.colour = hex; if (boardPrefs.tool === 'er' || boardPrefs.tool === 'hand' || boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen'; refreshBar(); } }));
+  const widthOut = h('output', {}, String(boardPrefs.width));
+  const widthInput = h('input', { type: 'range', min: '1', max: '16', step: '1', value: String(boardPrefs.width), 'aria-label': 'Line width' });
+  widthInput.addEventListener('input', () => { boardPrefs.width = Number(widthInput.value); widthOut.textContent = widthInput.value; });
+  const eraserOut = h('output', {}, String(boardPrefs.eraser));
+  const eraserInput = h('input', { type: 'range', min: '1', max: '18', step: '1', value: String(boardPrefs.eraser), 'aria-label': 'Eraser size' });
+  eraserInput.addEventListener('input', () => { boardPrefs.eraser = Number(eraserInput.value); eraserOut.textContent = eraserInput.value; });
+  const widthField = h('label', { class: 'width-field' }, 'Line width', widthInput, widthOut);
+  const eraserField = h('label', { class: 'width-field' }, 'Eraser size', eraserInput, eraserOut);
+  const paperPick = select([['plain', 'Plain paper'], ['grid', 'Squared paper'], ['lined', 'Lined paper']], 'plain', (v) => { board.paper = v; changed(); });
+  paperPick.setAttribute('aria-label', 'Paper');
+  const snapBtn = h('button', { type: 'button', class: 'btn', onclick: () => { boardPrefs.snap = !boardPrefs.snap; refreshBar(); } }, 'Snap');
+  snapBtn.title = 'Lines turn to the nearest 15 degrees; rectangles and ovals become squares and circles';
+  const fingerBtn = h('button', { type: 'button', class: 'btn', onclick: () => { fingers = !fingers; if (!fingers) dropTouches(); refreshBar(); say(fingers ? BOARD_TEXTS.fingersOn : BOARD_TEXTS.fingersOff); } }, 'Fingers');
+  const hideRulerBtn = h('button', { type: 'button', class: 'btn', onclick: () => { ruler = null; if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen'; hint.textContent = ''; refreshBar(); queue(); } }, 'Hide ruler');
+  const undoBtn = h('button', { type: 'button', class: 'btn', onclick: undo }, 'Undo');
+  const redoBtn = h('button', { type: 'button', class: 'btn', onclick: redo }, 'Redo');
+  const clearBtn = h('button', { type: 'button', class: 'btn', onclick: () => confirmClear(true) }, 'Clear');
+  const pngBtn = h('button', { type: 'button', class: 'btn', onclick: savePng }, 'Save PNG');
+  const saveBtn = h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { dirty = true; save(); } }, 'Save now');
+  const confirmBar = h('div', { class: 'formulae-actions board-confirm', hidden: true });
+  function confirmClear(on) {
+    if (!on) { confirmBar.hidden = true; confirmBar.replaceChildren(); return; }
+    if (!board.items.length) return;
+    confirmBar.hidden = false;
+    confirmBar.replaceChildren(
+      h('span', { class: 'notes-confirm-text', role: 'alert' }, 'Clear the whole whiteboard? You can still undo it.'),
+      h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-clear', onclick: () => { clearAll(); confirmClear(false); } }, 'Yes, clear it'),
+      h('button', { type: 'button', class: 'btn', onclick: () => confirmClear(false) }, 'Keep it'));
+  }
+  function setTool(name) {
+    if (name === 'ruler') {
+      if (ruler && boardPrefs.tool === 'ruler') { hideRulerBtn.click(); return; }
+      if (!ruler) {
+        const top = cssW ? scroller.scrollTop / cssW : 0;
+        ruler = rulerClamp({ ...RULER_DEFAULT, y: top + (cssH && cssW ? (cssH / cssW) * 0.4 : RULER_DEFAULT.y) });
+      }
+      hint.textContent = BOARD_TEXTS.rulerHelp;
+    }
+    boardPrefs.tool = name;
+    refreshBar();
+    queue();
+  }
+  function refreshBar() {
+    const tool = boardPrefs.tool;
+    for (const [name, b] of toolButtons) b.setAttribute('aria-pressed', String(name === tool));
+    const drawing = tool === 'pen' || tool === 'hi' || tool === 'shape';
+    shapePick.hidden = tool !== 'shape';
+    shapePick.value = boardPrefs.shape;
+    widthField.hidden = !drawing;
+    eraserField.hidden = tool !== 'er';
+    snapBtn.hidden = tool !== 'shape';
+    snapBtn.setAttribute('aria-pressed', String(boardPrefs.snap));
+    fingerBtn.setAttribute('aria-pressed', String(fingers));
+    hideRulerBtn.hidden = !ruler;
+    for (const s of swatches) s.setAttribute('aria-pressed', String(s.dataset.colour === boardPrefs.colour && drawing));
+    undoBtn.disabled = past.length === 0;
+    redoBtn.disabled = future.length === 0;
+    clearBtn.disabled = !board || board.items.length === 0;
+    if (board) paperPick.value = board.paper;
+    inkCanvas.style.cursor = tool === 'hand' ? 'grab' : tool === 'ruler' ? 'move' : 'crosshair';
+  }
+
+  /* ----- the picture of the whole board ----- */
+  async function savePng() {
+    if (!board) return;
+    const units = Math.min(BOARD_MAX_UNITS, Math.max(0.6, boardUsedHeight(board) + 0.03));
+    const size = exportSize(units, 1400, { maxArea: 8_000_000 });
+    const out = h('canvas');
+    out.width = size.width;
+    out.height = size.height;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size.width, size.height);
+    drawPaper(ctx, board.paper, size.width, size.height, 0);
+    const ink = h('canvas');
+    ink.width = size.width;
+    ink.height = size.height;
+    const ictx = ink.getContext('2d');
+    for (const it of board.items) drawBoardItem(ictx, it, size.width, 0);
+    ctx.drawImage(ink, 0, 0);
+    const blob = await canvasBlob(out, 'image/png');
+    if (!blob) { say('This browser could not make the picture. Try a shorter whiteboard.'); return; }
+    const n = store.get(id);
+    saveBlobAs(blob, `${noteFileName(n || { title: '', body: '', kind: 'board', file: null }).replace(/\.txt$/, '')}.png`);
+  }
+
+  /* ----- fetching the drawing, then the board ----- */
+  function showMessage(text, buttons) {
+    host.replaceChildren(h('div', { class: 'callout board-load', role: 'status' }, h('p', {}, text), buttons && buttons.length ? h('div', { class: 'formulae-actions' }, buttons) : null));
+  }
+  function start(loaded) {
+    board = loaded;
+    host.replaceChildren(
+      h('div', { class: 'sketch-bar board-bar', role: 'group', 'aria-label': 'Whiteboard tools' },
+        h('div', { class: 'group' }, [...toolButtons.values()], shapePick, snapBtn, hideRulerBtn),
+        h('div', { class: 'group', role: 'group', 'aria-label': 'Colour' }, swatches),
+        h('div', { class: 'group' }, widthField, eraserField),
+        h('div', { class: 'group' }, paperPick, fingerBtn),
+        h('div', { class: 'group' }, undoBtn, redoBtn, clearBtn, pngBtn, saveBtn)),
+      confirmBar, hint, pad,
+      h('div', { class: 'board-foot' }, readout, saveLine));
+    refreshBar();
+    if (typeof ResizeObserver === 'function') { observer = new ResizeObserver(() => resize()); observer.observe(scroller); }
+    requestAnimationFrame(() => resize());
+  }
+  async function load() {
+    if (!note.file) { start(createBoard()); return; }
+    showMessage(BOARD_TEXTS.loading);
+    const got = await store.getFile(id);
+    if (torn) return;
+    const retry = h('button', { type: 'button', class: 'btn primary', onclick: load }, 'Try again');
+    const blank = h('button', { type: 'button', class: 'btn', onclick: () => { start(createBoard()); dirty = true; changed(); } }, 'Start on a blank page');
+    if (!got.ok) { showMessage(BOARD_TEXTS[got.error] || BOARD_TEXTS.error, got.error === 'missing' ? [blank] : [retry]); return; }
+    let text = '';
+    try { text = await got.blob.text(); } catch { text = ''; }
+    if (torn) return;
+    const parsed = parseBoard(text);
+    if (!parsed) { showMessage(BOARD_TEXTS.damaged, [blank]); return; }
+    start(parsed);
+  }
+
+  /* ----- leaving ----- */
+  const flushNow = () => { if (dirty && board) save(); };
+  const onHide = () => { if (document.hidden) flushNow(); };
+  window.addEventListener('pagehide', flushNow);
+  document.addEventListener('visibilitychange', onHide);
+  function teardown() {
+    if (torn) return;
+    flushNow(); // the save carries on after the board is gone: the store holds it
+    torn = true;
+    cancelAnimationFrame(frame);
+    clearTimeout(saveTimer);
+    if (observer) observer.disconnect();
+    window.removeEventListener('pagehide', flushNow);
+    document.removeEventListener('visibilitychange', onHide);
+  }
+
+  load();
+  return { el: host, teardown, focus: () => { if (board) inkCanvas.focus({ preventScroll: true }); }, hasContent: () => Boolean(board) && (board.items.length > 0 || dirty) };
+}
+
 // ---- site/src/notesUi.js
-/* The Notes tab: a list of the student's notes and an editor. Uses h(), field() and select() from app.js, deviceStorage() from
-   progressUi.js and the store from notes.js. All note text is added with textContent / .value, never as HTML. */
+/* The Notes tab: the student's notes (typed, whiteboard and imported files) sorted under headings, and an editor for the one that is open.
+   Uses h(), field(), select() and SUBJECTS from app.js, deviceStorage() from progressUi.js, the store from notes.js, the Markdown reader and the
+   import helpers from noteFiles.js and the whiteboard from boardUi.js. All note text is added with textContent / .value, never as HTML. */
 
 const NOTES_TEXTS = {
   device: 'Saved on this device only, in this browser, so they are not tied to you. Log in to keep your notes in your account and see them on any device.',
@@ -6250,12 +6818,14 @@ const NOTES_TEXTS = {
   saving: 'Saving to your account…',
   loading: 'Loading your notes…',
   offline: 'Could not reach your account just now. Your notes are saved on this device and will be sent to your account when the connection is back.',
-  notSetUp: 'Your account cannot store notes yet: the notes table has not been set up on the server. Your notes are saved on this device for now. Tell the site owner.',
+  notSetUp: 'Your account cannot keep everything yet: the notes storage on the server has not been fully set up, so whiteboards, imported files, units and categories stay on this device for now. Tell the site owner.',
   error: 'Some notes could not be saved to your account. They are kept on this device and will be tried again.',
   signedOut: 'You were logged out. Your notes are saved on this device. Log in again to keep them in your account.',
   full: 'This browser has no room left to save notes. Download the ones you want to keep.',
   none: 'This browser cannot save notes here (private browsing, perhaps), so they will be lost when you close the page. Download the ones you want to keep.',
   limit: `You have reached the limit of ${NOTE_LIMITS.maxNotes} notes. Delete some to add more.`,
+  noFiles: 'This browser cannot keep files on this device (private browsing, perhaps), so whiteboards and imported pictures and PDFs are switched off. Typed notes and text files still work.',
+  bodyFull: `A note can hold ${NOTE_LIMITS.body.toLocaleString('en-GB')} characters. That change would make it longer.`,
 };
 
 // The symbols students ask for most in maths and physics notes: a phone keyboard makes most of them hard to type.
@@ -6264,10 +6834,20 @@ const NOTE_SYMBOLS = [
   ['μ', 'mu'], ['ω', 'omega'], ['Δ', 'delta'], ['∫', 'integral'], ['Σ', 'sum'], ['∞', 'infinity'], ['±', 'plus or minus'], ['×', 'times'],
   ['÷', 'divide'], ['≤', 'less than or equal to'], ['≥', 'greater than or equal to'], ['≠', 'not equal to'], ['≈', 'approximately'], ['→', 'arrow'],
 ];
+// Formatting buttons for a typed note: [what applyMarkdownEdit does, what the button shows, its name].
+const NOTE_FORMATS = [
+  ['bold', 'B', 'Bold (Control and B)'], ['italic', 'I', 'Italic (Control and I)'], ['h2', 'H', 'Heading'],
+  ['bullet', '•', 'Bulleted list'], ['number', '1.', 'Numbered list'], ['quote', '❝', 'Quote'], ['code', '</>', 'Code'],
+];
+// Ideas for the Category box. They are only suggestions: a student can type any word.
+const NOTE_CATEGORY_IDEAS = ['Summary', 'Formulae', 'Worked examples', 'Mistakes to fix', 'Homework'];
+const NOTE_GROUPS = [['subject', 'Group by subject and unit'], ['category', 'Group by category'], ['type', 'Group by type'], ['none', 'No groups, newest first']];
+const NOTE_KIND_FILTER = [['all', 'All types'], ['text', 'Typed notes'], ['board', 'Whiteboards'], ['file', 'Imported files']];
 
 let notesStore = null; // made by startNotes()
 let notesTeardown = null; // set by an open Notes tab; renderPanel() calls it when another tab opens
-const notesView = { selectedId: null, query: '', subject: 'all' }; // kept while the page is open, so a tab switch does not lose the place
+// Kept while the page is open, so a tab switch does not lose the place.
+const notesView = { selectedId: null, query: '', subject: 'all', unit: 'all', category: 'all', kind: 'all', group: 'subject' };
 
 function notesSyncText(st) {
   if (st.storage === 'none' && st.mode === 'device') return NOTES_TEXTS.none;
@@ -6280,14 +6860,18 @@ const noteWhen = (ms) => {
   if (!Number.isFinite(ms) || ms <= 0) return '';
   return new Date(ms).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };
+const formatBytes = (n) => (n >= 1048576 ? `${(n / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(n / 1024))} KB`);
+const noteSubjectLabels = () => Object.fromEntries(Object.entries(SUBJECTS).map(([k, v]) => [k, v.label]));
+
+// The course's own units for a subject (from the topic list), in the order the course gives them.
+function courseUnits(subject) {
+  const topics = DATA.topics && DATA.topics[subject];
+  if (!Array.isArray(topics)) return [];
+  return [...new Set(topics.map((t) => (t && typeof t.unit === 'string' ? t.unit : '')).filter(Boolean))];
+}
 
 function downloadNote(note) {
-  const url = URL.createObjectURL(new Blob([noteAsText(note)], { type: 'text/plain;charset=utf-8' }));
-  const a = h('a', { href: url, download: noteFileName(note) });
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
+  saveBlobAs(new Blob([noteAsText(note)], { type: 'text/plain;charset=utf-8' }), noteFileName(note));
 }
 
 function insertAtCursor(area, text) {
@@ -6298,20 +6882,147 @@ function insertAtCursor(area, text) {
   area.dispatchEvent(new Event('input', { bubbles: true }));
 }
 
+/* ---------- Markdown on the page ---------- */
+
+function mdInlineNodes(nodes) {
+  return nodes.map((n) => {
+    if (n.t === 'text') return document.createTextNode(n.s);
+    if (n.t === 'b') return h('strong', {}, mdInlineNodes(n.kids));
+    if (n.t === 'i') return h('em', {}, mdInlineNodes(n.kids));
+    if (n.t === 'code') return h('code', {}, n.s);
+    if (n.t === 'a') return h('a', { href: n.href, target: '_blank', rel: 'noopener noreferrer' }, mdInlineNodes(n.kids));
+    if (n.t === 'br') return h('br');
+    return null;
+  });
+}
+// The note as it will read, built from the tree parseMarkdown gives (never from HTML text), so nothing in a note can run.
+function renderMarkdown(text) {
+  const root = h('div', { class: 'notes-preview' });
+  const blocks = parseMarkdown(text);
+  if (!blocks.length) root.append(h('p', { class: 'muted' }, 'Nothing to preview yet.'));
+  for (const b of blocks) {
+    if (b.t === 'h') root.append(h(`h${b.level + 2}`, {}, mdInlineNodes(b.kids)));
+    else if (b.t === 'p') root.append(h('p', {}, mdInlineNodes(b.kids)));
+    else if (b.t === 'ul' || b.t === 'ol') root.append(h(b.t, {}, b.items.map((kids) => h('li', {}, mdInlineNodes(kids)))));
+    else if (b.t === 'quote') root.append(h('blockquote', {}, mdInlineNodes(b.kids)));
+    else if (b.t === 'code') root.append(h('pre', {}, h('code', {}, b.s)));
+    else if (b.t === 'hr') root.append(h('hr'));
+  }
+  return root;
+}
+
+/* ---------- importing ---------- */
+
+const IMAGE_TYPES_BY_EXTENSION = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
+const importReasonText = (reason) => IMPORT_REASONS[reason] || 'The file could not be imported.';
+
+async function readPicture(file) {
+  if (typeof createImageBitmap === 'function') {
+    try { return await createImageBitmap(file); } catch { /* the older way below may still read it */ }
+  }
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('unreadable')); };
+    img.src = url;
+  });
+}
+const pictureSize = (p) => ({ width: p.naturalWidth || p.width, height: p.naturalHeight || p.height });
+
+// The first of the planned sizes that gives a file within the limit, or null.
+async function shrinkPicture(picture, plan) {
+  for (const a of plan.attempts) {
+    const c = document.createElement('canvas');
+    c.width = a.width;
+    c.height = a.height;
+    const ctx = c.getContext('2d');
+    if (!ctx) continue;
+    ctx.fillStyle = '#ffffff'; // JPEG has no see-through: a transparent picture would turn black
+    ctx.fillRect(0, 0, a.width, a.height);
+    ctx.drawImage(picture, 0, 0, a.width, a.height);
+    const blob = await canvasBlob(c, a.type, a.quality);
+    c.width = 0;
+    if (blob && blob.size <= NOTE_LIMITS.fileBytes) return blob;
+  }
+  return null;
+}
+
+// Imports one file as a new note in the store. Resolves { ok: true, id, warning? } or { ok: false, reason } (a key of IMPORT_REASONS).
+// A text file becomes a typed note; a picture is kept as it is when small enough and shrunk when not; a PDF is kept as it is.
+async function importOneFile(store, file, defaults) {
+  const what = importKind(file.name, file.type);
+  if (!what.kind) return { ok: false, reason: what.reason };
+  if (store.getState().notes.length >= NOTE_LIMITS.maxNotes) return { ok: false, reason: 'limit' };
+  if (what.kind === 'text') {
+    if (file.size > IMPORT_LIMITS.textFileBytes) return { ok: false, reason: 'too_long' };
+    const decoded = decodeTextBytes(new Uint8Array(await file.arrayBuffer()));
+    if (!decoded.ok) return { ok: false, reason: decoded.reason };
+    const made = noteFromText(file.name, decoded.text);
+    if (!made.ok) return { ok: false, reason: made.reason };
+    const id = store.create({ ...defaults, kind: 'text' });
+    if (!id) return { ok: false, reason: 'limit' };
+    store.update(id, { title: made.title, body: made.body });
+    return { ok: true, id, warning: decoded.lossy ? 'Some characters may not have come through correctly: the file is not in the usual UTF-8 encoding.' : '' };
+  }
+  let blob;
+  let type;
+  let name = String(file.name || '').replace(/^.*[\\/]/, '');
+  if (what.kind === 'pdf') {
+    if (file.size > IMPORT_LIMITS.pdfBytes) return { ok: false, reason: 'too_big' };
+    if (!looksLikePdf(await file.slice(0, 1024).arrayBuffer())) return { ok: false, reason: 'not_pdf' };
+    blob = file;
+    type = 'application/pdf';
+  } else {
+    if (file.size > IMPORT_LIMITS.imageInputBytes) return { ok: false, reason: 'too_big' };
+    let picture;
+    try { picture = await readPicture(file); } catch { return { ok: false, reason: 'not_image' }; }
+    const given = IMAGE_TYPES_BY_EXTENSION[fileExtension(name)] || String(file.type || '').toLowerCase();
+    const plan = planImage({ ...pictureSize(picture), bytes: file.size, type: given });
+    if (plan.action === 'keep') { blob = file; type = given; } else if (plan.action === 'resize') { blob = await shrinkPicture(picture, plan); type = 'image/jpeg'; name = `${titleFromFileName(name) || 'picture'}.jpg`; }
+    if (picture && typeof picture.close === 'function') picture.close();
+    if (plan.action === 'refuse') return { ok: false, reason: 'not_image' };
+    if (!blob) return { ok: false, reason: 'too_big' };
+  }
+  const id = store.create({ ...defaults, kind: 'file' });
+  if (!id) return { ok: false, reason: 'limit' };
+  const stored = await store.setFile(id, blob, { name, type });
+  if (!stored.ok) { store.remove(id); return { ok: false, reason: stored.error }; }
+  store.update(id, { title: titleFromFileName(file.name) });
+  return { ok: true, id, warning: '' };
+}
+
+/* ---------- the panel ---------- */
+
 function notesPanel() {
   const store = notesStore;
+  let gone = false; // the tab was left: nothing more is drawn
+  let importing = false;
   const status = h('p', { class: 'notes-status', role: 'status' });
   const retry = h('button', { type: 'button', class: 'btn', hidden: true, onclick: () => store.sync() }, 'Try again');
   const choice = h('div', { class: 'callout pending-choice', hidden: true });
   const banner = h('div', { class: 'callout store-note notes-banner' }, status, retry);
+  const filesNote = h('p', { class: 'small muted notes-files-note', hidden: true });
   const message = h('p', { class: 'account-error notes-message', role: 'alert' });
+  const importBox = h('div', { class: 'callout notes-import-result', role: 'status', hidden: true });
   const listEl = h('ul', { class: 'notes-list', role: 'list' });
+  const usageEl = h('p', { class: 'small muted notes-usage' });
   const editorHost = h('div', { class: 'notes-editor-pane' });
   const searchEl = h('input', { type: 'search', value: notesView.query, placeholder: 'Search notes', 'aria-label': 'Search notes', autocomplete: 'off' });
-  const subjectEl = select([['all', 'All subjects'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['none', 'No subject']], notesView.subject, (v) => { notesView.subject = v; paintList(); });
+  const subjectEl = select([['all', 'All subjects'], ...Object.entries(SUBJECTS).map(([k, v]) => [k, v.label]), ['none', 'No subject']], notesView.subject, (v) => { notesView.subject = v; paintList(); });
+  const unitEl = select([['all', 'All units']], 'all', (v) => { notesView.unit = v; paintList(); });
+  const categoryEl = select([['all', 'All categories']], 'all', (v) => { notesView.category = v; paintList(); });
+  const kindEl = select(NOTE_KIND_FILTER, notesView.kind, (v) => { notesView.kind = v; paintList(); });
+  const groupEl = select(NOTE_GROUPS, notesView.group, (v) => { notesView.group = v; paintList(); });
+  for (const [el, label] of [[subjectEl, 'Subject'], [unitEl, 'Unit'], [categoryEl, 'Category'], [kindEl, 'Type'], [groupEl, 'Grouping']]) el.setAttribute('aria-label', label);
+  const fileInput = h('input', { type: 'file', multiple: true, accept: IMPORT_ACCEPT, class: 'notes-file-input', hidden: true, tabindex: '-1', 'aria-hidden': 'true' });
+  const typedBtn = h('button', { type: 'button', class: 'btn primary', id: 'note-new', onclick: () => newNote('text') }, '+ Typed note');
+  const boardBtn = h('button', { type: 'button', class: 'btn primary', id: 'note-new-board', onclick: () => newNote('board') }, '+ Whiteboard');
+  const importBtn = h('button', { type: 'button', class: 'btn', id: 'note-import', onclick: () => fileInput.click() }, 'Import files');
   const layout = h('div', { class: 'notes-layout' });
-  let editor = null; // { id, el, refresh(note), focus() }
+  let editor = null; // { id, el, refresh(note), focus(), teardown(), hasContent() }
   let shownList = '';
+  let shownFilters = '';
 
   function say(text) { message.textContent = text || ''; }
 
@@ -6320,6 +7031,11 @@ function notesPanel() {
     const stuck = st.mode === 'account' && ['offline', 'error'].includes(st.sync.state) && st.storage !== 'full';
     retry.hidden = !stuck;
     banner.classList.toggle('is-warning', st.storage !== 'ok' || ['notSetUp', 'error', 'offline', 'signedOut'].includes(st.sync.state));
+    const noFiles = st.files === 'none';
+    filesNote.hidden = !noFiles;
+    filesNote.textContent = noFiles ? NOTES_TEXTS.noFiles : '';
+    boardBtn.disabled = noFiles;
+    usageEl.textContent = st.fileNotes > 0 ? `${st.fileNotes} ${st.fileNotes === 1 ? 'note has' : 'notes have'} a file or drawing · ${formatBytes(st.usedBytes)} of ${formatBytes(NOTE_LIMITS.totalFileBytes)} used` : '';
     const n = st.mode === 'account' ? st.devicePending : 0;
     if (n === 0) { choice.hidden = true; choice.replaceChildren(); return; }
     if (!choice.hidden && choice.dataset.n === String(n)) return;
@@ -6332,36 +7048,84 @@ function notesPanel() {
         h('button', { type: 'button', class: 'btn', 'data-pending': 'discard', onclick: () => store.discardDevice() }, 'Discard them')));
   }
 
+  // The unit and category pickers list what the student has used, so a note can be found again under the same word.
+  function paintFilters(st) {
+    const units = usedLabels(st.notes, 'unit');
+    const cats = usedLabels(st.notes, 'category');
+    const key = JSON.stringify([units, cats, notesView.unit, notesView.category]);
+    if (key === shownFilters) return;
+    shownFilters = key;
+    const fill = (el, all, none, labels, current) => {
+      const options = [['all', all], ...labels.map((l) => [l, l]), ['none', none]];
+      el.replaceChildren(...options.map(([v, label]) => h('option', { value: v }, label)));
+      el.value = options.some(([v]) => v === current) ? current : 'all';
+      return el.value;
+    };
+    notesView.unit = fill(unitEl, 'All units', 'No unit', units, notesView.unit);
+    notesView.category = fill(categoryEl, 'All categories', 'No category', cats, notesView.category);
+    unitEl.hidden = units.length === 0;
+    categoryEl.hidden = cats.length === 0;
+  }
+
+  function clearFilters() {
+    Object.assign(notesView, { query: '', subject: 'all', unit: 'all', category: 'all', kind: 'all' });
+    searchEl.value = '';
+    subjectEl.value = 'all';
+    kindEl.value = 'all';
+    shownFilters = '';
+    paintList();
+  }
+
+  function noteButton(n) {
+    const labels = [n.subject ? SUBJECTS[n.subject].label : '', n.unit.trim(), n.category.trim()].filter(Boolean).join(' · ');
+    return h('li', {},
+      h('button', { type: 'button', class: 'note-item', 'data-id': n.id, 'data-kind': n.kind, 'aria-current': n.id === notesView.selectedId ? 'true' : null, onclick: () => openNote(n.id) },
+        h('span', { class: 'note-item-title' }, noteHeading(n)),
+        h('span', { class: 'note-item-meta' }, h('span', { class: `note-kind note-kind-${n.kind}` }, noteTypeLabel(n)), [labels, noteWhen(n.updatedAt)].filter(Boolean).join(' · ')),
+        noteSnippet(n) ? h('span', { class: 'note-item-snippet' }, noteSnippet(n)) : null));
+  }
+
   function paintList(st = store.getState()) {
-    const shown = filterNotes(st.notes, { query: notesView.query, subject: notesView.subject });
-    const key = JSON.stringify([shown.map((n) => [n.id, n.title, n.updatedAt, n.subject]), notesView.selectedId, st.notes.length]);
+    paintFilters(st);
+    const shown = filterNotes(st.notes, { query: notesView.query, subject: notesView.subject, unit: notesView.unit, category: notesView.category, kind: notesView.kind });
+    const key = JSON.stringify([shown.map((n) => [n.id, n.title, n.updatedAt, n.subject, n.unit, n.category, n.kind, Boolean(n.file)]), notesView.selectedId, st.notes.length, notesView.group]);
     if (key === shownList) return;
     shownList = key;
     if (st.notes.length === 0) {
-      listEl.replaceChildren(h('li', { class: 'notes-empty' }, h('p', {}, 'No notes yet. Press New note to write your first one.')));
+      listEl.replaceChildren(h('li', { class: 'notes-empty' }, h('p', {}, 'No notes yet. Write a typed note, draw on a whiteboard, or import notes you already have (text, Markdown, pictures and PDFs). You can also drop files here.')));
       return;
     }
     if (shown.length === 0) {
-      listEl.replaceChildren(h('li', { class: 'notes-empty' }, h('p', {}, 'No notes match.'), h('button', { type: 'button', class: 'btn', onclick: () => {
-        notesView.query = ''; notesView.subject = 'all'; searchEl.value = ''; subjectEl.value = 'all'; paintList();
-      } }, 'Clear search')));
+      listEl.replaceChildren(h('li', { class: 'notes-empty' }, h('p', {}, 'No notes match.'), h('button', { type: 'button', class: 'btn', onclick: clearFilters }, 'Clear search and filters')));
       return;
     }
-    listEl.replaceChildren(...shown.map((n) => h('li', {},
-      h('button', { type: 'button', class: 'note-item', 'data-id': n.id, 'aria-current': n.id === notesView.selectedId ? 'true' : null, onclick: () => openNote(n.id) },
-        h('span', { class: 'note-item-title' }, noteHeading(n)),
-        h('span', { class: 'note-item-meta' }, [n.subject ? SUBJECTS[n.subject].label : '', noteWhen(n.updatedAt)].filter(Boolean).join(' · ')),
-        noteSnippet(n) ? h('span', { class: 'note-item-snippet' }, noteSnippet(n)) : null))));
+    const groups = groupNotes(shown, notesView.group, noteSubjectLabels());
+    if (notesView.group === 'none') { listEl.replaceChildren(...groups[0].notes.map(noteButton)); return; }
+    listEl.replaceChildren(...groups.map((g) => h('li', { class: 'notes-group' },
+      h('h3', { class: 'notes-group-title' }, g.label, h('span', { class: 'notes-group-count' }, ` (${g.notes.length})`)),
+      h('ul', { class: 'notes-group-list', role: 'list' }, g.notes.map(noteButton)))));
   }
 
-  // An empty note that was never written in is dropped when the student moves away from it.
+  /* ----- leaving and opening notes ----- */
+
+  // A note that was never written in is dropped when the student moves away from it. A whiteboard that has been drawn on is not.
   function dropIfBlank(id) {
     const n = id ? store.get(id) : null;
-    if (n && n.title.trim() === '' && n.body.trim() === '') store.remove(id);
+    if (!n || n.title.trim() !== '' || n.body.trim() !== '') return;
+    const drawn = editor && editor.id === id && editor.hasContent && editor.hasContent();
+    if (n.kind === 'text' || (n.kind === 'board' && !n.file && !drawn)) store.remove(id);
+  }
+  function closeEditor() {
+    if (!editor) return;
+    const open = editor;
+    dropIfBlank(open.id);
+    editor = null;
+    if (open.teardown) open.teardown();
   }
 
   function openNote(id) {
-    if (notesView.selectedId && notesView.selectedId !== id) { dropIfBlank(notesView.selectedId); store.flush(); }
+    if (notesView.selectedId === id && editor) { editor.focus(); return; }
+    if (notesView.selectedId && notesView.selectedId !== id) { closeEditor(); store.flush(); }
     notesView.selectedId = id;
     say('');
     paintEditor();
@@ -6370,87 +7134,270 @@ function notesPanel() {
   }
 
   function leaveEditor() {
-    dropIfBlank(notesView.selectedId);
+    closeEditor();
     store.flush();
     notesView.selectedId = null;
     paintEditor();
     paintList();
   }
 
-  function newNote() {
-    const id = store.create({ subject: SUBJECTS[notesView.subject] ? notesView.subject : '' });
+  // New notes start with the subject, unit and category the list is filtered to, so a note made while looking at one unit lands in it.
+  function newDefaults() {
+    return {
+      subject: SUBJECTS[notesView.subject] ? notesView.subject : '',
+      unit: notesView.unit !== 'all' && notesView.unit !== 'none' ? notesView.unit : '',
+      category: notesView.category !== 'all' && notesView.category !== 'none' ? notesView.category : '',
+    };
+  }
+
+  function newNote(kind) {
+    const st = store.getState();
+    if (kind !== 'text' && st.files === 'none') { say(NOTES_TEXTS.noFiles); return; }
+    if (kind === 'board' && st.fileNotes >= NOTE_LIMITS.maxFileNotes) { say(IMPORT_REASONS.count); return; }
+    const id = store.create({ ...newDefaults(), kind });
     if (!id) { say(NOTES_TEXTS.limit); return; }
-    if (notesView.query || notesView.subject === 'none') { notesView.query = ''; searchEl.value = ''; if (notesView.subject === 'none') { notesView.subject = 'all'; subjectEl.value = 'all'; } }
+    if (notesView.query || notesView.kind !== 'all') { notesView.query = ''; searchEl.value = ''; notesView.kind = 'all'; kindEl.value = 'all'; }
     openNote(id);
+  }
+
+  /* ----- importing files ----- */
+
+  function showImport(lines, problems) {
+    importBox.hidden = false;
+    importBox.replaceChildren(
+      h('p', {}, lines),
+      problems.length ? h('ul', { class: 'notes-import-problems' }, problems.map(([name, why]) => h('li', {}, h('strong', {}, `${name}: `), why))) : null,
+      importing ? null : h('button', { type: 'button', class: 'btn', onclick: () => { importBox.hidden = true; importBox.replaceChildren(); } }, 'Dismiss'));
+  }
+
+  async function importFiles(list) {
+    if (importing || gone || list.length === 0) return;
+    importing = true;
+    importBtn.disabled = true;
+    say('');
+    const picked = list.slice(0, IMPORT_LIMITS.maxFilesAtOnce);
+    const problems = [];
+    const made = [];
+    if (list.length > picked.length) problems.push([`${list.length - picked.length} more files`, `Only ${IMPORT_LIMITS.maxFilesAtOnce} files can be imported at once. Import the rest again.`]);
+    for (let i = 0; i < picked.length; i++) {
+      if (gone) break;
+      showImport(`Importing ${i + 1} of ${picked.length}: ${picked[i].name}`, problems);
+      let r;
+      try { r = await importOneFile(store, picked[i], newDefaults()); } catch { r = { ok: false, reason: 'error' }; }
+      if (r.ok) { made.push(r.id); if (r.warning) problems.push([picked[i].name, r.warning]); } else problems.push([picked[i].name, importReasonText(r.reason)]);
+    }
+    importing = false;
+    importBtn.disabled = false;
+    if (gone) return;
+    store.flush();
+    if (notesView.query || notesView.kind !== 'all') { notesView.query = ''; searchEl.value = ''; notesView.kind = 'all'; kindEl.value = 'all'; }
+    showImport(made.length === 0 ? 'Nothing was imported.' : `Imported ${made.length} ${made.length === 1 ? 'file' : 'files'}.`, problems);
+    if (made.length === 1) openNote(made[0]); else paintList();
+  }
+
+  fileInput.addEventListener('change', () => { const list = [...fileInput.files]; fileInput.value = ''; importFiles(list); });
+
+  /* ----- the editor ----- */
+
+  function metaFields(note, onChange) {
+    const titleEl = h('input', { type: 'text', value: note.title, maxlength: NOTE_LIMITS.title, autocomplete: 'off', placeholder: 'Title' });
+    const subjectPick = select([['', 'No subject'], ...Object.entries(SUBJECTS).map(([k, v]) => [k, v.label])], note.subject, () => { paintSuggestions(); onChange(); });
+    const unitListId = uid('units');
+    const categoryListId = uid('categories');
+    const unitEl = h('input', { type: 'text', value: note.unit, maxlength: NOTE_LIMITS.unit, autocomplete: 'off', list: unitListId, placeholder: 'Pick one or type your own' });
+    const categoryEl = h('input', { type: 'text', value: note.category, maxlength: NOTE_LIMITS.category, autocomplete: 'off', list: categoryListId, placeholder: 'e.g. Formulae, Homework' });
+    const unitList = h('datalist', { id: unitListId });
+    const categoryList = h('datalist', { id: categoryListId });
+    function paintSuggestions() {
+      const notes = store.getState().notes;
+      unitList.replaceChildren(...unitSuggestions(subjectPick.value, courseUnits(subjectPick.value), notes).map((u) => h('option', { value: u })));
+      const seen = new Set();
+      const cats = [];
+      for (const c of [...usedLabels(notes, 'category'), ...NOTE_CATEGORY_IDEAS]) if (!seen.has(c.toLowerCase())) { seen.add(c.toLowerCase()); cats.push(c); }
+      categoryList.replaceChildren(...cats.map((c) => h('option', { value: c })));
+    }
+    for (const el of [titleEl, unitEl, categoryEl]) el.addEventListener('input', onChange);
+    paintSuggestions();
+    return {
+      el: h('div', { class: 'notes-fields' }, field('Title', titleEl, 'notes-field-title'), field('Subject', subjectPick), field('Unit', unitEl), field('Category', categoryEl), unitList, categoryList),
+      read: () => ({ title: titleEl.value, subject: subjectPick.value, unit: unitEl.value, category: categoryEl.value }),
+      refresh(latest) {
+        if (titleEl.value !== latest.title) titleEl.value = latest.title;
+        if (subjectPick.value !== latest.subject) { subjectPick.value = latest.subject; paintSuggestions(); }
+        if (unitEl.value !== latest.unit) unitEl.value = latest.unit;
+        if (categoryEl.value !== latest.category) categoryEl.value = latest.category;
+      },
+      focusTitle: () => titleEl.focus({ preventScroll: true }),
+    };
+  }
+
+  function typedBody(note, onChange) {
+    const bodyEl = h('textarea', { rows: 14, maxlength: NOTE_LIMITS.body, spellcheck: 'true', class: 'notes-body', placeholder: 'Write your note here. It is saved as you type. You can use **bold**, *italic*, # headings and - lists.' });
+    bodyEl.value = note.body;
+    const counter = h('span', { class: 'small muted notes-count', 'aria-live': 'off' });
+    const preview = h('div', { class: 'notes-preview-box', hidden: true });
+    const writeBtn = h('button', { type: 'button', class: 'btn', 'aria-pressed': 'true', 'data-mode': 'write', onclick: () => show(false) }, 'Write');
+    const previewBtn = h('button', { type: 'button', class: 'btn', 'aria-pressed': 'false', 'data-mode': 'preview', onclick: () => show(true) }, 'Preview');
+    const formats = h('div', { class: 'notes-formats', role: 'group', 'aria-label': 'Format the text' },
+      NOTE_FORMATS.map(([action, text, name]) => h('button', { type: 'button', class: 'btn note-format', 'data-format': action, 'aria-label': name, title: name, onclick: () => format(action) }, text)));
+    const symbols = h('div', { class: 'note-symbols', role: 'group', 'aria-label': 'Insert a symbol' },
+      NOTE_SYMBOLS.map(([ch, name]) => h('button', { type: 'button', class: 'note-symbol', 'aria-label': name, title: name, onclick: () => insertAtCursor(bodyEl, ch) }, ch)));
+    const writing = h('div', { class: 'notes-writing' }, formats, symbols);
+    const area = field('Note', bodyEl);
+    function show(on) {
+      writeBtn.setAttribute('aria-pressed', String(!on));
+      previewBtn.setAttribute('aria-pressed', String(on));
+      writing.hidden = on;
+      area.hidden = on;
+      preview.hidden = !on;
+      if (on) preview.replaceChildren(renderMarkdown(bodyEl.value));
+    }
+    function format(action) {
+      const r = applyMarkdownEdit(bodyEl.value, bodyEl.selectionStart, bodyEl.selectionEnd, action);
+      if (r.value.length > NOTE_LIMITS.body) { say(NOTES_TEXTS.bodyFull); return; }
+      bodyEl.focus();
+      bodyEl.value = r.value;
+      bodyEl.setSelectionRange(r.start, r.end);
+      bodyEl.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    bodyEl.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey) return;
+      const k = e.key.toLowerCase();
+      if (k === 'b' || k === 'i') { e.preventDefault(); format(k === 'b' ? 'bold' : 'italic'); }
+    });
+    bodyEl.addEventListener('input', () => { counter.textContent = `${bodyEl.value.length.toLocaleString('en-GB')} / ${NOTE_LIMITS.body.toLocaleString('en-GB')} characters`; onChange(); });
+    counter.textContent = `${note.body.length.toLocaleString('en-GB')} / ${NOTE_LIMITS.body.toLocaleString('en-GB')} characters`;
+    return {
+      el: h('div', { class: 'notes-typed' }, h('div', { class: 'notes-mode', role: 'group', 'aria-label': 'Write or preview' }, writeBtn, previewBtn), writing, area, preview, counter),
+      read: () => ({ body: bodyEl.value }),
+      focus: (blankTitle) => { if (!blankTitle) bodyEl.focus({ preventScroll: true }); },
+      refresh(latest) {
+        if (bodyEl.value === latest.body) return;
+        const at = bodyEl.selectionStart;
+        bodyEl.value = latest.body;
+        try { bodyEl.setSelectionRange(at, at); } catch { /* not focused */ }
+        if (!preview.hidden) preview.replaceChildren(renderMarkdown(latest.body));
+        counter.textContent = `${latest.body.length.toLocaleString('en-GB')} / ${NOTE_LIMITS.body.toLocaleString('en-GB')} characters`;
+      },
+      hasContent: () => bodyEl.value.trim() !== '',
+      download: (n) => downloadNote(n),
+      downloadLabel: 'Download as text',
+    };
+  }
+
+  // An imported picture or PDF: the file is fetched from this device or the account, shown, and can be opened or downloaded. The text box
+  // under it is the student's own caption.
+  function fileBody(note, onChange) {
+    let url = '';
+    let closed = false;
+    const view = h('div', { class: 'note-file-view', 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Opening the file…'));
+    const captionEl = h('textarea', { rows: 5, maxlength: NOTE_LIMITS.body, spellcheck: 'true', class: 'notes-body notes-caption', placeholder: 'Add a caption or your own notes about this file. It is saved as you type.' });
+    captionEl.value = note.body;
+    captionEl.addEventListener('input', onChange);
+    const reasons = {
+      offline: 'The file is kept in your account, but this device could not reach it just now. Check the connection and try again.',
+      signedOut: 'You were logged out, so the file could not be fetched from your account. Log in again.',
+      missing: 'The file is not on this device and could not be found in your account.',
+      error: 'The file could not be opened. Try again in a moment.',
+      none: 'This note has no file.',
+    };
+    async function show() {
+      const n = store.get(note.id);
+      if (!n || !n.file) { view.replaceChildren(h('p', { class: 'muted' }, reasons.none)); return; }
+      const got = await store.getFile(note.id);
+      if (closed) return;
+      if (!got.ok) {
+        view.replaceChildren(h('p', { class: 'callout' }, reasons[got.error] || reasons.error), h('button', { type: 'button', class: 'btn primary', onclick: () => { view.replaceChildren(h('p', { class: 'muted' }, 'Opening the file…')); show(); } }, 'Try again'));
+        return;
+      }
+      const blob = new Blob([got.blob], { type: n.file.type }); // the type the note says, whatever the download said
+      if (url) URL.revokeObjectURL(url);
+      url = URL.createObjectURL(blob);
+      const name = n.file.name || noteHeading(n);
+      const actions = h('div', { class: 'formulae-actions' },
+        h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener', 'data-action': 'open' }, n.file.type === 'application/pdf' ? 'Open in a new tab' : 'Open full size'),
+        h('button', { type: 'button', class: 'btn', 'data-action': 'download-file', onclick: () => saveBlobAs(blob, name) }, 'Download the file'));
+      if (n.file.type === 'application/pdf') {
+        view.replaceChildren(
+          h('iframe', { class: 'note-pdf', src: url, title: `PDF: ${noteHeading(n)}` }), actions,
+          h('p', { class: 'small muted' }, 'If the PDF does not show above (some phones cannot show a PDF inside a page), use Open in a new tab or Download the file.'));
+      } else {
+        view.replaceChildren(h('img', { class: 'note-image', src: url, alt: noteHeading(n) }), actions);
+      }
+    }
+    show();
+    return {
+      el: h('div', { class: 'notes-filebody' }, view, field('Caption and notes', captionEl), h('span', { class: 'small muted notes-count' }, `${note.file ? `${note.file.name} · ${formatBytes(note.file.size)}` : ''}`)),
+      read: () => ({ body: captionEl.value }),
+      focus: () => {},
+      refresh(latest) { if (captionEl.value !== latest.body) captionEl.value = latest.body; },
+      hasContent: () => true,
+      teardown() { closed = true; if (url) { URL.revokeObjectURL(url); url = ''; } },
+    };
   }
 
   function buildEditor(note) {
     const id = note.id;
     let seen = note.updatedAt; // the version of the note the fields show; a newer one from the account replaces them
-    const titleEl = h('input', { type: 'text', value: note.title, maxlength: NOTE_LIMITS.title, autocomplete: 'off', placeholder: 'Title' });
-    const bodyEl = h('textarea', { rows: 14, maxlength: NOTE_LIMITS.body, spellcheck: 'true', class: 'notes-body', placeholder: 'Write your note here. It is saved as you type.' });
-    bodyEl.value = note.body;
-    const subjectPick = select([['', 'No subject'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics']], note.subject, () => push());
-    const counter = h('span', { class: 'small muted notes-count', 'aria-live': 'off' });
+    let board = null;
+    const meta = metaFields(note, () => push());
+    const body = note.kind === 'board' ? null : note.kind === 'file' ? fileBody(note, () => push()) : typedBody(note, () => push());
+    if (note.kind === 'board') board = mountBoard({ note, store, say });
     const actions = h('div', { class: 'formulae-actions notes-actions' });
 
     function push() {
-      store.update(id, { title: titleEl.value, body: bodyEl.value, subject: subjectPick.value });
+      store.update(id, { ...meta.read(), ...(body ? body.read() : {}) });
       const now = store.get(id);
       if (now) seen = now.updatedAt;
-      counter.textContent = `${bodyEl.value.length.toLocaleString('en-GB')} / ${NOTE_LIMITS.body.toLocaleString('en-GB')} characters`;
     }
-    titleEl.addEventListener('input', push);
-    bodyEl.addEventListener('input', push);
-
-    const symbols = h('div', { class: 'note-symbols', role: 'group', 'aria-label': 'Insert a symbol' },
-      NOTE_SYMBOLS.map(([ch, name]) => h('button', { type: 'button', class: 'note-symbol', 'aria-label': name, title: name, onclick: () => insertAtCursor(bodyEl, ch) }, ch)));
 
     function paintActions(confirming) {
       if (confirming) {
         actions.replaceChildren(
-          h('span', { class: 'notes-confirm-text', role: 'alert' }, 'Delete this note for good?'),
-          h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-delete', onclick: () => { store.remove(id); notesView.selectedId = null; paintEditor(); paintList(); } }, 'Yes, delete it'),
+          h('span', { class: 'notes-confirm-text', role: 'alert' }, note.kind === 'text' ? 'Delete this note for good?' : 'Delete this note and its file for good?'),
+          h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-delete', onclick: () => { if (board) board.teardown(); if (body && body.teardown) body.teardown(); editor = null; store.remove(id); notesView.selectedId = null; paintEditor(); paintList(); } }, 'Yes, delete it'),
           h('button', { type: 'button', class: 'btn', onclick: () => paintActions(false) }, 'Keep it'));
         return;
       }
       actions.replaceChildren(
-        h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { push(); store.flush(); say(''); } }, 'Save now'),
-        h('button', { type: 'button', class: 'btn', 'data-action': 'download', onclick: () => { const n = store.get(id); if (n) downloadNote(n); } }, 'Download as text'),
+        note.kind === 'board' ? null : h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { push(); store.flush(); say(''); } }, 'Save now'),
+        body && body.download ? h('button', { type: 'button', class: 'btn', 'data-action': 'download', onclick: () => { const n = store.get(id); if (n) body.download(n); } }, body.downloadLabel) : null,
         h('button', { type: 'button', class: 'btn', 'data-action': 'delete', onclick: () => paintActions(true) }, 'Delete'));
     }
     paintActions(false);
 
-    const el = h('div', { class: 'notes-editor' },
+    const el = h('div', { class: 'notes-editor', 'data-kind': note.kind },
       h('button', { type: 'button', class: 'btn notes-back', onclick: leaveEditor }, '‹ All notes'),
-      h('div', { class: 'notes-fields' }, field('Title', titleEl), field('Subject', subjectPick)),
-      symbols,
-      field('Note', bodyEl),
-      counter,
+      meta.el,
+      body ? body.el : board.el,
       actions);
-    counter.textContent = `${note.body.length.toLocaleString('en-GB')} / ${NOTE_LIMITS.body.toLocaleString('en-GB')} characters`;
 
     return {
       id, el,
-      focus: () => (note.title === '' && note.body === '' ? titleEl : bodyEl).focus({ preventScroll: true }),
+      focus: () => {
+        if (note.title === '' && note.body === '') meta.focusTitle();
+        else if (board) board.focus();
+        else if (body) body.focus(false);
+      },
       // The store changed: if this note was edited somewhere else (newer than what the fields show), show that version.
       refresh(latest) {
         if (!latest || latest.updatedAt <= seen) return;
         seen = latest.updatedAt;
-        if (titleEl.value !== latest.title) titleEl.value = latest.title;
-        if (bodyEl.value !== latest.body) { const at = bodyEl.selectionStart; bodyEl.value = latest.body; try { bodyEl.setSelectionRange(at, at); } catch { /* not focused */ } }
-        if (subjectPick.value !== latest.subject) subjectPick.value = latest.subject;
+        meta.refresh(latest);
+        if (body) body.refresh(latest);
       },
+      hasContent: () => (board ? board.hasContent() : false),
+      teardown() { if (board) board.teardown(); if (body && body.teardown) body.teardown(); },
     };
   }
 
   function paintEditor() {
     const note = notesView.selectedId ? store.get(notesView.selectedId) : null;
-    if (!note) {
+    if (editor) { const old = editor; editor = null; if (old.teardown) old.teardown(); }
+    if (!note || gone) {
       notesView.selectedId = null;
-      editor = null;
       layout.classList.remove('is-editing');
-      editorHost.replaceChildren(h('div', { class: 'notes-placeholder' }, h('p', {}, 'Pick a note from the list, or press New note.')));
+      editorHost.replaceChildren(h('div', { class: 'notes-placeholder' }, h('p', {}, 'Pick a note from the list, or start a new one.')));
       return;
     }
     editor = buildEditor(note);
@@ -6469,19 +7416,25 @@ function notesPanel() {
 
   searchEl.addEventListener('input', () => { notesView.query = searchEl.value; paintList(); });
 
-  layout.append(
-    h('div', { class: 'notes-list-pane' },
-      h('div', { class: 'notes-tools' },
-        h('button', { type: 'button', class: 'btn primary', id: 'note-new', onclick: newNote }, '+ New note'),
-        searchEl, subjectEl),
-      listEl),
-    editorHost);
+  // Files dropped on the list are imported.
+  const listPane = h('div', { class: 'notes-list-pane' },
+    h('div', { class: 'notes-tools' },
+      h('div', { class: 'notes-new' }, typedBtn, boardBtn, importBtn, fileInput),
+      searchEl,
+      h('div', { class: 'notes-filters' }, subjectEl, unitEl, categoryEl, kindEl, groupEl)),
+    listEl, usageEl);
+  const hasFiles = (e) => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+  listPane.addEventListener('dragover', (e) => { if (hasFiles(e)) { e.preventDefault(); listPane.classList.add('is-dropping'); } });
+  listPane.addEventListener('dragleave', (e) => { if (!listPane.contains(e.relatedTarget)) listPane.classList.remove('is-dropping'); });
+  listPane.addEventListener('drop', (e) => { if (!hasFiles(e)) return; e.preventDefault(); listPane.classList.remove('is-dropping'); importFiles([...e.dataTransfer.files]); });
+
+  layout.append(listPane, editorHost);
 
   const root = h('div', { id: 'notes-root' },
     h('div', { class: 'subject-head' },
       h('h2', {}, 'Notes'),
-      h('p', {}, 'Write your own revision notes: formulae you keep forgetting, worked examples, a checklist for each topic. Notes save as you type.')),
-    banner, choice, message, layout);
+      h('p', {}, 'Type your revision notes, draw on a whiteboard, or import notes you already have. Sort them by subject, unit and category. Everything saves as you go.')),
+    banner, filesNote, choice, message, importBox, layout);
 
   const unsubscribe = store.subscribe(onStore);
   paintStatus(store.getState());
@@ -6489,8 +7442,9 @@ function notesPanel() {
   paintEditor();
   paintList();
   notesTeardown = () => {
+    gone = true;
     unsubscribe();
-    dropIfBlank(notesView.selectedId);
+    closeEditor();
     store.flush();
     notesTeardown = null;
   };
@@ -6505,6 +7459,7 @@ function makeNotesStore(acc) {
     storage: deviceStorage(),
     userId,
     remote: userId ? createNotesRemote({ rest: (...args) => acc.rest(...args), userId }) : null,
+    files: createFileStore(),
   });
 }
 
