@@ -383,6 +383,7 @@ try {
       await page.waitForSelector('.board-ink');
       await page.evaluate(() => document.querySelector('.notes-back').click());
       assert.equal((await deviceNotes(page)).length, 0, 'both blank notes are gone');
+      assert.equal(await page.locator('.notes-message').textContent(), '', 'and nothing claims they were deleted somewhere else');
       await page.click('#note-new-board');
       await page.waitForSelector('.board-ink');
       await drag(page, [100, 100], [300, 160]);
@@ -497,6 +498,7 @@ try {
       await page.click('[data-action="delete"]');
       await page.click('[data-action="confirm-delete"]');
       await until(() => acct.db.rows.size === 0 && acct.db.files.size === 0, 'the account to be empty again');
+      assert.equal(await page.locator('.notes-message').textContent(), '', 'deleting your own note is not reported as a deletion elsewhere');
       assert.equal(await page.locator('.note-item').count(), 0);
       noErrors(s);
     } finally { await s.close(); }

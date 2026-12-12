@@ -882,7 +882,9 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .board-editor { display: grid; gap: 0.6rem; min-width: 0; }
 .board-bar { margin-bottom: 0; }
 .board-bar [hidden] { display: none; }
-.board-bar select { min-height: 44px; }
+.board-bar select { width: auto; max-width: 100%; min-height: 44px; }
+.notes-meta > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
+.notes-meta[open] > summary { margin-bottom: 0.5rem; }
 .board-pad { max-width: none; margin: 0; }
 .board-pad .pad-scroll { height: 68vh; min-height: 20rem; max-height: 60rem; }
 .board-layer { height: 100%; }
@@ -6676,7 +6678,7 @@ function mountBoard({ note, store, say }) {
   paperPick.setAttribute('aria-label', 'Paper');
   const snapBtn = h('button', { type: 'button', class: 'btn', onclick: () => { boardPrefs.snap = !boardPrefs.snap; refreshBar(); } }, 'Snap');
   snapBtn.title = 'Lines turn to the nearest 15 degrees; rectangles and ovals become squares and circles';
-  const fingerBtn = h('button', { type: 'button', class: 'btn', onclick: () => { fingers = !fingers; if (!fingers) dropTouches(); refreshBar(); say(fingers ? BOARD_TEXTS.fingersOn : BOARD_TEXTS.fingersOff); } }, 'Fingers');
+  const fingerBtn = h('button', { type: 'button', class: 'btn', title: 'Let a finger draw (two fingers scroll). Turned off by itself when a stylus is used.', onclick: () => { fingers = !fingers; if (!fingers) dropTouches(); refreshBar(); say(fingers ? BOARD_TEXTS.fingersOn : BOARD_TEXTS.fingersOff); } }, 'Fingers');
   const hideRulerBtn = h('button', { type: 'button', class: 'btn', onclick: () => { ruler = null; if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen'; hint.textContent = ''; refreshBar(); queue(); } }, 'Hide ruler');
   const undoBtn = h('button', { type: 'button', class: 'btn', onclick: undo }, 'Undo');
   const redoBtn = h('button', { type: 'button', class: 'btn', onclick: redo }, 'Redo');
@@ -6868,6 +6870,9 @@ function courseUnits(subject) {
   if (!Array.isArray(topics)) return [];
   return [...new Set(topics.map((t) => (t && typeof t.unit === 'string' ? t.unit : '')).filter(Boolean))];
 }
+
+// replaceChildren() turns a null into the text "null", so empty slots are taken out first.
+const fillWith = (el, ...kids) => el.replaceChildren(...kids.flat().filter((k) => k !== null && k !== undefined && k !== false));
 
 function downloadNote(note) {
   saveBlobAs(new Blob([noteAsText(note)], { type: 'text/plain;charset=utf-8' }), noteFileName(note));
@@ -7114,9 +7119,12 @@ function notesPanel() {
     const drawn = editor && editor.id === id && editor.hasContent && editor.hasContent();
     if (n.kind === 'text' || (n.kind === 'board' && !n.file && !drawn)) store.remove(id);
   }
-  function closeEditor() {
+  // Closing an editor drops a blank note and stops the board. The selection is cleared first, so a blank note going away is not
+  // reported as "deleted on another device"; leaving the tab keeps it, so coming back opens the same note.
+  function closeEditor(keepSelection = false) {
     if (!editor) return;
     const open = editor;
+    if (!keepSelection && notesView.selectedId === open.id) notesView.selectedId = null;
     dropIfBlank(open.id);
     editor = null;
     if (open.teardown) open.teardown();
@@ -7163,7 +7171,7 @@ function notesPanel() {
 
   function showImport(lines, problems) {
     importBox.hidden = false;
-    importBox.replaceChildren(
+    fillWith(importBox,
       h('p', {}, lines),
       problems.length ? h('ul', { class: 'notes-import-problems' }, problems.map(([name, why]) => h('li', {}, h('strong', {}, `${name}: `), why))) : null,
       importing ? null : h('button', { type: 'button', class: 'btn', onclick: () => { importBox.hidden = true; importBox.replaceChildren(); } }, 'Dismiss'));
@@ -7343,22 +7351,29 @@ function notesPanel() {
     const body = note.kind === 'board' ? null : note.kind === 'file' ? fileBody(note, () => push()) : typedBody(note, () => push());
     if (note.kind === 'board') board = mountBoard({ note, store, say });
     const actions = h('div', { class: 'formulae-actions notes-actions' });
+    // The four fields would push a whiteboard down the screen, so they fold away behind one line that says what they hold. On a wide screen
+    // they stay open only while the whiteboard has no title yet, so a new one invites a name.
+    const summaryText = (n) => `Details: ${[n.title.trim() || 'Untitled whiteboard', n.subject ? SUBJECTS[n.subject].label : '', n.unit.trim(), n.category.trim()].filter(Boolean).join(' · ')}`;
+    const summaryEl = h('summary', {}, summaryText(note));
+    const metaBlock = note.kind === 'board'
+      ? h('details', { class: 'notes-meta', open: note.title.trim() === '' && Boolean(window.matchMedia && window.matchMedia('(min-width: 860px)').matches) }, summaryEl, meta.el)
+      : meta.el;
 
     function push() {
       store.update(id, { ...meta.read(), ...(body ? body.read() : {}) });
       const now = store.get(id);
-      if (now) seen = now.updatedAt;
+      if (now) { seen = now.updatedAt; summaryEl.textContent = summaryText(now); }
     }
 
     function paintActions(confirming) {
       if (confirming) {
         actions.replaceChildren(
           h('span', { class: 'notes-confirm-text', role: 'alert' }, note.kind === 'text' ? 'Delete this note for good?' : 'Delete this note and its file for good?'),
-          h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-delete', onclick: () => { if (board) board.teardown(); if (body && body.teardown) body.teardown(); editor = null; store.remove(id); notesView.selectedId = null; paintEditor(); paintList(); } }, 'Yes, delete it'),
+          h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-delete', onclick: () => { if (board) board.teardown(); if (body && body.teardown) body.teardown(); editor = null; notesView.selectedId = null; store.remove(id); paintEditor(); paintList(); } }, 'Yes, delete it'),
           h('button', { type: 'button', class: 'btn', onclick: () => paintActions(false) }, 'Keep it'));
         return;
       }
-      actions.replaceChildren(
+      fillWith(actions,
         note.kind === 'board' ? null : h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { push(); store.flush(); say(''); } }, 'Save now'),
         body && body.download ? h('button', { type: 'button', class: 'btn', 'data-action': 'download', onclick: () => { const n = store.get(id); if (n) body.download(n); } }, body.downloadLabel) : null,
         h('button', { type: 'button', class: 'btn', 'data-action': 'delete', onclick: () => paintActions(true) }, 'Delete'));
@@ -7367,7 +7382,7 @@ function notesPanel() {
 
     const el = h('div', { class: 'notes-editor', 'data-kind': note.kind },
       h('button', { type: 'button', class: 'btn notes-back', onclick: leaveEditor }, '‹ All notes'),
-      meta.el,
+      metaBlock,
       body ? body.el : board.el,
       actions);
 
@@ -7443,7 +7458,7 @@ function notesPanel() {
   notesTeardown = () => {
     gone = true;
     unsubscribe();
-    closeEditor();
+    closeEditor(true);
     store.flush();
     notesTeardown = null;
   };
