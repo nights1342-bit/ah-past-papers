@@ -1907,16 +1907,22 @@ function createAccounts({
 
   const statusCode = (s) => (s === 0 || s === 408 || s === 425 || s === 429 || s >= 500 ? 'unavailable' : s === 401 ? 'unauthorized' : 'failed');
 
-  async function raw(method, path, { query, body, token, headers } = {}) {
+  // body is sent as JSON. rawBody (a Blob, for the file storage) is sent as it is, with the Content-Type the caller gives in headers.
+  // asBlob: a good answer is handed back as a Blob instead of being read as JSON (a downloaded file).
+  async function raw(method, path, { query, body, token, headers, rawBody, asBlob } = {}) {
     const qs = query && Object.keys(query).length ? `?${new URLSearchParams(query).toString()}` : '';
     const h = { apikey: anonKey, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(headers || {}) };
     let res;
     try {
-      res = await fetchFn(`${base}${path}${qs}`, { method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined });
+      res = await fetchFn(`${base}${path}${qs}`, { method, headers: h, body: rawBody !== undefined ? rawBody : body !== undefined ? JSON.stringify(body) : undefined });
     } catch {
       throw { code: 'unavailable', status: 0, network: true };
     }
     let data = null;
+    if (asBlob && res.ok) {
+      try { data = await res.blob(); } catch { throw { code: 'unavailable', status: 0, network: true }; }
+      return { status: res.status, data };
+    }
     try { const text = await res.text(); data = text ? JSON.parse(text) : null; } catch { data = null; }
     if (!res.ok) {
       const body2 = data && typeof data === 'object' ? data : {};
@@ -2283,7 +2289,8 @@ function createAccounts({
   }
 
   // A request to the account service as the signed-in student, with the login renewed first when it is about to run out. For features
-  // that keep their own table, such as the notes (supabase/notes.sql). Throws { code, status } like the rest of this file.
+  // that keep their own table or files, such as the notes (supabase/notes.sql, supabase/notes-v2.sql). Throws { code, status } like the
+  // rest of this file. Options: query, body (JSON), headers, rawBody (sent as it is), asBlob (a good answer comes back as a Blob).
   const rest = (method, path, opts) => authed(method, path, opts);
 
   return { getState, subscribe, signUp, logIn, verifyCode, resendConfirmation, logOut, requestReset, setNewPassword, deleteAccount, handleReturn, restore, refresh, accessToken, rest, claude };
@@ -5005,22 +5012,45 @@ function sketchAssignKey(map, id, combo) {
 // ---- site/src/notes.js
 /* Students' notes: the model and the store. No DOM here, so tests/notes.test.mjs runs it as it is.
 
+   Three kinds of note (note.kind):
+   - 'text'  a typed note: title, text (with simple Markdown), subject, unit, category;
+   - 'board' a whiteboard: the same fields, and the drawing as one small JSON file (see whiteboard.js);
+   - 'file'  an imported image or PDF: the same fields, the file, and a caption in the text.
+   The text of every kind lives in the note itself. A file (a drawing, an image, a PDF) is kept apart, in a "file store" (see below), because
+   it is too big for a table row and for localStorage.
+
    Where notes live:
-   - Not logged in: in this browser only (localStorage, key NOTES_DEVICE_KEY). Nothing is sent anywhere.
-   - Logged in: in the student's account, in the Supabase table user_notes (supabase/notes.sql makes it, and its row rules limit every
-     student to their own rows). A copy is kept in this browser (key notesAccountKey(userId)), so the notes open at once, can be edited
-     offline, and are sent when the connection is back. Nothing typed is ever held only in memory: it is written to this browser first.
+   - Not logged in: in this browser only (localStorage, key NOTES_DEVICE_KEY, for the text; IndexedDB for the files). Nothing is sent anywhere.
+   - Logged in: in the student's account. The text and the details are a row in the Supabase table user_notes and the file is an object in the
+     private bucket note-files (supabase/notes.sql and supabase/notes-v2.sql make both, and their row rules limit every student to their own).
+     A copy is kept in this browser (key notesAccountKey(userId), and the files in IndexedDB), so the notes open at once, can be edited
+     offline, and are sent when the connection is back. Nothing typed or drawn is ever held only in memory: it is written to this browser first.
    - Notes written before logging in stay in the device list. The student chooses whether to add them to the account, because the
      device may be shared (the same rule the tracker follows).
+
+   A file is never changed after it is stored: a new version gets a new path (userId/noteId-revision.ext). The old one is deleted from the
+   account once the note that points to the new one has been saved there (the "garbage" list), so two devices can never see a note that
+   points at half a file, and a failed upload leaves the earlier version in place.
 
    Two devices editing the same note: the newer edit (by the time on each device's clock) replaces the older one, a whole note at a time.
    A note deleted on one device disappears from the others the next time they sync. */
 
-const NOTE_LIMITS = { title: 120, body: 50000, maxNotes: 500 };
+const NOTE_LIMITS = {
+  title: 120, body: 50000, maxNotes: 500, unit: 60, category: 60,
+  fileBytes: 5 * 1024 * 1024, // one imported image or PDF (the bucket refuses more)
+  boardBytes: 3 * 1024 * 1024, // one whiteboard's drawing
+  totalFileBytes: 50 * 1024 * 1024, // all of one student's files
+  maxFileNotes: 60, // notes that hold a file
+};
 const NOTE_SUBJECTS = ['maths', 'physics', 'mechanics'];
+const NOTE_KINDS = ['text', 'board', 'file'];
+const NOTE_FILE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf', 'application/json'];
+const NOTE_FILE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'application/pdf': 'pdf', 'application/json': 'json' };
+const NOTE_BUCKET = 'note-files';
 const NOTES_DEVICE_KEY = 'ah-notes-device-v1';
 const notesAccountKey = (userId) => `ah-notes-acct-${userId}-v1`;
 const NOTES_PAGE_SIZE = 1000;
+const NOTE_PATH = /^[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9_.-]{1,130}$/;
 
 function newNoteId() {
   try {
@@ -5031,16 +5061,35 @@ function newNoteId() {
   return id;
 }
 
+const cleanLabel = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+const cleanFileName = (v) => String(v || '').replace(/[\u0000-\u001f\u007f/\\]+/g, ' ').trim().slice(0, 200);
+
+// The details of a note's file as read back from storage or from the server, or null when they are not usable.
+function cleanFile(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.path !== 'string' || !NOTE_PATH.test(raw.path) || raw.path.includes('..')) return null;
+  if (!NOTE_FILE_TYPES.includes(raw.type)) return null;
+  const size = Number(raw.size);
+  if (!Number.isFinite(size) || size < 0 || size > NOTE_LIMITS.fileBytes) return null;
+  return { name: cleanFileName(raw.name), type: raw.type, size: Math.floor(size), path: raw.path };
+}
+
 // One note read back from storage or from the server, or null when it is not a note. Text is kept as it is (limits apply when writing).
+// Notes saved before units, categories and files existed have none of those fields and read back as plain typed notes.
 function cleanNote(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(raw.id)) return null;
   const createdAt = Number.isFinite(raw.createdAt) ? raw.createdAt : 0;
+  const kind = NOTE_KINDS.includes(raw.kind) ? raw.kind : 'text';
   return {
     id: raw.id,
     title: typeof raw.title === 'string' ? raw.title : '',
     body: typeof raw.body === 'string' ? raw.body : '',
     subject: NOTE_SUBJECTS.includes(raw.subject) ? raw.subject : '',
+    kind,
+    unit: cleanLabel(raw.unit, NOTE_LIMITS.unit),
+    category: cleanLabel(raw.category, NOTE_LIMITS.category),
+    file: kind === 'text' ? null : cleanFile(raw.file),
     createdAt,
     updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : createdAt,
   };
@@ -5049,14 +5098,28 @@ function cleanNote(raw) {
 // A table row from the server, and back.
 function noteFromRow(row) {
   if (!row || typeof row !== 'object') return null;
-  return cleanNote({ id: row.note_id, title: row.title, body: row.body, subject: row.subject, createdAt: Date.parse(row.created_at), updatedAt: Date.parse(row.updated_at) });
+  const file = row.file_path ? { path: row.file_path, name: row.file_name, type: row.file_type, size: row.file_size } : null;
+  return cleanNote({ id: row.note_id, title: row.title, body: row.body, subject: row.subject, kind: row.kind, unit: row.unit, category: row.category, file, createdAt: Date.parse(row.created_at), updatedAt: Date.parse(row.updated_at) });
 }
-function noteToRow(note, userId) {
+// The row as the first version of the table (supabase/notes.sql) knows it: only the columns it has.
+function noteToLegacyRow(note, userId) {
   return {
     user_id: userId, note_id: note.id, title: note.title, body: note.body, subject: note.subject || null,
     created_at: new Date(note.createdAt).toISOString(), updated_at: new Date(note.updatedAt).toISOString(),
   };
 }
+function noteToRow(note, userId) {
+  const f = note.file;
+  return {
+    ...noteToLegacyRow(note, userId),
+    kind: note.kind, unit: note.unit.trim() || null, category: note.category.trim() || null,
+    file_path: f ? f.path : null, file_name: f ? f.name : null, file_type: f ? f.type : null, file_size: f ? f.size : null,
+  };
+}
+// Whether the old table could hold this note without losing something: a plain typed note with no unit or category.
+const noteFitsLegacy = (n) => n.kind === 'text' && n.unit.trim() === '' && n.category.trim() === '';
+// The server's answer when a column the page sends does not exist yet (supabase/notes-v2.sql has not been run).
+const columnMissing = (e) => Boolean(e) && e.status === 400 && ['PGRST204', '42703'].includes(String(e.errorCode));
 
 // Joins what this browser holds with what the other side (the server, or another tab) holds.
 //  - a note with a change not yet sent (dirty) is kept as it is;
@@ -5076,18 +5139,73 @@ function mergeNotes(local, incoming, dirty, tombstones) {
   return out;
 }
 
-// What the note list shows: newest edit first. A search matches the title, the text and the subject's name.
+// What the note list shows: newest edit first. A search matches the title, the text, the subject, the unit, the category and the file name.
 const sortedNotes = (notes) => [...notes].sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
-function filterNotes(notes, { query = '', subject = 'all' } = {}) {
+const noteLabel = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+// The kind of note as a short word for badges and filters. An imported file says whether it is a PDF or a picture.
+function noteTypeLabel(n) {
+  if (n.kind === 'board') return 'Whiteboard';
+  if (n.kind === 'file') return n.file && n.file.type === 'application/pdf' ? 'PDF' : 'Image';
+  return 'Typed';
+}
+// 'all' | 'text' | 'board' | 'file'
+function filterNotes(notes, { query = '', subject = 'all', unit = 'all', category = 'all', kind = 'all' } = {}) {
   const words = String(query).toLowerCase().split(/\s+/).filter(Boolean);
   return notes.filter((n) => {
     if (subject !== 'all' && n.subject !== (subject === 'none' ? '' : subject)) return false;
+    if (unit !== 'all' && noteLabel(n.unit).toLowerCase() !== (unit === 'none' ? '' : String(unit).toLowerCase())) return false;
+    if (category !== 'all' && noteLabel(n.category).toLowerCase() !== (category === 'none' ? '' : String(category).toLowerCase())) return false;
+    if (kind !== 'all' && n.kind !== kind) return false;
     if (!words.length) return true;
-    const hay = `${n.title}\n${n.body}\n${n.subject}`.toLowerCase();
+    const hay = `${n.title}\n${n.body}\n${n.subject}\n${n.unit}\n${n.category}\n${n.file ? n.file.name : ''}\n${noteTypeLabel(n)}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }
-const noteHeading = (n) => n.title.trim() || n.body.trim().split('\n')[0].slice(0, 60) || 'Untitled note';
+// The distinct units (or categories) the student has used, in alphabetical order, each written the way it was first typed.
+function usedLabels(notes, field) {
+  const seen = new Map();
+  for (const n of sortedNotes(notes).reverse()) { const v = noteLabel(n[field]); if (v && !seen.has(v.toLowerCase())) seen.set(v.toLowerCase(), v); }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'en-GB', { sensitivity: 'base' }));
+}
+// How the list is laid out under headings. by: 'subject' (subject, then unit), 'category', 'type' or 'none'. Returns [{ key, label, notes }],
+// every note in exactly one group, newest first inside it. subjectLabels maps 'maths' to 'Maths'.
+function groupNotes(notes, by = 'subject', subjectLabels = {}) {
+  const sorted = sortedNotes(notes);
+  if (by === 'none') return sorted.length ? [{ key: 'all', label: '', notes: sorted }] : [];
+  const groups = new Map();
+  const add = (key, label, order, n) => { if (!groups.has(key)) groups.set(key, { key, label, order, notes: [] }); groups.get(key).notes.push(n); };
+  const subjectOrder = (s) => (NOTE_SUBJECTS.includes(s) ? NOTE_SUBJECTS.indexOf(s) : NOTE_SUBJECTS.length);
+  // Labels that differ only in capitals or spacing are one group, written the way the student first wrote it.
+  const spelling = new Map();
+  for (const n of [...sorted].reverse()) for (const f of ['unit', 'category']) { const v = noteLabel(n[f]); if (v && !spelling.has(`${f}:${v.toLowerCase()}`)) spelling.set(`${f}:${v.toLowerCase()}`, v); }
+  const spell = (f, text) => (noteLabel(text) ? spelling.get(`${f}:${noteLabel(text).toLowerCase()}`) : '');
+  for (const n of sorted) {
+    if (by === 'category') {
+      const c = spell('category', n.category);
+      add(`c:${c.toLowerCase()}`, c || 'No category', c ? 0 : 1, n);
+    } else if (by === 'type') {
+      add(`t:${n.kind}`, n.kind === 'text' ? 'Typed notes' : n.kind === 'board' ? 'Whiteboards' : 'Imported files', NOTE_KINDS.indexOf(n.kind), n);
+    } else {
+      const s = n.subject;
+      const u = spell('unit', n.unit);
+      const sName = s ? (subjectLabels[s] || s) : 'No subject';
+      add(`s:${s}|${u.toLowerCase()}`, u ? `${sName} › ${u}` : sName, subjectOrder(s) * 1000 + (u ? 1 : 0), n);
+    }
+  }
+  return [...groups.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'en-GB', { sensitivity: 'base' })).map(({ key, label, notes: list }) => ({ key, label, notes: list }));
+}
+// The units to suggest while the student fills in a note's unit: the course's own units for the subject first, then their own.
+function unitSuggestions(subject, courseUnits, notes) {
+  const out = [];
+  const seen = new Set();
+  for (const u of [...(courseUnits || []), ...usedLabels(notes, 'unit')]) {
+    const v = noteLabel(u);
+    if (v && !seen.has(v.toLowerCase())) { seen.add(v.toLowerCase()); out.push(v); }
+  }
+  return out;
+}
+
+const noteHeading = (n) => n.title.trim() || n.body.trim().split('\n')[0].slice(0, 60) || (n.file && n.file.name ? n.file.name.slice(0, 60) : '') || (n.kind === 'board' ? 'Untitled whiteboard' : 'Untitled note');
 const noteSnippet = (n) => n.body.replace(/\s+/g, ' ').trim().slice(0, 90);
 
 // The text of a note as a download, and a file name for it.
@@ -5101,22 +5219,46 @@ function noteFileName(n) {
 function noteFailure(e) {
   if (e && e.code === 'revoked') return 'signedOut';
   if (e && (e.code === 'unavailable' || e.network)) return 'offline';
-  if (e && e.status === 404) return 'notSetUp'; // the user_notes table does not exist yet: supabase/notes.sql has not been run
+  if (e && e.status === 404) return 'notSetUp'; // the table or the file bucket does not exist yet: supabase/notes.sql or notes-v2.sql has not been run
   return 'error';
 }
 
 const FAILURE_RANK = { error: 1, notSetUp: 2, offline: 3, signedOut: 4 };
 const worseFailure = (a, b) => (!a || (FAILURE_RANK[b] || 0) > (FAILURE_RANK[a] || 0) ? b : a);
 
+// Where a note's file is kept: <owner>/<note id>-<revision>.<ext>. The owner is the student's user id on the account, 'device' without one.
+// The account's file rules look at the first part, so a student can only ever write into their own folder.
+function notePayloadPath(owner, id, revision, type) {
+  return `${owner}/${id}-${revision}.${NOTE_FILE_EXT[type] || 'bin'}`;
+}
+
 // The calls the store makes on the account, in one small object so tests can fake it.
-//   rest(method, path, { query, body, headers }) is acc.rest from accounts.js (it renews the login when needed).
+//   rest(method, path, { query, body, headers, rawBody, asBlob }) is acc.rest from accounts.js (it renews the login when needed).
+// The table may still be the first version (without units, categories and files). The first call that finds out switches to the old
+// shape: plain typed notes keep saving, and anything that needs the new columns is refused as "not set up" instead of being lost.
 function createNotesRemote({ rest, userId, pageSize = NOTES_PAGE_SIZE }) {
+  let legacy = false;
+  const base = 'note_id,title,body,subject,created_at,updated_at';
+  const storagePath = (path) => path.split('/').map(encodeURIComponent).join('/');
+  async function listPage(offset) {
+    const select = legacy ? base : `${base},kind,unit,category,file_path,file_name,file_type,file_size`;
+    const { data } = await rest('GET', '/rest/v1/user_notes', { query: { select, order: 'updated_at.desc,note_id.asc', limit: String(pageSize), offset: String(offset) } });
+    return Array.isArray(data) ? data : [];
+  }
+  async function post(row) {
+    await rest('POST', '/rest/v1/user_notes', { query: { on_conflict: 'user_id,note_id' }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: row });
+  }
   return {
+    get legacy() { return legacy; },
     async list() {
       const all = [];
       for (let page = 0, offset = 0; page < 50; page++) {
-        const { data } = await rest('GET', '/rest/v1/user_notes', { query: { select: 'note_id,title,body,subject,created_at,updated_at', order: 'updated_at.desc,note_id.asc', limit: String(pageSize), offset: String(offset) } });
-        const rows = Array.isArray(data) ? data : [];
+        let rows;
+        try { rows = await listPage(offset); } catch (e) {
+          if (legacy || !columnMissing(e)) throw e;
+          legacy = true;
+          rows = await listPage(offset);
+        }
         if (rows.length === 0) break;
         all.push(...rows);
         offset += rows.length;
@@ -5124,36 +5266,99 @@ function createNotesRemote({ rest, userId, pageSize = NOTES_PAGE_SIZE }) {
       return all.map(noteFromRow).filter(Boolean);
     },
     async upsert(note) {
-      await rest('POST', '/rest/v1/user_notes', { query: { on_conflict: 'user_id,note_id' }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: noteToRow(note, userId) });
+      if (!legacy) {
+        try { await post(noteToRow(note, userId)); return; } catch (e) { if (!columnMissing(e)) throw e; legacy = true; }
+      }
+      if (!noteFitsLegacy(note)) throw { code: 'failed', status: 404, errorCode: 'needs_notes_v2' };
+      await post(noteToLegacyRow(note, userId));
     },
     async remove(id) {
       await rest('DELETE', '/rest/v1/user_notes', { query: { note_id: `eq.${id}` } });
     },
+    // Files. The path is the file's own (userId/noteId-revision.ext). Uploading the same path twice is allowed (a retry after a lost answer).
+    async putFile(file, blob) {
+      const form = new FormData();
+      form.append('cacheControl', '3600');
+      form.append('', blob);
+      await rest('POST', `/storage/v1/object/${NOTE_BUCKET}/${storagePath(file.path)}`, { rawBody: form, headers: { 'x-upsert': 'true' } });
+    },
+    async getFile(path) {
+      const { data } = await rest('GET', `/storage/v1/object/authenticated/${NOTE_BUCKET}/${storagePath(path)}`, { asBlob: true });
+      return data;
+    },
+    async removeFile(path) {
+      await rest('DELETE', `/storage/v1/object/${NOTE_BUCKET}/${storagePath(path)}`);
+    },
   };
 }
 
-// The store. `remote` is null for the device list (not logged in).
-//   getState() -> { mode: 'device'|'account', notes (newest first), sync: { state, pending }, storage: 'ok'|'none'|'full', devicePending }
+// The "file store": where files wait on this device, in the browser's IndexedDB (localStorage is far too small). It holds, for each
+// file, the bytes under the file's path. Methods return promises. `ready` says (true or false) whether the browser could open it.
+// A file that is waiting to be sent is held here until the account has it; a file that was sent stays as a copy, so it opens offline.
+function createFileStore({ factory = globalThis.indexedDB, name = 'ah-notes-files-v1' } = {}) {
+  let db = null;
+  const ready = new Promise((resolve) => {
+    if (!factory) { resolve(false); return; }
+    try {
+      const req = factory.open(name, 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore('files'); } catch { /* it exists */ } };
+      req.onsuccess = () => { db = req.result; db.onversionchange = () => { try { db.close(); } catch { /* closed */ } db = null; }; resolve(true); };
+      req.onerror = () => resolve(false);
+      req.onblocked = () => resolve(false);
+    } catch { resolve(false); }
+  });
+  const run = (mode, fn) => ready.then((ok) => {
+    if (!ok || !db) throw { code: 'no_file_store' };
+    return new Promise((resolve, reject) => {
+      let result;
+      const tx = db.transaction('files', mode);
+      const req = fn(tx.objectStore('files'));
+      if (req) req.onsuccess = () => { result = req.result; };
+      tx.oncomplete = () => resolve(result);
+      tx.onerror = () => reject(tx.error || { code: 'file_store_error' });
+      tx.onabort = () => reject(tx.error || { code: 'file_store_error' });
+    });
+  });
+  return {
+    ready,
+    get: async (path) => { const v = await run('readonly', (s) => s.get(path)); return v instanceof Blob ? v : null; },
+    put: (path, blob) => run('readwrite', (s) => s.put(blob, path)).then(() => undefined),
+    delete: (path) => run('readwrite', (s) => s.delete(path)).then(() => undefined),
+    keys: async () => { const k = await run('readonly', (s) => s.getAllKeys()); return Array.isArray(k) ? k.filter((x) => typeof x === 'string') : []; },
+  };
+}
+
+// The store. `remote` is null for the device list (not logged in). `files` is a file store (createFileStore) or null.
+//   getState() -> { mode: 'device'|'account', notes (newest first), sync: { state, pending }, storage: 'ok'|'none'|'full', devicePending,
+//                   files: 'ok'|'loading'|'none', usedBytes, fileNotes }
 //   sync.state: 'saved' | 'saving' | 'loading' | 'offline' | 'notSetUp' | 'error' | 'signedOut'   (device mode is always 'saved')
 function createNotesStore({
-  storage = null, userId = null, remote = null, now = Date.now, newId = newNoteId,
-  timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) }, saveDelayMs = 300, pushDelayMs = 1500,
+  storage = null, userId = null, remote = null, files = null, now = Date.now, newId = newNoteId,
+  timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) }, saveDelayMs = 300, pushDelayMs = 1500, filePushDelayMs = 4000,
 } = {}) {
   const account = Boolean(userId && remote);
   const key = account ? notesAccountKey(userId) : NOTES_DEVICE_KEY;
+  const owner = account ? userId : 'device';
   let notes = new Map();
   const dirty = new Set(); // ids whose latest text the server has not confirmed
   const tombstones = new Set(); // ids deleted here that the server has not confirmed
+  const fileDirty = new Set(); // ids whose file has not been uploaded yet (the bytes are waiting in the file store)
+  const garbage = new Set(); // paths of files the account may still hold that no note needs any more
+  const adoptCopies = []; // files being copied from the device list to the account's paths
   let syncState = account ? 'loading' : 'saved';
   let storageState = storage ? 'ok' : 'none';
+  let filesState = files ? (files.ready ? 'loading' : 'ok') : 'none';
   let devicePending = 0;
   let closed = false;
   let saveTimer = null;
   let pushTimer = null;
   let chain = Promise.resolve();
+  let fileChain = Promise.resolve();
   const subs = new Set();
 
   const exclusive = (fn) => { const run = chain.then(fn, fn); chain = run.catch(() => {}); return run; };
+  const exclusiveFile = (fn) => { const run = fileChain.then(fn, fn); fileChain = run.catch(() => {}); return run; };
+  const quiet = (promise) => { Promise.resolve(promise).catch(() => {}); };
 
   function readRecord(k) {
     if (!storage) return null;
@@ -5167,7 +5372,7 @@ function createNotesStore({
   function writeRecord() {
     if (!storage || closed) return;
     try {
-      storage.setItem(key, JSON.stringify({ v: 1, notes: [...notes.values()], dirty: [...dirty], tombstones: [...tombstones] }));
+      storage.setItem(key, JSON.stringify({ v: 2, notes: [...notes.values()], dirty: [...dirty], tombstones: [...tombstones], fileDirty: [...fileDirty], garbage: [...garbage] }));
       storageState = 'ok';
     } catch { storageState = 'full'; }
   }
@@ -5180,9 +5385,16 @@ function createNotesStore({
     if (account) {
       for (const id of Array.isArray(saved.dirty) ? saved.dirty : []) if (notes.has(id)) dirty.add(id);
       for (const id of Array.isArray(saved.tombstones) ? saved.tombstones : []) if (typeof id === 'string' && !notes.has(id)) tombstones.add(id);
+      for (const id of Array.isArray(saved.fileDirty) ? saved.fileDirty : []) if (notes.has(id) && notes.get(id).file) fileDirty.add(id);
+      for (const p of Array.isArray(saved.garbage) ? saved.garbage : []) if (typeof p === 'string' && NOTE_PATH.test(p) && !p.includes('..') && p.startsWith(`${owner}/`)) garbage.add(p);
     }
   }
   if (account) devicePending = countDevice();
+
+  if (files && files.ready) files.ready.then((ok) => { filesState = ok ? 'ok' : 'none'; notify(); }, () => { filesState = 'none'; notify(); });
+
+  const usedBytes = () => { let n = 0; for (const x of notes.values()) if (x.file) n += x.file.size; return n; };
+  const fileCount = () => { let n = 0; for (const x of notes.values()) if (x.file) n++; return n; };
 
   function getState() {
     return {
@@ -5191,6 +5403,9 @@ function createNotesStore({
       sync: { state: syncState, pending: dirty.size + tombstones.size },
       storage: storageState,
       devicePending,
+      files: filesState,
+      usedBytes: usedBytes(),
+      fileNotes: fileCount(),
     };
   }
   function notify() {
@@ -5205,16 +5420,20 @@ function createNotesStore({
     if (saveTimer !== null) return;
     saveTimer = timers.set(() => { saveTimer = null; writeRecord(); notify(); }, saveDelayMs);
   }
-  function schedulePush() {
+  function schedulePush(delay = pushDelayMs) {
     if (!account) return;
     if (pushTimer !== null) timers.clear(pushTimer);
-    pushTimer = timers.set(() => { pushTimer = null; return exclusive(pushAll).catch(() => {}); }, pushDelayMs);
+    pushTimer = timers.set(() => { pushTimer = null; return exclusive(pushAll).catch(() => {}); }, delay);
   }
 
+  const referencedPaths = () => new Set([...notes.values()].filter((n) => n.file).map((n) => n.file.path));
+
   // Sends every unsent change. One note the server refuses does not stop the others; a lost connection or login does.
+  // For a note with a new file, the file goes first and the note after it, so the account never holds a note that points at no file.
   async function pushAll() {
     if (!account || closed) return;
-    if (dirty.size + tombstones.size === 0) { if (syncState !== 'loading') setSync('saved'); return; }
+    if (adoptCopies.length) await Promise.allSettled(adoptCopies.splice(0));
+    if (dirty.size + tombstones.size + garbage.size === 0) { if (syncState !== 'loading') setSync('saved'); return; }
     setSync('saving');
     let failure = null;
     const fail = (e) => { const f = noteFailure(e); failure = worseFailure(failure, f); return f !== 'error'; }; // true: stop here
@@ -5223,20 +5442,53 @@ function createNotesStore({
     }
     if (failure === null || failure === 'error') {
       for (const id of [...dirty]) {
-        const note = notes.get(id);
+        let note = notes.get(id);
         if (!note) { dirty.delete(id); continue; }
-        const sent = { ...note };
         try {
+          if (fileDirty.has(id) && note.file) {
+            const bytes = files ? await files.get(note.file.path).catch(() => null) : null;
+            if (!bytes) {
+              // The browser lost the file before it could be sent (storage cleared). The note is kept, without the file.
+              fileDirty.delete(id);
+              note = { ...note, file: null, updatedAt: Math.max(now(), note.updatedAt + 1) };
+              notes.set(id, note);
+            } else {
+              await remote.putFile(note.file, bytes);
+              fileDirty.delete(id);
+            }
+          }
+          const sent = { ...note };
           await remote.upsert(sent);
           const latest = notes.get(id);
           if (latest && latest.updatedAt === sent.updatedAt) dirty.delete(id); // edited again meanwhile: stays unsent
         } catch (e) { if (fail(e)) break; }
       }
     }
+    if (failure === null || failure === 'error') {
+      // Old versions of files, and files of deleted notes, once nothing points at them. A failure here is tried again next time.
+      const keep = referencedPaths();
+      for (const path of [...garbage]) {
+        if (keep.has(path)) { garbage.delete(path); continue; }
+        try { await remote.removeFile(path); garbage.delete(path); } catch (e) {
+          if (e && e.status === 404) { garbage.delete(path); continue; }
+          const f = noteFailure(e);
+          if (f === 'offline' || f === 'signedOut') { failure = worseFailure(failure, f); break; }
+        }
+      }
+    }
     writeRecord();
     setSync(failure || (dirty.size + tombstones.size > 0 ? 'saving' : 'saved'));
     notify();
     if (!failure && dirty.size + tombstones.size > 0) schedulePush(); // edits made while sending
+  }
+
+  // Takes files off this device that no note needs: after a sync, a file whose note now points somewhere else (it was changed on another device).
+  async function pruneFiles() {
+    if (!files || filesState !== 'ok') return;
+    let keys;
+    try { keys = await files.keys(); } catch { return; }
+    const keep = referencedPaths();
+    for (const k of keys) if (k.startsWith(`${owner}/`) && !keep.has(k)) await files.delete(k).catch(() => {});
   }
 
   // Sends what is unsent, then reads the whole list from the account and joins it with what is here.
@@ -5252,17 +5504,20 @@ function createNotesStore({
       try { incoming = await remote.list(); } catch (e) { setSync(noteFailure(e)); return; }
       if (closed) return;
       notes = mergeNotes(notes, incoming, dirty, tombstones);
+      for (const id of [...fileDirty]) if (!notes.has(id)) fileDirty.delete(id);
       writeRecord();
       setSync(dirty.size + tombstones.size > 0 ? 'error' : 'saved');
       notify();
+      quiet(pruneFiles());
     });
   }
 
-  function create({ subject = '' } = {}) {
+  // kind: 'text', 'board' or 'file'. Returns the new note's id, or null when the limit is reached.
+  function create({ subject = '', unit = '', category = '', kind = 'text' } = {}) {
     if (notes.size >= NOTE_LIMITS.maxNotes) return null;
     const t = now();
     const id = newId();
-    notes.set(id, { id, title: '', body: '', subject: NOTE_SUBJECTS.includes(subject) ? subject : '', createdAt: t, updatedAt: t });
+    notes.set(id, cleanNote({ id, title: '', body: '', subject, kind, unit, category, file: null, createdAt: t, updatedAt: t }));
     dirty.add(id);
     writeRecord();
     notify();
@@ -5270,7 +5525,7 @@ function createNotesStore({
     return id;
   }
 
-  // patch may hold title, body and subject. The text is cut to the limits (the page's fields already stop at them).
+  // patch may hold title, body, subject, unit and category. The text is cut to the limits (the page's fields already stop at them).
   function update(id, patch) {
     const n = notes.get(id);
     if (!n || closed) return false;
@@ -5278,7 +5533,9 @@ function createNotesStore({
     if (typeof patch.title === 'string') next.title = patch.title.slice(0, NOTE_LIMITS.title);
     if (typeof patch.body === 'string') next.body = patch.body.slice(0, NOTE_LIMITS.body);
     if (patch.subject !== undefined) next.subject = NOTE_SUBJECTS.includes(patch.subject) ? patch.subject : '';
-    if (next.title === n.title && next.body === n.body && next.subject === n.subject) return true;
+    if (typeof patch.unit === 'string') next.unit = patch.unit.slice(0, NOTE_LIMITS.unit);
+    if (typeof patch.category === 'string') next.category = patch.category.slice(0, NOTE_LIMITS.category);
+    if (next.title === n.title && next.body === n.body && next.subject === n.subject && next.unit === n.unit && next.category === n.category) return true;
     next.updatedAt = Math.max(now(), n.updatedAt + 1);
     notes.set(id, next);
     dirty.add(id);
@@ -5289,14 +5546,82 @@ function createNotesStore({
   }
 
   function remove(id) {
-    if (!notes.has(id) || closed) return false;
+    const n = notes.get(id);
+    if (!n || closed) return false;
     notes.delete(id);
     dirty.delete(id);
+    fileDirty.delete(id);
+    if (n.file) {
+      if (files) quiet(files.delete(n.file.path));
+      if (account && n.file.path.startsWith(`${owner}/`)) garbage.add(n.file.path);
+    }
     if (account) tombstones.add(id);
     writeRecord();
     notify();
     schedulePush();
     return true;
+  }
+
+  // Gives a board or a file note its file (a new version replaces the old). `blob` is a Blob; `info` may hold { name, type }.
+  // Resolves { ok: true } or { ok: false, error } with error: 'type', 'too_big', 'total', 'count', 'no_files' (this browser cannot keep
+  // files), 'storage_full', 'gone' or 'closed'. Nothing changes when it fails.
+  function setFile(id, blob, info = {}) {
+    return exclusiveFile(async () => {
+      if (closed) return { ok: false, error: 'closed' };
+      const n = notes.get(id);
+      if (!n) return { ok: false, error: 'gone' };
+      const type = String(info.type || (blob && blob.type) || '');
+      if (n.kind === 'text' || !NOTE_FILE_TYPES.includes(type) || (n.kind === 'board') !== (type === 'application/json')) return { ok: false, error: 'type' };
+      const size = blob && Number.isFinite(blob.size) ? blob.size : -1;
+      if (size < 0) return { ok: false, error: 'type' };
+      if (size > (n.kind === 'board' ? NOTE_LIMITS.boardBytes : NOTE_LIMITS.fileBytes)) return { ok: false, error: 'too_big' };
+      const others = [...notes.values()].filter((x) => x.id !== id && x.file);
+      if (others.reduce((sum, x) => sum + x.file.size, 0) + size > NOTE_LIMITS.totalFileBytes) return { ok: false, error: 'total' };
+      if (!n.file && others.length >= NOTE_LIMITS.maxFileNotes) return { ok: false, error: 'count' };
+      if (!files || (files.ready && !(await files.ready.catch(() => false)))) return { ok: false, error: 'no_files' };
+      const old = n.file ? n.file.path : '';
+      let revision = now();
+      let path = notePayloadPath(owner, id, revision, type);
+      while (path === old) path = notePayloadPath(owner, id, ++revision, type);
+      try { await files.put(path, blob); } catch { return { ok: false, error: 'storage_full' }; }
+      const latest = notes.get(id);
+      if (!latest || closed) { quiet(files.delete(path)); return { ok: false, error: 'gone' }; }
+      const unsentBefore = fileDirty.has(id);
+      notes.set(id, { ...latest, file: { name: cleanFileName(info.name) || (latest.file && latest.file.name) || (latest.kind === 'board' ? 'whiteboard.json' : 'file'), type, size, path }, updatedAt: Math.max(now(), latest.updatedAt + 1) });
+      dirty.add(id);
+      if (account) fileDirty.add(id);
+      if (latest.file && latest.file.path !== path) {
+        quiet(files.delete(latest.file.path));
+        if (account && !unsentBefore) garbage.add(latest.file.path); // the account has the old one: it goes once the note points at the new one
+      }
+      writeRecord();
+      notify();
+      schedulePush(filePushDelayMs);
+      return { ok: true };
+    });
+  }
+
+  // The note's file as a Blob. Resolves { ok: true, blob } or { ok: false, error } with error: 'none' (the note has no file), 'missing'
+  // (it is gone from this device and the account), 'offline', 'signedOut' or 'error'. A file fetched from the account is kept on this device.
+  async function getFile(id) {
+    const n = notes.get(id);
+    if (!n || !n.file) return { ok: false, error: 'none' };
+    const path = n.file.path;
+    if (files) {
+      const have = await files.get(path).catch(() => null);
+      if (have) return { ok: true, blob: have };
+    }
+    if (!account || fileDirty.has(id)) return { ok: false, error: 'missing' };
+    try {
+      const blob = await remote.getFile(path);
+      if (!(blob && Number.isFinite(blob.size))) return { ok: false, error: 'missing' };
+      if (files && filesState === 'ok' && notes.get(id) && notes.get(id).file && notes.get(id).file.path === path) quiet(files.put(path, blob));
+      return { ok: true, blob };
+    } catch (e) {
+      if (e && e.status === 404) return { ok: false, error: 'missing' };
+      const f = noteFailure(e);
+      return { ok: false, error: f === 'offline' || f === 'signedOut' ? f : 'error' };
+    }
   }
 
   // Writes to this browser at once and sends everything unsent. Called when the student leaves the page or the tab.
@@ -5315,14 +5640,31 @@ function createNotesStore({
     notify();
   }
 
+  // Moves the notes saved on this device into the account. A file moves to the account's own folder under a new path and is sent with the note.
   function adoptDevice() {
     const rec = readRecord(NOTES_DEVICE_KEY);
     if (!account || !rec) return 0;
     let added = 0;
+    let bytes = usedBytes();
+    let held = fileCount();
     for (const n of rec.notes.map(cleanNote).filter(Boolean)) {
       if (notes.size >= NOTE_LIMITS.maxNotes) break;
       if (notes.has(n.id)) continue;
-      notes.set(n.id, n);
+      let mine = n;
+      if (n.file) {
+        const room = files && filesState !== 'none' && bytes + n.file.size <= NOTE_LIMITS.totalFileBytes && held < NOTE_LIMITS.maxFileNotes;
+        if (!room) mine = { ...n, file: null }; // no room for the file: the note comes without it
+        else {
+          const from = n.file.path;
+          const to = notePayloadPath(owner, n.id, Math.max(now(), n.updatedAt + 1), n.file.type);
+          mine = { ...n, file: { ...n.file, path: to } };
+          bytes += n.file.size;
+          held += 1;
+          fileDirty.add(n.id);
+          adoptCopies.push((async () => { const blob = await files.get(from); if (blob) await files.put(to, blob); await files.delete(from).catch(() => {}); })());
+        }
+      }
+      notes.set(n.id, mine);
       dirty.add(n.id);
       added++;
     }
@@ -5335,7 +5677,9 @@ function createNotesStore({
   }
   function discardDevice() {
     if (!account || !storage) return;
+    const rec = readRecord(NOTES_DEVICE_KEY);
     try { storage.removeItem(NOTES_DEVICE_KEY); } catch { /* it stays, and is offered again */ }
+    if (rec && files) for (const n of rec.notes.map(cleanNote).filter(Boolean)) if (n.file) quiet(files.delete(n.file.path));
     devicePending = countDevice();
     notify();
   }
@@ -5350,16 +5694,19 @@ function createNotesStore({
     subs.clear();
   }
   // After logging out: the account's copy is taken off this device unless it still holds changes the server has not received.
+  // That includes its files.
   function forgetIfSent() {
     if (!account || !storage || dirty.size + tombstones.size > 0) return false;
-    try { storage.removeItem(key); return true; } catch { return false; }
+    try { storage.removeItem(key); } catch { return false; }
+    if (files) quiet((async () => { for (const k of await files.keys()) if (k.startsWith(`${owner}/`)) await files.delete(k).catch(() => {}); })());
+    return true;
   }
 
   if (account) sync().catch(() => {});
 
   const get = (id) => (notes.has(id) ? { ...notes.get(id) } : null);
 
-  return { key, getState, get, subscribe, create, update, remove, flush, sync, reloadFromStorage, adoptDevice, discardDevice, close, forgetIfSent };
+  return { key, getState, get, subscribe, create, update, remove, setFile, getFile, flush, sync, reloadFromStorage, adoptDevice, discardDevice, close, forgetIfSent };
 }
 
 // ---- site/src/notesUi.js
