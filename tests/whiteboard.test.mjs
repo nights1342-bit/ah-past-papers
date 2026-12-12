@@ -1,0 +1,308 @@
+// Checks the whiteboard note without a browser: the drawing and how it is saved and read back, the limits, the geometry of the line, shape
+// and ruler tools, the paper, and that every kind of item is drawn with the calls it should make. Run with:  node tests/whiteboard.test.mjs
+import assert from 'node:assert/strict';
+import { runSections, counter } from './_sections.mjs';
+
+const { test, done } = counter();
+const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'BOARD_COLOURS', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem']);
+const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
+const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
+const near = (a, b, m, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${m || ''} ${a} is not ${b}`);
+const pt = (x, y) => ({ x, y });
+const line = (n, y = 0.1) => Array.from({ length: n }, (_, i) => pt(i * 0.002, y));
+
+await test('a stroke keeps its points rounded to four decimals, clamped to the board, with the span it covers; stray points are dropped', () => {
+  const s = api.makeStroke({ kind: 'pen', colour: '#C62828', width: 0.004, points: [pt(0.12345678, 0.2), pt(0.12346, 0.20001), pt(-3, 99), pt(NaN, 1), null, pt(0.5, 0.5)] });
+  same(s.p, [0.1235, 0.2, 0, 24, 0.5, 0.5]);
+  assert.equal(s.c, '#c62828');
+  assert.equal(s.k, 'pen');
+  near(s.minY, 0.2 - 0.002 - 0.03);
+  near(s.maxY, 24 + 0.002 + 0.03);
+  assert.equal(api.makeStroke({ points: [] }), null);
+  assert.equal(api.makeStroke({ points: [pt(NaN, NaN)] }), null);
+  assert.equal(api.makeStroke({ kind: 'laser', points: [pt(0, 0)] }), null);
+  assert.equal(api.makeStroke({ points: 'x' }), null);
+  assert.equal(api.makeStroke({ colour: 'red', points: [pt(0, 0)] }).c, '#111111', 'only #rrggbb colours are kept');
+  assert.equal(api.makeStroke({ colour: 'url(javascript:1)', points: [pt(0, 0)] }).c, '#111111');
+  assert.equal(api.makeStroke({ width: 5, points: [pt(0, 0)] }).w, 0.03);
+  assert.equal(api.makeStroke({ width: -1, points: [pt(0, 0)] }).w, 0.0015);
+  assert.equal(api.makeStroke({ width: 'wide', points: [pt(0, 0)] }).w, 0.004);
+  assert.equal(api.makeStroke({ points: [pt(0.3, 0.3)] }).p.length, 2, 'a single tap is a dot');
+});
+
+await test('a stroke with too many points is thinned evenly instead of refused, and keeps its first and last point', () => {
+  const pts = Array.from({ length: 20000 }, (_, i) => pt(i / 20000, 0.5 + (i % 2) * 0.01));
+  const s = api.makeStroke({ points: pts });
+  assert.equal(s.p.length / 2, api.BOARD_LIMITS.pointsPerStroke);
+  assert.equal(s.p[0], 0);
+  assert.equal(s.p[s.p.length - 2], 1, 'the last point (19999/20000, rounded) is kept');
+});
+
+await test('shapes: each kind is made from two corners; a tap makes nothing; a shape remembers where it reaches', () => {
+  for (const [name, code] of api.BOARD_SHAPES.map(([n, c]) => [n, c])) {
+    const sh = api.makeShape({ shape: name, colour: '#1d4ed8', width: 0.006, from: pt(0.1, 0.2), to: pt(0.5, 0.6) });
+    assert.equal(sh.t, code, name);
+    same(sh.a, [0.1, 0.2, 0.5, 0.6]);
+    assert.ok(sh.minY < 0.2 && sh.maxY > 0.6);
+  }
+  assert.equal(api.makeShape({ shape: 'star', from: pt(0, 0), to: pt(1, 1) }), null);
+  assert.equal(api.makeShape({ shape: 'line', from: pt(0.5, 0.5), to: pt(0.5001, 0.5) }), null);
+  assert.equal(api.makeShape({ shape: 'line', from: pt(NaN, 0), to: pt(1, 1) }), null);
+  assert.equal(api.makeShape({ shape: 'line', from: null, to: pt(1, 1) }), null);
+});
+
+await test('the board: items are added in order; undo and redo walk back and forth; clear gives back what it took; the limits stop a drawing growing without end', () => {
+  const b = api.createBoard();
+  const a = api.makeStroke({ points: line(3) });
+  const c = api.makeShape({ shape: 'rect', from: pt(0, 0.5), to: pt(0.2, 0.7) });
+  assert.equal(api.boardAdd(b, a), true);
+  assert.equal(api.boardAdd(b, c), true);
+  assert.equal(api.boardAdd(b, null), false);
+  assert.equal(api.boardHasInk(b), true);
+  near(api.boardUsedHeight(b), c.maxY);
+  const undone = api.boardUndo(b);
+  assert.equal(undone, c);
+  assert.equal(b.items.length, 1);
+  assert.equal(api.boardRedo(b, undone), true);
+  assert.equal(api.boardUndo(api.createBoard()), null);
+  assert.equal(api.boardClear(b).length, 2);
+  assert.equal(b.items.length, 0);
+  // an eraser stroke alone is not ink
+  const e = api.createBoard();
+  api.boardAdd(e, api.makeStroke({ kind: 'er', points: line(2) }));
+  assert.equal(api.boardHasInk(e), false);
+  // limits
+  const full = api.createBoard();
+  for (let i = 0; i < api.BOARD_LIMITS.items; i++) assert.equal(api.boardAdd(full, api.makeShape({ shape: 'line', from: pt(0, 0), to: pt(1, 0.1) })), true);
+  assert.equal(api.boardAdd(full, api.makeShape({ shape: 'line', from: pt(0, 0), to: pt(1, 0.1) })), false, 'item limit');
+  const heavy = api.createBoard();
+  let added = 0;
+  while (api.boardAdd(heavy, api.makeStroke({ points: Array.from({ length: 3000 }, (_, i) => pt(i % 2 ? 0.1 : 0.9, 0.5 + i / 10000)) }))) added++;
+  assert.equal(added, 66, 'the point limit (200,000) stops it after 66 strokes of 3,000 points');
+});
+
+await test('only what is on screen is drawn: items are picked by the band they reach into', () => {
+  const b = api.createBoard();
+  api.boardAdd(b, api.makeStroke({ points: line(3, 0.1) }));
+  api.boardAdd(b, api.makeStroke({ points: line(3, 5) }));
+  api.boardAdd(b, api.makeShape({ shape: 'oval', from: pt(0, 9), to: pt(0.4, 10) }));
+  assert.equal(api.boardItemsInView(b, 0, 1).length, 1);
+  assert.equal(api.boardItemsInView(b, 4.9, 5.1).length, 1);
+  assert.equal(api.boardItemsInView(b, 0, 20).length, 3);
+  assert.equal(api.boardItemsInView(b, 6, 8).length, 0);
+});
+
+await test('save and read back: the drawing comes back the same; the saved text holds nothing but what is needed to draw it', () => {
+  const b = api.createBoard();
+  b.paper = 'grid';
+  api.boardAdd(b, api.makeStroke({ kind: 'hi', colour: '#c2410c', width: 0.01, points: line(4, 0.3) }));
+  api.boardAdd(b, api.makeShape({ shape: 'arrow', colour: '#15803d', from: pt(0.1, 0.1), to: pt(0.9, 0.4) }));
+  api.boardAdd(b, api.makeStroke({ kind: 'er', width: 0.02, points: line(2, 0.3) }));
+  const text = api.serializeBoard(b);
+  const data = JSON.parse(text);
+  assert.equal(data.v, 1);
+  assert.equal(data.paper, 'grid');
+  same(Object.keys(data.items[0]).sort(), ['c', 'k', 'p', 't', 'w']);
+  same(Object.keys(data.items[1]).sort(), ['a', 'c', 't', 'w']);
+  const back = api.parseBoard(text);
+  assert.equal(back.paper, 'grid');
+  assert.equal(api.serializeBoard(back), text, 'saving what was read gives the same text');
+  same(back.items.map((i) => i.t), ['p', 'a', 'p']);
+  assert.ok(Number.isFinite(back.items[0].minY), 'the span is worked out again');
+});
+
+await test('reading a file that is damaged or hostile: nothing runs, nothing breaks, what is good is kept, the limits hold', () => {
+  for (const bad of [null, undefined, '', 'not json', '[]', '{}', '{"v":2,"items":[]}', '{"v":1}', '{"v":1,"items":"x"}', 5, 'x'.repeat(9 * 1024 * 1024)]) assert.equal(api.parseBoard(bad), null, String(bad).slice(0, 20));
+  const text = JSON.stringify({ v: 1, paper: 'dots<script>', items: [
+    { t: 'p', k: 'pen', c: '#111111', w: 0.004, p: [0.1, 0.1, 0.2, 0.2] },
+    { t: 'p', k: 'pen', c: 'javascript:alert(1)', w: 99, p: [0.1, 0.1, 5, -5] },
+    { t: 'p', k: 'pen', p: [0.1] },
+    { t: 'p', k: 'pen', p: 'abc' },
+    { t: 'p', k: 'bomb', p: [0, 0] },
+    { t: 'z', a: [0, 0, 1, 1] },
+    { t: 'r', c: '#111111', w: 0.004, a: [0, 0, 1] },
+    { t: 'r', c: '#111111', w: 0.004, a: [0.1, 0.1, 0.5, 0.5] },
+    'text', null, 7,
+  ] });
+  const b = api.parseBoard(text);
+  assert.equal(b.paper, 'plain', 'an unknown paper is plain');
+  assert.equal(b.items.length, 3, 'two strokes (one with its colour and width repaired) and one shape');
+  assert.equal(b.items[1].c, '#111111');
+  assert.equal(b.items[1].w, 0.03);
+  same(b.items[1].p, [0.1, 0.1, 1, 0]);
+  const many = JSON.stringify({ v: 1, items: Array.from({ length: 9000 }, () => ({ t: 'l', c: '#111111', w: 0.004, a: [0, 0, 1, 1] })) });
+  assert.equal(api.parseBoard(many).items.length, api.BOARD_LIMITS.items);
+  const long = JSON.stringify({ v: 1, items: [{ t: 'p', k: 'pen', c: '#111111', w: 0.004, p: Array.from({ length: 20000 }, (_, i) => i / 20000) }] });
+  assert.equal(api.parseBoard(long).items.length, 0, 'one stroke past the limit is left out, not cut');
+});
+
+await test('straight lines: angles snap to steps of 15 degrees at the same length; a square keeps the longer side and the direction', () => {
+  const a = pt(0.5, 0.5);
+  const s = api.snapAngle(a, pt(0.9, 0.52));
+  near(Math.atan2(s.y - a.y, s.x - a.x), 0, 'close to flat becomes flat', 1e-9);
+  near(Math.hypot(s.x - a.x, s.y - a.y), Math.hypot(0.4, 0.02), 'same length', 1e-9);
+  const d = api.snapAngle(a, pt(0.6, 0.6));
+  near(Math.atan2(d.y - a.y, d.x - a.x), Math.PI / 4, 'a diagonal stays a diagonal', 1e-9);
+  const u = api.snapAngle(a, pt(0.5, 0.2));
+  near(u.x, 0.5, 'straight up', 1e-9);
+  same(api.snapAngle(a, a), { x: 0.5, y: 0.5 });
+  same(api.snapAngle(a, pt(0.9, 0.5), 0), { x: 0.9, y: 0.5 });
+  same(api.squareTo(pt(0.1, 0.1), pt(0.4, 0.2)), { x: 0.4, y: 0.4 });
+  same(api.squareTo(pt(0.4, 0.4), pt(0.3, 0.0)), { x: 0, y: 0 }, 'dragged up and to the left');
+  same(api.squareTo(pt(0.1, 0.1), pt(0.1, 0.1)), { x: 0.1, y: 0.1 });
+});
+
+await test('the line readout: length in board units (100 across) and the angle a maths class would measure', () => {
+  same(api.lineStats(pt(0, 0.5), pt(0.25, 0.5)), { length: 25, angle: 0 });
+  same(api.lineStats(pt(0.2, 0.5), pt(0.2, 0.3)), { length: 20, angle: 90 }, 'drawn upwards on the screen is +90');
+  same(api.lineStats(pt(0.2, 0.5), pt(0.2, 0.7)), { length: 20, angle: -90 });
+  same(api.lineStats(pt(0.5, 0.5), pt(0.4, 0.5)), { length: 10, angle: 180 });
+  const s = api.lineStats(pt(0, 0), pt(0.3, -0.3));
+  assert.equal(s.angle, 45);
+  assert.equal(s.length, 42.4);
+  assert.equal(api.lineStatsText(pt(0, 0.5), pt(0.25, 0.5)), 'Length 25.0 · Angle 0.0°');
+  assert.equal(api.lineStats(pt(0, 0), pt(0, 0)).angle, 0, 'no minus zero');
+});
+
+await test('the ruler: points go into its own frame and back; its body, its handle and its two edges are found; a pen near an edge is put on the edge', () => {
+  const r = { x: 0.5, y: 0.5, angle: 0, length: 0.8, thickness: 0.1 };
+  const l = api.rulerLocal(r, pt(0.7, 0.55));
+  near(l.u, 0.2); near(l.v, 0.05);
+  const back = api.rulerWorld(r, l.u, l.v);
+  near(back.x, 0.7); near(back.y, 0.55);
+  const turned = { ...r, angle: Math.PI / 2 };
+  const l2 = api.rulerLocal(turned, pt(0.5, 0.9));
+  near(l2.u, 0.4); near(l2.v, 0, 'a ruler standing up: a point below its centre is along it');
+  assert.equal(api.rulerContains(r, pt(0.5, 0.5)), true);
+  assert.equal(api.rulerContains(r, pt(0.5, 0.56)), false);
+  assert.equal(api.rulerContains(r, pt(0.5, 0.56), 0.02), true);
+  assert.equal(api.rulerContains(r, pt(1.0, 0.5)), false);
+  const hnd = api.rulerHandle(r);
+  near(hnd.x, 0.9); near(hnd.y, 0.5);
+  assert.equal(api.rulerOnHandle(r, pt(0.9, 0.5)), true);
+  assert.equal(api.rulerOnHandle(r, pt(0.5, 0.5)), false);
+  assert.equal(api.rulerEdgeNear(r, pt(0.3, 0.44)), -1, 'near the upper edge (y = 0.45)');
+  assert.equal(api.rulerEdgeNear(r, pt(0.3, 0.56)), 1);
+  assert.equal(api.rulerEdgeNear(r, pt(0.3, 0.5)), 0, 'in the middle of the bar is far from both edges');
+  assert.equal(api.rulerEdgeNear(r, pt(0.3, 0.3)), 0);
+  assert.equal(api.rulerEdgeNear(r, pt(0.98, 0.44)), 0, 'beyond the end');
+  const snapped = api.rulerSnapPoint(r, pt(0.3, 0.46), -1);
+  near(snapped.x, 0.3); near(snapped.y, 0.45);
+  const clamped = api.rulerSnapPoint(r, pt(1.4, 0.46), -1);
+  near(clamped.x, 0.9, 'it stays inside the ends of the ruler');
+  const t = api.rulerTurnedTo(r, pt(0.5, 0.9));
+  near(t.angle, Math.PI / 2);
+  assert.equal(t.x, 0.5);
+  // a tilted ruler: drawing along its edge gives a straight tilted line
+  const tilt = { ...r, angle: Math.PI / 6 };
+  const p1 = api.rulerSnapPoint(tilt, api.rulerWorld(tilt, -0.2, -0.05), -1);
+  const p2 = api.rulerSnapPoint(tilt, api.rulerWorld(tilt, 0.3, -0.05), -1);
+  near(Math.atan2(p2.y - p1.y, p2.x - p1.x), Math.PI / 6, 'the angle of the ruler', 1e-9);
+});
+
+await test('the ruler is kept sensible, and its marks are in board units: one every 2, a longer one with a number every 10', () => {
+  assert.deepEqual(plain(api.rulerClamp({})), plain(api.RULER_DEFAULT));
+  const c = api.rulerClamp({ x: 99, y: -4, angle: 'x', length: 9, thickness: 0 });
+  assert.equal(c.x, 1.2); assert.equal(c.y, 0); assert.equal(c.angle, 0); assert.equal(c.length, 1.4); assert.equal(c.thickness, 0.04);
+  const ticks = api.rulerTicks({ ...api.RULER_DEFAULT, length: 0.5 });
+  assert.equal(ticks.length, 26, '0 to 50 board units in steps of 2');
+  assert.equal(ticks.filter((t) => t.major).length, 6);
+  same(ticks.filter((t) => t.label).map((t) => t.label), ['0', '10', '20', '30', '40', '50']);
+  near(ticks[0].u, -0.25);
+  near(ticks[ticks.length - 1].u, 0.25);
+});
+
+await test('paper: plain has no lines; a grid is 20 squares across with a stronger line every fifth; lines follow the scroll', () => {
+  assert.equal(api.paperLines('plain', 1000, 700, 0).length, 0);
+  assert.equal(api.paperLines('dots', 1000, 700, 0).length, 0);
+  assert.equal(api.paperLines('grid', 0, 700, 0).length, 0);
+  const g = api.paperLines('grid', 1000, 700, 0);
+  const vertical = g.filter((l) => l.x1 === l.x2);
+  const horizontal = g.filter((l) => l.y1 === l.y2);
+  assert.equal(vertical.length, 19);
+  assert.equal(vertical.filter((l) => l.major).length, 3);
+  same(horizontal.map((l) => l.y1).slice(0, 3), [50, 100, 150]);
+  assert.equal(horizontal.filter((l) => l.major).length, 2, 'lines 5 and 10 (250 and 500) are strong; 15 would be at 750');
+  const scrolled = api.paperLines('grid', 1000, 700, 975);
+  assert.deepEqual(plain(scrolled.filter((l) => l.y1 === l.y2).map((l) => l.y1).slice(0, 2)), [25, 75], 'the grid line at 1000 is 25 pixels into the strip');
+  const lined = api.paperLines('lined', 1600, 500, 0);
+  assert.equal(lined.every((l) => l.y1 === l.y2), true);
+  assert.equal(lined[0].y1, 100);
+});
+
+// A pretend canvas that writes down what it is asked to do.
+function recorder() {
+  const calls = [];
+  const state = {};
+  const handler = {
+    get(_t, name) {
+      if (name === 'calls') return calls;
+      if (name === 'state') return state;
+      return (...args) => { calls.push([name, ...args.map((a) => (typeof a === 'number' ? Math.round(a * 1000) / 1000 : a))]); };
+    },
+    set(_t, name, value) { state[name] = value; calls.push([`set ${name}`, value]); return true; },
+  };
+  return new Proxy({}, handler);
+}
+const names = (ctx) => ctx.calls.map((c) => c[0]);
+
+await test('drawing: a pen stroke is a curve through its points; a highlighter is wide and see-through; an eraser takes away; a dot is a circle', () => {
+  const W = 1000;
+  const pen = api.makeStroke({ kind: 'pen', colour: '#1d4ed8', width: 0.005, points: [pt(0.1, 0.1), pt(0.2, 0.15), pt(0.3, 0.1), pt(0.4, 0.2)] });
+  let ctx = recorder();
+  api.drawBoardItem(ctx, pen, W, 0);
+  assert.ok(names(ctx).includes('quadraticCurveTo') && names(ctx).includes('stroke'));
+  assert.equal(ctx.calls.find((c) => c[0] === 'set strokeStyle')[1], '#1d4ed8');
+  assert.equal(ctx.calls.find((c) => c[0] === 'set lineWidth')[1], 5);
+  assert.equal(ctx.calls.find((c) => c[0] === 'set globalCompositeOperation')[1], 'source-over');
+  assert.deepEqual(names(ctx).filter((n) => n === 'save' || n === 'restore'), ['save', 'restore']);
+  const moveTo = ctx.calls.find((c) => c[0] === 'moveTo');
+  assert.deepEqual(moveTo.slice(1), [100, 100]);
+  ctx = recorder();
+  api.drawBoardItem(ctx, pen, W, 60);
+  assert.deepEqual(ctx.calls.find((c) => c[0] === 'moveTo').slice(1), [100, 40], 'scrolled 60 pixels down');
+  ctx = recorder();
+  api.drawBoardItem(ctx, api.makeStroke({ kind: 'hi', colour: '#c2410c', width: 0.01, points: line(3) }), W, 0);
+  assert.equal(ctx.calls.find((c) => c[0] === 'set globalAlpha')[1], 0.35);
+  assert.equal(ctx.calls.find((c) => c[0] === 'set lineWidth')[1], 30, 'three times as wide as a pen of the same setting');
+  ctx = recorder();
+  api.drawBoardItem(ctx, api.makeStroke({ kind: 'er', width: 0.02, points: line(3) }), W, 0);
+  assert.equal(ctx.calls.find((c) => c[0] === 'set globalCompositeOperation')[1], 'destination-out');
+  ctx = recorder();
+  api.drawBoardItem(ctx, api.makeStroke({ points: [pt(0.5, 0.5)] }), W, 0);
+  assert.ok(names(ctx).includes('arc') && names(ctx).includes('fill'));
+});
+
+await test('drawing: every shape makes the path it should, and the arrow gets two head strokes', () => {
+  const W = 1000;
+  const draw = (shape) => { const ctx = recorder(); api.drawBoardItem(ctx, api.makeShape({ shape, from: pt(0.1, 0.2), to: pt(0.5, 0.4) }), W, 0); return ctx; };
+  let ctx = draw('line');
+  assert.deepEqual(names(ctx).filter((n) => n === 'moveTo' || n === 'lineTo'), ['moveTo', 'lineTo']);
+  ctx = draw('arrow');
+  assert.equal(names(ctx).filter((n) => n === 'moveTo').length, 3);
+  assert.equal(names(ctx).filter((n) => n === 'lineTo').length, 3);
+  ctx = draw('rect');
+  assert.deepEqual(ctx.calls.find((c) => c[0] === 'rect').slice(1), [100, 200, 400, 200]);
+  ctx = draw('oval');
+  const e = ctx.calls.find((c) => c[0] === 'ellipse');
+  assert.deepEqual(e.slice(1, 5), [300, 300, 200, 100]);
+  ctx = draw('triangle');
+  assert.deepEqual(ctx.calls.filter((c) => c[0] === 'moveTo' || c[0] === 'lineTo').map((c) => c.slice(0, 3)), [['moveTo', 300, 200], ['lineTo', 500, 400], ['lineTo', 100, 400]]);
+  assert.ok(names(ctx).includes('closePath'));
+  // a rectangle dragged up and to the left is the same rectangle
+  ctx = recorder();
+  api.drawBoardItem(ctx, api.makeShape({ shape: 'rect', from: pt(0.5, 0.4), to: pt(0.1, 0.2) }), W, 0);
+  assert.deepEqual(ctx.calls.find((c) => c[0] === 'rect').slice(1), [100, 200, 400, 200]);
+});
+
+await test('the paper is drawn as lines in two strengths, nothing for plain paper', () => {
+  let ctx = recorder();
+  api.drawPaper(ctx, 'plain', 1000, 700, 0);
+  assert.equal(ctx.calls.length, 0);
+  ctx = recorder();
+  api.drawPaper(ctx, 'grid', 1000, 700, 0);
+  assert.equal(names(ctx).filter((n) => n === 'stroke').length, 2);
+  assert.ok(names(ctx).filter((n) => n === 'moveTo').length > 20);
+});
+
+done();

@@ -1908,16 +1908,22 @@ function createAccounts({
 
   const statusCode = (s) => (s === 0 || s === 408 || s === 425 || s === 429 || s >= 500 ? 'unavailable' : s === 401 ? 'unauthorized' : 'failed');
 
-  async function raw(method, path, { query, body, token, headers } = {}) {
+  // body is sent as JSON. rawBody (a Blob, for the file storage) is sent as it is, with the Content-Type the caller gives in headers.
+  // asBlob: a good answer is handed back as a Blob instead of being read as JSON (a downloaded file).
+  async function raw(method, path, { query, body, token, headers, rawBody, asBlob } = {}) {
     const qs = query && Object.keys(query).length ? `?${new URLSearchParams(query).toString()}` : '';
     const h = { apikey: anonKey, ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(headers || {}) };
     let res;
     try {
-      res = await fetchFn(`${base}${path}${qs}`, { method, headers: h, body: body !== undefined ? JSON.stringify(body) : undefined });
+      res = await fetchFn(`${base}${path}${qs}`, { method, headers: h, body: rawBody !== undefined ? rawBody : body !== undefined ? JSON.stringify(body) : undefined });
     } catch {
       throw { code: 'unavailable', status: 0, network: true };
     }
     let data = null;
+    if (asBlob && res.ok) {
+      try { data = await res.blob(); } catch { throw { code: 'unavailable', status: 0, network: true }; }
+      return { status: res.status, data };
+    }
     try { const text = await res.text(); data = text ? JSON.parse(text) : null; } catch { data = null; }
     if (!res.ok) {
       const body2 = data && typeof data === 'object' ? data : {};
@@ -2284,7 +2290,8 @@ function createAccounts({
   }
 
   // A request to the account service as the signed-in student, with the login renewed first when it is about to run out. For features
-  // that keep their own table, such as the notes (supabase/notes.sql). Throws { code, status } like the rest of this file.
+  // that keep their own table or files, such as the notes (supabase/notes.sql, supabase/notes-v2.sql). Throws { code, status } like the
+  // rest of this file. Options: query, body (JSON), headers, rawBody (sent as it is), asBlob (a good answer comes back as a Blob).
   const rest = (method, path, opts) => authed(method, path, opts);
 
   return { getState, subscribe, signUp, logIn, verifyCode, resendConfirmation, logOut, requestReset, setNewPassword, deleteAccount, handleReturn, restore, refresh, accessToken, rest, claude };
@@ -5006,22 +5013,45 @@ function sketchAssignKey(map, id, combo) {
 // ---- site/src/notes.js
 /* Students' notes: the model and the store. No DOM here, so tests/notes.test.mjs runs it as it is.
 
+   Three kinds of note (note.kind):
+   - 'text'  a typed note: title, text (with simple Markdown), subject, unit, category;
+   - 'board' a whiteboard: the same fields, and the drawing as one small JSON file (see whiteboard.js);
+   - 'file'  an imported image or PDF: the same fields, the file, and a caption in the text.
+   The text of every kind lives in the note itself. A file (a drawing, an image, a PDF) is kept apart, in a "file store" (see below), because
+   it is too big for a table row and for localStorage.
+
    Where notes live:
-   - Not logged in: in this browser only (localStorage, key NOTES_DEVICE_KEY). Nothing is sent anywhere.
-   - Logged in: in the student's account, in the Supabase table user_notes (supabase/notes.sql makes it, and its row rules limit every
-     student to their own rows). A copy is kept in this browser (key notesAccountKey(userId)), so the notes open at once, can be edited
-     offline, and are sent when the connection is back. Nothing typed is ever held only in memory: it is written to this browser first.
+   - Not logged in: in this browser only (localStorage, key NOTES_DEVICE_KEY, for the text; IndexedDB for the files). Nothing is sent anywhere.
+   - Logged in: in the student's account. The text and the details are a row in the Supabase table user_notes and the file is an object in the
+     private bucket note-files (supabase/notes.sql and supabase/notes-v2.sql make both, and their row rules limit every student to their own).
+     A copy is kept in this browser (key notesAccountKey(userId), and the files in IndexedDB), so the notes open at once, can be edited
+     offline, and are sent when the connection is back. Nothing typed or drawn is ever held only in memory: it is written to this browser first.
    - Notes written before logging in stay in the device list. The student chooses whether to add them to the account, because the
      device may be shared (the same rule the tracker follows).
+
+   A file is never changed after it is stored: a new version gets a new path (userId/noteId-revision.ext). The old one is deleted from the
+   account once the note that points to the new one has been saved there (the "garbage" list), so two devices can never see a note that
+   points at half a file, and a failed upload leaves the earlier version in place.
 
    Two devices editing the same note: the newer edit (by the time on each device's clock) replaces the older one, a whole note at a time.
    A note deleted on one device disappears from the others the next time they sync. */
 
-const NOTE_LIMITS = { title: 120, body: 50000, maxNotes: 500 };
+const NOTE_LIMITS = {
+  title: 120, body: 50000, maxNotes: 500, unit: 60, category: 60,
+  fileBytes: 5 * 1024 * 1024, // one imported image or PDF (the bucket refuses more)
+  boardBytes: 3 * 1024 * 1024, // one whiteboard's drawing
+  totalFileBytes: 50 * 1024 * 1024, // all of one student's files
+  maxFileNotes: 60, // notes that hold a file
+};
 const NOTE_SUBJECTS = ['maths', 'physics', 'mechanics'];
+const NOTE_KINDS = ['text', 'board', 'file'];
+const NOTE_FILE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf', 'application/json'];
+const NOTE_FILE_EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp', 'image/gif': 'gif', 'application/pdf': 'pdf', 'application/json': 'json' };
+const NOTE_BUCKET = 'note-files';
 const NOTES_DEVICE_KEY = 'ah-notes-device-v1';
 const notesAccountKey = (userId) => `ah-notes-acct-${userId}-v1`;
 const NOTES_PAGE_SIZE = 1000;
+const NOTE_PATH = /^[A-Za-z0-9_-]{1,64}\/[A-Za-z0-9_.-]{1,130}$/;
 
 function newNoteId() {
   try {
@@ -5032,16 +5062,35 @@ function newNoteId() {
   return id;
 }
 
+const cleanLabel = (v, max) => (typeof v === 'string' ? v.slice(0, max) : '');
+const cleanFileName = (v) => String(v || '').replace(/[\u0000-\u001f\u007f/\\]+/g, ' ').trim().slice(0, 200);
+
+// The details of a note's file as read back from storage or from the server, or null when they are not usable.
+function cleanFile(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  if (typeof raw.path !== 'string' || !NOTE_PATH.test(raw.path) || raw.path.includes('..')) return null;
+  if (!NOTE_FILE_TYPES.includes(raw.type)) return null;
+  const size = Number(raw.size);
+  if (!Number.isFinite(size) || size < 0 || size > NOTE_LIMITS.fileBytes) return null;
+  return { name: cleanFileName(raw.name), type: raw.type, size: Math.floor(size), path: raw.path };
+}
+
 // One note read back from storage or from the server, or null when it is not a note. Text is kept as it is (limits apply when writing).
+// Notes saved before units, categories and files existed have none of those fields and read back as plain typed notes.
 function cleanNote(raw) {
   if (!raw || typeof raw !== 'object') return null;
   if (typeof raw.id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(raw.id)) return null;
   const createdAt = Number.isFinite(raw.createdAt) ? raw.createdAt : 0;
+  const kind = NOTE_KINDS.includes(raw.kind) ? raw.kind : 'text';
   return {
     id: raw.id,
     title: typeof raw.title === 'string' ? raw.title : '',
     body: typeof raw.body === 'string' ? raw.body : '',
     subject: NOTE_SUBJECTS.includes(raw.subject) ? raw.subject : '',
+    kind,
+    unit: cleanLabel(raw.unit, NOTE_LIMITS.unit),
+    category: cleanLabel(raw.category, NOTE_LIMITS.category),
+    file: kind === 'text' ? null : cleanFile(raw.file),
     createdAt,
     updatedAt: Number.isFinite(raw.updatedAt) ? raw.updatedAt : createdAt,
   };
@@ -5050,14 +5099,28 @@ function cleanNote(raw) {
 // A table row from the server, and back.
 function noteFromRow(row) {
   if (!row || typeof row !== 'object') return null;
-  return cleanNote({ id: row.note_id, title: row.title, body: row.body, subject: row.subject, createdAt: Date.parse(row.created_at), updatedAt: Date.parse(row.updated_at) });
+  const file = row.file_path ? { path: row.file_path, name: row.file_name, type: row.file_type, size: row.file_size } : null;
+  return cleanNote({ id: row.note_id, title: row.title, body: row.body, subject: row.subject, kind: row.kind, unit: row.unit, category: row.category, file, createdAt: Date.parse(row.created_at), updatedAt: Date.parse(row.updated_at) });
 }
-function noteToRow(note, userId) {
+// The row as the first version of the table (supabase/notes.sql) knows it: only the columns it has.
+function noteToLegacyRow(note, userId) {
   return {
     user_id: userId, note_id: note.id, title: note.title, body: note.body, subject: note.subject || null,
     created_at: new Date(note.createdAt).toISOString(), updated_at: new Date(note.updatedAt).toISOString(),
   };
 }
+function noteToRow(note, userId) {
+  const f = note.file;
+  return {
+    ...noteToLegacyRow(note, userId),
+    kind: note.kind, unit: note.unit.trim() || null, category: note.category.trim() || null,
+    file_path: f ? f.path : null, file_name: f ? f.name : null, file_type: f ? f.type : null, file_size: f ? f.size : null,
+  };
+}
+// Whether the old table could hold this note without losing something: a plain typed note with no unit or category.
+const noteFitsLegacy = (n) => n.kind === 'text' && n.unit.trim() === '' && n.category.trim() === '';
+// The server's answer when a column the page sends does not exist yet (supabase/notes-v2.sql has not been run).
+const columnMissing = (e) => Boolean(e) && e.status === 400 && ['PGRST204', '42703'].includes(String(e.errorCode));
 
 // Joins what this browser holds with what the other side (the server, or another tab) holds.
 //  - a note with a change not yet sent (dirty) is kept as it is;
@@ -5077,18 +5140,73 @@ function mergeNotes(local, incoming, dirty, tombstones) {
   return out;
 }
 
-// What the note list shows: newest edit first. A search matches the title, the text and the subject's name.
+// What the note list shows: newest edit first. A search matches the title, the text, the subject, the unit, the category and the file name.
 const sortedNotes = (notes) => [...notes].sort((a, b) => b.updatedAt - a.updatedAt || a.id.localeCompare(b.id));
-function filterNotes(notes, { query = '', subject = 'all' } = {}) {
+const noteLabel = (v) => String(v || '').trim().replace(/\s+/g, ' ');
+// The kind of note as a short word for badges and filters. An imported file says whether it is a PDF or a picture.
+function noteTypeLabel(n) {
+  if (n.kind === 'board') return 'Whiteboard';
+  if (n.kind === 'file') return n.file && n.file.type === 'application/pdf' ? 'PDF' : 'Image';
+  return 'Typed';
+}
+// 'all' | 'text' | 'board' | 'file'
+function filterNotes(notes, { query = '', subject = 'all', unit = 'all', category = 'all', kind = 'all' } = {}) {
   const words = String(query).toLowerCase().split(/\s+/).filter(Boolean);
   return notes.filter((n) => {
     if (subject !== 'all' && n.subject !== (subject === 'none' ? '' : subject)) return false;
+    if (unit !== 'all' && noteLabel(n.unit).toLowerCase() !== (unit === 'none' ? '' : String(unit).toLowerCase())) return false;
+    if (category !== 'all' && noteLabel(n.category).toLowerCase() !== (category === 'none' ? '' : String(category).toLowerCase())) return false;
+    if (kind !== 'all' && n.kind !== kind) return false;
     if (!words.length) return true;
-    const hay = `${n.title}\n${n.body}\n${n.subject}`.toLowerCase();
+    const hay = `${n.title}\n${n.body}\n${n.subject}\n${n.unit}\n${n.category}\n${n.file ? n.file.name : ''}\n${noteTypeLabel(n)}`.toLowerCase();
     return words.every((w) => hay.includes(w));
   });
 }
-const noteHeading = (n) => n.title.trim() || n.body.trim().split('\n')[0].slice(0, 60) || 'Untitled note';
+// The distinct units (or categories) the student has used, in alphabetical order, each written the way it was first typed.
+function usedLabels(notes, field) {
+  const seen = new Map();
+  for (const n of sortedNotes(notes).reverse()) { const v = noteLabel(n[field]); if (v && !seen.has(v.toLowerCase())) seen.set(v.toLowerCase(), v); }
+  return [...seen.values()].sort((a, b) => a.localeCompare(b, 'en-GB', { sensitivity: 'base' }));
+}
+// How the list is laid out under headings. by: 'subject' (subject, then unit), 'category', 'type' or 'none'. Returns [{ key, label, notes }],
+// every note in exactly one group, newest first inside it. subjectLabels maps 'maths' to 'Maths'.
+function groupNotes(notes, by = 'subject', subjectLabels = {}) {
+  const sorted = sortedNotes(notes);
+  if (by === 'none') return sorted.length ? [{ key: 'all', label: '', notes: sorted }] : [];
+  const groups = new Map();
+  const add = (key, label, order, n) => { if (!groups.has(key)) groups.set(key, { key, label, order, notes: [] }); groups.get(key).notes.push(n); };
+  const subjectOrder = (s) => (NOTE_SUBJECTS.includes(s) ? NOTE_SUBJECTS.indexOf(s) : NOTE_SUBJECTS.length);
+  // Labels that differ only in capitals or spacing are one group, written the way the student first wrote it.
+  const spelling = new Map();
+  for (const n of [...sorted].reverse()) for (const f of ['unit', 'category']) { const v = noteLabel(n[f]); if (v && !spelling.has(`${f}:${v.toLowerCase()}`)) spelling.set(`${f}:${v.toLowerCase()}`, v); }
+  const spell = (f, text) => (noteLabel(text) ? spelling.get(`${f}:${noteLabel(text).toLowerCase()}`) : '');
+  for (const n of sorted) {
+    if (by === 'category') {
+      const c = spell('category', n.category);
+      add(`c:${c.toLowerCase()}`, c || 'No category', c ? 0 : 1, n);
+    } else if (by === 'type') {
+      add(`t:${n.kind}`, n.kind === 'text' ? 'Typed notes' : n.kind === 'board' ? 'Whiteboards' : 'Imported files', NOTE_KINDS.indexOf(n.kind), n);
+    } else {
+      const s = n.subject;
+      const u = spell('unit', n.unit);
+      const sName = s ? (subjectLabels[s] || s) : 'No subject';
+      add(`s:${s}|${u.toLowerCase()}`, u ? `${sName} › ${u}` : sName, subjectOrder(s) * 1000 + (u ? 1 : 0), n);
+    }
+  }
+  return [...groups.values()].sort((a, b) => a.order - b.order || a.label.localeCompare(b.label, 'en-GB', { sensitivity: 'base' })).map(({ key, label, notes: list }) => ({ key, label, notes: list }));
+}
+// The units to suggest while the student fills in a note's unit: the course's own units for the subject first, then their own.
+function unitSuggestions(subject, courseUnits, notes) {
+  const out = [];
+  const seen = new Set();
+  for (const u of [...(courseUnits || []), ...usedLabels(notes, 'unit')]) {
+    const v = noteLabel(u);
+    if (v && !seen.has(v.toLowerCase())) { seen.add(v.toLowerCase()); out.push(v); }
+  }
+  return out;
+}
+
+const noteHeading = (n) => n.title.trim() || n.body.trim().split('\n')[0].slice(0, 60) || (n.file && n.file.name ? n.file.name.slice(0, 60) : '') || (n.kind === 'board' ? 'Untitled whiteboard' : 'Untitled note');
 const noteSnippet = (n) => n.body.replace(/\s+/g, ' ').trim().slice(0, 90);
 
 // The text of a note as a download, and a file name for it.
@@ -5102,22 +5220,46 @@ function noteFileName(n) {
 function noteFailure(e) {
   if (e && e.code === 'revoked') return 'signedOut';
   if (e && (e.code === 'unavailable' || e.network)) return 'offline';
-  if (e && e.status === 404) return 'notSetUp'; // the user_notes table does not exist yet: supabase/notes.sql has not been run
+  if (e && e.status === 404) return 'notSetUp'; // the table or the file bucket does not exist yet: supabase/notes.sql or notes-v2.sql has not been run
   return 'error';
 }
 
 const FAILURE_RANK = { error: 1, notSetUp: 2, offline: 3, signedOut: 4 };
 const worseFailure = (a, b) => (!a || (FAILURE_RANK[b] || 0) > (FAILURE_RANK[a] || 0) ? b : a);
 
+// Where a note's file is kept: <owner>/<note id>-<revision>.<ext>. The owner is the student's user id on the account, 'device' without one.
+// The account's file rules look at the first part, so a student can only ever write into their own folder.
+function notePayloadPath(owner, id, revision, type) {
+  return `${owner}/${id}-${revision}.${NOTE_FILE_EXT[type] || 'bin'}`;
+}
+
 // The calls the store makes on the account, in one small object so tests can fake it.
-//   rest(method, path, { query, body, headers }) is acc.rest from accounts.js (it renews the login when needed).
+//   rest(method, path, { query, body, headers, rawBody, asBlob }) is acc.rest from accounts.js (it renews the login when needed).
+// The table may still be the first version (without units, categories and files). The first call that finds out switches to the old
+// shape: plain typed notes keep saving, and anything that needs the new columns is refused as "not set up" instead of being lost.
 function createNotesRemote({ rest, userId, pageSize = NOTES_PAGE_SIZE }) {
+  let legacy = false;
+  const base = 'note_id,title,body,subject,created_at,updated_at';
+  const storagePath = (path) => path.split('/').map(encodeURIComponent).join('/');
+  async function listPage(offset) {
+    const select = legacy ? base : `${base},kind,unit,category,file_path,file_name,file_type,file_size`;
+    const { data } = await rest('GET', '/rest/v1/user_notes', { query: { select, order: 'updated_at.desc,note_id.asc', limit: String(pageSize), offset: String(offset) } });
+    return Array.isArray(data) ? data : [];
+  }
+  async function post(row) {
+    await rest('POST', '/rest/v1/user_notes', { query: { on_conflict: 'user_id,note_id' }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: row });
+  }
   return {
+    get legacy() { return legacy; },
     async list() {
       const all = [];
       for (let page = 0, offset = 0; page < 50; page++) {
-        const { data } = await rest('GET', '/rest/v1/user_notes', { query: { select: 'note_id,title,body,subject,created_at,updated_at', order: 'updated_at.desc,note_id.asc', limit: String(pageSize), offset: String(offset) } });
-        const rows = Array.isArray(data) ? data : [];
+        let rows;
+        try { rows = await listPage(offset); } catch (e) {
+          if (legacy || !columnMissing(e)) throw e;
+          legacy = true;
+          rows = await listPage(offset);
+        }
         if (rows.length === 0) break;
         all.push(...rows);
         offset += rows.length;
@@ -5125,36 +5267,99 @@ function createNotesRemote({ rest, userId, pageSize = NOTES_PAGE_SIZE }) {
       return all.map(noteFromRow).filter(Boolean);
     },
     async upsert(note) {
-      await rest('POST', '/rest/v1/user_notes', { query: { on_conflict: 'user_id,note_id' }, headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: noteToRow(note, userId) });
+      if (!legacy) {
+        try { await post(noteToRow(note, userId)); return; } catch (e) { if (!columnMissing(e)) throw e; legacy = true; }
+      }
+      if (!noteFitsLegacy(note)) throw { code: 'failed', status: 404, errorCode: 'needs_notes_v2' };
+      await post(noteToLegacyRow(note, userId));
     },
     async remove(id) {
       await rest('DELETE', '/rest/v1/user_notes', { query: { note_id: `eq.${id}` } });
     },
+    // Files. The path is the file's own (userId/noteId-revision.ext). Uploading the same path twice is allowed (a retry after a lost answer).
+    async putFile(file, blob) {
+      const form = new FormData();
+      form.append('cacheControl', '3600');
+      form.append('', blob);
+      await rest('POST', `/storage/v1/object/${NOTE_BUCKET}/${storagePath(file.path)}`, { rawBody: form, headers: { 'x-upsert': 'true' } });
+    },
+    async getFile(path) {
+      const { data } = await rest('GET', `/storage/v1/object/authenticated/${NOTE_BUCKET}/${storagePath(path)}`, { asBlob: true });
+      return data;
+    },
+    async removeFile(path) {
+      await rest('DELETE', `/storage/v1/object/${NOTE_BUCKET}/${storagePath(path)}`);
+    },
   };
 }
 
-// The store. `remote` is null for the device list (not logged in).
-//   getState() -> { mode: 'device'|'account', notes (newest first), sync: { state, pending }, storage: 'ok'|'none'|'full', devicePending }
+// The "file store": where files wait on this device, in the browser's IndexedDB (localStorage is far too small). It holds, for each
+// file, the bytes under the file's path. Methods return promises. `ready` says (true or false) whether the browser could open it.
+// A file that is waiting to be sent is held here until the account has it; a file that was sent stays as a copy, so it opens offline.
+function createFileStore({ factory = globalThis.indexedDB, name = 'ah-notes-files-v1' } = {}) {
+  let db = null;
+  const ready = new Promise((resolve) => {
+    if (!factory) { resolve(false); return; }
+    try {
+      const req = factory.open(name, 1);
+      req.onupgradeneeded = () => { try { req.result.createObjectStore('files'); } catch { /* it exists */ } };
+      req.onsuccess = () => { db = req.result; db.onversionchange = () => { try { db.close(); } catch { /* closed */ } db = null; }; resolve(true); };
+      req.onerror = () => resolve(false);
+      req.onblocked = () => resolve(false);
+    } catch { resolve(false); }
+  });
+  const run = (mode, fn) => ready.then((ok) => {
+    if (!ok || !db) throw { code: 'no_file_store' };
+    return new Promise((resolve, reject) => {
+      let result;
+      const tx = db.transaction('files', mode);
+      const req = fn(tx.objectStore('files'));
+      if (req) req.onsuccess = () => { result = req.result; };
+      tx.oncomplete = () => resolve(result);
+      tx.onerror = () => reject(tx.error || { code: 'file_store_error' });
+      tx.onabort = () => reject(tx.error || { code: 'file_store_error' });
+    });
+  });
+  return {
+    ready,
+    get: async (path) => { const v = await run('readonly', (s) => s.get(path)); return v instanceof Blob ? v : null; },
+    put: (path, blob) => run('readwrite', (s) => s.put(blob, path)).then(() => undefined),
+    delete: (path) => run('readwrite', (s) => s.delete(path)).then(() => undefined),
+    keys: async () => { const k = await run('readonly', (s) => s.getAllKeys()); return Array.isArray(k) ? k.filter((x) => typeof x === 'string') : []; },
+  };
+}
+
+// The store. `remote` is null for the device list (not logged in). `files` is a file store (createFileStore) or null.
+//   getState() -> { mode: 'device'|'account', notes (newest first), sync: { state, pending }, storage: 'ok'|'none'|'full', devicePending,
+//                   files: 'ok'|'loading'|'none', usedBytes, fileNotes }
 //   sync.state: 'saved' | 'saving' | 'loading' | 'offline' | 'notSetUp' | 'error' | 'signedOut'   (device mode is always 'saved')
 function createNotesStore({
-  storage = null, userId = null, remote = null, now = Date.now, newId = newNoteId,
-  timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) }, saveDelayMs = 300, pushDelayMs = 1500,
+  storage = null, userId = null, remote = null, files = null, now = Date.now, newId = newNoteId,
+  timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) }, saveDelayMs = 300, pushDelayMs = 1500, filePushDelayMs = 4000,
 } = {}) {
   const account = Boolean(userId && remote);
   const key = account ? notesAccountKey(userId) : NOTES_DEVICE_KEY;
+  const owner = account ? userId : 'device';
   let notes = new Map();
   const dirty = new Set(); // ids whose latest text the server has not confirmed
   const tombstones = new Set(); // ids deleted here that the server has not confirmed
+  const fileDirty = new Set(); // ids whose file has not been uploaded yet (the bytes are waiting in the file store)
+  const garbage = new Set(); // paths of files the account may still hold that no note needs any more
+  const adoptCopies = []; // files being copied from the device list to the account's paths
   let syncState = account ? 'loading' : 'saved';
   let storageState = storage ? 'ok' : 'none';
+  let filesState = files ? (files.ready ? 'loading' : 'ok') : 'none';
   let devicePending = 0;
   let closed = false;
   let saveTimer = null;
   let pushTimer = null;
   let chain = Promise.resolve();
+  let fileChain = Promise.resolve();
   const subs = new Set();
 
   const exclusive = (fn) => { const run = chain.then(fn, fn); chain = run.catch(() => {}); return run; };
+  const exclusiveFile = (fn) => { const run = fileChain.then(fn, fn); fileChain = run.catch(() => {}); return run; };
+  const quiet = (promise) => { Promise.resolve(promise).catch(() => {}); };
 
   function readRecord(k) {
     if (!storage) return null;
@@ -5168,7 +5373,7 @@ function createNotesStore({
   function writeRecord() {
     if (!storage || closed) return;
     try {
-      storage.setItem(key, JSON.stringify({ v: 1, notes: [...notes.values()], dirty: [...dirty], tombstones: [...tombstones] }));
+      storage.setItem(key, JSON.stringify({ v: 2, notes: [...notes.values()], dirty: [...dirty], tombstones: [...tombstones], fileDirty: [...fileDirty], garbage: [...garbage] }));
       storageState = 'ok';
     } catch { storageState = 'full'; }
   }
@@ -5181,9 +5386,16 @@ function createNotesStore({
     if (account) {
       for (const id of Array.isArray(saved.dirty) ? saved.dirty : []) if (notes.has(id)) dirty.add(id);
       for (const id of Array.isArray(saved.tombstones) ? saved.tombstones : []) if (typeof id === 'string' && !notes.has(id)) tombstones.add(id);
+      for (const id of Array.isArray(saved.fileDirty) ? saved.fileDirty : []) if (notes.has(id) && notes.get(id).file) fileDirty.add(id);
+      for (const p of Array.isArray(saved.garbage) ? saved.garbage : []) if (typeof p === 'string' && NOTE_PATH.test(p) && !p.includes('..') && p.startsWith(`${owner}/`)) garbage.add(p);
     }
   }
   if (account) devicePending = countDevice();
+
+  if (files && files.ready) files.ready.then((ok) => { filesState = ok ? 'ok' : 'none'; notify(); }, () => { filesState = 'none'; notify(); });
+
+  const usedBytes = () => { let n = 0; for (const x of notes.values()) if (x.file) n += x.file.size; return n; };
+  const fileCount = () => { let n = 0; for (const x of notes.values()) if (x.file) n++; return n; };
 
   function getState() {
     return {
@@ -5192,6 +5404,9 @@ function createNotesStore({
       sync: { state: syncState, pending: dirty.size + tombstones.size },
       storage: storageState,
       devicePending,
+      files: filesState,
+      usedBytes: usedBytes(),
+      fileNotes: fileCount(),
     };
   }
   function notify() {
@@ -5206,16 +5421,20 @@ function createNotesStore({
     if (saveTimer !== null) return;
     saveTimer = timers.set(() => { saveTimer = null; writeRecord(); notify(); }, saveDelayMs);
   }
-  function schedulePush() {
+  function schedulePush(delay = pushDelayMs) {
     if (!account) return;
     if (pushTimer !== null) timers.clear(pushTimer);
-    pushTimer = timers.set(() => { pushTimer = null; return exclusive(pushAll).catch(() => {}); }, pushDelayMs);
+    pushTimer = timers.set(() => { pushTimer = null; return exclusive(pushAll).catch(() => {}); }, delay);
   }
 
+  const referencedPaths = () => new Set([...notes.values()].filter((n) => n.file).map((n) => n.file.path));
+
   // Sends every unsent change. One note the server refuses does not stop the others; a lost connection or login does.
+  // For a note with a new file, the file goes first and the note after it, so the account never holds a note that points at no file.
   async function pushAll() {
     if (!account || closed) return;
-    if (dirty.size + tombstones.size === 0) { if (syncState !== 'loading') setSync('saved'); return; }
+    if (adoptCopies.length) await Promise.allSettled(adoptCopies.splice(0));
+    if (dirty.size + tombstones.size + garbage.size === 0) { if (syncState !== 'loading') setSync('saved'); return; }
     setSync('saving');
     let failure = null;
     const fail = (e) => { const f = noteFailure(e); failure = worseFailure(failure, f); return f !== 'error'; }; // true: stop here
@@ -5224,20 +5443,53 @@ function createNotesStore({
     }
     if (failure === null || failure === 'error') {
       for (const id of [...dirty]) {
-        const note = notes.get(id);
+        let note = notes.get(id);
         if (!note) { dirty.delete(id); continue; }
-        const sent = { ...note };
         try {
+          if (fileDirty.has(id) && note.file) {
+            const bytes = files ? await files.get(note.file.path).catch(() => null) : null;
+            if (!bytes) {
+              // The browser lost the file before it could be sent (storage cleared). The note is kept, without the file.
+              fileDirty.delete(id);
+              note = { ...note, file: null, updatedAt: Math.max(now(), note.updatedAt + 1) };
+              notes.set(id, note);
+            } else {
+              await remote.putFile(note.file, bytes);
+              fileDirty.delete(id);
+            }
+          }
+          const sent = { ...note };
           await remote.upsert(sent);
           const latest = notes.get(id);
           if (latest && latest.updatedAt === sent.updatedAt) dirty.delete(id); // edited again meanwhile: stays unsent
         } catch (e) { if (fail(e)) break; }
       }
     }
+    if (failure === null || failure === 'error') {
+      // Old versions of files, and files of deleted notes, once nothing points at them. A failure here is tried again next time.
+      const keep = referencedPaths();
+      for (const path of [...garbage]) {
+        if (keep.has(path)) { garbage.delete(path); continue; }
+        try { await remote.removeFile(path); garbage.delete(path); } catch (e) {
+          if (e && e.status === 404) { garbage.delete(path); continue; }
+          const f = noteFailure(e);
+          if (f === 'offline' || f === 'signedOut') { failure = worseFailure(failure, f); break; }
+        }
+      }
+    }
     writeRecord();
     setSync(failure || (dirty.size + tombstones.size > 0 ? 'saving' : 'saved'));
     notify();
     if (!failure && dirty.size + tombstones.size > 0) schedulePush(); // edits made while sending
+  }
+
+  // Takes files off this device that no note needs: after a sync, a file whose note now points somewhere else (it was changed on another device).
+  async function pruneFiles() {
+    if (!files || filesState !== 'ok') return;
+    let keys;
+    try { keys = await files.keys(); } catch { return; }
+    const keep = referencedPaths();
+    for (const k of keys) if (k.startsWith(`${owner}/`) && !keep.has(k)) await files.delete(k).catch(() => {});
   }
 
   // Sends what is unsent, then reads the whole list from the account and joins it with what is here.
@@ -5253,17 +5505,20 @@ function createNotesStore({
       try { incoming = await remote.list(); } catch (e) { setSync(noteFailure(e)); return; }
       if (closed) return;
       notes = mergeNotes(notes, incoming, dirty, tombstones);
+      for (const id of [...fileDirty]) if (!notes.has(id)) fileDirty.delete(id);
       writeRecord();
       setSync(dirty.size + tombstones.size > 0 ? 'error' : 'saved');
       notify();
+      quiet(pruneFiles());
     });
   }
 
-  function create({ subject = '' } = {}) {
+  // kind: 'text', 'board' or 'file'. Returns the new note's id, or null when the limit is reached.
+  function create({ subject = '', unit = '', category = '', kind = 'text' } = {}) {
     if (notes.size >= NOTE_LIMITS.maxNotes) return null;
     const t = now();
     const id = newId();
-    notes.set(id, { id, title: '', body: '', subject: NOTE_SUBJECTS.includes(subject) ? subject : '', createdAt: t, updatedAt: t });
+    notes.set(id, cleanNote({ id, title: '', body: '', subject, kind, unit, category, file: null, createdAt: t, updatedAt: t }));
     dirty.add(id);
     writeRecord();
     notify();
@@ -5271,7 +5526,7 @@ function createNotesStore({
     return id;
   }
 
-  // patch may hold title, body and subject. The text is cut to the limits (the page's fields already stop at them).
+  // patch may hold title, body, subject, unit and category. The text is cut to the limits (the page's fields already stop at them).
   function update(id, patch) {
     const n = notes.get(id);
     if (!n || closed) return false;
@@ -5279,7 +5534,9 @@ function createNotesStore({
     if (typeof patch.title === 'string') next.title = patch.title.slice(0, NOTE_LIMITS.title);
     if (typeof patch.body === 'string') next.body = patch.body.slice(0, NOTE_LIMITS.body);
     if (patch.subject !== undefined) next.subject = NOTE_SUBJECTS.includes(patch.subject) ? patch.subject : '';
-    if (next.title === n.title && next.body === n.body && next.subject === n.subject) return true;
+    if (typeof patch.unit === 'string') next.unit = patch.unit.slice(0, NOTE_LIMITS.unit);
+    if (typeof patch.category === 'string') next.category = patch.category.slice(0, NOTE_LIMITS.category);
+    if (next.title === n.title && next.body === n.body && next.subject === n.subject && next.unit === n.unit && next.category === n.category) return true;
     next.updatedAt = Math.max(now(), n.updatedAt + 1);
     notes.set(id, next);
     dirty.add(id);
@@ -5290,14 +5547,82 @@ function createNotesStore({
   }
 
   function remove(id) {
-    if (!notes.has(id) || closed) return false;
+    const n = notes.get(id);
+    if (!n || closed) return false;
     notes.delete(id);
     dirty.delete(id);
+    fileDirty.delete(id);
+    if (n.file) {
+      if (files) quiet(files.delete(n.file.path));
+      if (account && n.file.path.startsWith(`${owner}/`)) garbage.add(n.file.path);
+    }
     if (account) tombstones.add(id);
     writeRecord();
     notify();
     schedulePush();
     return true;
+  }
+
+  // Gives a board or a file note its file (a new version replaces the old). `blob` is a Blob; `info` may hold { name, type }.
+  // Resolves { ok: true } or { ok: false, error } with error: 'type', 'too_big', 'total', 'count', 'no_files' (this browser cannot keep
+  // files), 'storage_full', 'gone' or 'closed'. Nothing changes when it fails.
+  function setFile(id, blob, info = {}) {
+    return exclusiveFile(async () => {
+      if (closed) return { ok: false, error: 'closed' };
+      const n = notes.get(id);
+      if (!n) return { ok: false, error: 'gone' };
+      const type = String(info.type || (blob && blob.type) || '');
+      if (n.kind === 'text' || !NOTE_FILE_TYPES.includes(type) || (n.kind === 'board') !== (type === 'application/json')) return { ok: false, error: 'type' };
+      const size = blob && Number.isFinite(blob.size) ? blob.size : -1;
+      if (size < 0) return { ok: false, error: 'type' };
+      if (size > (n.kind === 'board' ? NOTE_LIMITS.boardBytes : NOTE_LIMITS.fileBytes)) return { ok: false, error: 'too_big' };
+      const others = [...notes.values()].filter((x) => x.id !== id && x.file);
+      if (others.reduce((sum, x) => sum + x.file.size, 0) + size > NOTE_LIMITS.totalFileBytes) return { ok: false, error: 'total' };
+      if (!n.file && others.length >= NOTE_LIMITS.maxFileNotes) return { ok: false, error: 'count' };
+      if (!files || (files.ready && !(await files.ready.catch(() => false)))) return { ok: false, error: 'no_files' };
+      const old = n.file ? n.file.path : '';
+      let revision = now();
+      let path = notePayloadPath(owner, id, revision, type);
+      while (path === old) path = notePayloadPath(owner, id, ++revision, type);
+      try { await files.put(path, blob); } catch { return { ok: false, error: 'storage_full' }; }
+      const latest = notes.get(id);
+      if (!latest || closed) { quiet(files.delete(path)); return { ok: false, error: 'gone' }; }
+      const unsentBefore = fileDirty.has(id);
+      notes.set(id, { ...latest, file: { name: cleanFileName(info.name) || (latest.file && latest.file.name) || (latest.kind === 'board' ? 'whiteboard.json' : 'file'), type, size, path }, updatedAt: Math.max(now(), latest.updatedAt + 1) });
+      dirty.add(id);
+      if (account) fileDirty.add(id);
+      if (latest.file && latest.file.path !== path) {
+        quiet(files.delete(latest.file.path));
+        if (account && !unsentBefore) garbage.add(latest.file.path); // the account has the old one: it goes once the note points at the new one
+      }
+      writeRecord();
+      notify();
+      schedulePush(filePushDelayMs);
+      return { ok: true };
+    });
+  }
+
+  // The note's file as a Blob. Resolves { ok: true, blob } or { ok: false, error } with error: 'none' (the note has no file), 'missing'
+  // (it is gone from this device and the account), 'offline', 'signedOut' or 'error'. A file fetched from the account is kept on this device.
+  async function getFile(id) {
+    const n = notes.get(id);
+    if (!n || !n.file) return { ok: false, error: 'none' };
+    const path = n.file.path;
+    if (files) {
+      const have = await files.get(path).catch(() => null);
+      if (have) return { ok: true, blob: have };
+    }
+    if (!account || fileDirty.has(id)) return { ok: false, error: 'missing' };
+    try {
+      const blob = await remote.getFile(path);
+      if (!(blob && Number.isFinite(blob.size))) return { ok: false, error: 'missing' };
+      if (files && filesState === 'ok' && notes.get(id) && notes.get(id).file && notes.get(id).file.path === path) quiet(files.put(path, blob));
+      return { ok: true, blob };
+    } catch (e) {
+      if (e && e.status === 404) return { ok: false, error: 'missing' };
+      const f = noteFailure(e);
+      return { ok: false, error: f === 'offline' || f === 'signedOut' ? f : 'error' };
+    }
   }
 
   // Writes to this browser at once and sends everything unsent. Called when the student leaves the page or the tab.
@@ -5316,14 +5641,31 @@ function createNotesStore({
     notify();
   }
 
+  // Moves the notes saved on this device into the account. A file moves to the account's own folder under a new path and is sent with the note.
   function adoptDevice() {
     const rec = readRecord(NOTES_DEVICE_KEY);
     if (!account || !rec) return 0;
     let added = 0;
+    let bytes = usedBytes();
+    let held = fileCount();
     for (const n of rec.notes.map(cleanNote).filter(Boolean)) {
       if (notes.size >= NOTE_LIMITS.maxNotes) break;
       if (notes.has(n.id)) continue;
-      notes.set(n.id, n);
+      let mine = n;
+      if (n.file) {
+        const room = files && filesState !== 'none' && bytes + n.file.size <= NOTE_LIMITS.totalFileBytes && held < NOTE_LIMITS.maxFileNotes;
+        if (!room) mine = { ...n, file: null }; // no room for the file: the note comes without it
+        else {
+          const from = n.file.path;
+          const to = notePayloadPath(owner, n.id, Math.max(now(), n.updatedAt + 1), n.file.type);
+          mine = { ...n, file: { ...n.file, path: to } };
+          bytes += n.file.size;
+          held += 1;
+          fileDirty.add(n.id);
+          adoptCopies.push((async () => { const blob = await files.get(from); if (blob) await files.put(to, blob); await files.delete(from).catch(() => {}); })());
+        }
+      }
+      notes.set(n.id, mine);
       dirty.add(n.id);
       added++;
     }
@@ -5336,7 +5678,9 @@ function createNotesStore({
   }
   function discardDevice() {
     if (!account || !storage) return;
+    const rec = readRecord(NOTES_DEVICE_KEY);
     try { storage.removeItem(NOTES_DEVICE_KEY); } catch { /* it stays, and is offered again */ }
+    if (rec && files) for (const n of rec.notes.map(cleanNote).filter(Boolean)) if (n.file) quiet(files.delete(n.file.path));
     devicePending = countDevice();
     notify();
   }
@@ -5351,16 +5695,548 @@ function createNotesStore({
     subs.clear();
   }
   // After logging out: the account's copy is taken off this device unless it still holds changes the server has not received.
+  // That includes its files.
   function forgetIfSent() {
     if (!account || !storage || dirty.size + tombstones.size > 0) return false;
-    try { storage.removeItem(key); return true; } catch { return false; }
+    try { storage.removeItem(key); } catch { return false; }
+    if (files) quiet((async () => { for (const k of await files.keys()) if (k.startsWith(`${owner}/`)) await files.delete(k).catch(() => {}); })());
+    return true;
   }
 
   if (account) sync().catch(() => {});
 
   const get = (id) => (notes.has(id) ? { ...notes.get(id) } : null);
 
-  return { key, getState, get, subscribe, create, update, remove, flush, sync, reloadFromStorage, adoptDevice, discardDevice, close, forgetIfSent };
+  return { key, getState, get, subscribe, create, update, remove, setFile, getFile, flush, sync, reloadFromStorage, adoptDevice, discardDevice, close, forgetIfSent };
+}
+
+// ---- site/src/whiteboard.js
+/* The whiteboard note: the drawing, how it is saved, and the geometry of its tools. No DOM here (drawing functions take a canvas context
+   as an argument), so tests/whiteboard.test.mjs runs this section as it is.
+
+   The page is as wide as the board and has no fixed end (down to BOARD_MAX_UNITS). x is a fraction of the width (0 to 1) and y is
+   measured in the same unit, so one unit of y is one board width. Line widths are in that unit too. Nothing is stored in pixels, so a
+   resize or a turned phone scales the drawing evenly (the same rule as the sketch pad). The y axis points down, as on a screen.
+
+   The saved drawing is one small JSON text:
+     { "v": 1, "paper": "plain"|"grid"|"lined", "items": [ item, ... ] }
+   A pen stroke:  { "t": "p", "k": "pen"|"hi"|"er", "c": "#rrggbb", "w": width, "p": [x0, y0, x1, y1, ...] }   (hi = highlighter, er = eraser)
+   A shape:       { "t": "l"|"a"|"r"|"o"|"g", "c": "#rrggbb", "w": width, "a": [x1, y1, x2, y2] }   (line, arrow, rectangle, oval, triangle)
+   Numbers are rounded to four decimals. What a drawing may hold is limited (BOARD_LIMITS), so a damaged or hostile file cannot make
+   the page slow or run out of memory. Items are drawn in order, so an eraser stroke removes what was drawn before it and not what comes after. */
+
+const BOARD_VERSION = 1;
+const BOARD_MAX_UNITS = 24; // the longest the board can grow, in board widths
+const BOARD_LIMITS = { items: 4000, pointsPerStroke: 3000, totalPoints: 200000 };
+const BOARD_PAPERS = ['plain', 'grid', 'lined'];
+const BOARD_COLOURS = [['Black', '#111111'], ['Blue', '#1d4ed8'], ['Red', '#c62828'], ['Green', '#15803d'], ['Orange', '#c2410c'], ['Purple', '#7e22ce']];
+const BOARD_SHAPES = [['line', 'l', 'Line'], ['arrow', 'a', 'Arrow'], ['rect', 'r', 'Rectangle'], ['oval', 'o', 'Oval'], ['triangle', 'g', 'Triangle']];
+const BOARD_STROKE_KINDS = { pen: 'pen', hi: 'hi', er: 'er' };
+const BOARD_UNITS = 100; // the board is this many "units" wide when a length is shown (the ruler marks and the line readout)
+const BOARD_MIN_STEP = 0.0008; // points of a stroke closer than this are dropped, so a slow hand does not make a huge file
+const BOARD_WIDTH_RANGE = { min: 0.0015, max: 0.03 };
+const COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
+
+const boardRound = (n) => Math.round(n * 10000) / 10000;
+const boardClampX = (n) => Math.min(1, Math.max(0, n));
+const boardClampY = (n) => Math.min(BOARD_MAX_UNITS, Math.max(0, n));
+const boardWidth = (n) => (Number.isFinite(n) ? Math.min(BOARD_WIDTH_RANGE.max, Math.max(BOARD_WIDTH_RANGE.min, n)) : 0.004);
+const boardColour = (c) => (typeof c === 'string' && COLOUR_PATTERN.test(c) ? c.toLowerCase() : '#111111');
+
+function createBoard() {
+  return { v: BOARD_VERSION, paper: 'plain', items: [] };
+}
+
+const boardPoints = (board) => board.items.reduce((n, it) => n + (it.t === 'p' ? it.p.length / 2 : 2), 0);
+
+// Where an item reaches on the y axis (for drawing only what is on screen). Half the line width counts, and a highlighter is wider.
+function boardItemSpan(it) {
+  const ys = it.t === 'p' ? it.p.filter((_, i) => i % 2 === 1) : [it.a[1], it.a[3]];
+  const reach = it.w * (it.t === 'p' && it.k === 'hi' ? 3 : 1) / 2 + 0.03; // 0.03 leaves room for an arrow head
+  return { minY: Math.min(...ys) - reach, maxY: Math.max(...ys) + reach };
+}
+
+// A pen, highlighter or eraser stroke from the points the pointer gave ({ x, y } in board units). Returns null when there is nothing to draw.
+// Points closer together than BOARD_MIN_STEP are dropped (the last one is always kept), and a stroke longer than the limit is thinned evenly.
+function makeStroke({ kind = 'pen', colour = '#111111', width = 0.004, points = [] } = {}) {
+  if (!BOARD_STROKE_KINDS[kind] || !Array.isArray(points)) return null;
+  const kept = [];
+  for (const p of points) {
+    if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
+    const x = boardRound(boardClampX(p.x));
+    const y = boardRound(boardClampY(p.y));
+    const last = kept[kept.length - 1];
+    if (last && Math.hypot(x - last.x, y - last.y) < BOARD_MIN_STEP) continue;
+    kept.push({ x, y });
+  }
+  if (kept.length === 0) return null;
+  let use = kept;
+  if (kept.length > BOARD_LIMITS.pointsPerStroke) {
+    use = [];
+    const step = (kept.length - 1) / (BOARD_LIMITS.pointsPerStroke - 1);
+    for (let i = 0; i < BOARD_LIMITS.pointsPerStroke; i++) use.push(kept[Math.round(i * step)]);
+  }
+  const it = { t: 'p', k: kind, c: boardColour(colour), w: boardWidth(width), p: use.flatMap((p) => [p.x, p.y]) };
+  return { ...it, ...boardItemSpan(it) };
+}
+
+// A shape from the corner it was started at and the point it was dragged to. shape: 'line' | 'arrow' | 'rect' | 'oval' | 'triangle'.
+// Returns null when the two points are almost the same (a tap, not a shape).
+function makeShape({ shape = 'line', colour = '#111111', width = 0.004, from, to } = {}) {
+  const def = BOARD_SHAPES.find(([name]) => name === shape);
+  if (!def || !from || !to || ![from.x, from.y, to.x, to.y].every(Number.isFinite)) return null;
+  const a = [boardRound(boardClampX(from.x)), boardRound(boardClampY(from.y)), boardRound(boardClampX(to.x)), boardRound(boardClampY(to.y))];
+  if (Math.hypot(a[2] - a[0], a[3] - a[1]) < 0.004) return null;
+  const it = { t: def[1], c: boardColour(colour), w: boardWidth(width), a };
+  return { ...it, ...boardItemSpan(it) };
+}
+
+// Adds an item (made by makeStroke or makeShape). False when the drawing is full.
+function boardAdd(board, item) {
+  if (!item || board.items.length >= BOARD_LIMITS.items) return false;
+  const points = item.t === 'p' ? item.p.length / 2 : 2;
+  if (boardPoints(board) + points > BOARD_LIMITS.totalPoints) return false;
+  board.items.push(item);
+  return true;
+}
+function boardUndo(board) { return board.items.length ? board.items.pop() : null; }
+function boardRedo(board, item) { return boardAdd(board, item); }
+function boardClear(board) { const gone = board.items.slice(); board.items.length = 0; return gone; }
+
+const boardUsedHeight = (board) => board.items.reduce((m, it) => Math.max(m, it.maxY), 0);
+const boardHasInk = (board) => board.items.some((it) => !(it.t === 'p' && it.k === 'er'));
+// The items that reach into the band top..bottom, in drawing order.
+const boardItemsInView = (board, top, bottom) => board.items.filter((it) => it.maxY >= top && it.minY <= bottom);
+
+// The drawing as text to save. Only what is needed to draw it again.
+function serializeBoard(board) {
+  const items = board.items.map((it) => (it.t === 'p' ? { t: 'p', k: it.k, c: it.c, w: it.w, p: it.p } : { t: it.t, c: it.c, w: it.w, a: it.a }));
+  return JSON.stringify({ v: BOARD_VERSION, paper: board.paper, items });
+}
+
+// The drawing from saved text, or null when it is not one this page understands. An item that is not valid is left out; the rest are kept.
+// Nothing in the text is trusted: numbers are checked and clamped, colours must be #rrggbb, and the limits apply.
+function parseBoard(text) {
+  if (typeof text !== 'string' || text.length === 0 || text.length > 8 * 1024 * 1024) return null;
+  let data;
+  try { data = JSON.parse(text); } catch { return null; }
+  if (!data || typeof data !== 'object' || Array.isArray(data) || data.v !== BOARD_VERSION || !Array.isArray(data.items)) return null;
+  const board = createBoard();
+  if (BOARD_PAPERS.includes(data.paper)) board.paper = data.paper;
+  for (const raw of data.items.slice(0, BOARD_LIMITS.items)) {
+    if (!raw || typeof raw !== 'object') continue;
+    let item = null;
+    if (raw.t === 'p' && Array.isArray(raw.p) && raw.p.length >= 2 && raw.p.length % 2 === 0 && raw.p.length <= BOARD_LIMITS.pointsPerStroke * 2) {
+      const pts = [];
+      for (let i = 0; i < raw.p.length; i += 2) pts.push({ x: raw.p[i], y: raw.p[i + 1] });
+      item = makeStroke({ kind: raw.k, colour: raw.c, width: raw.w, points: pts });
+    } else if (BOARD_SHAPES.some(([, code]) => code === raw.t) && Array.isArray(raw.a) && raw.a.length === 4) {
+      item = makeShape({ shape: BOARD_SHAPES.find(([, code]) => code === raw.t)[0], colour: raw.c, width: raw.w, from: { x: raw.a[0], y: raw.a[1] }, to: { x: raw.a[2], y: raw.a[3] } });
+    }
+    if (item && !boardAdd(board, item)) break;
+  }
+  return board;
+}
+
+/* ---------- geometry of the tools ---------- */
+
+// The point `to`, turned about `from` to the nearest multiple of `stepDeg` degrees, at the same distance. For straight lines at 0, 15, 30 ... degrees.
+function snapAngle(from, to, stepDeg = 15) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const len = Math.hypot(dx, dy);
+  if (len === 0 || !(stepDeg > 0)) return { x: to.x, y: to.y };
+  const step = (stepDeg * Math.PI) / 180;
+  const a = Math.round(Math.atan2(dy, dx) / step) * step;
+  return { x: from.x + Math.cos(a) * len, y: from.y + Math.sin(a) * len };
+}
+// The point `to`, moved so the box from `from` to it is a square (the longer side wins). For squares and circles.
+function squareTo(from, to) {
+  const dx = to.x - from.x;
+  const dy = to.y - from.y;
+  const side = Math.max(Math.abs(dx), Math.abs(dy));
+  return { x: from.x + Math.sign(dx || 1) * side, y: from.y + Math.sign(dy || 1) * side };
+}
+// What the readout shows while a line is drawn: its length in board units (the board is 100 wide) and its angle in degrees, anticlockwise
+// from pointing right, between -180 and 180 (the y axis points down on a screen, so this is the angle a maths class would measure).
+function lineStats(a, b) {
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const length = Math.hypot(dx, dy) * BOARD_UNITS;
+  let angle = (Math.atan2(-dy, dx) * 180) / Math.PI;
+  if (Object.is(angle, -0)) angle = 0;
+  if (angle <= -180) angle = 180; // pointing exactly left is 180, not -180
+  return { length: Math.round(length * 10) / 10, angle: Math.round(angle * 10) / 10 };
+}
+const lineStatsText = (a, b) => { const s = lineStats(a, b); return `Length ${s.length.toFixed(1)} · Angle ${s.angle.toFixed(1)}°`; };
+
+// The ruler: a bar with its centre (x, y), a turn in radians (0 = lying flat, pointing right), a length and a thickness, all in board units.
+const RULER_DEFAULT = { x: 0.5, y: 0.35, angle: 0, length: 0.8, thickness: 0.09 };
+const RULER_SNAP = 0.025; // how close a pen has to start to the ruler's edge to be drawn along it, in board units
+function rulerClamp(r) {
+  const length = Math.min(1.4, Math.max(0.3, Number.isFinite(r.length) ? r.length : RULER_DEFAULT.length));
+  return {
+    x: Math.min(1.2, Math.max(-0.2, Number.isFinite(r.x) ? r.x : RULER_DEFAULT.x)),
+    y: Math.min(BOARD_MAX_UNITS, Math.max(0, Number.isFinite(r.y) ? r.y : RULER_DEFAULT.y)),
+    angle: Number.isFinite(r.angle) ? r.angle : 0,
+    length,
+    thickness: Math.min(0.2, Math.max(0.04, Number.isFinite(r.thickness) ? r.thickness : RULER_DEFAULT.thickness)),
+  };
+}
+// A point in the ruler's own frame (along it, across it) and back.
+function rulerLocal(r, p) {
+  const c = Math.cos(-r.angle);
+  const s = Math.sin(-r.angle);
+  const dx = p.x - r.x;
+  const dy = p.y - r.y;
+  return { u: dx * c - dy * s, v: dx * s + dy * c };
+}
+function rulerWorld(r, u, v) {
+  const c = Math.cos(r.angle);
+  const s = Math.sin(r.angle);
+  return { x: r.x + u * c - v * s, y: r.y + u * s + v * c };
+}
+const rulerContains = (r, p, margin = 0) => { const l = rulerLocal(r, p); return Math.abs(l.u) <= r.length / 2 + margin && Math.abs(l.v) <= r.thickness / 2 + margin; };
+// The round handle at the end of the ruler that turns it.
+const rulerHandle = (r) => rulerWorld(r, r.length / 2, 0);
+const RULER_HANDLE_RADIUS = 0.035;
+const rulerOnHandle = (r, p) => { const hnd = rulerHandle(r); return Math.hypot(p.x - hnd.x, p.y - hnd.y) <= RULER_HANDLE_RADIUS * 1.6; };
+// Which of the ruler's two long edges (-1 the upper one when it lies flat, 1 the lower one) a point is close to, or 0 when neither.
+function rulerEdgeNear(r, p, snap = RULER_SNAP) {
+  const l = rulerLocal(r, p);
+  if (Math.abs(l.u) > r.length / 2 + snap) return 0;
+  for (const side of [-1, 1]) if (Math.abs(l.v - side * (r.thickness / 2)) <= snap) return side;
+  return 0;
+}
+// A point put on a ruler edge: it keeps its place along the ruler (inside its ends) and goes to the edge.
+function rulerSnapPoint(r, p, side) {
+  const l = rulerLocal(r, p);
+  const u = Math.min(r.length / 2, Math.max(-r.length / 2, l.u));
+  return rulerWorld(r, u, side * (r.thickness / 2));
+}
+// The ruler turned about its centre to point at p (used by the round handle).
+const rulerTurnedTo = (r, p) => ({ ...r, angle: Math.atan2(p.y - r.y, p.x - r.x) });
+// Ticks along the ruler: one every 2 board units, a longer one every 10, with a number at each long one. (Board units, not centimetres:
+// the board is 100 wide however big the screen is.)
+function rulerTicks(r) {
+  const ticks = [];
+  for (let i = 0; ; i++) {
+    const unit = i * 2;
+    const along = unit / BOARD_UNITS;
+    if (along > r.length) break;
+    ticks.push({ u: along - r.length / 2, major: unit % 10 === 0, label: unit % 10 === 0 ? String(unit) : '' });
+  }
+  return ticks;
+}
+
+/* ---------- paper ---------- */
+
+// The lines of the paper that fall in the strip that starts offsetY pixels down the page, for a board width of W pixels and a strip H tall.
+// Grid: 20 squares across. Lined: a line every 1/16 of the width. Returns [{ x1, y1, x2, y2, major }] in strip pixels.
+function paperLines(paper, W, H, offsetY) {
+  const lines = [];
+  if (!(W > 0) || !(H > 0) || !BOARD_PAPERS.includes(paper) || paper === 'plain') return lines;
+  const cell = paper === 'grid' ? W / 20 : W / 16;
+  const first = Math.ceil(offsetY / cell);
+  const last = Math.floor((offsetY + H) / cell);
+  for (let i = Math.max(1, first); i <= last; i++) lines.push({ x1: 0, y1: i * cell - offsetY, x2: W, y2: i * cell - offsetY, major: paper === 'grid' && i % 5 === 0 });
+  if (paper === 'grid') for (let i = 1; i < 20; i++) lines.push({ x1: i * cell, y1: 0, x2: i * cell, y2: H, major: i % 5 === 0 });
+  return lines;
+}
+function drawPaper(ctx, paper, W, H, offsetY) {
+  const lines = paperLines(paper, W, H, offsetY);
+  if (!lines.length) return;
+  ctx.save();
+  ctx.lineCap = 'butt';
+  for (const major of [false, true]) {
+    ctx.beginPath();
+    for (const l of lines) if (l.major === major) { ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); }
+    ctx.strokeStyle = major ? '#b5c3e6' : '#d6def2';
+    ctx.lineWidth = major ? 1.2 : 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+/* ---------- drawing the items ---------- */
+
+// Draws one item. W is the board's width in pixels and offsetY how far the top of the strip is below the top of the page, in pixels.
+// Eraser strokes remove what is already on the layer, so the layer must be transparent paper-free ink; the paper is drawn apart from it.
+function drawBoardItem(ctx, it, W, offsetY) {
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = it.c;
+  ctx.fillStyle = it.c;
+  ctx.lineWidth = it.w * W * (it.t === 'p' && it.k === 'hi' ? 3 : 1);
+  ctx.globalAlpha = it.t === 'p' && it.k === 'hi' ? 0.35 : 1;
+  ctx.globalCompositeOperation = it.t === 'p' && it.k === 'er' ? 'destination-out' : 'source-over';
+  if (it.t === 'p') {
+    const pts = [];
+    for (let i = 0; i < it.p.length; i += 2) pts.push({ x: it.p[i] * W, y: it.p[i + 1] * W - offsetY });
+    ctx.beginPath();
+    if (pts.length === 1) {
+      ctx.arc(pts[0].x, pts[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length - 1; i++) ctx.quadraticCurveTo(pts[i].x, pts[i].y, (pts[i].x + pts[i + 1].x) / 2, (pts[i].y + pts[i + 1].y) / 2);
+      ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+      ctx.stroke();
+    }
+  } else {
+    const [x1, y1, x2, y2] = [it.a[0] * W, it.a[1] * W - offsetY, it.a[2] * W, it.a[3] * W - offsetY];
+    ctx.beginPath();
+    if (it.t === 'l' || it.t === 'a') {
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      if (it.t === 'a') {
+        const head = Math.max(it.w * W * 4, W * 0.02);
+        const ang = Math.atan2(y2 - y1, x2 - x1);
+        for (const turn of [Math.PI - 0.5, Math.PI + 0.5]) { ctx.moveTo(x2, y2); ctx.lineTo(x2 + Math.cos(ang + turn) * head, y2 + Math.sin(ang + turn) * head); }
+      }
+    } else if (it.t === 'r') {
+      ctx.rect(Math.min(x1, x2), Math.min(y1, y2), Math.abs(x2 - x1), Math.abs(y2 - y1));
+    } else if (it.t === 'o') {
+      ctx.ellipse((x1 + x2) / 2, (y1 + y2) / 2, Math.max(0.5, Math.abs(x2 - x1) / 2), Math.max(0.5, Math.abs(y2 - y1) / 2), 0, 0, Math.PI * 2);
+    } else if (it.t === 'g') {
+      ctx.moveTo((x1 + x2) / 2, Math.min(y1, y2));
+      ctx.lineTo(Math.max(x1, x2), Math.max(y1, y2));
+      ctx.lineTo(Math.min(x1, x2), Math.max(y1, y2));
+      ctx.closePath();
+    }
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// ---- site/src/noteFiles.js
+/* Two helpers for typed notes and imports. No DOM here, so tests/notefiles.test.mjs runs this section as it is.
+   1. Markdown: the small part of it that is useful in revision notes (headings, bold, italic, lists, quotes, code, links), read into a
+      tree of plain data. The page turns that tree into elements with textContent, so nothing a note says can ever become HTML or script.
+   2. Importing: which files can be imported, how a text file becomes a note, and how big a picture may stay. */
+
+/* ---------- Markdown ---------- */
+
+const MD_LIMITS = { depth: 4, linkChars: 500, blocks: 3000 };
+
+// Inline text to a list of { t: 'text'|'b'|'i'|'code'|'a'|'br', ... }. A link must start with https:// or http://; any other kind of address
+// (javascript:, data:) is left as the plain text it was typed as.
+function parseInline(source, depth = 0) {
+  const s = String(source);
+  const out = [];
+  let buf = '';
+  let i = 0;
+  const flush = () => { if (buf) { out.push({ t: 'text', s: buf }); buf = ''; } };
+  const wordChar = (c) => c !== undefined && /[A-Za-z0-9]/.test(c);
+  while (i < s.length) {
+    const c = s[i];
+    if (c === '\\' && i + 1 < s.length && /[\\`*_[\]()#>~-]/.test(s[i + 1])) { buf += s[i + 1]; i += 2; continue; }
+    if (c === '`') {
+      const j = s.indexOf('`', i + 1);
+      if (j > i + 1) { flush(); out.push({ t: 'code', s: s.slice(i + 1, j) }); i = j + 1; continue; }
+    }
+    if ((c === '*' || c === '_') && s[i + 1] === c && depth < MD_LIMITS.depth) {
+      let j = s.indexOf(c + c, i + 2);
+      while (j > 0 && s[j + 2] === c) j++; // in ***both*** the bold closes on the last two marks, the italic inside on the first
+      if (j > i + 2 && !(c === '_' && (wordChar(s[i - 1]) || wordChar(s[j + 2])))) { flush(); out.push({ t: 'b', kids: parseInline(s.slice(i + 2, j), depth + 1) }); i = j + 2; continue; }
+    }
+    if ((c === '*' || c === '_') && s[i + 1] !== c && s[i + 1] !== undefined && !/\s/.test(s[i + 1]) && depth < MD_LIMITS.depth) {
+      let j = i + 1;
+      for (; j < s.length; j++) { if (s[j] === '\\') { j++; continue; } if (s[j] === c && s[j + 1] !== c && !/\s/.test(s[j - 1])) break; }
+      if (j < s.length && j > i + 1 && !(c === '_' && (wordChar(s[i - 1]) || wordChar(s[j + 1])))) { flush(); out.push({ t: 'i', kids: parseInline(s.slice(i + 1, j), depth + 1) }); i = j + 1; continue; }
+    }
+    if (c === '[' && depth < MD_LIMITS.depth) {
+      const m = /^\[([^\]]{1,200})\]\((https?:\/\/[^\s)]{1,500})\)/.exec(s.slice(i, i + 800));
+      if (m && m[2].length <= MD_LIMITS.linkChars) { flush(); out.push({ t: 'a', href: m[2], kids: parseInline(m[1], depth + 1) }); i += m[0].length; continue; }
+    }
+    buf += c;
+    i++;
+  }
+  flush();
+  return out;
+}
+
+// Text to blocks: { t: 'h', level, kids } | { t: 'p', kids } | { t: 'ul'|'ol', items: [kids] } | { t: 'quote', kids } | { t: 'code', s } | { t: 'hr' }.
+// A single new line inside a paragraph is kept as a line break, because that is how people write notes.
+function parseMarkdown(text) {
+  const lines = String(text).replace(/\r\n?/g, '\n').split('\n');
+  const blocks = [];
+  let para = [];
+  let list = null;
+  const flushPara = () => {
+    if (!para.length) return;
+    const kids = [];
+    para.forEach((l, k) => { if (k) kids.push({ t: 'br' }); kids.push(...parseInline(l)); });
+    blocks.push({ t: 'p', kids });
+    para = [];
+  };
+  const flushList = () => { if (list) { blocks.push(list); list = null; } };
+  for (let n = 0; n < lines.length && blocks.length < MD_LIMITS.blocks; n++) {
+    const line = lines[n];
+    const fence = /^\s*(```|~~~)/.exec(line);
+    if (fence) {
+      flushPara(); flushList();
+      const code = [];
+      for (n++; n < lines.length && !lines[n].trim().startsWith(fence[1]); n++) code.push(lines[n]);
+      blocks.push({ t: 'code', s: code.join('\n') });
+      continue;
+    }
+    if (/^\s*$/.test(line)) { flushPara(); flushList(); continue; }
+    let m;
+    if ((m = /^(#{1,3})\s+(.*?)\s*#*\s*$/.exec(line))) { flushPara(); flushList(); blocks.push({ t: 'h', level: m[1].length, kids: parseInline(m[2]) }); continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(line)) { flushPara(); flushList(); blocks.push({ t: 'hr' }); continue; }
+    if ((m = /^\s*>\s?(.*)$/.exec(line))) { flushPara(); flushList(); blocks.push({ t: 'quote', kids: parseInline(m[1]) }); continue; }
+    if ((m = /^\s*[-*+]\s+(.*)$/.exec(line))) {
+      flushPara();
+      if (!list || list.t !== 'ul') { flushList(); list = { t: 'ul', items: [] }; }
+      list.items.push(parseInline(m[1]));
+      continue;
+    }
+    if ((m = /^\s*\d{1,3}[.)]\s+(.*)$/.exec(line))) {
+      flushPara();
+      if (!list || list.t !== 'ol') { flushList(); list = { t: 'ol', items: [] }; }
+      list.items.push(parseInline(m[1]));
+      continue;
+    }
+    flushList();
+    para.push(line.trim());
+  }
+  flushPara(); flushList();
+  return blocks;
+}
+
+// What a formatting button does to the text. value is the whole text, [start, end) the selection. Returns { value, start, end } (the new
+// text and where the selection is afterwards). action: 'bold' | 'italic' | 'code' wrap the selection (or a word that says what to type);
+// 'h2' | 'bullet' | 'number' | 'quote' start each selected line with the mark, or take it off when every line already has it.
+function applyMarkdownEdit(value, start, end, action) {
+  const text = String(value);
+  let a = Math.max(0, Math.min(Number(start) || 0, text.length));
+  let b = Math.max(a, Math.min(Number(end) || 0, text.length));
+  const wraps = { bold: ['**', '**', 'bold text'], italic: ['*', '*', 'italic text'], code: ['`', '`', 'code'] };
+  if (wraps[action]) {
+    const [open, close, placeholder] = wraps[action];
+    const chosen = text.slice(a, b);
+    if (chosen.startsWith(open) && chosen.endsWith(close) && chosen.length >= open.length + close.length + 1) {
+      const inner = chosen.slice(open.length, chosen.length - close.length);
+      return { value: text.slice(0, a) + inner + text.slice(b), start: a, end: a + inner.length };
+    }
+    const body = chosen || placeholder;
+    return { value: text.slice(0, a) + open + body + close + text.slice(b), start: a + open.length, end: a + open.length + body.length };
+  }
+  const marks = { h2: /^## /, bullet: /^- /, number: /^\d+\. /, quote: /^> / };
+  if (!marks[action]) return { value: text, start: a, end: b };
+  const lineStart = text.lastIndexOf('\n', a - 1) + 1;
+  let lineEnd = text.indexOf('\n', b);
+  if (lineEnd < 0) lineEnd = text.length;
+  if (b > a && text[b - 1] === '\n') lineEnd = b - 1;
+  const lines = text.slice(lineStart, lineEnd).split('\n');
+  const all = lines.every((l) => marks[action].test(l));
+  const next = lines.map((l, k) => {
+    if (all) return l.replace(marks[action], '');
+    const bare = l.replace(/^(## |- |\d+\. |> )/, '');
+    return (action === 'h2' ? '## ' : action === 'bullet' ? '- ' : action === 'quote' ? '> ' : `${k + 1}. `) + bare;
+  });
+  const replaced = next.join('\n');
+  return { value: text.slice(0, lineStart) + replaced + text.slice(lineEnd), start: lineStart, end: lineStart + replaced.length };
+}
+
+/* ---------- importing ---------- */
+
+const IMPORT_LIMITS = {
+  textFileBytes: 2 * 1024 * 1024, // a text file over this is not a note
+  imageInputBytes: 30 * 1024 * 1024, // a photo straight off a phone can be big; it is shrunk before it is kept
+  imageSide: 2200, // the longest side a kept picture may have
+  pdfBytes: NOTE_LIMITS.fileBytes,
+  maxFilesAtOnce: 20,
+};
+const IMPORT_ACCEPT = '.txt,.md,.markdown,.png,.jpg,.jpeg,.webp,.gif,.pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif,application/pdf';
+
+const fileExtension = (name) => { const m = /\.([A-Za-z0-9]{1,8})$/.exec(String(name || '')); return m ? m[1].toLowerCase() : ''; };
+
+// What kind of import a file is, from its name and the type the browser gave it: { kind: 'text'|'image'|'pdf' } or { kind: null, reason }.
+function importKind(name, type) {
+  const ext = fileExtension(name);
+  const t = String(type || '').toLowerCase();
+  if (['txt', 'md', 'markdown', 'text'].includes(ext) || t === 'text/plain' || t === 'text/markdown') return { kind: 'text' };
+  if (['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext) || ['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(t)) return { kind: 'image' };
+  if (ext === 'pdf' || t === 'application/pdf') return { kind: 'pdf' };
+  if (['heic', 'heif'].includes(ext) || t === 'image/heic' || t === 'image/heif') return { kind: null, reason: 'heic' };
+  if (['doc', 'docx', 'odt', 'rtf', 'pages', 'ppt', 'pptx', 'xls', 'xlsx'].includes(ext)) return { kind: null, reason: 'document' };
+  return { kind: null, reason: 'unknown' };
+}
+const IMPORT_REASONS = {
+  heic: 'Photos in the HEIC format cannot be shown by a browser. Choose "Most Compatible" in the camera settings, or share the photo as a JPEG.',
+  document: 'Word, PowerPoint and other office files cannot be imported. Save or export the file as a PDF, or copy its text into a typed note.',
+  unknown: 'This kind of file cannot be imported. Text and Markdown files (.txt, .md), pictures (.png, .jpg, .webp, .gif) and PDFs can.',
+  empty: 'The file is empty, so there is nothing to import.',
+  binary: 'This does not look like a text file, so it was not imported.',
+  too_long: `The text is longer than a note can hold (${NOTE_LIMITS.body.toLocaleString('en-GB')} characters). Split it into smaller files.`,
+  too_big: `The file is too big. A file can be up to ${Math.round(NOTE_LIMITS.fileBytes / 1048576)} MB.`,
+  not_pdf: 'This file is named like a PDF but is not one, so it was not imported.',
+  not_image: 'This picture could not be read. It may be damaged or not really a picture.',
+  no_files: 'This browser cannot keep files on this device (private browsing, perhaps). Log in to keep files in your account, or use a normal window.',
+  total: 'You have used all of your file space. Delete a file or a whiteboard to make room.',
+  count: `You can keep up to ${NOTE_LIMITS.maxFileNotes} notes with files. Delete one to add another.`,
+  storage_full: 'This device has no room left to keep the file.',
+  limit: `You have reached the limit of ${NOTE_LIMITS.maxNotes} notes. Delete some to add more.`,
+  type: 'This kind of file cannot be kept in a note.',
+};
+
+// A file's name as a note title: the name without its ending, with underscores read as spaces, cut to the title limit.
+const titleFromFileName = (name) => String(name || '').replace(/^.*[\\/]/, '').replace(/\.[A-Za-z0-9]{1,8}$/, '').replace(/[_]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, NOTE_LIMITS.title);
+
+// The text of a file from its bytes: UTF-8 (with or without the mark at the start), UTF-16 with its mark, or else Windows-1252 as the
+// old Windows Notepad saved it. Returns { ok: true, text, lossy } or { ok: false, reason }. A file full of control characters is not text.
+function decodeTextBytes(bytes) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  if (u8.length === 0) return { ok: false, reason: 'empty' };
+  let text;
+  let lossy = false;
+  try {
+    if (u8[0] === 0xff && u8[1] === 0xfe) text = new TextDecoder('utf-16le').decode(u8.subarray(2));
+    else if (u8[0] === 0xfe && u8[1] === 0xff) text = new TextDecoder('utf-16be').decode(u8.subarray(2));
+    else {
+      try { text = new TextDecoder('utf-8', { fatal: true }).decode(u8); } catch { text = new TextDecoder('windows-1252').decode(u8); lossy = true; }
+    }
+  } catch { return { ok: false, reason: 'binary' }; }
+  text = text.replace(/^﻿/, '').replace(/\r\n?/g, '\n').replace(/\u0000/g, '');
+  const sample = text.slice(0, 4000);
+  const control = (sample.match(/[\u0001-\u0008\u000b\u000c\u000e-\u001f]/g) || []).length;
+  if (control > 8 && control / Math.max(1, sample.length) > 0.02) return { ok: false, reason: 'binary' };
+  if (text.trim() === '') return { ok: false, reason: 'empty' };
+  return { ok: true, text, lossy };
+}
+
+// A text file as a note: { ok: true, title, body } or { ok: false, reason }. A Markdown file that starts with "# Heading" takes it as the title.
+function noteFromText(name, text) {
+  const body = String(text);
+  if (body.length > NOTE_LIMITS.body) return { ok: false, reason: 'too_long' };
+  const first = /^\s*#\s+(.+?)\s*#*\s*(\n|$)/.exec(body);
+  const title = (first ? first[1] : titleFromFileName(name)).trim().slice(0, NOTE_LIMITS.title);
+  return { ok: true, title, body };
+}
+
+// Whether the start of a file is the start of a PDF (the five characters %PDF- within the first kilobyte).
+function looksLikePdf(bytes) {
+  const u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const head = String.fromCharCode(...u8.subarray(0, Math.min(1024, u8.length)));
+  return head.includes('%PDF-');
+}
+
+// The ways a picture is shrunk until it fits, one after the other: the longest side and the JPEG quality. The first one that gives a file
+// within the limit is kept. A picture that is already small enough in bytes and size is kept exactly as it is.
+const IMAGE_ATTEMPTS = [
+  { side: 2200, quality: 0.86 }, { side: 2200, quality: 0.72 }, { side: 1600, quality: 0.72 }, { side: 1200, quality: 0.62 }, { side: 900, quality: 0.55 },
+];
+function planImage({ width, height, bytes, type }) {
+  const longest = Math.max(width, height);
+  if (!(width > 0 && height > 0) || !Number.isFinite(bytes)) return { action: 'refuse' };
+  if (['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(type) && bytes <= NOTE_LIMITS.fileBytes && longest <= 2600) return { action: 'keep' };
+  return { action: 'resize', attempts: IMAGE_ATTEMPTS.map((a) => {
+    const k = Math.min(1, a.side / longest);
+    return { width: Math.max(1, Math.round(width * k)), height: Math.max(1, Math.round(height * k)), quality: a.quality, type: 'image/jpeg' };
+  }) };
 }
 
 // ---- site/src/notesUi.js

@@ -130,4 +130,32 @@ await test('rest(): calls the account service as the signed-in student, and refu
   assert.deepEqual(plain(data), [{ note_id: 'n1', auth: 'Bearer acc' }]);
 });
 
+await test('rest(): a file body goes out untouched without a JSON Content-Type, and a file answer comes back as a Blob (the note file storage)', async () => {
+  const seen = [];
+  const fetch = async (url, init = {}) => {
+    const u = new URL(url);
+    seen.push({ key: `${init.method || 'GET'} ${u.pathname}`, body: init.body, headers: init.headers });
+    if (u.pathname === '/auth/v1/token') return new Response(JSON.stringify(session()), { status: 200 });
+    if (u.pathname.endsWith('/missing')) return new Response(JSON.stringify({ statusCode: '404', error: 'not_found', message: 'Object not found' }), { status: 404 });
+    if (u.pathname.startsWith('/storage/v1/object/authenticated/')) return new Response(new Blob(['hello'], { type: 'text/plain' }), { status: 200 });
+    if (u.pathname.startsWith('/storage/v1/object/')) return new Response(JSON.stringify({ Key: 'note-files/x' }), { status: 200 });
+    return new Response('{}', { status: 404 });
+  };
+  const storage = { getItem: () => null, setItem() {}, removeItem() {} };
+  const accounts = api.createAccounts({ url: URL_BASE, anonKey: 'pub-key', fetch, storage, redirectTo: 'https://site.example/papers/', timers: { set: (fn) => { fn(); return 1; }, clear() {} } });
+  await accounts.logIn('a@b.co', 'longenough');
+  const form = new FormData();
+  form.append('', new Blob(['{"v":1}'], { type: 'application/json' }));
+  await accounts.rest('POST', '/storage/v1/object/note-files/user-1/n1-1.json', { rawBody: form, headers: { 'x-upsert': 'true' } });
+  const up = seen.find((c) => c.key.startsWith('POST /storage/'));
+  assert.equal(up.body, form, 'the form is sent as it is, not turned into JSON text');
+  assert.equal(up.headers['Content-Type'], undefined, 'the browser must set the multipart boundary itself');
+  assert.equal(up.headers['x-upsert'], 'true');
+  assert.equal(up.headers.Authorization, 'Bearer acc');
+  const { data } = await accounts.rest('GET', '/storage/v1/object/authenticated/note-files/user-1/n1-1.json', { asBlob: true });
+  assert.ok(data instanceof Blob);
+  assert.equal(await data.text(), 'hello');
+  await assert.rejects(() => accounts.rest('GET', '/storage/v1/object/authenticated/note-files/missing', { asBlob: true }), { code: 'failed', status: 404 });
+});
+
 done();
