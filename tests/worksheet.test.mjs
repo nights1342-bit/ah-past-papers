@@ -115,7 +115,7 @@ test('blankRowsFromPixels ignores a ruled line down the margin', () => {
 
 // ---------- layout ----------
 function checkLayout(blocks, opts = {}) {
-  const plan = api.planWorksheet({ title: 'Test worksheet', subtitle: 'sub', blocks, sources: opts.sources, header: 'Header', credit: 'Credit line', measure });
+  const plan = api.planWorksheet({ title: 'Test worksheet', subtitle: 'sub', blocks, sources: opts.sources, header: 'Header', credit: 'Credit line', measure, solutions: opts.solutions });
   const P = api.PDF_PAGE;
   const covered = new Map();
   for (const [pi, page] of plan.pages.entries()) {
@@ -131,7 +131,7 @@ function checkLayout(blocks, opts = {}) {
     for (const t of page.ops.filter((o) => o.kind === 'text')) assert.ok(t.x >= 0 && t.x <= P.w && t.y > 0 && t.y < P.h, 'text on the page');
     assert.ok(page.ops.some((o) => o.kind === 'text' && /^Page \d+ of \d+$/.test(o.text)), 'page number');
   }
-  for (const b of blocks) {
+  for (const b of [...blocks, ...((opts.solutions && opts.solutions.blocks) || []).filter((x) => x.imgW)]) {
     const parts = covered.get(b.id);
     assert.ok(parts, `block ${b.id} placed`);
     let at = 0;
@@ -176,6 +176,47 @@ test('sources page lists every paper and stays inside the page', () => {
   const texts = plan.pages.flatMap((p) => p.ops.filter((o) => o.kind === 'text').map((o) => o.text));
   for (const s of sources) assert.ok(texts.includes(s.heading), s.heading);
   for (const p of plan.pages) for (const t of p.ops.filter((o) => o.kind === 'text')) assert.ok(t.y < api.PDF_PAGE.h - 20);
+});
+// ---------- solutions at the end ----------
+const sol = (n, h, blank = null) => ({ id: `q${n}!solution`, label: `${n}.`, source: 'src', imgW: 1000, imgH: h, blank });
+test('solutions start on a page of their own after the last question, in the same order', () => {
+  const blocks = [mk('q1', 300), mk('q2', 400), mk('q3', 200)].map((b, i) => ({ ...b, label: `${i + 1}.` }));
+  const solutions = { heading: 'Solutions', intro: 'Marking instructions for each question.', blocks: [sol(1, 500), sol(2, 350), sol(3, 1800, blankEvery(1800))] };
+  const plan = checkLayout(blocks, { solutions });
+  const pageOf = (id) => plan.pages.findIndex((p) => p.ops.some((o) => o.kind === 'image' && o.id === id));
+  const headingPage = plan.pages.findIndex((p) => p.ops.some((o) => o.kind === 'text' && o.text === 'Solutions' && o.size === 20));
+  assert.ok(headingPage > pageOf('q3'), 'the heading is after the last question');
+  assert.ok(plan.pages[headingPage].ops.every((o) => o.kind !== 'image' || o.id.endsWith('!solution')), 'no question picture shares the heading page');
+  assert.ok(pageOf('q1!solution') >= headingPage);
+  assert.ok(pageOf('q1!solution') <= pageOf('q2!solution') && pageOf('q2!solution') <= pageOf('q3!solution'));
+  const texts = plan.pages.flatMap((p) => p.ops.filter((o) => o.kind === 'text').map((o) => o.text));
+  for (const n of [1, 2, 3]) assert.equal(texts.filter((t) => t === `${n}.`).length >= 2, true, `question ${n} and its solution both carry the number`);
+});
+test('a question with no solution picture still gets its number and a note, so the numbers line up', () => {
+  const blocks = [mk('q1', 300), mk('q2', 300)].map((b, i) => ({ ...b, label: `${i + 1}.` }));
+  const solutions = { heading: 'Solutions', intro: '', blocks: [sol(1, 400), { id: null, label: '2.', source: 'src', note: 'There is no picture of the solution for this question on the site yet. '.repeat(3) }] };
+  const plan = checkLayout(blocks, { solutions });
+  const last = plan.pages[plan.pages.length - 1];
+  const texts = plan.pages.flatMap((p) => p.ops.filter((o) => o.kind === 'text').map((o) => o.text));
+  assert.ok(texts.some((t) => /^There is no picture/.test(t)));
+  assert.equal(texts.filter((t) => t === '2.').length, 2);
+  assert.ok(last.ops.every((o) => o.kind !== 'text' || o.y < api.PDF_PAGE.h - 20));
+});
+test('only notes in the solutions section still lays out, and no solutions leaves the plan as it was', () => {
+  const blocks = [mk('q1', 300)];
+  const plain = api.planWorksheet({ title: 'T', subtitle: 's', blocks, header: 'H', credit: 'C', measure });
+  const withNull = api.planWorksheet({ title: 'T', subtitle: 's', blocks, header: 'H', credit: 'C', measure, solutions: null });
+  const withEmpty = api.planWorksheet({ title: 'T', subtitle: 's', blocks, header: 'H', credit: 'C', measure, solutions: { heading: 'Solutions', blocks: [] } });
+  assert.equal(JSON.stringify(withNull.pages), JSON.stringify(plain.pages));
+  assert.equal(JSON.stringify(withEmpty.pages), JSON.stringify(plain.pages));
+  const notes = api.planWorksheet({ title: 'T', subtitle: 's', blocks, header: 'H', credit: 'C', measure, solutions: { heading: 'Solutions', blocks: [{ id: null, label: '1.', source: '', note: 'No picture.' }] } });
+  assert.equal(notes.pages.length, plain.pages.length + 1);
+});
+test('a solution taller than a page is cut between lines and carried over', () => {
+  const plan = checkLayout([mk('q1', 200)], { solutions: { heading: 'Solutions', blocks: [sol(1, 4200, blankEvery(4200))] } });
+  const pieces = plan.pages.flatMap((p) => p.ops.filter((o) => o.kind === 'image' && o.id === 'q1!solution'));
+  assert.ok(pieces.length >= 3);
+  assert.ok(plan.pages.flatMap((p) => p.ops.filter((o) => o.kind === 'text').map((o) => o.text)).includes('1. (continued)'));
 });
 test('wrapLines breaks a word that is wider than the line', () => {
   const out = api.wrapLines('x'.repeat(200), 100, 10, false, measure);

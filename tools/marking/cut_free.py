@@ -152,7 +152,7 @@ def match_in_order(cands, full):
     return got
 
 
-def analyse(pdf_path, expected, fill=True, first_page=0, start_re=None, ocr=False, page_per_question=False):
+def analyse(pdf_path, expected, fill=True, first_page=0, start_re=None, ocr=False, page_per_question=False, end_re=None):
     pdf = pdfplumber.open(pdf_path)
     pages = []
     if ocr:                           # a scan: there is no text layer, so read every page
@@ -175,6 +175,10 @@ def analyse(pdf_path, expected, fill=True, first_page=0, start_re=None, ocr=Fals
             if i < first_page:
                 continue
             pages.append(dict(i=i, w=float(pg.width), h=float(pg.height), words=_words(pg)))
+    if end_re:                             # the solutions end before the first later page whose text matches (the next section's title page)
+        stop = [k for k, p in enumerate(pages) if k > 0 and re.search(end_re, ' '.join(x['text'] for x in p['words']), re.I)]
+        if stop:
+            pages = pages[:stop[0]]
     if not any(p['words'] for p in pages):
         return dict(ok=False, problems=['no text layer'], questions=[], site_idx=[])
     run_top, run_bottom = running_text(pages)

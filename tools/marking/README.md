@@ -1,9 +1,14 @@
 # Marking instructions under each question
 
 `m/` holds the official marking instructions, cut into one picture per question, so a question card can show them under the question
-(the **Show marking instructions** button). `index.html` finds each picture through `MARKING_PICTURES`, a table
+(the **Show marking instructions** button). Where the SQA published none for a question, the picture is a worked solution from another
+source and the button says **Show worked solution**. `index.html` finds each picture through `MARKING_PICTURES`, a table
 `paper id -> { parts, q: { question number: [strip, y, height] } }` shaped like `QUESTION_PICTURES`; the files are
-`m/<paper>.webp` or `m/<paper>-<n>.webp`, 1000 px wide, the same strip layout as `q/`.
+`m/<paper>.webp` or `m/<paper>-<n>.webp`, 1000 px wide, the same strip layout as `q/`. A second table, `WORKED_MARKING`, lists the
+questions whose picture is a worked solution (see below).
+
+The same pictures are used by the sketch pad (**Show solution** on a question's sheet) and by the worksheet builder (the *Add the
+solutions at the end* option).
 
 ## What a picture is
 
@@ -13,25 +18,35 @@ stitched into one picture. Running headers and footers ("Page 5", the paper's ti
 
 ## Coverage in this version
 
-88 of the site's 91 papers, 1,251 of 1,297 questions, 61.9 MB in 156 files.
+All 91 of the site's papers and all 1,297 of its 1,297 questions have a picture: 63.1 MB in 160 files.
 
 | Subject | Papers with pictures | Not covered |
 |---|---|---|
 | Maths | 35 of 35 (2001 to 2026, the 2016 exemplar and specimen, the 2019 specimen) | none |
-| Mechanics | 24 of 27 | 2002, 2007 and 2008 (see below); parts of 2004 and 2011 |
+| Mechanics | 27 of 27 | none |
 | Physics | 29 of 29 (2001 to 2026, both versions of 2013 to 2015, the specimen) | none |
 
-Not covered, and why:
+Official marking instructions or a worked solution:
 
-- **Mechanics 2002, 2007, 2008** (39 questions): the only files for these years are handwritten worked solutions, not marking
-  instructions. They keep their link to the paper's own PDF; their cards have no button.
-- **Mechanics 2011**: the marking file holds Section A only, so only A1 to A10 have pictures (B1, B3, B5, B6 do not).
-- **Mechanics 2004**: the marking file holds Section C only, so only C1 to C9 have pictures (D2, D4, D5 do not).
+- **Official** for every question except the ones below.
+- **Worked solutions** (handwritten, not the SQA's), because the SQA's marking instructions are not on file for them:
+  - Mechanics 2002, all 10 questions, from `2002-solutions (1).pdf`.
+  - Mechanics 2007, all 15 questions, from `2007-solutions.pdf`.
+  - Mechanics 2008, all 14 questions, from `2008 Mechanics with worked solutions.pdf`.
+  - Mechanics 2011 B1, B3, B5 and B6, from `2011 Mechanics with worked solutions.pdf` (the SQA marking file for 2011 holds Section A only,
+    which is cut from it as before).
+- **Mechanics 2004**: C1 to C9 are cut from the scanned `2004-solutions.pdf`, and D2, D4 and D5 are the SQA's own solutions for Section D,
+  cut from the larger `mi_AH_Mathematics-2004.pdf` (second 2004 entry in `spec.py`, with `start_re` and `end_re`).
 
-The other Mechanics papers are covered in full. `report.json` lists every covered paper with its cutter, file, number of questions
-(`questions` of the site's `of`), strips and size.
+`WORKED_MARKING` in `index.html` (written by `build_marking.py --inject`, like `MARKING_PICTURES`) is `paper id -> true` (every question of
+the paper) or `paper id -> [question numbers]`. `isWorkedSolution(paperId, n)` reads it. It decides the button and viewer wording ("worked
+solution" or "marking instructions"), the note under the picture, the line under each solution on a worksheet and the extra "Worked
+solutions" link on a worksheet's sources page.
 
-## Three cutters
+`report.json` lists every paper with its cutter, file (or files, joined with `+`), number of questions (`questions` of the site's `of`),
+strips and size; `worked` is `true` or the list of question numbers whose picture is a worked solution.
+
+## Four cutters
 
 `build_marking.py` picks one per paper from `spec.py`:
 
@@ -46,6 +61,15 @@ The other Mechanics papers are covered in full. `report.json` lists every covere
    Physics 2001 and 2002. It reads the page with `rapidocr-onnxruntime` (150 dpi, cached in a temp folder called `marking-ocr`) and then
    cuts the same way. Physics 2001 and 2002 are one page per question; that mode is accepted only when the number of solution pages
    equals the number of questions and every question number OCR could read agrees.
+
+4. **Manual cutter** (`cut_manual.py`), for handwritten worked solutions (scans or photographs with no text layer, so there is nothing to find
+   a question number in). `spec.py` lists `MANUAL`: for each question, the pieces of pages it takes, in reading order, as
+   `(page, top, bottom)` in pixels of the page drawn 1000 px wide (`None` is the edge of the page). A number is only a rough place: it
+   snaps to the nearest blank band between lines of writing so a cut never goes through a line. Pieces are cleaned to black and white
+   (`PENCIL` = faint pencil on squared paper, with the punched-hole rings in the left margin removed; `None` for clean tablet writing),
+   trimmed to the ink, stripped of ruled lines at the edges, padded to at least 90 px high and stacked with a small gap. Needs
+   numpy, Pillow and `pdftoppm`. Every region in `MANUAL` was chosen by looking at the page and checked against the site's summary of the
+   question.
 
 A paper is written only when **every** question on the site's list is found, in order (or every question in the `only` list that
 `spec.py` gives for a partial file). Papers that do not pass are skipped and printed as `SKIP`; a missing PDF prints `MISSING`.
@@ -63,24 +87,30 @@ python3 tools/marking/build_marking.py --pdfs <folder with the marking PDFs name
 
 - `spec.py` says which PDF holds which paper (a PDF with Paper 1 and Paper 2 lists both ids in file order) and which options each
   one needs: `TABLE`, `FREE`, `SCAN`, `SCAN_PAGES`, `PHYSICS` (skips the marking-issue pages in front of the Physics solutions with
-  `start_re`), and `only` for a file that holds just some questions.
+  `start_re`), `only` for a file that holds just some questions, and `start_re`/`end_re` to pick the pages of a larger file (from the
+  first page that matches `start_re` up to the page before the next one that matches `end_re`). A paper can have several entries (for
+  example Mechanics 2004 and 2011): `build_marking.py` gathers the pictures of all of them before writing the strips, and a paper
+  is still written only if every question is found.
 - `--table FILE` also writes the lookup table as JSON, so a trial build can be looked at without touching `index.html`
   (`tests/marking_ink.py` takes that JSON and a strip folder as optional arguments).
-- `--inject` rewrites the `MARKING_PICTURES` line of `index.html` and refuses to run when paper ids are given.
+- `--inject` rewrites the `MARKING_PICTURES` and `WORKED_MARKING` lines of `index.html` and refuses to run when paper ids are given.
 - The marks added up from the Max mark column are a second check, not a cut. `report.json` flags a question when they come out
   lower than the site's marks; each flag in this version was looked at by eye. Marks that add up to *more* than the site's marks are
   normal where a scheme gives an alternative method as well.
-- The pictures of the 48 papers that existed before the older papers were added are byte-identical after a rebuild.
+- A full rebuild is deterministic: the pictures that were not meant to change are byte-identical afterwards (about 6 minutes).
 - If any file in `m/` changes, also change `OFFLINE_APPROX_BYTES` in `index.html` (it is the exact total size of `q/`, `m/` and
-  `formulae/`; this version has 110029832) and, for files that already existed, `OFFLINE_VERSION` together with `MEDIA_CACHE` in
-  `sw.js`. This version only added files, so neither was changed.
+  `formulae/`; this version has 111236824) and, for files that already existed, `OFFLINE_VERSION` together with `MEDIA_CACHE` in
+  `sw.js`. This version changed `m/mechanics-2004.webp` and `m/mechanics-2011.webp`, so `OFFLINE_VERSION` is 2 and `MEDIA_CACHE` is
+  `ah-media-v2`: people who saved the site for offline use are asked to save it again.
 
 ## Checks
 
 ```
-node tests/marking.test.mjs     # the table, the files, the page's own lookup functions (knows the two partial papers)
+node tests/marking.test.mjs     # the table, the files, WORKED_MARKING, the page's own lookup functions; every question has a picture
 python3 tests/marking_ink.py    # no picture ends by slicing through a line of text or the heading row
 ```
 
-`marking_ink.py` skips the six scanned papers: a scan has noise and slightly tilted lines that the ink check reads as cuts, so those
-were checked by eye instead.
+`marking_ink.py` skips the scanned papers (the six OCR papers and Mechanics 2004 C1 to C9): a scan has noise and slightly tilted lines that
+the ink check reads as cuts, so those were checked by eye instead. Mechanics 2004 D2, D4 and D5 are typeset and are checked
+(`TYPESET_IN_SCANNED` in the script). The handwritten pictures of the manual cutter (Mechanics 2002, 2007, 2008, 2011 B) go through the
+ink check like the rest, and each one was also looked at by eye against the question's summary.
