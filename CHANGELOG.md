@@ -6,6 +6,12 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 37)
+
+### Extra Questions
+- **Homework 7 is out of the mechanics list.** Its question sheet was a scan of the 2003 Advanced Higher paper (Section E, Mechanics 1, questions E1 to E5). The sheet and its handwritten solutions are removed from the site and from the repository's `extra/` folder, and from `tools/extra/mechanics.json`. Mechanics now has 41 PDFs in 9 categories (*Mixed homework* holds 7 of them). The original files are still in the PR 36 history if they are ever needed.
+- **What's new 1.14** says so.
+
 ## 2026-12-13 (PR 36)
 
 ### Extra Questions (Mechanics)

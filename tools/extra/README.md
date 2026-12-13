@@ -45,8 +45,10 @@ node tests/extra.test.mjs && node tests/browser/extra-ui.mjs
 the unit test) fails if a file under `extra/` changes, goes missing or is added without being listed.
 
 Mechanics was added the same way (`tools/extra/mechanics.json` is the example for a folder whose homework sets mix topics: each set is filed under
-the topic it mostly covers, its title lists what is in it, and a set that is a scan of a past paper says so). Its Question bank is one PDF that cannot
-be split by topic, so it sits in one category with the five handwritten solution scans, each titled with the question numbers it covers. A non-PDF
+the topic it mostly covers, and its title lists what is in it). Its Question bank is one PDF that cannot
+be split by topic, so it sits in one category with the five handwritten solution scans, each titled with the question numbers it covers. Extra Questions keep no past papers: Mechanics' Homework 7 was a scan of the 2003 Advanced Higher paper and was taken out
+(manifest entries and PDFs deleted, the lists rebuilt). Take a file out the same way: delete its entries (and the category if it empties), delete the
+PDFs under `extra/`, then run `node tools/build-extra.mjs` and `node tools/build-owner.mjs`. A non-PDF
 in the folder (Mechanics had a text file holding a link to a question generator site) is not copied and is not in the manifest. A subject whose list
 is empty shows "Nothing added yet" on its card and "No extra questions yet" on its page by themselves; every subject has questions now, so no test
 covers that wording in a browser (the unit test still checks that an unknown subject has no categories).

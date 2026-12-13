@@ -40,7 +40,7 @@ try {
     await s.page.waitForSelector('.hub-grid');
     const mech = s.page.locator('a.hub-card[href="#mechanics/extra"]');
     assert.ok(!(await mech.getAttribute('class')).includes('is-soon'), 'Mechanics has extra questions too, so its card is no longer marked as coming soon');
-    assert.equal((await mech.locator('.hub-meta').textContent()).trim(), '43 PDFs in 9 categories');
+    assert.equal((await mech.locator('.hub-meta').textContent()).trim(), '41 PDFs in 9 categories');
     assert.deepEqual(s.errors, []);
     await s.close();
   });
@@ -148,8 +148,8 @@ try {
     assert.deepEqual(cards[0], { href: '#mechanics/extra/friction-and-inclined-planes', name: 'Friction and inclined planes', meta: '2 PDFs' });
     assert.deepEqual(cards.find((c) => c.name === 'Motion in a line, relative motion and projectiles'), { href: '#mechanics/extra/motion-and-projectiles', name: 'Motion in a line, relative motion and projectiles', meta: '10 PDFs' });
     assert.deepEqual(cards.find((c) => c.name === 'Mechanics question bank'), { href: '#mechanics/extra/question-bank', name: 'Mechanics question bank', meta: '6 PDFs' });
-    assert.deepEqual(cards.find((c) => c.name === 'Mixed homework'), { href: '#mechanics/extra/mixed-homework', name: 'Mixed homework', meta: '9 PDFs' });
-    assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 43, 'the cards add up to every PDF');
+    assert.deepEqual(cards.find((c) => c.name === 'Mixed homework'), { href: '#mechanics/extra/mixed-homework', name: 'Mixed homework', meta: '7 PDFs' });
+    assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 41, 'the cards add up to every PDF');
     assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Mechanics', 'Extra Questions']);
     await s.page.locator('a.topic-card', { hasText: 'Mechanics question bank' }).click();
     await s.page.waitForSelector('.extra-files');
