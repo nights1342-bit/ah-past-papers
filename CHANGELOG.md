@@ -6,6 +6,15 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 30)
+
+### Owner copy
+- **A PDF you write on stays one note.** Until now the first time you pressed *Write on this PDF* a second note, "<name> (annotated)", appeared in the list beside the PDF. Now the list shows only the PDF, with a *Written on* badge and the time of the latest change to the PDF or the writing, and opening it shows the PDF with your writing on it. The PDF's title, subject, unit and category are the note's own (under *Details*).
+- **Show the original PDF** (beside *Delete*) shows the PDF alone, with the download; **Back to my writing** returns. **Delete** removes the PDF and the writing together and says so.
+- How it works: the writing is still the whiteboard from PR 28, kept beside the PDF and linked by the board file's name, but the list no longer shows a board while the PDF it names is there (new `listedNotes` in the `whiteboard.js` section). A board whose PDF row has gone from the account is listed as a whiteboard again so its writing can be reached. Nothing in the database changed; the PDF's file is still never touched. The student copy lists everything as before.
+- A board made by PR 28 (the "(annotated)" note you already have) is picked up as it is: it disappears from the list and its PDF shows *Written on*.
+- Backstage only, so it is not in the What's new tab. Not tried on a real tablet.
+
 ## 2026-12-13 (PR 29)
 
 ### Whiteboards and the sketch pad
