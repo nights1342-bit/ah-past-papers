@@ -5892,12 +5892,45 @@ const boardEraserWidth = (slider) => boardWidth(0.006 + (Math.min(18, Math.max(1
 
 const boardRound = (n) => Math.round(n * 10000) / 10000;
 const boardClampX = (n) => Math.min(1, Math.max(0, n));
-const boardClampY = (n) => Math.min(BOARD_MAX_UNITS, Math.max(0, n));
+const boardClampY = (n, max = BOARD_MAX_UNITS) => Math.min(max, Math.max(0, n));
 const boardWidth = (n) => (Number.isFinite(n) ? Math.min(BOARD_WIDTH_RANGE.max, Math.max(BOARD_WIDTH_RANGE.min, n)) : 0.004);
 const boardColour = (c) => (typeof c === 'string' && COLOUR_PATTERN.test(c) ? c.toLowerCase() : '#111111');
 
-function createBoard() {
-  return { v: BOARD_VERSION, paper: 'plain', items: [] };
+/* A whiteboard can have a PDF as its paper: a "pdf" part in the file, { note: id of the PDF note, pages: [ { s: 'p', n: 3, a: 1.4142 } (page 3 of the
+   PDF) | { s: 'b', a: 1.4142, paper: 'lined' } (a blank page added by the student) ] }, a being the page's height divided by its width. The pages
+   are stacked down the board (the board is 1 wide), with a small gap, so a board with a PDF is as tall as its pages. Such a file is version 2, so a
+   copy of the page that does not know about PDFs calls it damaged instead of quietly saving it again without its PDF. */
+const PDF_BOARD = { version: 2, maxPages: 500, maxUnits: 400, items: 12000, gap: 0.02, blankAspect: 1.4142, minAspect: 0.2, maxAspect: 5 };
+const PDF_NOTE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+
+// Where each page sits on the board, in board units: { rows: [{ top, bottom }], total } (total is 0 when there are no pages).
+function pdfBoardLayout(pages) {
+  const rows = [];
+  let top = 0;
+  for (const p of pages) {
+    const bottom = top + p.a;
+    rows.push({ top, bottom });
+    top = bottom + PDF_BOARD.gap;
+  }
+  return { rows, total: rows.length ? top : 0 };
+}
+// The index of the page a place on the board belongs to: the page above when it is in a gap, the first or last page beyond the ends, -1 when there are none.
+function pdfPageAt(layout, y) {
+  const rows = layout.rows;
+  if (!rows.length) return -1;
+  if (!(y > rows[0].top)) return 0;
+  for (let i = rows.length - 1; i > 0; i--) if (y >= rows[i].top) return i;
+  return 0;
+}
+const pdfMaxUnits = (pages) => (pages.length ? Math.min(PDF_BOARD.maxUnits, pdfBoardLayout(pages).total) : BOARD_MAX_UNITS);
+
+function createBoard(pdf = null) {
+  const board = { v: BOARD_VERSION, paper: 'plain', items: [], pdf: null, maxUnits: BOARD_MAX_UNITS };
+  if (pdf) {
+    board.pdf = { note: pdf.note, pages: pdf.pages.map((p) => ({ ...p })) };
+    board.maxUnits = pdfMaxUnits(board.pdf.pages);
+  }
+  return board;
 }
 
 const boardPoints = (board) => board.items.reduce((n, it) => n + (it.t === 'p' ? it.p.length / 2 : 2), 0);
@@ -5911,13 +5944,14 @@ function boardItemSpan(it) {
 
 // A pen, highlighter or eraser stroke from the points the pointer gave ({ x, y } in board units). Returns null when there is nothing to draw.
 // Points closer together than BOARD_MIN_STEP are dropped (the last one is always kept), and a stroke longer than the limit is thinned evenly.
-function makeStroke({ kind = 'pen', colour = '#111111', width = 0.004, points = [] } = {}) {
+function makeStroke({ kind = 'pen', colour = '#111111', width = 0.004, points = [], maxY = BOARD_MAX_UNITS } = {}) {
   if (!BOARD_STROKE_KINDS[kind] || !Array.isArray(points)) return null;
+  const limitY = Number.isFinite(maxY) && maxY > 0 ? maxY : BOARD_MAX_UNITS;
   const kept = [];
   for (const p of points) {
     if (!p || !Number.isFinite(p.x) || !Number.isFinite(p.y)) continue;
     const x = boardRound(boardClampX(p.x));
-    const y = boardRound(boardClampY(p.y));
+    const y = boardRound(boardClampY(p.y, limitY));
     const last = kept[kept.length - 1];
     if (last && Math.hypot(x - last.x, y - last.y) < BOARD_MIN_STEP) continue;
     kept.push({ x, y });
@@ -5935,10 +5969,11 @@ function makeStroke({ kind = 'pen', colour = '#111111', width = 0.004, points = 
 
 // A shape from the corner it was started at and the point it was dragged to. shape: 'line' | 'arrow' | 'rect' | 'oval' | 'triangle'.
 // Returns null when the two points are almost the same (a tap, not a shape).
-function makeShape({ shape = 'line', colour = '#111111', width = 0.004, from, to } = {}) {
+function makeShape({ shape = 'line', colour = '#111111', width = 0.004, from, to, maxY = BOARD_MAX_UNITS } = {}) {
   const def = BOARD_SHAPES.find(([name]) => name === shape);
+  const limitY = Number.isFinite(maxY) && maxY > 0 ? maxY : BOARD_MAX_UNITS;
   if (!def || !from || !to || ![from.x, from.y, to.x, to.y].every(Number.isFinite)) return null;
-  const a = [boardRound(boardClampX(from.x)), boardRound(boardClampY(from.y)), boardRound(boardClampX(to.x)), boardRound(boardClampY(to.y))];
+  const a = [boardRound(boardClampX(from.x)), boardRound(boardClampY(from.y, limitY)), boardRound(boardClampX(to.x)), boardRound(boardClampY(to.y, limitY))];
   if (Math.hypot(a[2] - a[0], a[3] - a[1]) < 0.004) return null;
   const it = { t: def[1], c: boardColour(colour), w: boardWidth(width), a };
   return { ...it, ...boardItemSpan(it) };
@@ -5946,7 +5981,7 @@ function makeShape({ shape = 'line', colour = '#111111', width = 0.004, from, to
 
 // Adds an item (made by makeStroke or makeShape). False when the drawing is full.
 function boardAdd(board, item) {
-  if (!item || board.items.length >= BOARD_LIMITS.items) return false;
+  if (!item || board.items.length >= (board.pdf ? PDF_BOARD.items : BOARD_LIMITS.items)) return false;
   const points = item.t === 'p' ? item.p.length / 2 : 2;
   if (boardPoints(board) + points > BOARD_LIMITS.totalPoints) return false;
   board.items.push(item);
@@ -5961,10 +5996,90 @@ const boardHasInk = (board) => board.items.some((it) => !(it.t === 'p' && it.k =
 // The items that reach into the band top..bottom, in drawing order.
 const boardItemsInView = (board, top, bottom) => board.items.filter((it) => it.maxY >= top && it.minY <= bottom);
 
+// The top of what an item covers, without the room its line width and arrow head need (used to tell which page an item is written on).
+const boardItemRawMinY = (it) => (it.t === 'p' ? Math.min(...it.p.filter((_, i) => i % 2 === 1)) : Math.min(it.a[1], it.a[3]));
+function boardShiftItem(it, dy) {
+  const list = it.t === 'p' ? it.p : it.a;
+  for (let i = 1; i < list.length; i += 2) list[i] = boardRound(list[i] + dy);
+  Object.assign(it, boardItemSpan(it));
+}
+
+// A blank page for the end or the middle of a PDF board. aspect is height divided by width.
+function pdfBlankPage(aspect, paper) {
+  const ok = typeof aspect === 'number' && Number.isFinite(aspect) && aspect >= PDF_BOARD.minAspect && aspect <= PDF_BOARD.maxAspect;
+  return { s: 'b', a: ok ? boardRound(aspect) : PDF_BOARD.blankAspect, paper: BOARD_PAPERS.includes(paper) ? paper : 'plain' };
+}
+// Puts `page` after page number `afterIndex` (the end when it is past it) and moves everything written wholly below that page down to make room.
+// Returns { index, dy, fromY }, or null when the board has no PDF pages to add to or is at the limit.
+function pdfInsertPage(board, afterIndex, page) {
+  if (!board.pdf || !board.pdf.pages.length || board.pdf.pages.length >= PDF_BOARD.maxPages) return null;
+  const pages = board.pdf.pages;
+  const after = Math.min(pages.length - 1, Math.max(0, Math.floor(Number.isFinite(afterIndex) ? afterIndex : pages.length - 1)));
+  const fromY = pdfBoardLayout(pages).rows[after].bottom;
+  const dy = boardRound(page.a + PDF_BOARD.gap);
+  for (const it of board.items) if (boardItemRawMinY(it) >= fromY - 1e-9) boardShiftItem(it, dy);
+  pages.splice(after + 1, 0, { ...page });
+  board.maxUnits = pdfMaxUnits(pages);
+  return { index: after + 1, dy, fromY };
+}
+// The exact opposite of pdfInsertPage, for undo. Only a blank page can be taken away, never a page of the PDF.
+function pdfRemovePage(board, index) {
+  if (!board.pdf) return;
+  const pages = board.pdf.pages;
+  const page = pages[index];
+  if (!page || page.s !== 'b') return;
+  const bottom = pdfBoardLayout(pages).rows[index].bottom;
+  const dy = boardRound(page.a + PDF_BOARD.gap);
+  for (const it of board.items) if (boardItemRawMinY(it) >= bottom - 1e-9) boardShiftItem(it, -dy);
+  pages.splice(index, 1);
+  board.maxUnits = pdfMaxUnits(pages);
+}
+
+// The name of a whiteboard's file when the whiteboard is written on a PDF note. The name is the one column of a note that already travels with it
+// to every device, so a PDF note can find its board without reading any board's file.
+function pdfBoardFileName(noteId) { return typeof noteId === 'string' && PDF_NOTE_ID.test(noteId) ? `pdf-${noteId}.json` : null; }
+function pdfNoteIdFromFileName(name) {
+  const m = typeof name === 'string' ? /^pdf-([A-Za-z0-9_-]{1,64})\.json$/.exec(name) : null;
+  return m ? m[1] : null;
+}
+// The whiteboard written on a PDF note (the oldest one if two were made at once on two devices), or null.
+function findPdfBoard(notes, pdfNoteId) {
+  const want = pdfBoardFileName(pdfNoteId);
+  if (!want || !Array.isArray(notes)) return null;
+  let best = null;
+  for (const n of notes) {
+    if (!n || n.kind !== 'board' || !n.file || n.file.name !== want) continue;
+    if (!best || n.createdAt < best.createdAt || (n.createdAt === best.createdAt && n.id < best.id)) best = n;
+  }
+  return best;
+}
+
 // The drawing as text to save. Only what is needed to draw it again.
 function serializeBoard(board) {
   const items = board.items.map((it) => (it.t === 'p' ? { t: 'p', k: it.k, c: it.c, w: it.w, p: it.p } : { t: it.t, c: it.c, w: it.w, a: it.a }));
-  return JSON.stringify({ v: BOARD_VERSION, paper: board.paper, items });
+  const out = { v: board.pdf ? PDF_BOARD.version : BOARD_VERSION, paper: board.paper, items };
+  if (board.pdf) out.pdf = { note: board.pdf.note, pages: board.pdf.pages.map((p) => (p.s === 'p' ? { s: 'p', n: p.n, a: p.a } : { s: 'b', a: p.a, paper: p.paper })) };
+  return JSON.stringify(out);
+}
+
+// The "pdf" part of a saved file, or null when it is not valid. One bad page makes the whole part bad: a page list with a page missing would put
+// the writing on the wrong pages.
+function parsePdfPart(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  if (typeof raw.note !== 'string' || !PDF_NOTE_ID.test(raw.note)) return null;
+  if (!Array.isArray(raw.pages) || raw.pages.length > PDF_BOARD.maxPages) return null;
+  const pages = [];
+  for (const p of raw.pages) {
+    if (!p || typeof p !== 'object' || typeof p.a !== 'number' || !Number.isFinite(p.a) || p.a < PDF_BOARD.minAspect || p.a > PDF_BOARD.maxAspect) return null;
+    const a = boardRound(p.a);
+    if (p.s === 'p') {
+      if (!Number.isInteger(p.n) || p.n < 1 || p.n > 100000) return null;
+      pages.push({ s: 'p', n: p.n, a });
+    } else if (p.s === 'b') {
+      pages.push({ s: 'b', a, paper: BOARD_PAPERS.includes(p.paper) ? p.paper : 'plain' });
+    } else return null;
+  }
+  return { note: raw.note, pages };
 }
 
 // The drawing from saved text, or null when it is not one this page understands. An item that is not valid is left out; the rest are kept.
@@ -5973,18 +6088,20 @@ function parseBoard(text) {
   if (typeof text !== 'string' || text.length === 0 || text.length > 8 * 1024 * 1024) return null;
   let data;
   try { data = JSON.parse(text); } catch { return null; }
-  if (!data || typeof data !== 'object' || Array.isArray(data) || data.v !== BOARD_VERSION || !Array.isArray(data.items)) return null;
-  const board = createBoard();
+  if (!data || typeof data !== 'object' || Array.isArray(data) || !Array.isArray(data.items)) return null;
+  const pdf = data.v === PDF_BOARD.version ? parsePdfPart(data.pdf) : null;
+  if (data.v !== BOARD_VERSION && !pdf) return null;
+  const board = createBoard(pdf);
   if (BOARD_PAPERS.includes(data.paper)) board.paper = data.paper;
-  for (const raw of data.items.slice(0, BOARD_LIMITS.items)) {
+  for (const raw of data.items.slice(0, pdf ? PDF_BOARD.items : BOARD_LIMITS.items)) {
     if (!raw || typeof raw !== 'object') continue;
     let item = null;
     if (raw.t === 'p' && Array.isArray(raw.p) && raw.p.length >= 2 && raw.p.length % 2 === 0 && raw.p.length <= BOARD_LIMITS.pointsPerStroke * 2) {
       const pts = [];
       for (let i = 0; i < raw.p.length; i += 2) pts.push({ x: raw.p[i], y: raw.p[i + 1] });
-      item = makeStroke({ kind: raw.k, colour: raw.c, width: raw.w, points: pts });
+      item = makeStroke({ kind: raw.k, colour: raw.c, width: raw.w, points: pts, maxY: board.maxUnits });
     } else if (BOARD_SHAPES.some(([, code]) => code === raw.t) && Array.isArray(raw.a) && raw.a.length === 4) {
-      item = makeShape({ shape: BOARD_SHAPES.find(([, code]) => code === raw.t)[0], colour: raw.c, width: raw.w, from: { x: raw.a[0], y: raw.a[1] }, to: { x: raw.a[2], y: raw.a[3] } });
+      item = makeShape({ shape: BOARD_SHAPES.find(([, code]) => code === raw.t)[0], colour: raw.c, width: raw.w, from: { x: raw.a[0], y: raw.a[1] }, to: { x: raw.a[2], y: raw.a[3] }, maxY: board.maxUnits });
     }
     if (item && !boardAdd(board, item)) break;
   }

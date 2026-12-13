@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'BOARD_COLOURS', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE']);
+const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'BOARD_COLOURS', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE', 'PDF_BOARD', 'pdfBoardLayout', 'pdfPageAt', 'pdfBlankPage', 'pdfInsertPage', 'pdfRemovePage', 'pdfBoardFileName', 'pdfNoteIdFromFileName', 'findPdfBoard']);
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 const near = (a, b, m, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${m || ''} ${a} is not ${b}`);
@@ -315,6 +315,129 @@ await test('line width sliders map to board widths that are always inside the al
   assert.equal(api.boardPenWidth(999), api.boardPenWidth(16));
   assert.equal(api.boardEraserWidth('x'), api.boardEraserWidth(1));
   assert.ok(api.boardEraserWidth(18) > api.boardPenWidth(16), 'the biggest eraser is bigger than the thickest pen');
+});
+
+// ---------------------------------------------------------------- a whiteboard whose paper is a PDF
+const PAGES = () => [{ s: 'p', n: 1, a: 1.4142 }, { s: 'p', n: 2, a: 1 }, { s: 'p', n: 3, a: 1.4142 }];
+const pdfBoard = () => api.createBoard({ note: 'pdf-note_1', pages: PAGES() });
+
+await test('PDF board: the pages are stacked down the board with a small gap, and a place on the board is found on its page', () => {
+  const L = api.pdfBoardLayout(PAGES());
+  near(L.rows[0].top, 0); near(L.rows[0].bottom, 1.4142);
+  near(L.rows[1].top, 1.4342); near(L.rows[1].bottom, 2.4342);
+  near(L.rows[2].top, 2.4542); near(L.rows[2].bottom, 3.8684);
+  near(L.total, 3.8884, 'the whole board is as tall as its pages and the last gap');
+  same(api.pdfBoardLayout([]), { rows: [], total: 0 });
+  assert.equal(api.pdfPageAt(L, 0.5), 0);
+  assert.equal(api.pdfPageAt(L, 1.42), 0, 'in the gap: the page above');
+  assert.equal(api.pdfPageAt(L, 1.5), 1);
+  assert.equal(api.pdfPageAt(L, -3), 0, 'above the first page');
+  assert.equal(api.pdfPageAt(L, 99), 2, 'below the last page');
+  assert.equal(api.pdfPageAt(api.pdfBoardLayout([]), 1), -1, 'no pages, no page');
+  assert.equal(api.PDF_BOARD.version, 2);
+});
+
+await test('PDF board: adding a page moves the writing below it down and taking it away puts every item back exactly; the ends and the PDF pages are guarded', () => {
+  const b = pdfBoard();
+  api.boardAdd(b, api.makeStroke({ points: [pt(0.1, 0.2), pt(0.3, 0.3)], maxY: b.maxUnits })); // on page 1
+  api.boardAdd(b, api.makeStroke({ points: [pt(0.1, 1.3), pt(0.3, 1.45)], maxY: b.maxUnits })); // starts on page 1 and runs into the gap: stays
+  api.boardAdd(b, api.makeShape({ shape: 'rect', from: pt(0.1, 1.6), to: pt(0.4, 2.0), maxY: b.maxUnits })); // page 2
+  api.boardAdd(b, api.makeStroke({ points: [pt(0.5, 3.0), pt(0.6, 3.1)], maxY: b.maxUnits })); // page 3
+  const before = api.serializeBoard(b);
+  const r = api.pdfInsertPage(b, 0, api.pdfBlankPage(1.4142, 'lined'));
+  assert.equal(r.index, 1);
+  near(r.dy, 1.4342);
+  near(r.fromY, 1.4142);
+  same(b.pdf.pages.map((p) => p.s), ['p', 'b', 'p', 'p']);
+  same(b.pdf.pages[1], { s: 'b', a: 1.4142, paper: 'lined' });
+  same(b.items[0].p, [0.1, 0.2, 0.3, 0.3], 'writing on the first page stays');
+  same(b.items[1].p, [0.1, 1.3, 0.3, 1.45], 'a stroke that starts above the new page stays');
+  same(b.items[2].a, [0.1, 3.0342, 0.4, 3.4342], 'the shape on page 2 moved down by a page and a gap');
+  same(b.items[3].p, [0.5, 4.4342, 0.6, 4.5342]);
+  near(b.items[2].minY, 3.0342 - b.items[2].w / 2 - 0.03, 'its span moved too');
+  near(b.maxUnits, api.pdfBoardLayout(b.pdf.pages).total, 'the board grew with its pages');
+  api.pdfRemovePage(b, 1);
+  assert.equal(api.serializeBoard(b), before, 'taking the page away again gives back exactly what was saved');
+  api.pdfRemovePage(b, 0); // a page of the PDF itself cannot be removed
+  assert.equal(b.pdf.pages.length, 3);
+  // at the end: nothing to move, the document just grows
+  const end = api.pdfInsertPage(b, b.pdf.pages.length - 1, api.pdfBlankPage(1.4142, 'plain'));
+  assert.equal(end.index, 3);
+  assert.equal(api.serializeBoard(b).includes('"s":"b"'), true);
+  assert.equal(api.pdfInsertPage(b, 99, api.pdfBlankPage(1.4142, 'grid')).index, 4, 'past the end counts as the end');
+  assert.equal(api.pdfInsertPage(api.createBoard(), 0, api.pdfBlankPage(1, 'plain')), null, 'a board with no PDF has no pages to add to');
+  assert.equal(api.pdfInsertPage(api.createBoard({ note: 'n', pages: [] }), 0, api.pdfBlankPage(1, 'plain')), null, 'nor one whose pages are not known yet');
+  same(api.pdfBlankPage(NaN, 'dots'), { s: 'b', a: api.PDF_BOARD.blankAspect, paper: 'plain' }, 'a nonsense page shape or paper is repaired');
+});
+
+await test('PDF board: saved as version 2 with its page list and read back the same; a plain whiteboard is saved exactly as before', () => {
+  assert.equal(api.serializeBoard(api.createBoard()), '{"v":1,"paper":"plain","items":[]}');
+  const b = pdfBoard();
+  api.pdfInsertPage(b, 2, api.pdfBlankPage(1.4142, 'grid'));
+  api.boardAdd(b, api.makeStroke({ points: [pt(0.1, 4.5), pt(0.2, 4.6)], maxY: b.maxUnits }));
+  const text = api.serializeBoard(b);
+  const data = JSON.parse(text);
+  assert.equal(data.v, 2);
+  same(data.pdf.note, 'pdf-note_1');
+  same(data.pdf.pages[3], { s: 'b', a: 1.4142, paper: 'grid' });
+  const back = api.parseBoard(text);
+  assert.equal(api.serializeBoard(back), text);
+  same(back.pdf, b.pdf);
+  near(back.maxUnits, api.pdfBoardLayout(back.pdf.pages).total);
+  assert.equal(back.items.length, 1, 'writing as far down as page 4 is kept: a PDF board is taller than a plain one');
+  near(back.items[0].p[1], 4.5);
+  assert.equal(api.parseBoard(JSON.stringify({ v: 1, items: [] })).pdf, null);
+  assert.equal(api.parseBoard(JSON.stringify({ v: 1, items: [] })).maxUnits, api.BOARD_MAX_UNITS);
+});
+
+await test('PDF board: a damaged or hostile page list is refused as a whole (a PDF board that shifts its pages would misplace the writing), and a plain board ignores one', () => {
+  const file = (pdf, v = 2) => JSON.stringify({ v, paper: 'plain', items: [{ t: 'l', c: '#111111', w: 0.004, a: [0.1, 0.1, 0.5, 0.5] }], pdf });
+  const ok = { note: 'n_1', pages: [{ s: 'p', n: 1, a: 1.4 }, { s: 'b', a: 1.4142, paper: 'lined' }] };
+  assert.equal(api.parseBoard(file(ok)).pdf.pages.length, 2);
+  assert.equal(api.parseBoard(file({ note: 'n_1', pages: [] })).pdf.pages.length, 0, 'a PDF board whose pages are not known yet is valid');
+  const bad = [
+    { ...ok, note: '../x' }, { ...ok, note: 5 }, { ...ok, note: '' }, { ...ok, note: 'a'.repeat(65) }, { ...ok, note: 'a b' },
+    { note: 'n_1' }, { ...ok, pages: 'x' }, { ...ok, pages: null }, { ...ok, pages: [null] },
+    { ...ok, pages: Array.from({ length: 501 }, (_, i) => ({ s: 'p', n: i + 1, a: 1.4 })) },
+    { ...ok, pages: [{ s: 'p', n: 1, a: 0 }] }, { ...ok, pages: [{ s: 'p', n: 1, a: 99 }] }, { ...ok, pages: [{ s: 'p', n: 1, a: -1 }] },
+    { ...ok, pages: [{ s: 'p', n: 1, a: null }] }, { ...ok, pages: [{ s: 'p', n: 1, a: '1.4' }] },
+    { ...ok, pages: [{ s: 'z', n: 1, a: 1.4 }] }, { ...ok, pages: [{ s: 'p', n: 0, a: 1.4 }] }, { ...ok, pages: [{ s: 'p', n: 1.5, a: 1.4 }] },
+    { ...ok, pages: [{ s: 'p', a: 1.4 }] }, { ...ok, pages: [{ s: 'b' }] },
+    5, 'x', [], null,
+  ];
+  for (const b of bad) assert.equal(api.parseBoard(file(b)), null, JSON.stringify(b).slice(0, 80));
+  assert.equal(api.parseBoard(file(undefined)), null, 'version 2 without a PDF part is not a board this page knows');
+  const plainWith = api.parseBoard(file(ok, 1));
+  assert.equal(plainWith.pdf, null, 'a version 1 file never has a PDF');
+  assert.equal(plainWith.items.length, 1, 'and keeps its writing');
+  assert.equal(api.parseBoard(file({ ...ok, pages: [{ s: 'b', a: 1.4142, paper: 'dots<script>' }] })).pdf.pages[0].paper, 'plain', 'an unknown paper is plain');
+});
+
+await test('PDF board: it holds more writing than a plain whiteboard but still has a limit, and a point cannot be put below its last page', () => {
+  const items = Array.from({ length: 13000 }, () => ({ t: 'l', c: '#111111', w: 0.004, a: [0, 0, 1, 1] }));
+  const big = api.parseBoard(JSON.stringify({ v: 2, items, pdf: { note: 'n', pages: [{ s: 'p', n: 1, a: 1.4 }] } }));
+  assert.equal(big.items.length, api.PDF_BOARD.items);
+  assert.equal(api.PDF_BOARD.items, 12000);
+  assert.equal(api.boardAdd(big, api.makeShape({ from: pt(0, 0), to: pt(1, 1), maxY: big.maxUnits })), false, 'full');
+  const b = pdfBoard();
+  near(api.makeStroke({ points: [pt(0.5, 99)], maxY: b.maxUnits }).p[1], b.maxUnits, 'clamped to the last page');
+  near(api.makeStroke({ points: [pt(0.5, 99)] }).p[1], 24, 'a plain board still ends at 24');
+  near(api.makeShape({ from: pt(0, 0), to: pt(0.5, 99), maxY: 3 }).a[3], 3);
+});
+
+await test('PDF board: a PDF note finds its board through the board\'s file name, the oldest one if two were made at once, and nothing else is taken for it', () => {
+  assert.equal(api.pdfBoardFileName('abc_12-X'), 'pdf-abc_12-X.json');
+  assert.equal(api.pdfBoardFileName('../x'), null);
+  assert.equal(api.pdfBoardFileName(''), null);
+  assert.equal(api.pdfNoteIdFromFileName('pdf-abc_12-X.json'), 'abc_12-X');
+  for (const bad of ['whiteboard.json', 'pdf-.json', 'pdf-../x.json', 'pdf-a b.json', `pdf-${'a'.repeat(65)}.json`, 'pdf-a.pdf', 'xpdf-a.json', null, undefined, 5]) assert.equal(api.pdfNoteIdFromFileName(bad), null, String(bad));
+  const note = (id, kind, name, createdAt = 1) => ({ id, kind, createdAt, file: name === null ? null : { name } });
+  const notes = [note('b1', 'board', 'whiteboard.json'), note('late', 'board', 'pdf-p1.json', 50), note('early', 'board', 'pdf-p1.json', 10), note('t', 'text', null), note('f', 'file', 'pdf-p1.json'), note('other', 'board', 'pdf-p2.json')];
+  assert.equal(api.findPdfBoard(notes, 'p1').id, 'early');
+  assert.equal(api.findPdfBoard(notes, 'p2').id, 'other');
+  assert.equal(api.findPdfBoard(notes, 'p3'), null);
+  assert.equal(api.findPdfBoard(null, 'p1'), null);
+  assert.equal(api.findPdfBoard(notes, '../x'), null);
 });
 
 done();
