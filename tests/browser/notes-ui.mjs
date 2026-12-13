@@ -1003,6 +1003,146 @@ try {
     } finally { if (two) await two.close(); await one.close().catch(() => {}); rmSync(dir, { recursive: true, force: true }); }
   });
 
+  // ---------------------------------------------------------------- writing on a PDF
+  // The colour of the paper canvas at a place on the board (board units: x a fraction of the width, y in board widths), or null when it is off screen.
+  const paperAt = (page, yUnits, fx = 0.5) => page.evaluate(([yUnits, fx]) => {
+    const c = document.querySelector('.board-paper');
+    const sc = document.querySelector('.board-scroll');
+    const k = c.width / sc.clientWidth;
+    const y = Math.round((yUnits * sc.clientWidth - sc.scrollTop) * k);
+    if (y < 0 || y >= c.height) return null;
+    const d = c.getContext('2d').getImageData(Math.round(c.width * fx), y, 1, 1).data;
+    return [d[0], d[1], d[2]];
+  }, [yUnits, fx]);
+  const scrollBoardTo = (page, yUnits) => page.evaluate((y) => { const sc = document.querySelector('.board-scroll'); sc.scrollTop = Math.round(y * sc.clientWidth); }, yUnits);
+  const inkAt = (page, yUnits) => page.evaluate(([yUnits]) => { // how many ink pixels there are in the band of the visible board around yUnits (+-0.1)
+    const c = document.querySelector('.board-ink');
+    const sc = document.querySelector('.board-scroll');
+    const k = c.width / sc.clientWidth;
+    const y0 = Math.max(0, Math.round(((yUnits - 0.1) * sc.clientWidth - sc.scrollTop) * k));
+    const y1 = Math.min(c.height, Math.round(((yUnits + 0.1) * sc.clientWidth - sc.scrollTop) * k));
+    if (y1 <= y0) return 0;
+    const d = c.getContext('2d').getImageData(0, y0, c.width, y1 - y0).data;
+    let n = 0;
+    for (let i = 3; i < d.length; i += 4) if (d[i] > 0) n++;
+    return n;
+  }, [yUnits]);
+  const savedBoard = (acct) => {
+    const row = [...acct.db.rows.values()].find((r) => r.kind === 'board');
+    const file = row && acct.db.files.get(row.file_path);
+    return file ? { row, data: JSON.parse(file.bytes.toString('utf8')) } : null;
+  };
+  const colourIs = (got, want) => Boolean(got) && got.every((v, i) => Math.abs(v - want[i]) <= 8);
+  const paperIs = (page, y, want, what) => until(async () => colourIs(await paperAt(page, y), want), what, 30000);
+
+  await test('write on a PDF: the owner copy opens a PDF as the paper of a whiteboard, writing and adding pages work and are saved, and the same board comes back on another device', async () => {
+    const acct = fakeAccounts();
+    const A4 = 1.4142;
+    const pdf = makePdf([0, 1, 2].map((i) => ({ width: 595, height: 842, color: PAGE_COLOURS[i] })));
+    const one = await openSite(browser, site, acct, { path: '/owner.html', signedInAs: 'user-1' });
+    let two = null;
+    let student = null;
+    try {
+      const { page } = one;
+      await importPdf(page, 'past paper.pdf', pdf);
+      await openFileNote(page, 'past paper');
+      await page.waitForSelector('[data-action="write-on-pdf"]');
+      assert.equal(await page.locator('[data-action="write-on-pdf"]').textContent(), 'Write on this PDF');
+      await page.click('[data-action="write-on-pdf"]');
+      await page.waitForSelector('.board-ink');
+      await page.waitForSelector('[data-action="add-page"]');
+      await paperIs(page, 0.3, PAGE_COLOURS[0], 'page 1 of the PDF behind the pen');
+      assert.match(await page.locator('.board-page').textContent(), /Page 1 of 3/);
+      assert.equal(await page.locator('[data-action="save-png"]').isVisible(), false, 'no Save PNG: it would leave the PDF out');
+      assert.equal(await page.locator('.notes-fields input[placeholder="Title"]').inputValue(), 'past paper (annotated)', 'the board is called after the PDF');
+
+      // write on page 1, then on page 2 (the board is W pixels wide, so a place at 0.5 units down is 0.5 * W pixels down)
+      const W = await page.locator('.board-scroll').evaluate((e) => e.clientWidth);
+      await drag(page, [0.25 * W, 0.45 * W], [0.8 * W, 0.6 * W]);
+      await until(async () => (await inkAt(page, 0.52)) > 50, 'the stroke on page 1');
+      await until(() => savedBoard(acct)?.data.pdf?.pages.length === 3, 'the board saved with its three pages', 30000);
+      const first = savedBoard(acct);
+      assert.equal(first.data.v, 2);
+      assert.equal(first.data.items.length, 1);
+      assert.deepEqual(first.data.pdf.pages.map((p) => [p.s, p.n]), [['p', 1], ['p', 2], ['p', 3]]);
+      assert.ok(first.data.pdf.pages.every((p) => Math.abs(p.a - A4) < 0.001), 'the page shapes come from the PDF');
+      assert.match(first.row.file_name, /^pdf-.+\.json$/, 'the link back to the PDF note is the file name');
+      await scrollBoardTo(page, 1.4342 + 0.05);
+      await paperIs(page, 1.4342 + 0.3, PAGE_COLOURS[1], 'page 2 of the PDF');
+      assert.match(await page.locator('.board-page').textContent(), /Page 2 of 3/);
+      await drag(page, [0.25 * W, 0.45 * W], [0.8 * W, 0.6 * W]);
+      await until(() => savedBoard(acct)?.data.items.length === 2, 'the second stroke saved', 30000);
+      const y2 = savedBoard(acct).data.items[1].p[1];
+      assert.ok(y2 > 1.5 && y2 < 2.4, `the second stroke is on page 2 (${y2})`);
+
+      // insert a page after page 1: the writing on page 2 moves down with it, the writing on page 1 stays
+      await scrollBoardTo(page, 0);
+      await page.click('[data-action="insert-page"]');
+      await until(() => savedBoard(acct)?.data.pdf.pages.length === 4, 'four pages saved', 30000);
+      let b = savedBoard(acct).data;
+      assert.deepEqual(b.pdf.pages.map((p) => p.s), ['p', 'b', 'p', 'p']);
+      assert.ok(Math.abs(b.items[0].p[1] - first.data.items[0].p[1]) < 1e-9, 'writing on page 1 stayed');
+      assert.ok(Math.abs(b.items[1].p[1] - (y2 + A4 + 0.02)) < 0.002, `writing on page 2 moved down a page (${b.items[1].p[1]})`);
+      // and undo takes the page away and puts the writing back; redo does it again
+      await page.click('[data-action="undo"]');
+      await until(() => savedBoard(acct)?.data.pdf.pages.length === 3, 'three pages again', 30000);
+      assert.ok(Math.abs(savedBoard(acct).data.items[1].p[1] - y2) < 1e-9, 'undo put the writing back');
+      await page.click('[data-action="redo"]');
+      await until(() => savedBoard(acct)?.data.pdf.pages.length === 4, 'four pages again', 30000);
+      // extend the PDF: a page at the end, written on
+      await page.click('[data-action="add-page"]');
+      await until(() => savedBoard(acct)?.data.pdf.pages.length === 5, 'a page added at the end', 30000);
+      assert.deepEqual(savedBoard(acct).data.pdf.pages.map((p) => p.s), ['p', 'b', 'p', 'p', 'b']);
+      assert.match(await page.locator('.board-page').textContent(), /of 5/);
+      const total = 5 * (A4 + 0.02); // five pages of A4 shape and five gaps
+      await page.waitForFunction(() => document.querySelector('.board-scroll').scrollHeight > 0);
+      const sheetUnits = await page.evaluate(() => document.querySelector('.board-scroll').scrollHeight / document.querySelector('.board-scroll').clientWidth);
+      assert.ok(Math.abs(sheetUnits - total) < 0.05, `the board is as tall as its five pages (${sheetUnits} vs ${total})`);
+      await scrollBoardTo(page, 4 * (A4 + 0.02) + 0.3);
+      await paperIs(page, 4 * (A4 + 0.02) + 0.3, [255, 255, 255], 'the new last page is a white page');
+      await drag(page, [0.2 * W, 0.35 * W], [0.7 * W, 0.5 * W]);
+      await until(() => savedBoard(acct)?.data.items.length === 3, 'writing on the new last page saved', 30000);
+      assert.ok(savedBoard(acct).data.items[2].p[1] > 4 * (A4 + 0.02), 'it is on the fifth page');
+      assert.deepEqual(acct.db.refused, [], 'the account service refused nothing');
+      noErrors(one);
+
+      // another device: the PDF note offers the same board, and the board has its pages and writing
+      await one.close();
+      two = await openSite(browser, site, acct, { path: '/owner.html', signedInAs: 'user-1' });
+      await two.page.waitForFunction(() => document.querySelectorAll('.note-item').length === 2);
+      await openFileNote(two.page, 'past paper');
+      await two.page.waitForSelector('[data-action="write-on-pdf"]');
+      assert.equal(await two.page.locator('[data-action="write-on-pdf"]').textContent(), 'Open the annotated copy');
+      await two.page.click('[data-action="write-on-pdf"]');
+      await two.page.waitForSelector('[data-action="add-page"]');
+      assert.match(await two.page.locator('.board-page').textContent(), /Page 1 of 5/);
+      await paperIs(two.page, 0.3, PAGE_COLOURS[0], 'page 1 on the second device');
+      await until(async () => (await inkAt(two.page, 0.52)) > 50, 'page 1 writing on the second device');
+      assert.equal([...acct.db.rows.values()].filter((r) => r.kind === 'board').length, 1, 'no second board was made');
+      noErrors(two);
+
+      // the PDF note is deleted: the board still opens with its writing, on blank sheets, and says why
+      await two.page.evaluate(() => document.querySelector('.notes-back').click());
+      await openFileNote(two.page, 'past paper');
+      await two.page.click('[data-action="delete"]');
+      await two.page.click('[data-action="confirm-delete"]');
+      await until(() => [...acct.db.rows.values()].every((r) => r.kind !== 'file'), 'the PDF note deleted from the account', 30000);
+      await two.page.click('.note-item[data-kind="board"]');
+      await two.page.waitForSelector('[data-action="add-page"]');
+      await until(async () => /PDF/.test(await two.page.locator('.board-pdfnote').textContent()), 'the board to say its PDF is gone');
+      await until(async () => (await inkAt(two.page, 0.52)) > 50, 'the writing still shows');
+      await two.close();
+      two = null;
+
+      // the students' copy has no such button
+      student = await openSite(browser, site, fakeAccounts(), { signedInAs: 'user-2' });
+      await importPdf(student.page, 'theirs.pdf', pdf);
+      await openFileNote(student.page, 'theirs');
+      await student.page.waitForSelector('[data-action="download-file"]');
+      assert.equal(await student.page.locator('[data-action="write-on-pdf"]').count(), 0);
+    } finally { await one.close().catch(() => {}); if (two) await two.close(); if (student) await student.close(); }
+  });
+
 } finally {
   await browser.close();
   await site.close();

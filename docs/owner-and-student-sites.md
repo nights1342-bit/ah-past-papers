@@ -17,6 +17,10 @@ Both copies are built from the same code, so every other feature (notes, whitebo
 
 The owner copy also lets the owner account import a PDF of up to 100 MB into Notes, and keep 600 MB of files (students: 25 MB and 100 MB). Supabase's free plan allows only 50 MB for one upload, so the page sends a big file in parts of at most 24 MB and joins them when it is opened. The database enforces the owner's limits through a table, `note_owners`, that holds the owner's user id (added by hand once, not stored in this repository). Details and the one statement to run: `docs/notes-setup.md`, "The owner's bigger files".
 
+## Writing on PDFs
+
+The owner copy also has **Write on this PDF** under every PDF note: it opens a whiteboard whose paper is the PDF, so you can write on it with a stylus and add or insert blank pages. The original PDF is never changed; the writing is a second note called "<name> (annotated)". The student copy contains the same code but never shows the button. Details and limits are in `docs/notes-setup.md` (Writing on a PDF).
+
 ## What actually keeps students out of the marker, and off your Claude bill
 
 Be clear about this part, because the site's files are public:
