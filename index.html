@@ -291,6 +291,7 @@ html.pad-full .sketch-bar { padding: 0.4rem 0.5rem; }
 html.pad-full .workspace { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
 html.pad-full .workspace .image-pane { position: static; flex: 0 1 40%; max-height: none; margin: 0; }
 html.pad-full .pad { flex: 1 1 auto; min-height: 0; max-width: none; margin: 0; display: flex; flex-direction: column; }
+html.pad-full .pad-body { flex: 1 1 auto; min-height: 0; }
 html.pad-full .pad-scroll { flex: 1 1 auto; min-height: 0; height: auto !important; }
 html.pad-full .pad-grip { display: none; }
 @media (min-width: 52rem) {
@@ -313,6 +314,20 @@ html.pad-full .pad-grip { display: none; }
 .pad { position: relative; width: 100%; max-width: 64rem; margin: 0 auto; background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
 .pad-scroll { position: relative; width: 100%; height: 70vh; min-height: 240px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #ffffff; }
 .pad-sheet { position: relative; width: 100%; }
+/* The scroll bar beside a pad: the pad's own bar is hidden, this one is wide enough for a finger and stands next to the drawing area, not on it. */
+.pad-body { display: flex; align-items: stretch; min-width: 0; }
+.pad-body > .pad-scroll { flex: 1 1 auto; width: auto; min-width: 0; scrollbar-width: none; }
+.pad-body > .pad-scroll::-webkit-scrollbar { display: none; }
+.side-scroll { position: relative; flex: 0 0 auto; width: 1.5rem; overflow: hidden; background: var(--surface-2); border-left: 1px solid var(--line); touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: default; }
+.side-thumb { position: absolute; left: 4px; right: 4px; top: 0; border-radius: 999px; background: var(--muted); opacity: 0.7; will-change: transform; }
+.side-scroll:hover .side-thumb, .side-scroll.is-dragging .side-thumb { opacity: 1; }
+.side-scroll.is-dragging .side-thumb { background: var(--accent); }
+.side-scroll.is-idle .side-thumb { opacity: 0.25; }
+.side-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
+@media (pointer: coarse) {
+  .side-scroll { width: 2.75rem; }
+  .side-thumb { left: 6px; right: 6px; }
+}
 .pad-layer { position: sticky; top: 0; width: 100%; overflow: hidden; background: #ffffff; }
 #sketch-canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #sketch-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
@@ -934,6 +949,7 @@ html.board-full, html.board-full body { height: 100%; overflow: hidden; overscro
 .board-editor.is-full .board-bar { flex: 0 0 auto; margin: 0; padding: 0.4rem 0.5rem; max-height: 45vh; overflow: auto; overscroll-behavior: contain; }
 .board-editor.is-full .board-confirm, .board-editor.is-full .board-foot, .board-editor.is-full .board-pdfnote { flex: 0 0 auto; }
 .board-editor.is-full .board-pad { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.board-editor.is-full .board-pad .pad-body { flex: 1 1 auto; min-height: 0; }
 .board-editor.is-full .board-pad .pad-scroll { flex: 1 1 auto; min-height: 0; height: auto; max-height: none; }
 .notes-body { width: 100%; min-height: 50vh; padding: 0.7rem; font: inherit; line-height: 1.55; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .note-symbols { display: flex; flex-wrap: wrap; gap: 0.3rem; }
@@ -6918,6 +6934,155 @@ function createPdfReader(bytes, options) {
   return { el, ready, destroy };
 }
 
+// ---- site/src/sideScroll.js
+/* A scroll bar that stands beside a pad (every whiteboard, and the sketch pad) and not on it. Scrolling a long sheet with two fingers is
+   tedious, and a touch screen has no scroll bar of its own, so this one is wide enough for a finger or a stylus and can be dragged or
+   tapped anywhere along its length. The pad's own scroll bar is hidden (CSS), so there is only this one.
+   The maths is in plain functions so it can be checked without a browser: sideThumb (how big the thumb is and where it sits), sideDragTop
+   (the pad's position after a drag), sideJumpTop (after a tap on the bar) and sideKeyTop (after a key). All lengths are CSS pixels, and
+   nothing here can return NaN. */
+const SIDE_SCROLL = { minThumb: 48, step: 40, pageShare: 0.9 }; // a thumb at least 48 px tall can always be hit; a Page key moves 90% of a screen
+
+const sideClamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
+const sideOr0 = (n) => (Number.isFinite(n) ? n : 0);
+
+// top: how far the pad has scrolled; height: how tall its sheet is; view: how tall the part in view is; track: how tall the bar is.
+function sideThumb({ top, height, view, track, min = SIDE_SCROLL.minThumb }) {
+  const nothing = { scrollable: false, size: Number.isFinite(track) && track > 0 ? track : 0, offset: 0, range: 0 };
+  if (![height, view, track].every((n) => Number.isFinite(n) && n > 0)) return nothing;
+  const range = height - view;
+  if (range < 1) return nothing;
+  const size = Math.min(track, Math.max(min, (track * view) / height));
+  return { scrollable: true, size, offset: ((track - size) * sideClamp(sideOr0(top), 0, range)) / range, range };
+}
+
+// The thumb has been dragged dy pixels further along the bar: where the pad should be, given where it is now.
+function sideDragTop({ top, dy, height, view, track, min }) {
+  const t = sideThumb({ top, height, view, track, min });
+  if (!t.scrollable) return 0;
+  const here = sideClamp(sideOr0(top), 0, t.range);
+  const room = track - t.size; // how far the thumb can travel
+  if (!Number.isFinite(dy) || room <= 0) return here;
+  return sideClamp(here + (dy * t.range) / room, 0, t.range);
+}
+
+// A tap y pixels below the top of the bar: where the pad should be so that the middle of the thumb is under the finger.
+function sideJumpTop({ y, height, view, track, min }) {
+  const t = sideThumb({ top: 0, height, view, track, min });
+  const room = track - t.size;
+  if (!t.scrollable || room <= 0 || !Number.isFinite(y)) return 0;
+  return sideClamp((y - t.size / 2) / room, 0, 1) * t.range;
+}
+
+// Where a key moves the pad to, or null for a key that is not the bar's (Tab must still move the focus on).
+function sideKeyTop({ top, height, view, key }) {
+  const range = Number.isFinite(height) && Number.isFinite(view) ? Math.max(height - view, 0) : 0;
+  const here = sideClamp(sideOr0(top), 0, range);
+  const go = (by) => sideClamp(here + by, 0, range);
+  const page = Number.isFinite(view) && view > 0 ? view * SIDE_SCROLL.pageShare : SIDE_SCROLL.step;
+  switch (key) {
+    case 'ArrowDown': return go(SIDE_SCROLL.step);
+    case 'ArrowUp': return go(-SIDE_SCROLL.step);
+    case 'PageDown': return go(page);
+    case 'PageUp': return go(-page);
+    case 'Home': return 0;
+    case 'End': return range;
+    default: return null;
+  }
+}
+
+// The bar for a pad whose scrolling part is `scroller` (its first child is the sheet whose height grows). Put el beside the scroller.
+// A press on the thumb drags it; a press anywhere else on the bar first brings the thumb to the finger and then drags from there, so one
+// touch can go anywhere on the sheet. The mouse wheel over the bar scrolls too. The bar is also a scroll bar for the keyboard and for
+// screen readers (role "scrollbar", with the percentage scrolled).
+function createSideScroll(scroller, label) {
+  const thumb = h('div', { class: 'side-thumb' });
+  const el = h('div', {
+    class: 'side-scroll', role: 'scrollbar', tabindex: '0', 'aria-orientation': 'vertical', 'aria-label': label,
+    'aria-valuemin': '0', 'aria-valuemax': '100', 'aria-valuenow': '0',
+  }, thumb);
+  let frame = 0;
+  let gone = false;
+  let shown = '';
+  let drag = null; // { id, y, pos } while a finger, pen or mouse holds the thumb; pos is the pad's position, kept exact (scrollTop is rounded)
+  const geometry = () => ({ height: scroller.scrollHeight, view: scroller.clientHeight, track: el.clientHeight });
+
+  function paint() {
+    frame = 0;
+    if (gone) return;
+    const t = sideThumb({ top: scroller.scrollTop, ...geometry() });
+    const key = `${t.size.toFixed(1)}|${t.offset.toFixed(1)}|${t.scrollable}`;
+    if (key === shown) return;
+    shown = key;
+    thumb.style.height = `${t.size}px`;
+    thumb.style.transform = `translateY(${t.offset}px)`;
+    el.classList.toggle('is-idle', !t.scrollable);
+    el.setAttribute('aria-valuenow', String(t.scrollable ? Math.round((100 * sideClamp(scroller.scrollTop, 0, t.range)) / t.range) : 0));
+  }
+  const schedule = () => { if (!frame && !gone) frame = requestAnimationFrame(paint); };
+
+  function endDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return;
+    drag = null;
+    el.classList.remove('is-dragging');
+  }
+  el.addEventListener('pointerdown', (e) => {
+    if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault(); // no text selection, no focus change by the browser; focus is given below
+    try { el.focus({ preventScroll: true }); } catch { /* not focusable just now */ }
+    let pos = scroller.scrollTop;
+    const grabbed = thumb.getBoundingClientRect();
+    if (e.clientY < grabbed.top || e.clientY > grabbed.bottom) {
+      pos = sideJumpTop({ y: e.clientY - el.getBoundingClientRect().top, ...geometry() });
+      scroller.scrollTop = pos;
+    }
+    drag = { id: e.pointerId, y: e.clientY, pos };
+    el.classList.add('is-dragging');
+    try { el.setPointerCapture(e.pointerId); } catch { /* a pointer that has already gone */ }
+  });
+  el.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.y;
+    drag.y = e.clientY;
+    drag.pos = sideDragTop({ top: drag.pos, dy, ...geometry() });
+    scroller.scrollTop = drag.pos;
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, endDrag);
+  el.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const to = sideKeyTop({ top: scroller.scrollTop, key: e.key, ...geometry() });
+    if (to === null) return;
+    e.preventDefault();
+    e.stopPropagation(); // the pad's own shortcuts must not also act on an arrow key pressed here
+    scroller.scrollTop = to;
+  });
+  el.addEventListener('wheel', (e) => {
+    if (!e.deltaY) return;
+    e.preventDefault();
+    scroller.scrollTop += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * scroller.clientHeight : e.deltaY;
+  }, { passive: false });
+
+  scroller.addEventListener('scroll', schedule, { passive: true });
+  let watcher = null;
+  if (typeof ResizeObserver === 'function') { // the pad changes size, and its sheet grows as it is scrolled down
+    watcher = new ResizeObserver(schedule);
+    watcher.observe(scroller);
+    watcher.observe(el);
+    if (scroller.firstElementChild) watcher.observe(scroller.firstElementChild);
+  }
+  schedule();
+  return {
+    el,
+    refresh: schedule,
+    destroy() {
+      gone = true;
+      cancelAnimationFrame(frame);
+      scroller.removeEventListener('scroll', schedule);
+      if (watcher) watcher.disconnect();
+    },
+  };
+}
+
 // ---- site/src/boardUi.js
 /* The whiteboard of a whiteboard note: a white page that grows downwards, with pen, highlighter, eraser, shapes, a ruler and undo. The drawing
    model and the maths are in whiteboard.js; the file is kept by the notes store (notes.js). Uses h() and select() from app.js, exportSize()
@@ -7056,7 +7221,8 @@ function mountBoard({ note, store, say }) {
   const layer = h('div', { class: 'pad-layer board-layer' }, paperCanvas, inkCanvas, overCanvas);
   const sheet = h('div', { class: 'pad-sheet' }, layer);
   const scroller = h('div', { class: 'pad-scroll board-scroll' }, sheet);
-  const pad = h('div', { class: 'pad board-pad' }, scroller);
+  const rail = createSideScroll(scroller, 'Scroll the whiteboard');
+  const pad = h('div', { class: 'pad board-pad' }, h('div', { class: 'pad-body' }, scroller, rail.el));
   const paperCtx = paperCanvas.getContext('2d');
   const inkCtx = inkCanvas.getContext('2d');
   const overCtx = overCanvas.getContext('2d');
@@ -7601,6 +7767,7 @@ function mountBoard({ note, store, say }) {
     cancelAnimationFrame(frame);
     clearTimeout(saveTimer);
     if (observer) observer.disconnect();
+    rail.destroy();
     if (pdfSource) { pdfSource.destroy(); pdfSource = null; }
     for (const picture of pdfBitmaps.values()) picture.width = 0;
     pdfBitmaps.clear();
@@ -8389,6 +8556,12 @@ function startNotes(acc) {
    The newest release is also shown once in a window when someone opens the site, until they close it (see announceNewRelease), so a new
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
+  {
+    version: '1.9', date: '2026-12-13',
+    changes: [
+      'Whiteboards and the sketch pad have a scroll bar down the right-hand side, beside the page and not on it. Drag it, or tap anywhere along it, to move through a long page without scrolling with two fingers.',
+    ],
+  },
   {
     version: '1.8', date: '2026-12-13',
     changes: [
@@ -11184,7 +11357,8 @@ function mountSketch(root) {
     class: 'pad-grip', role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal',
     'aria-label': 'Pad height. Drag, or press the Up and Down arrow keys, to make the pad shorter or taller. Double click to reset.',
   });
-  const pad = h('div', { class: 'pad', role: 'group', 'aria-label': 'Sketch pad' }, scroller, grip);
+  const rail = createSideScroll(scroller, 'Scroll the sketch pad');
+  const pad = h('div', { class: 'pad', role: 'group', 'aria-label': 'Sketch pad' }, h('div', { class: 'pad-body' }, scroller, rail.el), grip);
   // The picture of the question, when it is shown beside (or above) the pad instead of on the sheet.
   const zoomText = h('span', { class: 'zoom-text', 'aria-hidden': 'true' }, '100%');
   const zoomOutBtn = h('button', { type: 'button', class: 'btn zoom-btn', 'aria-label': 'Zoom the question image out', onclick: () => zoomImage(-1) }, '\u2212');
@@ -11305,6 +11479,7 @@ function mountSketch(root) {
     if (full) { full = false; document.documentElement.classList.remove('pad-full'); }
     if (sketch.pictureReady === onPictureReady) sketch.pictureReady = null;
     if (observer) observer.disconnect();
+    rail.destroy();
     clearTimeout(clearTimer);
     clearTimeout(orientTimer);
     clearTimeout(removeTimer);

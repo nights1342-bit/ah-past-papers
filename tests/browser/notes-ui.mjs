@@ -1098,6 +1098,15 @@ try {
       await page.waitForFunction(() => document.querySelector('.board-scroll').scrollHeight > 0);
       const sheetUnits = await page.evaluate(() => document.querySelector('.board-scroll').scrollHeight / document.querySelector('.board-scroll').clientWidth);
       assert.ok(Math.abs(sheetUnits - total) < 0.05, `the board is as tall as its five pages (${sheetUnits} vs ${total})`);
+      // the scroll bar beside the board shows how much of the five pages is in view: its thumb is that share of the bar
+      const thumbShare = () => page.evaluate(() => {
+        const sc = document.querySelector('.board-scroll');
+        const rail = document.querySelector('.board-editor .side-scroll');
+        const t = rail.querySelector('.side-thumb').getBoundingClientRect().height;
+        const r = rail.getBoundingClientRect().height;
+        return { gap: Math.abs(t - Math.max(48, (r * sc.clientHeight) / sc.scrollHeight)), t, r };
+      });
+      await until(async () => (await thumbShare()).gap < 3, 'the scroll bar thumb to match the five pages');
       await scrollBoardTo(page, 4 * (A4 + 0.02) + 0.3);
       await paperIs(page, 4 * (A4 + 0.02) + 0.3, [255, 255, 255], 'the new last page is a white page');
       await drag(page, [0.2 * W, 0.35 * W], [0.7 * W, 0.5 * W]);

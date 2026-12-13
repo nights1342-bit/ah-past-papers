@@ -6,6 +6,16 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 29)
+
+### Whiteboards and the sketch pad
+- **A scroll bar down the right-hand side of every whiteboard and of the sketch pad**, beside the drawing area and not on it, so a long page can be moved through with one finger instead of two. Drag the thumb, or press anywhere along the bar and the thumb jumps to the finger and follows it. It is wide enough for a finger (2.75 rem on a touch screen, 1.5 rem with a mouse), works in full screen, with the mouse wheel and with the keyboard (arrows, Page Up, Page Down, Home, End), and is a proper scroll bar for screen readers. The browser's own scroll bar on these pads is switched off, so there is only one.
+- On a whiteboard written on a PDF the thumb shows exactly where you are in the PDF; on an ordinary whiteboard or the sketch pad, which keep lengthening as you scroll down, the thumb gets smaller as the page grows.
+- The writing area is narrower by the width of the bar (2.75 rem on a touch screen). A whiteboard is saved as fractions of its width and the sketch pad scales the same way, so what is already drawn just scales to fit; nothing is cut off.
+- The What's new tab has a release 1.9 for it, so every student sees it once when they next open the site.
+- New code is the section `sideScroll.js` in `index.html` (`createSideScroll` and four plain functions for the maths), used by both pads. `tests/sidescroll.test.mjs` and `tests/browser/sidescroll-ui.mjs` are new. No database or Worker change.
+- Not tried on a real tablet or stylus, only in headless Chromium with mouse and touch pointer events.
+
 ## 2026-12-13 (PR 28)
 
 ### Owner copy
