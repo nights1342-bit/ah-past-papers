@@ -896,6 +896,17 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .note-file-view { display: grid; gap: 0.6rem; }
 .note-image { max-width: 100%; height: auto; justify-self: start; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; }
 .note-pdf { width: 100%; height: 70vh; min-height: 22rem; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; }
+.pdf-reader { display: grid; gap: 0.5rem; min-width: 0; }
+.pdf-reader-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.pdf-reader-bar[hidden], .pdf-reader-scroll[hidden], .pdf-reader-status[hidden] { display: none; }
+.pdf-reader-bar .btn { margin-top: 0; min-width: 44px; min-height: 44px; font-weight: 700; }
+.pdf-reader-zoom { min-width: 3.2rem; text-align: center; font-variant-numeric: tabular-nums; }
+.pdf-reader-page { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pdf-reader-scroll { position: relative; height: 70vh; min-height: 22rem; overflow: auto; padding: 0.5rem; background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; overscroll-behavior: contain; }
+.pdf-reader-pages { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; width: max-content; min-width: 100%; box-sizing: border-box; }
+.pdf-page { position: relative; flex: none; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
+.pdf-page canvas { display: block; width: 100%; height: 100%; }
+.pdf-page-note { position: absolute; inset: 0; display: grid; place-items: center; padding: 0.5rem; color: #444444; font-size: 0.9rem; text-align: center; }
 .board-editor { display: grid; gap: 0.6rem; min-width: 0; }
 .board-bar { margin-bottom: 0; }
 .board-bar [hidden] { display: none; }
@@ -5174,7 +5185,9 @@ function cleanFile(raw) {
   if (typeof raw.path !== 'string' || !NOTE_PATH.test(raw.path) || raw.path.includes('..')) return null;
   if (!NOTE_FILE_TYPES.includes(raw.type)) return null;
   const size = Number(raw.size);
-  if (!Number.isFinite(size) || size < 0 || size > OWNER_FILE_LIMITS.fileBytes) return null; // what is allowed is decided when a file is added, not when it is read back
+  // What is allowed is decided when a file is added, never when it is read back: a file that is saved must not vanish from its note because
+  // this page's limits are older or smaller than the ones it was saved under. Only a size the database column cannot hold is refused.
+  if (!Number.isFinite(size) || size < 0 || size > 2147483647) return null;
   return { name: cleanFileName(raw.name), type: raw.type, size: Math.floor(size), path: raw.path };
 }
 
@@ -6418,6 +6431,328 @@ function planImage({ width, height, bytes, type }) {
   }) };
 }
 
+// ---- site/src/pdfReader.js
+/* A page-by-page PDF reader for browsers that cannot show a PDF inside a page (tablets and phones download it instead).
+   It uses PDF.js, copied into vendor/pdfjs-6.5.438/ and loaded only when a PDF is read this way. The pure helpers at the top (which browsers need it,
+   how big a page is drawn, which pages stay drawn, which page the indicator names) have no DOM, so tests/pdfreader.test.mjs runs them as they
+   are. createPdfReader() draws each page onto a canvas only while it is on or next to the screen, so a long PDF never fills the memory. */
+
+const PDF_LIBRARY = {
+  module: 'vendor/pdfjs-6.5.438/pdf.min.mjs',
+  worker: 'vendor/pdfjs-6.5.438/pdf.worker.min.mjs',
+  wasm: 'vendor/pdfjs-6.5.438/wasm/',
+  fonts: 'vendor/pdfjs-6.5.438/standard_fonts/',
+};
+// zoomSteps: 1 is the width of the reader. maxPixels: the most pixels one page canvas gets (some phones refuse a canvas bigger than about 16
+// million, and every live canvas costs four bytes a pixel). margin and max: pages kept drawn next to the ones on screen, and in all.
+// maxPages: pages beyond this are not listed (the file can still be downloaded).
+const PDF_READER = { zoomSteps: [1, 1.5, 2, 3], maxPixels: 8e6, margin: 1, max: 8, maxPages: 2000 };
+
+// True when the browser shows a PDF inside an <iframe> as a scrollable document. Android browsers say pdfViewerEnabled is false and
+// download the file; iPhones and iPads show only the first page, and an iPad asking for the desktop site looks like a Mac with a touch screen.
+function canShowPdfInline(nav) {
+  if (!nav || nav.pdfViewerEnabled !== true) return false;
+  if (/iPhone|iPad|iPod/.test(String(nav.userAgent || ''))) return false;
+  if (nav.platform === 'MacIntel' && Number(nav.maxTouchPoints) > 1) return false;
+  return true;
+}
+
+// How one page is drawn. Sizes of the page are in PDF points. cssWidth/cssHeight: the size on screen (the box's width times the zoom).
+// scale, width, height: what the canvas gets, sharper on a dense screen but never more than maxPixels. Nonsense in, null out.
+function pdfRenderScale(input) {
+  const { pageWidth, pageHeight, boxWidth, zoom, dpr, maxPixels } = input || {};
+  const good = (n) => typeof n === 'number' && Number.isFinite(n) && n > 0;
+  if (![pageWidth, pageHeight, boxWidth, zoom, dpr, maxPixels].every(good)) return null;
+  const cssScale = (boxWidth / pageWidth) * zoom;
+  let scale = cssScale * dpr;
+  const pixels = pageWidth * pageHeight * scale * scale;
+  if (pixels > maxPixels) scale *= Math.sqrt(maxPixels / pixels);
+  return {
+    cssWidth: pageWidth * cssScale,
+    cssHeight: pageHeight * cssScale,
+    scale,
+    width: Math.max(1, Math.floor(pageWidth * scale)),
+    height: Math.max(1, Math.floor(pageHeight * scale)),
+  };
+}
+
+// The page numbers (from 1) that stay drawn: the visible ones and `margin` either side, at most `max`, the ones nearest the middle of what
+// is visible winning if there are too many.
+function pagesToKeep(visible, total, options) {
+  const { margin = 0, max = Infinity } = options || {};
+  const shown = [...new Set((visible || []).filter((p) => Number.isInteger(p) && p >= 1 && p <= total))];
+  if (!shown.length) return [];
+  const want = new Set();
+  for (const p of shown) for (let q = p - margin; q <= p + margin; q++) if (q >= 1 && q <= total) want.add(q);
+  let pages = [...want].sort((a, b) => a - b);
+  if (pages.length > max) {
+    const middle = (Math.min(...shown) + Math.max(...shown)) / 2;
+    pages = pages.map((p) => ({ p, d: Math.abs(p - middle) })).sort((a, b) => a.d - b.d || a.p - b.p).slice(0, max).map((x) => x.p).sort((a, b) => a - b);
+  }
+  return pages;
+}
+
+// rects: the top and bottom of every page in a list, in the same units as the window (viewTop to viewBottom). Returns the number (from 1) of
+// the page with most of it showing, the upper one on a tie, 0 when none shows.
+function mostVisiblePage(rects, viewTop, viewBottom) {
+  let best = 0;
+  let bestShown = 0;
+  (rects || []).forEach((r, i) => {
+    const shown = Math.min(r.bottom, viewBottom) - Math.max(r.top, viewTop);
+    if (shown > bestShown) { best = i + 1; bestShown = shown; }
+  });
+  return best;
+}
+
+function nextPdfZoom(current, direction) {
+  const steps = PDF_READER.zoomSteps;
+  const now = typeof current === 'number' && Number.isFinite(current) && current > 0 ? current : steps[0];
+  if (direction > 0) return steps.find((z) => z > now + 1e-9) ?? steps[steps.length - 1];
+  const below = steps.filter((z) => z < now - 1e-9);
+  return below.length ? below[below.length - 1] : steps[0];
+}
+
+function pdfFailText(err) {
+  const name = err && err.name;
+  if (name === 'PasswordException') return 'This PDF is locked with a password, so it cannot be shown here. Use Download the file and open it in another app.';
+  if (name === 'InvalidPDFException') return 'This file is not a valid PDF, or it is damaged, so it cannot be shown here. Use Download the file to check it in another app.';
+  return 'The page-by-page reader could not open this PDF. Check the connection and try again, or use Download the file.';
+}
+
+let pdfLibraryPromise = null;
+function loadPdfLibrary() {
+  if (!pdfLibraryPromise) {
+    const url = (p) => new URL(p, document.baseURI).href;
+    pdfLibraryPromise = import(url(PDF_LIBRARY.module)).then((lib) => {
+      lib.GlobalWorkerOptions.workerSrc = url(PDF_LIBRARY.worker);
+      return lib;
+    });
+    pdfLibraryPromise.catch(() => { pdfLibraryPromise = null; }); // a failed load (offline, say) may be tried again
+  }
+  return pdfLibraryPromise;
+}
+
+// The reader: { el, ready, destroy }. `ready` settles once the document is open (rejects if it cannot be). Put `el` on the page straight
+// away: the pages are laid out to the width it gets. destroy() stops all drawing, frees the canvases and closes the document.
+function createPdfReader(bytes, options) {
+  const label = (options && options.label) || 'PDF';
+  let destroyed = false;
+  let doc = null;
+  let loading = null;
+  let zoom = PDF_READER.zoomSteps[0];
+  let current = 1;
+  let frame = 0;
+  let resizeWatcher = null;
+  let lastWidth = 0;
+  const pages = []; // { n, w, h (PDF points), box, canvas, key, task, taskKey, proxy, drawing, failed }
+  const live = new Set(); // numbers of the pages that hold a canvas or are being drawn
+
+  const status = h('p', { class: 'muted pdf-reader-status' }, 'Opening the PDF…');
+  const pageLabel = h('span', { class: 'pdf-reader-page' }, '');
+  const zoomLabel = h('span', { class: 'pdf-reader-zoom', 'aria-live': 'polite' }, '100%');
+  const zoomOut = h('button', { type: 'button', class: 'btn', 'data-action': 'pdf-zoom-out', 'aria-label': 'Zoom out', onclick: () => setZoom(nextPdfZoom(zoom, -1)) }, '−');
+  const zoomIn = h('button', { type: 'button', class: 'btn', 'data-action': 'pdf-zoom-in', 'aria-label': 'Zoom in', onclick: () => setZoom(nextPdfZoom(zoom, 1)) }, '+');
+  const list = h('div', { class: 'pdf-reader-pages' });
+  const scroller = h('div', { class: 'pdf-reader-scroll', tabindex: '0', role: 'region', 'aria-label': `${label}, page by page` }, list);
+  const bar = h('div', { class: 'pdf-reader-bar', hidden: true }, zoomOut, zoomLabel, zoomIn, pageLabel);
+  const el = h('div', { class: 'pdf-reader' }, status, bar, scroller);
+  scroller.hidden = true;
+
+  const availableWidth = () => {
+    const cs = getComputedStyle(scroller);
+    return scroller.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0);
+  };
+  const sizeOf = (p) => pdfRenderScale({ pageWidth: p.w, pageHeight: p.h, boxWidth: Math.max(availableWidth(), 120), zoom, dpr: Math.min(window.devicePixelRatio || 1, 3), maxPixels: PDF_READER.maxPixels });
+
+  function layoutPage(p) {
+    const s = sizeOf(p);
+    if (!s) return;
+    p.box.style.width = `${s.cssWidth}px`;
+    p.box.style.height = `${s.cssHeight}px`;
+  }
+  function layoutAll() { for (const p of pages) layoutPage(p); }
+
+  // The first page that reaches into the window, and how far down it the window starts: lets a change of size keep the reader in place.
+  function anchor() {
+    if (scroller.scrollTop <= 0) return null;
+    for (const p of pages) {
+      const top = p.box.offsetTop;
+      const bottom = top + p.box.offsetHeight;
+      if (bottom > scroller.scrollTop) return { p, frac: p.box.offsetHeight ? (scroller.scrollTop - top) / p.box.offsetHeight : 0 };
+    }
+    return null;
+  }
+  function relayout() {
+    const at = anchor();
+    layoutAll();
+    if (at) scroller.scrollTop = at.p.box.offsetTop + at.frac * at.p.box.offsetHeight;
+    schedule();
+  }
+
+  function setZoom(next) {
+    if (next === zoom || destroyed) return;
+    zoom = next;
+    for (const p of pages) p.failed = false; // a page that failed may work at another size
+    zoomLabel.textContent = `${Math.round(zoom * 100)}%`;
+    zoomOut.disabled = zoom <= PDF_READER.zoomSteps[0];
+    zoomIn.disabled = zoom >= PDF_READER.zoomSteps[PDF_READER.zoomSteps.length - 1];
+    relayout();
+  }
+
+  function release(p) {
+    if (p.task) { try { p.task.cancel(); } catch { /* already finished */ } p.task = null; }
+    if (p.canvas) { p.canvas.width = 0; p.canvas.height = 0; p.canvas = null; }
+    p.key = '';
+    p.failed = false;
+    p.box.replaceChildren();
+    if (p.proxy) { try { p.proxy.cleanup(); } catch { /* the page is gone with the document */ } }
+    live.delete(p.n);
+  }
+
+  async function draw(p) {
+    live.add(p.n);
+    p.drawing = true;
+    let task = null;
+    try {
+      const page = p.proxy || (p.proxy = await doc.getPage(p.n));
+      if (destroyed || !live.has(p.n)) return;
+      const view = page.getViewport({ scale: 1 });
+      if (Math.abs(view.width - p.w) > 0.01 || Math.abs(view.height - p.h) > 0.01) { p.w = view.width; p.h = view.height; layoutPage(p); }
+      const s = sizeOf(p);
+      if (!s) throw new Error('page size');
+      const key = `${s.width}x${s.height}`;
+      if (p.key === key) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = s.width;
+      canvas.height = s.height;
+      const context = canvas.getContext('2d', { alpha: false });
+      if (!context) throw new Error('no canvas');
+      task = page.render({ canvasContext: context, viewport: page.getViewport({ scale: s.scale }), background: '#ffffff' });
+      p.task = task;
+      p.taskKey = key;
+      await task.promise;
+      if (p.task !== task) { canvas.width = 0; canvas.height = 0; return; }
+      p.task = null;
+      if (destroyed || !live.has(p.n)) { canvas.width = 0; canvas.height = 0; return; }
+      if (p.canvas) { p.canvas.width = 0; p.canvas.height = 0; }
+      p.canvas = canvas;
+      p.key = key;
+      p.failed = false;
+      p.box.replaceChildren(canvas);
+    } catch (err) {
+      if (task && p.task === task) p.task = null;
+      if (err && err.name === 'RenderingCancelledException') return;
+      if (destroyed) return;
+      p.failed = true;
+      p.box.replaceChildren(h('span', { class: 'pdf-page-note' }, `Page ${p.n} could not be drawn.`));
+    } finally {
+      p.drawing = false;
+      schedule(); // a size that changed while this was drawing is picked up now
+    }
+  }
+
+  // Works out which pages are on screen, names the current one, draws what is wanted and lets go of the rest.
+  function update() {
+    frame = 0;
+    if (destroyed || !pages.length || scroller.hidden) return;
+    const top = scroller.scrollTop;
+    const bottom = top + scroller.clientHeight;
+    const visible = [];
+    const rects = [];
+    for (const p of pages) {
+      const t = p.box.offsetTop;
+      if (t >= bottom) break;
+      const b = t + p.box.offsetHeight;
+      if (b > top) { visible.push(p.n); rects.push({ top: t, bottom: b }); }
+    }
+    const best = mostVisiblePage(rects, top, bottom);
+    if (best) current = visible[best - 1];
+    pageLabel.textContent = `Page ${current} of ${pages.length}`;
+    const keep = pagesToKeep(visible, pages.length, PDF_READER);
+    for (const n of [...live]) if (!keep.includes(n)) release(pages[n - 1]);
+    const order = [...keep.filter((n) => visible.includes(n)), ...keep.filter((n) => !visible.includes(n))];
+    for (const n of order) {
+      const p = pages[n - 1];
+      const s = sizeOf(p);
+      const key = s ? `${s.width}x${s.height}` : '';
+      if (p.task && p.taskKey !== key) { try { p.task.cancel(); } catch { /* finished meanwhile */ } p.task = null; }
+      if (!p.task && !p.drawing && !p.failed && key && p.key !== key) draw(p);
+    }
+  }
+  function schedule() { if (!frame && !destroyed) frame = requestAnimationFrame(update); }
+
+  async function open() {
+    const lib = await loadPdfLibrary();
+    if (destroyed) return;
+    const url = (p) => new URL(p, document.baseURI).href;
+    loading = lib.getDocument({ data: bytes, wasmUrl: url(PDF_LIBRARY.wasm), standardFontDataUrl: url(PDF_LIBRARY.fonts), isEvalSupported: false, enableXfa: false });
+    doc = await loading.promise;
+    bytes = null; // the document owns the bytes now
+    if (destroyed) { destroyDocument(); return; }
+    const total = Math.min(doc.numPages, PDF_READER.maxPages);
+    if (!(total >= 1)) throw Object.assign(new Error('no pages'), { name: 'InvalidPDFException' });
+    const first = await doc.getPage(1);
+    if (destroyed) return;
+    const view = first.getViewport({ scale: 1 });
+    first.cleanup();
+    for (let n = 1; n <= total; n++) {
+      const box = h('div', { class: 'pdf-page', 'data-page': String(n), role: 'img', 'aria-label': `Page ${n} of ${total}` });
+      pages.push({ n, w: view.width, h: view.height, box, canvas: null, key: '', task: null, taskKey: '', proxy: null, drawing: false, failed: false });
+      list.append(box);
+    }
+    status.hidden = true;
+    bar.hidden = false;
+    scroller.hidden = false;
+    zoomOut.disabled = true;
+    pageLabel.textContent = `Page 1 of ${total}`;
+    if (doc.numPages > total) list.after(h('p', { class: 'small muted' }, `Only the first ${total.toLocaleString('en-GB')} pages are listed here. Use Download the file for the rest.`));
+    lastWidth = availableWidth();
+    layoutAll();
+    scroller.addEventListener('scroll', schedule, { passive: true });
+    if (typeof ResizeObserver === 'function') {
+      resizeWatcher = new ResizeObserver(() => { const w = availableWidth(); if (Math.abs(w - lastWidth) > 1) { lastWidth = w; relayout(); } });
+      resizeWatcher.observe(scroller);
+    }
+    schedule();
+    measureAll(total); // each page may be a different size, so ask for them all, a few at a time, in the background
+  }
+
+  async function measureAll(total) {
+    for (let from = 2; from <= total && !destroyed; from += 16) {
+      let changed = false;
+      const found = await Promise.all(Array.from({ length: Math.min(16, total - from + 1) }, (_, i) => doc.getPage(from + i).then((pg) => { const v = pg.getViewport({ scale: 1 }); return { n: from + i, w: v.width, h: v.height }; }, () => null)));
+      if (destroyed) return;
+      for (const f of found) {
+        const p = f && pages[f.n - 1];
+        if (p && (Math.abs(p.w - f.w) > 0.01 || Math.abs(p.h - f.h) > 0.01)) { p.w = f.w; p.h = f.h; changed = true; }
+      }
+      if (changed) relayout();
+    }
+  }
+
+  function destroyDocument() {
+    const task = loading;
+    loading = null;
+    doc = null;
+    if (task) { try { task.destroy(); } catch { /* already closed */ } }
+  }
+
+  function destroy() {
+    if (destroyed) return;
+    destroyed = true;
+    if (frame) cancelAnimationFrame(frame);
+    if (resizeWatcher) resizeWatcher.disconnect();
+    for (const p of pages) release(p);
+    pages.length = 0;
+    live.clear();
+    bytes = null;
+    destroyDocument();
+  }
+
+  const ready = open().catch((err) => { destroy(); throw err; });
+  return { el, ready, destroy };
+}
+
 // ---- site/src/boardUi.js
 /* The whiteboard of a whiteboard note: a white page that grows downwards, with pen, highlighter, eraser, shapes, a ruler and undo. The drawing
    model and the maths are in whiteboard.js; the file is kept by the notes store (notes.js). Uses h() and select() from app.js, exportSize()
@@ -7460,10 +7795,15 @@ function notesPanel() {
   }
 
   // An imported picture or PDF: the file is fetched from this device or the account, shown, and can be opened or downloaded. The text box
-  // under it is the student's own caption.
+  // under it is the student's own caption. A PDF is shown by the browser's own viewer where there is one that works inside a page, and
+  // page by page by the built-in reader everywhere else (tablets and phones would only offer to download it); either can be switched to.
   function fileBody(note, onChange) {
     let url = '';
     let closed = false;
+    let shownPath = null; // the file this view was last asked to show, so a different one arriving later is shown too
+    let reader = null;
+    let paint = 0; // counts repaints, so a slow one never lands over a newer one
+    const inline = canShowPdfInline(navigator);
     const view = h('div', { class: 'note-file-view', 'aria-live': 'polite' }, h('p', { class: 'muted' }, 'Opening the file…'));
     const captionEl = h('textarea', { rows: 5, maxlength: NOTE_LIMITS.body, spellcheck: 'true', class: 'notes-body notes-caption', placeholder: 'Add a caption or your own notes about this file. It is saved as you type.' });
     captionEl.value = note.body;
@@ -7473,14 +7813,45 @@ function notesPanel() {
       signedOut: 'You were logged out, so the file could not be fetched from your account. Log in again.',
       missing: 'The file is not on this device and could not be found in your account.',
       error: 'The file could not be opened. Try again in a moment.',
-      none: 'This note has no file.',
+      none: 'The file for this note has not reached this page yet. If you added it on another device, give it a moment, then reload the page.',
     };
+    function dropReader() { if (reader) { reader.destroy(); reader = null; } }
+    function showPdf(file, blob, name, title, mode) {
+      const mine = ++paint;
+      dropReader();
+      const download = h('button', { type: 'button', class: 'btn', 'data-action': 'download-file', onclick: () => saveBlobAs(blob, name) }, 'Download the file');
+      const switchTo = (next) => h('button', { type: 'button', class: 'btn', 'data-action': 'switch-viewer', onclick: () => showPdf(file, blob, name, title, next) }, next === 'reader' ? 'Read page by page' : 'Use the browser’s viewer');
+      if (mode === 'browser') {
+        view.replaceChildren(
+          h('iframe', { class: 'note-pdf', src: url, title: `PDF: ${title}` }),
+          h('div', { class: 'formulae-actions' }, h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener', 'data-action': 'open' }, 'Open in a new tab'), download, switchTo('reader')),
+          h('p', { class: 'small muted' }, 'If the PDF does not show above, try Read page by page, or use Open in a new tab or Download the file.'));
+        return;
+      }
+      const actions = h('div', { class: 'formulae-actions' }, download, inline ? switchTo('browser') : null);
+      view.replaceChildren(h('p', { class: 'muted' }, 'Opening the PDF…'), actions);
+      blob.arrayBuffer().then((buffer) => {
+        if (closed || mine !== paint) return;
+        reader = createPdfReader(new Uint8Array(buffer), { label: title });
+        const mineReader = reader;
+        view.replaceChildren(reader.el, actions, h('p', { class: 'small muted' }, 'The pages are shown one under another. Use + and − to zoom. The words in a PDF cannot be selected here; Download the file opens it in another app.'));
+        reader.ready.catch((err) => {
+          if (closed || mine !== paint || reader !== mineReader) return;
+          dropReader();
+          view.replaceChildren(h('p', { class: 'callout' }, pdfFailText(err)), actions);
+        });
+      }, () => { if (!closed && mine === paint) view.replaceChildren(h('p', { class: 'callout' }, reasons.error), actions); });
+    }
     async function show() {
       const n = store.get(note.id);
-      if (!n || !n.file) { view.replaceChildren(h('p', { class: 'muted' }, reasons.none)); return; }
+      shownPath = n && n.file ? n.file.path : null;
+      if (!n || !n.file) { paint++; dropReader(); view.replaceChildren(h('p', { class: 'muted' }, reasons.none)); return; }
+      const asked = shownPath;
       const got = await store.getFile(note.id);
-      if (closed) return;
+      if (closed || asked !== shownPath) return;
       if (!got.ok) {
+        paint++;
+        dropReader();
         view.replaceChildren(h('p', { class: 'callout' }, reasons[got.error] || reasons.error), h('button', { type: 'button', class: 'btn primary', onclick: () => { view.replaceChildren(h('p', { class: 'muted' }, 'Opening the file…')); show(); } }, 'Try again'));
         return;
       }
@@ -7488,25 +7859,27 @@ function notesPanel() {
       if (url) URL.revokeObjectURL(url);
       url = URL.createObjectURL(blob);
       const name = n.file.name || noteHeading(n);
-      const actions = h('div', { class: 'formulae-actions' },
-        h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener', 'data-action': 'open' }, n.file.type === 'application/pdf' ? 'Open in a new tab' : 'Open full size'),
-        h('button', { type: 'button', class: 'btn', 'data-action': 'download-file', onclick: () => saveBlobAs(blob, name) }, 'Download the file'));
-      if (n.file.type === 'application/pdf') {
-        view.replaceChildren(
-          h('iframe', { class: 'note-pdf', src: url, title: `PDF: ${noteHeading(n)}` }), actions,
-          h('p', { class: 'small muted' }, 'If the PDF does not show above (some phones cannot show a PDF inside a page), use Open in a new tab or Download the file.'));
-      } else {
-        view.replaceChildren(h('img', { class: 'note-image', src: url, alt: noteHeading(n) }), actions);
-      }
+      if (n.file.type === 'application/pdf') { showPdf(n.file, blob, name, noteHeading(n), inline ? 'browser' : 'reader'); return; }
+      paint++;
+      dropReader();
+      view.replaceChildren(
+        h('img', { class: 'note-image', src: url, alt: noteHeading(n) }),
+        h('div', { class: 'formulae-actions' },
+          h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener', 'data-action': 'open' }, 'Open full size'),
+          h('button', { type: 'button', class: 'btn', 'data-action': 'download-file', onclick: () => saveBlobAs(blob, name) }, 'Download the file')));
     }
     show();
     return {
       el: h('div', { class: 'notes-filebody' }, view, field('Caption and notes', captionEl), h('span', { class: 'small muted notes-count' }, `${note.file ? `${note.file.name} · ${formatBytes(note.file.size)}` : ''}`)),
       read: () => ({ body: captionEl.value }),
       focus: () => {},
-      refresh(latest) { if (captionEl.value !== latest.body) captionEl.value = latest.body; },
+      refresh(latest) {
+        if (captionEl.value !== latest.body) captionEl.value = latest.body;
+        const path = latest.file ? latest.file.path : null;
+        if (path !== shownPath) show(); // the file arrived (or was replaced) after this note was opened
+      },
       hasContent: () => true,
-      teardown() { closed = true; if (url) { URL.revokeObjectURL(url); url = ''; } },
+      teardown() { closed = true; paint++; dropReader(); if (url) { URL.revokeObjectURL(url); url = ''; } },
     };
   }
 

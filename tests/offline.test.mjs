@@ -136,6 +136,8 @@ test('the service worker routes pictures and PDFs to the media cache, the page t
   assert.equal(sw.isMediaPath('q/maths-2007.webp'), true);
   assert.equal(sw.isMediaPath('formulae/x.pdf'), true);
   assert.equal(sw.isMediaPath('m/maths-2024-p1.webp'), true);
+  assert.equal(sw.isMediaPath('vendor/pdfjs-6.5.438/pdf.min.mjs'), true, 'the PDF reader\'s library is kept after its first use, so reading a PDF works offline too');
+  assert.equal(sw.isMediaPath('vendor/'), false);
   assert.equal(sw.isMediaPath('q/'), false);
   assert.equal(sw.isMediaPath('tests/offline.test.mjs'), false);
   assert.equal(sw.isMediaPath(null), false);

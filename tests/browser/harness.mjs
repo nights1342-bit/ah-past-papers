@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.pdf': 'application/pdf' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.pdf': 'application/pdf', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.pfb': 'application/octet-stream', '.ttf': 'font/ttf' };
 
 export function playwright() {
   try { return createRequire(import.meta.url)('playwright'); } catch { return null; }
@@ -161,7 +161,7 @@ export const sessionFor = (id) => JSON.stringify({ access_token: `token-${id}`, 
 // A page with the site open. `signedInAs` seeds a stored login before the page starts. `seenWhatsNew` is the release the visitor is taken to have
 // closed already: the default is newer than any release, so the window that announces the newest one stays shut and does not stand in front of
 // the page being tested; pass null to leave it unset, as for a first visit. `gatePassword` puts the entry password page in front of the site. `goToNotes: false` leaves the page where it opened (the Notes tab is opened by default). Returns { page, context, errors, close }.
-export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, isMobile = false, seenWhatsNew = '999.0', gatePassword = null, goToNotes = true, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
+export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, isMobile = false, pdfViewer = true, seenWhatsNew = '999.0', gatePassword = null, goToNotes = true, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch, isMobile, acceptDownloads: true });
   const errors = [];
   const workerLog = []; // every request the page made to the Worker (the marking and entry-password service)
@@ -183,6 +183,8 @@ export async function openSite(browser, site, fake, { path: sitePath = '/index.h
   await context.route((u) => !/^(https?:\/\/(127\.0\.0\.1|localhost)|data:|blob:|about:)/.test(u.href) && !u.href.startsWith(fake.base) && !/marker-api\.nights1342/.test(u.href), (route) => route.abort());
   if (signedInAs) await context.addInitScript(([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, ['ah-session-v1', sessionFor(signedInAs)]);
   if (seenWhatsNew !== null) await context.addInitScript(([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, ['ah-whatsnew-seen-v1', seenWhatsNew]);
+  // Desktop browsers show a PDF inside a page; headless Chromium, like Chrome on Android, says it cannot. pdfViewer: false keeps the real answer.
+  if (pdfViewer) await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'pdfViewerEnabled', { get: () => true, configurable: true }));
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`console: ${m.text()}`); });

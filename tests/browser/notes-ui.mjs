@@ -4,11 +4,12 @@
 // Skips with a message when Playwright is not installed. It checks what the page does; it does not replace trying the site on a phone,
 // a tablet with a stylus and the real account service.
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { counter } from '../_sections.mjs';
 import { playwright, serveSite, fakeAccounts, openSite, openNotes, until } from './harness.mjs';
+import { makePdf, paddingFor, PAGE_COLOURS } from './makepdf.mjs';
 
 const pw = playwright();
 if (!pw) { console.log('Playwright is not installed: browser checks skipped.'); process.exit(0); }
@@ -806,6 +807,200 @@ try {
         } finally { await s.close(); }
       }
     } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  // ---------------------------------------------------------------- the page-by-page PDF reader
+  const importPdf = async (page, name, buffer) => {
+    await page.setInputFiles('.notes-file-input', [{ name, mimeType: 'application/pdf', buffer }]);
+    await page.waitForFunction(() => /Imported 1 file/.test(document.querySelector('.notes-import-result')?.textContent || ''), null, { timeout: 60000 });
+  };
+  // The colour of one pixel of a drawn page (fx, fy are fractions of its width and height), or null while the page has no canvas.
+  const pagePixel = (page, n, fx, fy) => page.evaluate(([n, fx, fy]) => {
+    const c = document.querySelector(`.pdf-page[data-page="${n}"] canvas`);
+    if (!c) return null;
+    const d = c.getContext('2d').getImageData(Math.floor(c.width * fx), Math.floor(c.height * fy), 1, 1).data;
+    return [d[0], d[1], d[2]];
+  }, [n, fx, fy]);
+  const near = (got, want, what) => assert.ok(got && got.every((v, i) => Math.abs(v - want[i]) <= 8), `${what}: got ${JSON.stringify(got)}, wanted about ${JSON.stringify(want)}`);
+  // A narrow screen shows the list or the note, not both: the note an import just made is already open there, and the list is hidden.
+  const openFileNote = async (page, text) => { const item = page.locator(`.note-item[data-kind="file"]:has-text("${text}")`); if (await item.isVisible()) await item.click(); };
+  const pageCanvas = (page, n) => page.waitForSelector(`.pdf-page[data-page="${n}"] canvas`, { timeout: 30000 });
+
+  await test('pdf reader: where the browser cannot show a PDF inside a page (a tablet), the note shows it page by page: drawn as you scroll, only a few kept, zoom, a page number, no useless Open in a new tab', async () => {
+    const s = await openSite(browser, site, fake, { pdfViewer: false, viewport: { width: 760, height: 900 } });
+    const vendor = [];
+    s.page.on('response', (r) => { if (r.url().includes('/vendor/')) vendor.push({ status: r.status(), url: r.url().replace(site.url, '') }); });
+    try {
+      const { page } = s;
+      const pdf = makePdf(Array.from({ length: 12 }, (_, i) => (i === 4 ? { width: 792, height: 612, color: PAGE_COLOURS[i % 5] } : { width: 612, height: 792, color: PAGE_COLOURS[i % 5] })));
+      await importPdf(page, 'past paper.pdf', pdf);
+      await openFileNote(page, 'past paper');
+      await pageCanvas(page, 1);
+      assert.equal(await page.locator('iframe.note-pdf').count(), 0, 'no frame the browser would only download');
+      assert.equal(await page.locator('a[data-action="open"]').count(), 0, 'no Open in a new tab, which would only download it');
+      assert.equal(await page.locator('[data-action="switch-viewer"]').count(), 0, 'and nothing to switch to');
+      assert.equal(await page.locator('.pdf-page').count(), 12);
+      assert.equal(await page.locator('.pdf-reader-page').textContent(), 'Page 1 of 12');
+      near(await pagePixel(page, 1, 0.5, 0.3), PAGE_COLOURS[0], 'page 1 is drawn from page 1 of the file');
+      const darkText = await page.evaluate(() => {
+        const c = document.querySelector('.pdf-page[data-page="1"] canvas');
+        const d = c.getContext('2d').getImageData(Math.floor(c.width * 0.05), Math.floor(c.height * 0.88), Math.floor(c.width * 0.3), Math.floor(c.height * 0.08)).data;
+        let n = 0;
+        for (let i = 0; i < d.length; i += 4) if (d[i] < 80 && d[i + 1] < 80 && d[i + 2] < 80) n++;
+        return n;
+      });
+      assert.ok(darkText > 100, `the words "Page 1" are drawn in black (${darkText} dark pixels)`);
+      const firstWidth = await page.locator('.pdf-page[data-page="1"]').evaluate((e) => e.getBoundingClientRect().width);
+      const scrollWidth = await page.locator('.pdf-reader-scroll').evaluate((e) => e.clientWidth);
+      assert.ok(firstWidth < scrollWidth && firstWidth > scrollWidth * 0.85, `a page fills the width of the reader (${firstWidth} of ${scrollWidth})`);
+
+      // scrolling to the end draws the last page and lets the first one go
+      await page.evaluate(() => { const e = document.querySelector('.pdf-reader-scroll'); e.scrollTop = e.scrollHeight; });
+      await pageCanvas(page, 12);
+      await page.waitForFunction(() => document.querySelector('.pdf-reader-page').textContent === 'Page 12 of 12');
+      near(await pagePixel(page, 12, 0.5, 0.3), PAGE_COLOURS[11 % 5], 'page 12');
+      await page.waitForFunction(() => !document.querySelector('.pdf-page[data-page="1"] canvas'));
+      const drawn = await page.locator('.pdf-page canvas').count();
+      assert.ok(drawn >= 1 && drawn <= 5, `only the pages on and next to the screen stay drawn (${drawn} of 12)`);
+
+      // the landscape page is laid out as landscape once the reader has measured every page
+      await page.waitForFunction(() => { const r = document.querySelector('.pdf-page[data-page="5"]').getBoundingClientRect(); return Math.abs(r.width / r.height - 792 / 612) < 0.01; });
+      await page.evaluate(() => document.querySelector('.pdf-page[data-page="5"]').scrollIntoView());
+      await page.waitForFunction(() => document.querySelector('.pdf-reader-page').textContent === 'Page 5 of 12');
+      await pageCanvas(page, 5);
+      near(await pagePixel(page, 5, 0.5, 0.3), PAGE_COLOURS[4], 'page 5');
+
+      // zoom: bigger on screen (wider than the reader, so it scrolls sideways), sharper, and the buttons stop at both ends
+      await page.evaluate(() => { document.querySelector('.pdf-reader-scroll').scrollTop = 0; });
+      await pageCanvas(page, 1);
+      const before = await page.locator('.pdf-page[data-page="1"] canvas').evaluate((c) => c.width);
+      assert.equal(await page.locator('[data-action="pdf-zoom-out"]').isDisabled(), true, 'already at page width');
+      await page.click('[data-action="pdf-zoom-in"]');
+      assert.equal(await page.locator('.pdf-reader-zoom').textContent(), '150%');
+      await page.waitForFunction((w) => { const c = document.querySelector('.pdf-page[data-page="1"] canvas'); return c && c.width > w * 1.3; }, before, { timeout: 30000 });
+      assert.ok(await page.locator('.pdf-reader-scroll').evaluate((e) => e.scrollWidth > e.clientWidth + 50), 'a zoomed page scrolls sideways');
+      near(await pagePixel(page, 1, 0.5, 0.3), PAGE_COLOURS[0], 'page 1 after zooming');
+      await page.click('[data-action="pdf-zoom-in"]');
+      await page.click('[data-action="pdf-zoom-in"]');
+      assert.equal(await page.locator('.pdf-reader-zoom').textContent(), '300%');
+      assert.equal(await page.locator('[data-action="pdf-zoom-in"]').isDisabled(), true, 'cannot zoom past the largest size');
+      assert.ok(await page.locator('.pdf-page canvas').evaluateAll((cs) => cs.every((c) => c.width * c.height <= 8e6)), 'no page canvas is bigger than the pixel cap, even at 300%');
+      for (let i = 0; i < 3; i++) await page.click('[data-action="pdf-zoom-out"]');
+      assert.equal(await page.locator('.pdf-reader-zoom').textContent(), '100%');
+      assert.equal(await page.locator('[data-action="pdf-zoom-out"]').isDisabled(), true);
+
+      // the file can still be saved, byte for byte
+      const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="download-file"]')]);
+      assert.equal(download.suggestedFilename(), 'past paper.pdf');
+      assert.ok(readFileSync(await download.path()).equals(pdf), 'the download is the file that was imported');
+
+      // every file the reader asked for was served
+      assert.ok(vendor.some((v) => v.url.endsWith('/pdf.min.mjs')) && vendor.some((v) => v.url.endsWith('/pdf.worker.min.mjs')), `the library and its worker were loaded: ${JSON.stringify(vendor)}`);
+      assert.deepEqual(vendor.filter((v) => v.status >= 400), [], 'nothing under vendor/ was missing');
+
+      // leaving the note shuts the reader down
+      await page.click('.notes-back').catch(() => {});
+      assert.equal(await page.locator('.pdf-reader').count(), 0);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('pdf reader: a browser that has its own PDF viewer uses it, and can switch to the page-by-page reader and back', async () => {
+    const s = await openSite(browser, site, fake);
+    try {
+      const { page } = s;
+      await importPdf(page, 'notes.pdf', makePdf([{ width: 612, height: 792, color: PAGE_COLOURS[0] }, { width: 612, height: 792, color: PAGE_COLOURS[1] }, { width: 612, height: 792, color: PAGE_COLOURS[2] }]));
+      await openFileNote(page, 'notes');
+      await page.waitForSelector('iframe.note-pdf');
+      assert.equal(await page.locator('.pdf-reader').count(), 0);
+      assert.equal(await page.locator('a[data-action="open"]').count(), 1, 'Open in a new tab is there where it works');
+      assert.equal(await page.locator('[data-action="switch-viewer"]').textContent(), 'Read page by page');
+      await page.click('[data-action="switch-viewer"]');
+      await pageCanvas(page, 1);
+      assert.equal(await page.locator('iframe.note-pdf').count(), 0, 'the frame is gone');
+      assert.equal(await page.locator('.pdf-page').count(), 3);
+      near(await pagePixel(page, 1, 0.5, 0.3), PAGE_COLOURS[0], 'page 1');
+      assert.equal(await page.locator('[data-action="switch-viewer"]').textContent(), 'Use the browser’s viewer');
+      await page.click('[data-action="switch-viewer"]');
+      await page.waitForSelector('iframe.note-pdf');
+      assert.equal(await page.locator('.pdf-reader').count(), 0, 'the reader is gone');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('pdf reader: a PDF it cannot open says so in plain words and still offers the download', async () => {
+    const s = await openSite(browser, site, fake, { pdfViewer: false });
+    try {
+      const { page } = s;
+      const broken = Buffer.from('%PDF-1.4\nonly the start of a PDF, the rest never arrived\n');
+      await importPdf(page, 'cut off.pdf', broken);
+      await openFileNote(page, 'cut off');
+      await page.waitForSelector('.note-file-view .callout', { timeout: 30000 });
+      const said = await page.locator('.note-file-view .callout').textContent();
+      assert.match(said, /not a valid PDF|damaged/i);
+      assert.match(said, /Download the file/);
+      assert.ok(!/Exception|undefined|\[object/.test(said), said);
+      assert.equal(await page.locator('.pdf-page').count(), 0);
+      const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="download-file"]')]);
+      assert.ok(readFileSync(await download.path()).equals(broken), 'the file is still there to download');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('file notes: a file that reaches this device after the note was opened appears without reopening the note, on the tablet reader and on a desktop', async () => {
+    for (const viewer of [false, true]) {
+      const acct = fakeAccounts();
+      const one = await openSite(browser, site, acct, { signedInAs: 'user-1' });
+      try { await importPdf(one.page, 'late.pdf', makePdf([{ width: 612, height: 792, color: PAGE_COLOURS[2] }])); await until(() => acct.db.rows.size === 1 && acct.db.files.size === 1, 'the PDF in the account'); } finally { await one.close(); }
+      const row = [...acct.db.rows.values()][0];
+      const fileColumns = { file_path: row.file_path, file_name: row.file_name, file_type: row.file_type, file_size: row.file_size };
+      Object.assign(row, { file_path: null, file_name: null, file_type: null, file_size: null }); // what a page that cannot read the file's details sees
+      const two = await openSite(browser, site, acct, { signedInAs: 'user-1', pdfViewer: viewer });
+      try {
+        const { page } = two;
+        await page.waitForFunction(() => document.querySelectorAll('.note-item').length === 1);
+        await page.click('.note-item[data-kind="file"]');
+        await page.waitForFunction(() => /has not reached this page yet/.test(document.querySelector('.note-file-view')?.textContent || ''));
+        assert.ok(!/This note has no file/.test(await page.locator('.note-file-view').textContent()), 'it no longer claims the note has no file');
+        Object.assign(row, fileColumns, { updated_at: new Date(Date.parse(row.updated_at) + 60000).toISOString() });
+        await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+        if (viewer) await page.waitForSelector('iframe.note-pdf', { timeout: 30000 });
+        else { await pageCanvas(page, 1); near(await pagePixel(page, 1, 0.5, 0.3), PAGE_COLOURS[2], 'the page that arrived late'); }
+        noErrors(two);
+      } finally { await two.close(); }
+    }
+  });
+
+  await test('owner files: a 39,914,720-byte scanned paper kept in two parts opens page by page on a tablet, on a device that never saw it', async () => {
+    const acct = fakeAccounts();
+    acct.db.owners.add('owner-1');
+    const dir = mkdtempSync(join(tmpdir(), 'notes-tablet-'));
+    const pages = [0, 1, 2].map((i) => ({ width: 595, height: 842, color: PAGE_COLOURS[i] }));
+    const pdf = makePdf(pages, { padding: paddingFor(pages, 39914720) });
+    assert.equal(pdf.length, 39914720);
+    writeFileSync(join(dir, 'AH Mechanics Forces.PDF'), pdf);
+    const one = await openSite(browser, site, acct, { path: '/owner.html', signedInAs: 'owner-1', whoami: { status: 200, body: { owner: true, provider: 'workers-ai' } } });
+    let two = null;
+    try {
+      await until(() => one.workerLog.includes('POST /whoami'), 'the owner copy to ask who the owner is');
+      await one.page.waitForTimeout(300);
+      await one.page.setInputFiles('.notes-file-input', [join(dir, 'AH Mechanics Forces.PDF')]);
+      await until(() => acct.db.rows.size === 1 && acct.db.files.size === 2, 'the file on the server in two parts', 120000);
+      assert.match([...acct.db.rows.values()][0].file_path, /x2\.pdf$/);
+      await one.close();
+      two = await openSite(browser, site, acct, { signedInAs: 'owner-1', pdfViewer: false, viewport: { width: 800, height: 1100 } });
+      await two.page.waitForFunction(() => document.querySelectorAll('.note-item').length === 1);
+      await openFileNote(two.page, 'AH Mechanics');
+      const started = Date.now();
+      await pageCanvas(two.page, 1);
+      const seconds = (Date.now() - started) / 1000;
+      assert.ok(!/no file/i.test(await two.page.locator('.note-file-view').textContent()), 'the note does not say it has no file');
+      assert.equal(await two.page.locator('.pdf-page').count(), 3);
+      near(await pagePixel(two.page, 1, 0.5, 0.3), PAGE_COLOURS[0], 'page 1 of the big file');
+      console.log(`      (page 1 of the 38 MB file was on screen ${seconds.toFixed(1)} s after the note was opened, in headless Chromium on this machine)`);
+      assert.deepEqual(acct.db.refused, []);
+      noErrors(two);
+    } finally { if (two) await two.close(); await one.close().catch(() => {}); rmSync(dir, { recursive: true, force: true }); }
   });
 
 } finally {
