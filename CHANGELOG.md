@@ -6,6 +6,15 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 38)
+
+### Notes (nothing changes on the site for students)
+- **How the 12 files taken out in PR 37 were confirmed to be past paper material.** The check was made after the merge, by reading each removed file from the repository history and comparing it with the past paper questions the site already tags (the summaries in `index.html`, 2001 to 2026). It matches by topic and wording; it was not compared with the official PDFs, which could not be reached from the machine that did the work.
+  - **Mechanics Homework 7:** the cover reads *2003 Advanced Higher, Section E (Mechanics 1)*, the pages carry the paper's own code (`[X100/701]`) and page numbers, and the last page says *end of question paper*.
+  - **Maths, complex numbers booklet:** question 2 is the 2005 paper's question 9 (`z + 2i z̄ = 8 + 7i`), question 4 is 2004 question 4 (`z³ + 3z² − 5z + 25 = 0`) and question 7 is 2007 question 3 (`z³ − 18z + 108 = 0`).
+  - **Maths, binomial theorem booklet:** question 3 is 2007 question 1 (expand to the form `ax⁴ + bx² + c + d/x² + e/x⁴`).
+  - **Physics Rotational Motion & Astrophysics sheets** (each headed *Past Paper Homework*): Homework 2's grinder is 2004 question 3, Homework 3's yo-yo is 2004 question 2 and its disc on a rotational motion sensor is 2006 question 2, and Homework 6's Hertzsprung-Russell, black-body and Schwarzschild questions are 2017 question 6 and 2015 question 5.
+
 ## 2026-12-13 (PR 37)
 
 ### Extra Questions (past papers taken out)
