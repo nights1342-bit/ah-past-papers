@@ -172,15 +172,14 @@ const OWNER_QUOTES = [
   'A mistake that makes you humble is better than an achievement that makes you arrogant.',
 ];
 
-await test('the shipped quote list starts with the nine lines the owner chose, spelled and punctuated properly', () => {
+await test('the shipped quote list is exactly the nine lines the owner chose, spelled and punctuated properly', () => {
   const parsed = api.DAILY_QUOTES.map((e) => api.parseQuote(e));
-  assert.deepEqual(Array.from(parsed.slice(0, OWNER_QUOTES.length), (q) => q && q.plain), OWNER_QUOTES); // Array.from: the list was made inside the page's sandbox
-  assert.ok(parsed.slice(0, OWNER_QUOTES.length).every((q) => q.parts.some((p) => p.mark)), 'each of them has words with the coloured underline');
+  assert.deepEqual(Array.from(parsed, (q) => q && q.plain), OWNER_QUOTES); // Array.from: the list was made inside the page's sandbox
+  assert.ok(parsed.every((q) => q.parts.some((p) => p.mark)), 'each of them has words with the coloured underline');
 });
 
-await test('the shipped quote list: enough entries for a month, none empty, none too long for the big heading, no repeats, no old study tips, nobody is credited', () => {
+await test('the shipped quote list: none too long for the big heading, none credited to anyone, every line a proper sentence, a full run of days shows each once', () => {
   const list = api.DAILY_QUOTES;
-  assert.ok(list.length >= 28, `${list.length} quotes will repeat within a month`);
   const parsed = list.map((e) => api.parseQuote(e));
   parsed.forEach((q, i) => assert.ok(q, `entry ${i} is usable`));
   parsed.forEach((q, i) => assert.ok(q.plain.length <= 90, `entry ${i} is ${q.plain.length} characters: ${q.plain}`));
@@ -193,7 +192,6 @@ await test('the shipped quote list: enough entries for a month, none empty, none
     assert.ok(!/['"]/.test(q.plain), `entry ${i} uses a straight quote mark where a curly apostrophe belongs: ${q.plain}`);
     assert.ok(!/\b(\w+) \1\b/i.test(q.plain), `entry ${i} repeats a word: ${q.plain}`);
   }
-  assert.ok(!parsed.some((q) => q.plain.startsWith('Hard work beats talent')), 'the old study tips are gone');
   const seen = new Set();
   for (let d = 0; d < list.length; d++) seen.add(api.quoteForDay(list, new Date(2026, 6, 1 + d)).plain);
   assert.equal(seen.size, list.length, 'a full run of days shows every quote once');
