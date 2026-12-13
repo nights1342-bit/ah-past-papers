@@ -29,3 +29,14 @@ MARKER_PROVIDER = "workers-ai"
 # of use (10,000 neurons a day, reset at 00:00 UTC); when it is used up, marking says so and waits for the reset. It is not billed.
 [ai]
 binding = "AI"
+
+# Preview builds (the Cloudflare check on every branch and pull request runs `wrangler preview`, which asks for this block).
+# A preview has no secrets, so it only answers "not set up"; it never marks anything and never touches the live Worker.
+[previews.vars]
+SUPABASE_URL = "https://xuhiwklhmuzwaiyvuurx.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_4qF07WO6Hz7dhLBhNqRSvw_KoZ2GeWj"
+ALLOWED_ORIGINS = "https://nights1342-bit.github.io"
+MARKER_PROVIDER = "workers-ai"
+
+[previews.ai]
+binding = "AI"
