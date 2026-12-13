@@ -1,0 +1,467 @@
+{
+  "subject": "mechanics",
+  "skipped": [],
+  "groups": [
+    {
+      "unit": "Forces, energy and momentum",
+      "categories": [
+        {
+          "id": "friction-and-inclined-planes",
+          "name": "Friction and inclined planes",
+          "files": [
+            {
+              "from": "homework6.pdf",
+              "title": "Homework 6: inclined planes and friction",
+              "kind": "q",
+              "path": "extra/mechanics/friction-and-inclined-planes/homework-6-inclined-planes-and-friction-q.pdf",
+              "pages": 2,
+              "bytes": 335655,
+              "sha256": "43ef778b410cd61444a3e06d5aa804064fe31b5f242453c15d4b31a94fa52dca"
+            },
+            {
+              "from": "homework6_solutions.pdf",
+              "title": "Homework 6: inclined planes and friction",
+              "kind": "ws",
+              "path": "extra/mechanics/friction-and-inclined-planes/homework-6-inclined-planes-and-friction-ws.pdf",
+              "pages": 5,
+              "bytes": 358782,
+              "sha256": "03bd36aad124fd9b163971f2aa16d5f5938b302dc22bbea0c7600079f9bf4ccc"
+            }
+          ]
+        },
+        {
+          "id": "impulse-momentum-and-collisions",
+          "name": "Impulse, momentum and collisions",
+          "files": [
+            {
+              "from": "homework12.pdf",
+              "title": "Homework 12: momentum, impulse and collisions",
+              "kind": "q",
+              "path": "extra/mechanics/impulse-momentum-and-collisions/homework-12-momentum-impulse-and-collisions-q.pdf",
+              "pages": 2,
+              "bytes": 61249,
+              "sha256": "875ee4a8bf467eeafdd1a67181b501b5895861baf83d84ae855819fabd7b9c97"
+            },
+            {
+              "from": "homework12_solutions.pdf",
+              "title": "Homework 12: momentum, impulse and collisions",
+              "kind": "ws",
+              "path": "extra/mechanics/impulse-momentum-and-collisions/homework-12-momentum-impulse-and-collisions-ws.pdf",
+              "pages": 4,
+              "bytes": 310640,
+              "sha256": "d9a9413c67f5dac022b3316704bc069ba174d7fc86e0965b97fc80e7398dfc44"
+            }
+          ]
+        },
+        {
+          "id": "work-power-and-energy",
+          "name": "Work, power and energy",
+          "files": [
+            {
+              "from": "homework13.pdf",
+              "title": "Homework 13: work and energy",
+              "kind": "q",
+              "path": "extra/mechanics/work-power-and-energy/homework-13-work-and-energy-q.pdf",
+              "pages": 2,
+              "bytes": 67713,
+              "sha256": "e18a57da31d3de33d9338601ceb89ec482e3db02077dec37c8aea22044b0313c"
+            },
+            {
+              "from": "homework13_solutions.pdf",
+              "title": "Homework 13: work and energy",
+              "kind": "ws",
+              "path": "extra/mechanics/work-power-and-energy/homework-13-work-and-energy-ws.pdf",
+              "pages": 5,
+              "bytes": 132541,
+              "sha256": "a3bd7c2b7872f18ee304d7af58f075135c888ab27f33a9e55eb5d157cbfb4f7c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "Straight line, periodic and parabolic motion",
+      "categories": [
+        {
+          "id": "motion-and-projectiles",
+          "name": "Motion in a line, relative motion and projectiles",
+          "files": [
+            {
+              "from": "homework1 (1).pdf",
+              "title": "Homework 1: straight-line motion and speed-time graphs",
+              "kind": "q",
+              "path": "extra/mechanics/motion-and-projectiles/homework-1-straight-line-motion-and-speed-time-graphs-q.pdf",
+              "pages": 2,
+              "bytes": 87675,
+              "sha256": "df10150aaf57187b56ba13cb0807e693a5e3320debc8511de852efbb3f3d242c"
+            },
+            {
+              "from": "homework1.pdf",
+              "title": "Homework 1: straight-line motion and speed-time graphs",
+              "kind": "ws",
+              "path": "extra/mechanics/motion-and-projectiles/homework-1-straight-line-motion-and-speed-time-graphs-ws.pdf",
+              "pages": 6,
+              "bytes": 270715,
+              "sha256": "868c26e46849c5e940fbe91b5f014900d754a842d29853d92ccaee3233eb505b"
+            },
+            {
+              "from": "homework2.pdf",
+              "title": "Homework 2: vector motion and an aircraft in a wind",
+              "kind": "q",
+              "path": "extra/mechanics/motion-and-projectiles/homework-2-vector-motion-and-an-aircraft-in-a-wind-q.pdf",
+              "pages": 2,
+              "bytes": 72090,
+              "sha256": "beb56766e5f29cb6c4a33d790daf5b0b18c7311a092376a599726d8a117ec7d2"
+            },
+            {
+              "from": "homework2_solutionsmec.pdf",
+              "title": "Homework 2: vector motion and an aircraft in a wind",
+              "kind": "ws",
+              "path": "extra/mechanics/motion-and-projectiles/homework-2-vector-motion-and-an-aircraft-in-a-wind-ws.pdf",
+              "pages": 4,
+              "bytes": 115611,
+              "sha256": "c9321a638387c3bafa027fe8fe8e954daac320ac67a9fb2049a4b46f8857a51d"
+            },
+            {
+              "from": "homework3mech.pdf",
+              "title": "Homework 3: relative motion and collision courses",
+              "kind": "q",
+              "path": "extra/mechanics/motion-and-projectiles/homework-3-relative-motion-and-collision-courses-q.pdf",
+              "pages": 2,
+              "bytes": 91164,
+              "sha256": "dbc5dfb3ee57e99bfe57444b7b3e97296271803093d0a2db449935232a763edc"
+            },
+            {
+              "from": "homework3_solutions.pdf",
+              "title": "Homework 3: relative motion and collision courses",
+              "kind": "ws",
+              "path": "extra/mechanics/motion-and-projectiles/homework-3-relative-motion-and-collision-courses-ws.pdf",
+              "pages": 6,
+              "bytes": 133416,
+              "sha256": "f6458289a28692f10c181249afb7520c219e9540662fb66e39b9abdf6efe160f"
+            },
+            {
+              "from": "homework4.pdf",
+              "title": "Homework 4: projectiles",
+              "kind": "q",
+              "path": "extra/mechanics/motion-and-projectiles/homework-4-projectiles-q.pdf",
+              "pages": 2,
+              "bytes": 174302,
+              "sha256": "7e2e7b7c3296a708c56d5a3caf71cb574052fbe2a297465fcbc02b21c64101af"
+            },
+            {
+              "from": "homework4_solutions.pdf",
+              "title": "Homework 4: projectiles",
+              "kind": "ws",
+              "path": "extra/mechanics/motion-and-projectiles/homework-4-projectiles-ws.pdf",
+              "pages": 10,
+              "bytes": 324355,
+              "sha256": "8898ed4bf56fd6eabd36a7dfce9d04e9175adecda5412ddd89fa282f3a5f531e"
+            },
+            {
+              "from": "homework5.pdf",
+              "title": "Homework 5: relative motion, projectiles and variable acceleration",
+              "kind": "q",
+              "path": "extra/mechanics/motion-and-projectiles/homework-5-relative-motion-projectiles-and-variable-acceleration-q.pdf",
+              "pages": 2,
+              "bytes": 311441,
+              "sha256": "de34d85633f2e66d79610a89f8e0ccf55a0ca5e42fdde372421cbc5072b986c1"
+            },
+            {
+              "from": "homework5_solutions.pdf",
+              "title": "Homework 5: relative motion, projectiles and variable acceleration",
+              "kind": "ws",
+              "path": "extra/mechanics/motion-and-projectiles/homework-5-relative-motion-projectiles-and-variable-acceleration-ws.pdf",
+              "pages": 6,
+              "bytes": 385354,
+              "sha256": "1f9ee9abd03fcda282964350d48e690932bec33281e27532a6f03d90a3583329"
+            }
+          ]
+        },
+        {
+          "id": "circular-motion-and-gravitation",
+          "name": "Circular motion and gravitation",
+          "files": [
+            {
+              "from": "homework8.pdf",
+              "title": "Homework 8: circular motion, conical pendulums and banked curves",
+              "kind": "q",
+              "path": "extra/mechanics/circular-motion-and-gravitation/homework-8-circular-motion-conical-pendulums-and-banked-curves-q.pdf",
+              "pages": 2,
+              "bytes": 208672,
+              "sha256": "b3af6116b9213e87e17798157eaa08f1f60554bc41a134797410d8970ac0162f"
+            },
+            {
+              "from": "homework8_solutions.pdf",
+              "title": "Homework 8: circular motion, conical pendulums and banked curves",
+              "kind": "ws",
+              "path": "extra/mechanics/circular-motion-and-gravitation/homework-8-circular-motion-conical-pendulums-and-banked-curves-ws.pdf",
+              "pages": 4,
+              "bytes": 100893,
+              "sha256": "5c89f6dbd46631d1401e62112713c770b7662b91738d2a0f0fef7a07bcc4f681"
+            },
+            {
+              "from": "homework9.pdf",
+              "title": "Homework 9: satellites, the chair-o-plane and a banked track",
+              "kind": "q",
+              "path": "extra/mechanics/circular-motion-and-gravitation/homework-9-satellites-the-chair-o-plane-and-a-banked-track-q.pdf",
+              "pages": 1,
+              "bytes": 300674,
+              "sha256": "f242b7f6106b767afd66522b3105106abf53597f25be5c6f3cdcdd6c53493e01"
+            },
+            {
+              "from": "homework9_solutions.pdf",
+              "title": "Homework 9: satellites, the chair-o-plane and a banked track",
+              "kind": "ws",
+              "path": "extra/mechanics/circular-motion-and-gravitation/homework-9-satellites-the-chair-o-plane-and-a-banked-track-ws.pdf",
+              "pages": 6,
+              "bytes": 358865,
+              "sha256": "5ed09728af2ef12fce6df723e006606108a9dc28ebae4dfa37427b3f7e2bf499"
+            },
+            {
+              "from": "homework_14.pdf",
+              "title": "Homework 14: vertical circles and energy",
+              "kind": "q",
+              "path": "extra/mechanics/circular-motion-and-gravitation/homework-14-vertical-circles-and-energy-q.pdf",
+              "pages": 2,
+              "bytes": 61449,
+              "sha256": "a325ddf75d6622f4c8970a04abbbc9ba8e1aea1b3ecb6c0a2c78e0c0ddd4c53a"
+            },
+            {
+              "from": "homework14_solutions.pdf",
+              "title": "Homework 14: vertical circles and energy",
+              "kind": "ws",
+              "path": "extra/mechanics/circular-motion-and-gravitation/homework-14-vertical-circles-and-energy-ws.pdf",
+              "pages": 6,
+              "bytes": 486916,
+              "sha256": "af9468969f846b2ed953c8b04b70d40071b166c00f2ac39d2ae049794a42f543"
+            }
+          ]
+        },
+        {
+          "id": "simple-harmonic-motion",
+          "name": "Simple harmonic motion",
+          "files": [
+            {
+              "from": "homework10.pdf",
+              "title": "Homework 10: simple harmonic motion",
+              "kind": "q",
+              "path": "extra/mechanics/simple-harmonic-motion/homework-10-simple-harmonic-motion-q.pdf",
+              "pages": 1,
+              "bytes": 307791,
+              "sha256": "b9a6efe0d94cfabb36a4db36e33d205388d4cb53be3d102e28b033f8b28a1e52"
+            },
+            {
+              "from": "homework10_solutions.pdf",
+              "title": "Homework 10: simple harmonic motion",
+              "kind": "ws",
+              "path": "extra/mechanics/simple-harmonic-motion/homework-10-simple-harmonic-motion-ws.pdf",
+              "pages": 4,
+              "bytes": 112200,
+              "sha256": "17fae06ccb29263ba412793d44c8eab10603669c141a5f63db7c446971e127b1"
+            },
+            {
+              "from": "homework11.pdf",
+              "title": "Homework 11: simple harmonic motion with springs and a piston",
+              "kind": "q",
+              "path": "extra/mechanics/simple-harmonic-motion/homework-11-simple-harmonic-motion-with-springs-and-a-piston-q.pdf",
+              "pages": 2,
+              "bytes": 507162,
+              "sha256": "dcdce8214b7c8e3f573b9ea1afcefd45a77f24bb1485b2b017706bdb49cf613b"
+            },
+            {
+              "from": "homework11_solutions.pdf",
+              "title": "Homework 11: simple harmonic motion with springs and a piston",
+              "kind": "ws",
+              "path": "extra/mechanics/simple-harmonic-motion/homework-11-simple-harmonic-motion-with-springs-and-a-piston-ws.pdf",
+              "pages": 5,
+              "bytes": 362096,
+              "sha256": "4839f1150f0f0ee9964381515043c160126cce3fb2a849a0e1ce05660cf5014c"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "Mathematical techniques for mechanics",
+      "categories": [
+        {
+          "id": "differentiation-and-partial-fractions",
+          "name": "Differentiation and partial fractions",
+          "files": [
+            {
+              "from": "homework15.pdf",
+              "title": "Homework 15: differentiation, partial fractions, implicit and parametric equations",
+              "kind": "q",
+              "path": "extra/mechanics/differentiation-and-partial-fractions/homework-15-differentiation-partial-fractions-implicit-and-parametric-equations-q.pdf",
+              "pages": 2,
+              "bytes": 627745,
+              "sha256": "9668a6a39f8e92808055c7bf4b05ad94aee12e2886f8e261d6230bfa35c56a4f"
+            },
+            {
+              "from": "homework15_solutions.pdf",
+              "title": "Homework 15: differentiation, partial fractions, implicit and parametric equations",
+              "kind": "ws",
+              "path": "extra/mechanics/differentiation-and-partial-fractions/homework-15-differentiation-partial-fractions-implicit-and-parametric-equations-ws.pdf",
+              "pages": 6,
+              "bytes": 383606,
+              "sha256": "f07d85915003ee8af8d4a23a750077eee67d1d0485a5becebe3439688777a813"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "unit": "Question bank and mixed homework",
+      "categories": [
+        {
+          "id": "question-bank",
+          "name": "Mechanics question bank",
+          "files": [
+            {
+              "from": "Mechanics question bank.pdf",
+              "title": "Mechanics question bank (Q1–138, final answers at the back)",
+              "kind": "qa",
+              "path": "extra/mechanics/question-bank/mechanics-question-bank-q1-138-final-answers-at-the-back-qa.pdf",
+              "pages": 24,
+              "bytes": 883120,
+              "sha256": "47407f7773fea1debcf04bb6a1e16214e8b4539dace1e920fb8abbfb80cfd254"
+            },
+            {
+              "from": "Question Bank Q1-27.pdf",
+              "title": "Question bank worked solutions: Q1–27 (equilibrium, friction, work and energy, power)",
+              "kind": "ws",
+              "path": "extra/mechanics/question-bank/question-bank-worked-solutions-q1-27-equilibrium-friction-work-and-energy-power-ws.pdf",
+              "pages": 13,
+              "bytes": 287733,
+              "sha256": "4d50c2059e1e3d287bd8b00eb2affe8a5e85a340adcc3e3e226bfc27e4e06a58"
+            },
+            {
+              "from": "Question Bank Q28-39.pdf",
+              "title": "Question bank worked solutions: Q28–39 (projectiles, relative motion)",
+              "kind": "ws",
+              "path": "extra/mechanics/question-bank/question-bank-worked-solutions-q28-39-projectiles-relative-motion-ws.pdf",
+              "pages": 21,
+              "bytes": 483170,
+              "sha256": "e59b3dcaeb87dc0fa280c3a3739b4b2477e0d6597290fe675059c91c0dab674c"
+            },
+            {
+              "from": "Question Bank  Q40-80.pdf",
+              "title": "Question bank worked solutions: Q40–80 (momentum, resultant velocity, Hooke's law, simple harmonic motion)",
+              "kind": "ws",
+              "path": "extra/mechanics/question-bank/question-bank-worked-solutions-q40-80-momentum-resultant-velocity-hooke-s-law-simple-harmo-ws.pdf",
+              "pages": 27,
+              "bytes": 267854,
+              "sha256": "83163d45749775ff9b33413d698be948f42a794fc72c1def58914dcf57c5231e"
+            },
+            {
+              "from": "Question Bank  Q81-124.pdf",
+              "title": "Question bank worked solutions: Q81–124 (variable resisting forces, circular motion, gravitation)",
+              "kind": "ws",
+              "path": "extra/mechanics/question-bank/question-bank-worked-solutions-q81-124-variable-resisting-forces-circular-motion-gravitati-ws.pdf",
+              "pages": 38,
+              "bytes": 409441,
+              "sha256": "f215b8de93962712d56a286a6e9fa5bd6c88d1bec116199cf48ab4e5cc6b63f6"
+            },
+            {
+              "from": "Question Bank Q125-138.pdf",
+              "title": "Question bank worked solutions: Q125–138 (moments, centres of mass)",
+              "kind": "ws",
+              "path": "extra/mechanics/question-bank/question-bank-worked-solutions-q125-138-moments-centres-of-mass-ws.pdf",
+              "pages": 15,
+              "bytes": 145607,
+              "sha256": "4bdb32cdcd1dfa9ac516d93ca7d3b9399cc11314f3cc6b121e799e7c54bdda6a"
+            }
+          ]
+        },
+        {
+          "id": "mixed-homework",
+          "name": "Mixed homework",
+          "files": [
+            {
+              "from": "homework7.pdf",
+              "title": "Homework 7: 2003 Advanced Higher past paper, Section E (Mechanics 1)",
+              "kind": "q",
+              "path": "extra/mechanics/mixed-homework/homework-7-2003-advanced-higher-past-paper-section-e-mechanics-1-q.pdf",
+              "pages": 3,
+              "bytes": 250962,
+              "sha256": "e1ec37a84e8904964c741bd1a5c8a9e5db07d1ef0ac039b839a4c44d38932eb1"
+            },
+            {
+              "from": "homework7_solutions.pdf",
+              "title": "Homework 7: 2003 Advanced Higher past paper, Section E (Mechanics 1)",
+              "kind": "ws",
+              "path": "extra/mechanics/mixed-homework/homework-7-2003-advanced-higher-past-paper-section-e-mechanics-1-ws.pdf",
+              "pages": 6,
+              "bytes": 396392,
+              "sha256": "5754be1c826309f573ec3aa563bd08a5a359c5cdb7874d616f8e25d921ac870a"
+            },
+            {
+              "from": "homework16.pdf",
+              "title": "Homework 16: mixed revision across the course",
+              "kind": "q",
+              "path": "extra/mechanics/mixed-homework/homework-16-mixed-revision-across-the-course-q.pdf",
+              "pages": 4,
+              "bytes": 424336,
+              "sha256": "90591084214b41785c0b018797fbb0da482e9dc6825a7327fa85e7ebbb412b83"
+            },
+            {
+              "from": "homework17.pdf",
+              "title": "Homework 17: integration, friction on a slope and relative motion",
+              "kind": "q",
+              "path": "extra/mechanics/mixed-homework/homework-17-integration-friction-on-a-slope-and-relative-motion-q.pdf",
+              "pages": 2,
+              "bytes": 422173,
+              "sha256": "0edee6fb1d63d3f6e75482bcbecd2a65c2199928f1200134f0b38fbc6962090b"
+            },
+            {
+              "from": "homework17_solutions.pdf",
+              "title": "Homework 17: integration, friction on a slope and relative motion",
+              "kind": "ws",
+              "path": "extra/mechanics/mixed-homework/homework-17-integration-friction-on-a-slope-and-relative-motion-ws.pdf",
+              "pages": 4,
+              "bytes": 191300,
+              "sha256": "74c83e9ce622a7aa5c06d255a237c8016f58946b53327f52409b12ac1b91df1f"
+            },
+            {
+              "from": "homework18.pdf",
+              "title": "Homework 18: volumes of revolution, circular motion, projectiles and moments",
+              "kind": "q",
+              "path": "extra/mechanics/mixed-homework/homework-18-volumes-of-revolution-circular-motion-projectiles-and-moments-q.pdf",
+              "pages": 2,
+              "bytes": 58997,
+              "sha256": "66bddb262560809bbcc30f702638cd7a7d68f7802fc0c352b8994c356354e13c"
+            },
+            {
+              "from": "homework18_solutions.pdf",
+              "title": "Homework 18: volumes of revolution, circular motion, projectiles and moments",
+              "kind": "ws",
+              "path": "extra/mechanics/mixed-homework/homework-18-volumes-of-revolution-circular-motion-projectiles-and-moments-ws.pdf",
+              "pages": 6,
+              "bytes": 107066,
+              "sha256": "98e87c6440f8e31ca1972c1791d5a5982c3ff46b967bfa6c9637807dd25d4985"
+            },
+            {
+              "from": "homework_19.pdf",
+              "title": "Homework 19: differentiation, resisting forces, power and simple harmonic motion",
+              "kind": "q",
+              "path": "extra/mechanics/mixed-homework/homework-19-differentiation-resisting-forces-power-and-simple-harmonic-motion-q.pdf",
+              "pages": 2,
+              "bytes": 475632,
+              "sha256": "0affbf151e1da6effe9194a6fee01e2e4d5be85fec689fbe825185b4be5a2382"
+            },
+            {
+              "from": "homework19_solutions.pdf",
+              "title": "Homework 19: differentiation, resisting forces, power and simple harmonic motion",
+              "kind": "ws",
+              "path": "extra/mechanics/mixed-homework/homework-19-differentiation-resisting-forces-power-and-simple-harmonic-motion-ws.pdf",
+              "pages": 6,
+              "bytes": 369131,
+              "sha256": "04521db2648835716316937578cdf7395db81705dceb5166332d9a520fab5874"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

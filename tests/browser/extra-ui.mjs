@@ -24,7 +24,7 @@ const DIFF_QA = 'extra/maths/differentiation/basic-differentiation-qa.pdf'; // 3
 const INK_PIXELS = (canvas) => { const c = canvas.getContext('2d'); const d = c.getImageData(0, 0, canvas.width, canvas.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 128) n++; return n; };
 
 try {
-  await test('the Extra Questions card on a subject\'s page counts the PDFs; Mechanics still says there is nothing yet', async () => {
+  await test('the Extra Questions card on a subject\'s page counts the PDFs and the categories, for all three subjects', async () => {
     const s = await openSite(browser, site, fake, OPEN);
     await go(s.page, '#maths');
     await s.page.waitForSelector('.hub-grid');
@@ -38,11 +38,9 @@ try {
     assert.equal((await phys.locator('.hub-meta').textContent()).trim(), '37 PDFs in 17 categories');
     await go(s.page, '#mechanics');
     await s.page.waitForSelector('.hub-grid');
-    const other = s.page.locator('a.hub-card[href="#mechanics/extra"]');
-    assert.ok((await other.getAttribute('class')).includes('is-soon'));
-    assert.equal((await other.locator('.hub-meta').textContent()).trim(), 'Nothing added yet');
-    await go(s.page, '#mechanics/extra');
-    assert.match(await s.page.locator('.placeholder').textContent(), /No extra questions yet/);
+    const mech = s.page.locator('a.hub-card[href="#mechanics/extra"]');
+    assert.ok(!(await mech.getAttribute('class')).includes('is-soon'), 'Mechanics has extra questions too, so its card is no longer marked as coming soon');
+    assert.equal((await mech.locator('.hub-meta').textContent()).trim(), '43 PDFs in 9 categories');
     assert.deepEqual(s.errors, []);
     await s.close();
   });
@@ -98,7 +96,8 @@ try {
     await s.page.waitForSelector('.topic-grid');
     assert.equal((await s.page.$$('a.topic-card')).length, 16);
     await go(s.page, '#mechanics/extra/differentiation');
-    assert.match(await s.page.locator('.placeholder').textContent(), /No extra questions yet/, 'a subject with nothing added has no such category');
+    await s.page.waitForSelector('.topic-grid');
+    assert.equal((await s.page.$$('a.topic-card')).length, 9, 'mechanics has no category of that name, so its page of categories shows');
     await go(s.page, '#physics/extra/differentiation');
     await s.page.waitForSelector('.topic-grid');
     assert.equal((await s.page.$$('a.topic-card')).length, 17, 'physics has no category of that name, so its page of categories shows');
@@ -135,6 +134,40 @@ try {
     assert.equal((await dlg.locator('.reader-host').textContent()).trim(), 'Physics · Gravitation · Questions only');
     assert.ok(await dlg.locator('button.formulae-open').isVisible(), 'the physics formula sheet is at hand');
     assert.ok((await dlg.locator('iframe.reader-frame').getAttribute('src')).includes('extra/physics/gravitation/'), 'the frame shows the PDF itself');
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('the Mechanics page of categories: the course units as headings, the question bank and the mixed homework last, and a PDF that opens with the mechanics formula sheet', async () => {
+    const s = await openSite(browser, site, fake, OPEN);
+    await go(s.page, '#mechanics/extra');
+    await s.page.waitForSelector('.topic-grid');
+    assert.deepEqual(await texts(s.page, 'h2.hub-label'), ['Forces, energy and momentum', 'Straight line, periodic and parabolic motion', 'Mathematical techniques for mechanics', 'Question bank and mixed homework']);
+    const cards = await s.page.$$eval('a.topic-card', (as) => as.map((a) => ({ href: a.getAttribute('href'), name: a.querySelector('.topic-name').textContent.trim(), meta: a.querySelector('.topic-meta').textContent.trim() })));
+    assert.equal(cards.length, 9);
+    assert.deepEqual(cards[0], { href: '#mechanics/extra/friction-and-inclined-planes', name: 'Friction and inclined planes', meta: '2 PDFs' });
+    assert.deepEqual(cards.find((c) => c.name === 'Motion in a line, relative motion and projectiles'), { href: '#mechanics/extra/motion-and-projectiles', name: 'Motion in a line, relative motion and projectiles', meta: '10 PDFs' });
+    assert.deepEqual(cards.find((c) => c.name === 'Mechanics question bank'), { href: '#mechanics/extra/question-bank', name: 'Mechanics question bank', meta: '6 PDFs' });
+    assert.deepEqual(cards.find((c) => c.name === 'Mixed homework'), { href: '#mechanics/extra/mixed-homework', name: 'Mixed homework', meta: '9 PDFs' });
+    assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 43, 'the cards add up to every PDF');
+    assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Mechanics', 'Extra Questions']);
+    await s.page.locator('a.topic-card', { hasText: 'Mechanics question bank' }).click();
+    await s.page.waitForSelector('.extra-files');
+    assert.equal(await s.page.evaluate(() => window.location.hash), '#mechanics/extra/question-bank');
+    assert.equal((await texts(s.page, '.topic-head .eyebrow'))[0], 'Question bank and mixed homework');
+    const rows = await s.page.$$eval('.extra-file', (els) => els.map((e) => ({
+      title: e.querySelector('.extra-file-title').textContent.trim(), kind: e.querySelector('.badge').textContent.trim(),
+      url: e.querySelector('button[data-url]').getAttribute('data-url').replace(/^https?:\/\/[^/]+\//, ''), subject: e.querySelector('button[data-url]').getAttribute('data-subject'),
+    })));
+    assert.deepEqual(rows.map((r) => r.kind), ['Questions with answers', 'Worked solutions', 'Worked solutions', 'Worked solutions', 'Worked solutions', 'Worked solutions']);
+    assert.ok(rows.every((r) => /^extra\/mechanics\/question-bank\/.+\.pdf$/.test(r.url) && r.subject === 'mechanics'));
+    for (const r of rows) { const res = await s.page.request.get(`${site.url}/${r.url}`); assert.equal(res.status(), 200, `${r.url} is served`); assert.match(res.headers()['content-type'] || '', /pdf/, `${r.url} is served as a PDF`); }
+    await s.page.locator('.extra-file button[data-url]').first().click();
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.waitFor();
+    assert.equal((await dlg.locator('.reader-host').textContent()).trim(), 'Mechanics · Mechanics question bank · Questions with answers');
+    assert.ok(await dlg.locator('button.formulae-open').isVisible(), 'the mechanics formula sheet is at hand');
+    assert.ok((await dlg.locator('iframe.reader-frame').getAttribute('src')).includes('extra/mechanics/question-bank/'), 'the frame shows the PDF itself');
     assert.deepEqual(s.errors, []);
     await s.close();
   });
@@ -292,8 +325,16 @@ try {
       await frames(s.page);
       assert.equal(await s.page.locator('[data-url*="/extra/"], a[href*="extra/physics"]').count(), 0, `${hash}: no extra PDF`);
     }
+    for (const hash of ['#mechanics/topics', '#mechanics/topics/k-momentum', '#mechanics/worksheet', '#mechanics/papers', '#mechanics/stats']) {
+      await go(s.page, hash);
+      await frames(s.page);
+      assert.equal(await s.page.locator('[data-url*="/extra/"], a[href*="extra/mechanics"]').count(), 0, `${hash}: no extra PDF`);
+    }
     await go(s.page, '#physics/topics');
     for (const c of await s.page.$$('a.topic-card')) assert.ok(!/PDF/.test(await c.textContent()), 'a physics topic card counts questions, not PDFs');
+    await go(s.page, '#mechanics/topics');
+    assert.equal((await s.page.$$('a.topic-card')).length, 20, 'the topic finder still has the twenty Mechanics topics');
+    for (const c of await s.page.$$('a.topic-card')) assert.ok(!/PDF/.test(await c.textContent()), 'a mechanics topic card counts questions, not PDFs');
     await go(s.page, '#maths/topics');
     const cards = await s.page.$$('a.topic-card');
     assert.equal(cards.length, 21, 'the topic finder still has the twenty-one Maths topics');

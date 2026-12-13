@@ -2,7 +2,7 @@
 
 Extra Questions are PDF question sets, booklets and revision notes kept apart from the past paper questions. They live in `extra/<subject>/<category>/`, and the list the page shows is
 built into `index.html` (section `extraQuestions.js`, between the `extra-data` markers). Both come from one manifest per subject,
-`tools/extra/<subject>.json` (`maths` and `physics` are there; `mechanics` comes next).
+`tools/extra/<subject>.json` (`maths`, `physics` and `mechanics` are there).
 
 ## The manifest (what you write)
 
@@ -44,8 +44,9 @@ node tests/extra.test.mjs && node tests/browser/extra-ui.mjs
 `add` needs `pdfinfo` (poppler-utils) to count pages. The PDFs are copied exactly as they are; their checksums are recorded, and `--check` (and
 the unit test) fails if a file under `extra/` changes, goes missing or is added without being listed.
 
-Mechanics: when its first PDFs arrive, the same steps apply (Physics was added this way: `tools/extra/physics.json` is a worked example, with
-a homework sheet and its solutions sharing a title in each topic). The card on the subject's page and the Extra Questions page switch from
-"Nothing added yet" to the categories by themselves as soon as the subject's list is not empty. When the first Mechanics PDFs go in, the
-two test files that count Physics and Maths PDFs (`tests/extra.test.mjs`, `tests/browser/extra-ui.mjs`) also say Mechanics has none yet:
-update those lines.
+Mechanics was added the same way (`tools/extra/mechanics.json` is the example for a folder whose homework sets mix topics: each set is filed under
+the topic it mostly covers, its title lists what is in it, and a set that is a scan of a past paper says so). Its Question bank is one PDF that cannot
+be split by topic, so it sits in one category with the five handwritten solution scans, each titled with the question numbers it covers. A non-PDF
+in the folder (Mechanics had a text file holding a link to a question generator site) is not copied and is not in the manifest. A subject whose list
+is empty shows "Nothing added yet" on its card and "No extra questions yet" on its page by themselves; every subject has questions now, so no test
+covers that wording in a browser (the unit test still checks that an unknown subject has no categories).
