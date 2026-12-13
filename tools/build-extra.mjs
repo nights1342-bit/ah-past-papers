@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Extra Questions: PDF question sets that are not from past papers. The PDFs live in extra/<subject>/<category>/, and the list the page shows
+// Extra Questions: PDF question sets, booklets and revision notes kept apart from the past paper questions. The PDFs live in extra/<subject>/<category>/, and the list the page shows
 // is built into index.html (between the extra-data markers in the extraQuestions section). Both come from one manifest per subject,
 // tools/extra/<subject>.json, which says which file goes in which category, what it is called and what kind of PDF it is.
 //
@@ -18,7 +18,7 @@ import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 export const EXTRA_SUBJECTS = ['maths', 'physics', 'mechanics'];
-export const EXTRA_KIND_IDS = ['q', 'qa', 'ws', 'notes'];
+export const EXTRA_KIND_IDS = ['q', 'qa', 'ws', 'ms', 'notes'];
 const BEGIN = '// extra-data:begin (written by tools/build-extra.mjs from the manifests in tools/extra/; do not edit by hand)';
 const END = '// extra-data:end';
 const here = path.dirname(fileURLToPath(import.meta.url));

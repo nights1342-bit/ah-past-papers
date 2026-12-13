@@ -6,6 +6,15 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 34)
+
+### Extra Questions (Physics)
+- **37 physics PDFs, sorted into 17 categories.** Extra Questions on the Physics page now opens a page of categories under four headings: *Rotational motion and astrophysics* (kinematic relationships, angular motion, rotational dynamics, gravitation, general relativity, astrophysics), *Quanta and waves* (introduction to quantum theory, particles from space, simple harmonic motion, waves, interference, polarisation), *Electromagnetism* (electric fields, magnetic fields, capacitors and inductors) and *Booklets and revision*. The headings are spelled as the topic list spells them.
+- **Each homework sits next to its answers.** A topic holds the homework sheet (*Questions only*) and its handwritten solutions (*Worked solutions*). The gravitation homework's answers are a printed marking scheme, so they say *Marking instructions*, a new label next to the other four. The booklets category holds the three unit tutorial booklets with solutions (*Questions with answers*), the Unit 2 homework booklet, and *Tutorial questions (2024)* for all three units, which ends each section with numerical answers. The revision category holds the compendium of definitions and the open-ended questions support materials.
+- **Opens like the maths PDFs.** Full-screen reader, browser viewer or page by page, the physics formula sheet and the timer at hand. Not in the topic finder, the worksheet maker, the statistics or the topic counts.
+- **One file is a conversion.** *Open-ended questions: support materials* came as a Word document (`.doc`), which cannot open inside the site, so it was converted to a 44-page PDF with LibreOffice (the page count matches the Word file's). The other 36 PDFs are the originals byte for byte (each file's checksum is recorded). The manifest marks the converted one.
+- **The wording on the Extra Questions page changed.** It no longer says the questions are "not from past papers" (some of the physics homework is past paper homework, as its own cover says). It now says they are kept as the PDFs they came in and are separate from Questions by Topic.
+
 ## 2026-12-13 (PR 33)
 
 ### Extra Questions (Maths)
