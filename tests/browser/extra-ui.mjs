@@ -24,7 +24,7 @@ const DIFF_QA = 'extra/maths/differentiation/basic-differentiation-qa.pdf'; // 3
 const INK_PIXELS = (canvas) => { const c = canvas.getContext('2d'); const d = c.getImageData(0, 0, canvas.width, canvas.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 128) n++; return n; };
 
 try {
-  await test('the Extra Questions card on the Maths page counts the PDFs, and the other subjects still say there is nothing yet', async () => {
+  await test('the Extra Questions card on a subject\'s page counts the PDFs; Mechanics still says there is nothing yet', async () => {
     const s = await openSite(browser, site, fake, OPEN);
     await go(s.page, '#maths');
     await s.page.waitForSelector('.hub-grid');
@@ -33,10 +33,15 @@ try {
     assert.equal((await card.locator('.hub-meta').textContent()).trim(), '119 PDFs in 16 categories');
     await go(s.page, '#physics');
     await s.page.waitForSelector('.hub-grid');
-    const other = s.page.locator('a.hub-card[href="#physics/extra"]');
+    const phys = s.page.locator('a.hub-card[href="#physics/extra"]');
+    assert.ok(!(await phys.getAttribute('class')).includes('is-soon'), 'Physics has extra questions too');
+    assert.equal((await phys.locator('.hub-meta').textContent()).trim(), '37 PDFs in 17 categories');
+    await go(s.page, '#mechanics');
+    await s.page.waitForSelector('.hub-grid');
+    const other = s.page.locator('a.hub-card[href="#mechanics/extra"]');
     assert.ok((await other.getAttribute('class')).includes('is-soon'));
     assert.equal((await other.locator('.hub-meta').textContent()).trim(), 'Nothing added yet');
-    await go(s.page, '#physics/extra');
+    await go(s.page, '#mechanics/extra');
     assert.match(await s.page.locator('.placeholder').textContent(), /No extra questions yet/);
     assert.deepEqual(s.errors, []);
     await s.close();
@@ -53,7 +58,10 @@ try {
     assert.deepEqual(cards.find((c) => c.name === 'Maclaurin expansion'), { href: '#maths/extra/maclaurin-expansion', name: 'Maclaurin expansion', meta: '4 PDFs' });
     assert.deepEqual(cards.find((c) => c.name === 'Prelim mock papers'), { href: '#maths/extra/prelim-mock-papers', name: 'Prelim mock papers', meta: '2 PDFs' });
     assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 119, 'the cards add up to every PDF');
-    assert.match(await s.page.locator('.extra-intro').textContent(), /not from past papers/);
+    const intro = await s.page.locator('.extra-intro').textContent();
+    assert.match(intro, /kept as the PDFs they came in/);
+    assert.match(intro, /separate from Questions by Topic/);
+    assert.ok(!/not from past papers/.test(intro), 'some of the physics homework is past paper homework, so the page does not say that');
     assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Maths', 'Extra Questions']);
     assert.deepEqual(s.errors, []);
     await s.close();
@@ -89,8 +97,43 @@ try {
     await go(s.page, '#maths/extra/nope');
     await s.page.waitForSelector('.topic-grid');
     assert.equal((await s.page.$$('a.topic-card')).length, 16);
+    await go(s.page, '#mechanics/extra/differentiation');
+    assert.match(await s.page.locator('.placeholder').textContent(), /No extra questions yet/, 'a subject with nothing added has no such category');
     await go(s.page, '#physics/extra/differentiation');
-    assert.match(await s.page.locator('.placeholder').textContent(), /No extra questions yet/, 'another subject has no such category');
+    await s.page.waitForSelector('.topic-grid');
+    assert.equal((await s.page.$$('a.topic-card')).length, 17, 'physics has no category of that name, so its page of categories shows');
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('the Physics page of categories: course units as headings, a card for each topic, the homework next to its solutions, and a PDF that opens with the physics formula sheet', async () => {
+    const s = await openSite(browser, site, fake, OPEN);
+    await go(s.page, '#physics/extra');
+    await s.page.waitForSelector('.topic-grid');
+    assert.deepEqual(await texts(s.page, 'h2.hub-label'), ['Rotational motion and astrophysics', 'Quanta and waves', 'Electromagnetism', 'Booklets and revision']);
+    const cards = await s.page.$$eval('a.topic-card', (as) => as.map((a) => ({ href: a.getAttribute('href'), name: a.querySelector('.topic-name').textContent.trim(), meta: a.querySelector('.topic-meta').textContent.trim() })));
+    assert.equal(cards.length, 17);
+    assert.deepEqual(cards[0], { href: '#physics/extra/kinematic-relationships', name: 'Kinematic relationships', meta: '2 PDFs' });
+    assert.deepEqual(cards.find((c) => c.name === 'Tutorial and homework booklets'), { href: '#physics/extra/booklets', name: 'Tutorial and homework booklets', meta: '5 PDFs' });
+    assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 37, 'the cards add up to every PDF');
+    assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Physics', 'Extra Questions']);
+    await s.page.locator('a.topic-card', { hasText: 'Gravitation' }).click();
+    await s.page.waitForSelector('.extra-files');
+    assert.equal(await s.page.evaluate(() => window.location.hash), '#physics/extra/gravitation');
+    assert.equal((await texts(s.page, '.topic-head .eyebrow'))[0], 'Rotational motion and astrophysics');
+    const rows = await s.page.$$eval('.extra-file', (els) => els.map((e) => ({
+      title: e.querySelector('.extra-file-title').textContent.trim(), kind: e.querySelector('.badge').textContent.trim(),
+      url: e.querySelector('button[data-url]').getAttribute('data-url').replace(/^https?:\/\/[^/]+\//, ''), subject: e.querySelector('button[data-url]').getAttribute('data-subject'),
+    })));
+    assert.deepEqual(rows.map((r) => [r.title, r.kind]), [['Homework 4: gravitation (2023)', 'Questions only'], ['Homework 4: gravitation (2023)', 'Marking instructions']]);
+    assert.ok(rows.every((r) => /^extra\/physics\/gravitation\/.+\.pdf$/.test(r.url) && r.subject === 'physics'));
+    for (const r of rows) { const res = await s.page.request.get(`${site.url}/${r.url}`); assert.equal(res.status(), 200, `${r.url} is served`); }
+    await s.page.locator('.extra-file button[data-url]').first().click();
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.waitFor();
+    assert.equal((await dlg.locator('.reader-host').textContent()).trim(), 'Physics · Gravitation · Questions only');
+    assert.ok(await dlg.locator('button.formulae-open').isVisible(), 'the physics formula sheet is at hand');
+    assert.ok((await dlg.locator('iframe.reader-frame').getAttribute('src')).includes('extra/physics/gravitation/'), 'the frame shows the PDF itself');
     assert.deepEqual(s.errors, []);
     await s.close();
   });
@@ -243,6 +286,13 @@ try {
       await frames(s.page);
       assert.equal(await s.page.locator('[data-url*="/extra/"], a[href*="extra/maths"]').count(), 0, `${hash}: no extra PDF`);
     }
+    for (const hash of ['#physics/topics', '#physics/worksheet', '#physics/papers', '#physics/stats']) {
+      await go(s.page, hash);
+      await frames(s.page);
+      assert.equal(await s.page.locator('[data-url*="/extra/"], a[href*="extra/physics"]').count(), 0, `${hash}: no extra PDF`);
+    }
+    await go(s.page, '#physics/topics');
+    for (const c of await s.page.$$('a.topic-card')) assert.ok(!/PDF/.test(await c.textContent()), 'a physics topic card counts questions, not PDFs');
     await go(s.page, '#maths/topics');
     const cards = await s.page.$$('a.topic-card');
     assert.equal(cards.length, 21, 'the topic finder still has the twenty-one Maths topics');

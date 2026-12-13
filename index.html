@@ -959,7 +959,7 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .extra-file .badges { margin: 0; }
 .extra-open { flex: 0 0 auto; min-width: 6rem; }
 .badge.xk-qa { background: var(--official-bg); color: var(--official-fg); }
-.badge.xk-ws { background: var(--modified-bg); color: var(--modified-fg); }
+.badge.xk-ws, .badge.xk-ms { background: var(--modified-bg); color: var(--modified-fg); }
 .badge.xk-q { background: var(--specimen-bg); color: var(--specimen-fg); }
 .badge.xk-notes { background: var(--archive-bg); color: var(--archive-fg); }
 .board-editor { display: grid; gap: 0.6rem; min-width: 0; }
@@ -8797,6 +8797,13 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
+    version: '1.12', date: '2026-12-13',
+    changes: [
+      'Extra Questions now has 37 physics PDFs, sorted by course unit and topic: homework sets with their worked solutions or marking instructions, tutorial booklets with solutions, a compendium of definitions and the open-ended questions pack. They are separate from Questions by Topic.',
+      'Physics PDFs open inside the site just like the maths ones, with the physics formula sheet and the timer at hand.',
+    ],
+  },
+  {
     version: '1.11', date: '2026-12-13',
     changes: [
       'Extra Questions now has 119 maths PDFs sorted by topic: question sets with answers and worked solutions, mixed unit practice, practice papers and prelim mock papers. They are separate from Questions by Topic.',
@@ -8998,18 +9005,20 @@ function announceNewRelease({ storage = deviceStorage(), openTab = (id) => selec
 }
 
 // ---- site/src/extraQuestions.js
-/* Extra Questions: PDF question sets that are not from past papers, sorted into categories. The list is written into this file by
+/* Extra Questions: PDF question sets, booklets and revision notes kept apart from the past paper questions, sorted into categories. The list is written into this file by
    tools/build-extra.mjs from the manifest tools/extra/<subject>.json, which also copies the PDFs into extra/ (tools/extra/README.md says how);
    tests/extra.test.mjs checks that the list, the manifest and the files agree. A subject's list is an array of categories
    { id, name, unit, files: [{ title, kind, path, pages, bytes }] }; unit is the heading a category is shown under. These are not past paper
    questions: the topic finder, the worksheet maker and the statistics never see them. */
 
 // What a PDF is, in the words the list shows. q: the questions alone. qa: the questions with their answers or worked solutions in the same
-// PDF. ws: worked solutions alone (a separate PDF for questions that are in another one). notes: teaching notes with examples.
+// PDF. ws: worked solutions alone (a separate PDF for questions that are in another one). ms: marking instructions alone, as a marking scheme
+// prints them. notes: teaching or revision notes, with examples where there are any.
 const EXTRA_KINDS = {
   q: { label: 'Questions only' },
   qa: { label: 'Questions with answers' },
   ws: { label: 'Worked solutions' },
+  ms: { label: 'Marking instructions' },
   notes: { label: 'Notes and examples' },
 };
 // extra-data:begin (written by tools/build-extra.mjs from the manifests in tools/extra/; do not edit by hand)
@@ -9167,7 +9176,79 @@ const EXTRA_QUESTIONS = {
       { title: "Prelim mock 2026–27, paper 2 (calculator)", kind: "qa", path: "extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-2-calculator-qa.pdf", pages: 17, bytes: 423072 },
     ] },
   ],
-  physics: [],
+  physics: [
+    { id: "kinematic-relationships", name: "Kinematic relationships", unit: "Rotational motion and astrophysics", files: [
+      { title: "Homework 1: kinematic relationships", kind: "q", path: "extra/physics/kinematic-relationships/homework-1-kinematic-relationships-q.pdf", pages: 2, bytes: 161314 },
+      { title: "Homework 1: kinematic relationships", kind: "ws", path: "extra/physics/kinematic-relationships/homework-1-kinematic-relationships-ws.pdf", pages: 2, bytes: 518496 },
+    ] },
+    { id: "angular-motion", name: "Angular motion", unit: "Rotational motion and astrophysics", files: [
+      { title: "Homework 2: angular motion", kind: "q", path: "extra/physics/angular-motion/homework-2-angular-motion-q.pdf", pages: 3, bytes: 691969 },
+      { title: "Homework 2: angular motion", kind: "ws", path: "extra/physics/angular-motion/homework-2-angular-motion-ws.pdf", pages: 3, bytes: 109856 },
+    ] },
+    { id: "rotational-dynamics", name: "Rotational dynamics", unit: "Rotational motion and astrophysics", files: [
+      { title: "Homework 3: rotational dynamics", kind: "q", path: "extra/physics/rotational-dynamics/homework-3-rotational-dynamics-q.pdf", pages: 6, bytes: 733392 },
+      { title: "Homework 3: rotational dynamics", kind: "ws", path: "extra/physics/rotational-dynamics/homework-3-rotational-dynamics-ws.pdf", pages: 4, bytes: 1158887 },
+    ] },
+    { id: "gravitation", name: "Gravitation", unit: "Rotational motion and astrophysics", files: [
+      { title: "Homework 4: gravitation (2023)", kind: "q", path: "extra/physics/gravitation/homework-4-gravitation-2023-q.pdf", pages: 2, bytes: 258049 },
+      { title: "Homework 4: gravitation (2023)", kind: "ms", path: "extra/physics/gravitation/homework-4-gravitation-2023-ms.pdf", pages: 2, bytes: 374534 },
+    ] },
+    { id: "general-relativity", name: "General relativity", unit: "Rotational motion and astrophysics", files: [
+      { title: "Homework 5: general relativity", kind: "q", path: "extra/physics/general-relativity/homework-5-general-relativity-q.pdf", pages: 2, bytes: 522725 },
+      { title: "Homework 5: general relativity", kind: "ws", path: "extra/physics/general-relativity/homework-5-general-relativity-ws.pdf", pages: 2, bytes: 887200 },
+    ] },
+    { id: "astrophysics", name: "Astrophysics", unit: "Rotational motion and astrophysics", files: [
+      { title: "Homework 6: astrophysics", kind: "q", path: "extra/physics/astrophysics/homework-6-astrophysics-q.pdf", pages: 3, bytes: 267167 },
+      { title: "Homework 6: astrophysics", kind: "ws", path: "extra/physics/astrophysics/homework-6-astrophysics-ws.pdf", pages: 2, bytes: 642247 },
+    ] },
+    { id: "quantum-theory", name: "Introduction to quantum theory", unit: "Quanta and waves", files: [
+      { title: "Homework 1: introduction to quantum theory", kind: "q", path: "extra/physics/quantum-theory/homework-1-introduction-to-quantum-theory-q.pdf", pages: 3, bytes: 462697 },
+      { title: "Homework 1: introduction to quantum theory", kind: "ws", path: "extra/physics/quantum-theory/homework-1-introduction-to-quantum-theory-ws.pdf", pages: 2, bytes: 340510 },
+    ] },
+    { id: "particles-from-space", name: "Particles from space", unit: "Quanta and waves", files: [
+      { title: "Homework 2: particles from space", kind: "q", path: "extra/physics/particles-from-space/homework-2-particles-from-space-q.pdf", pages: 3, bytes: 474708 },
+      { title: "Homework 2: particles from space", kind: "ws", path: "extra/physics/particles-from-space/homework-2-particles-from-space-ws.pdf", pages: 3, bytes: 532755 },
+    ] },
+    { id: "simple-harmonic-motion", name: "Simple harmonic motion", unit: "Quanta and waves", files: [
+      { title: "Homework 3: simple harmonic motion", kind: "q", path: "extra/physics/simple-harmonic-motion/homework-3-simple-harmonic-motion-q.pdf", pages: 4, bytes: 466553 },
+      { title: "Homework 3: simple harmonic motion", kind: "ws", path: "extra/physics/simple-harmonic-motion/homework-3-simple-harmonic-motion-ws.pdf", pages: 4, bytes: 802911 },
+    ] },
+    { id: "waves", name: "Waves", unit: "Quanta and waves", files: [
+      { title: "Homework 4: waves", kind: "q", path: "extra/physics/waves/homework-4-waves-q.pdf", pages: 4, bytes: 396341 },
+      { title: "Homework 4: waves", kind: "ws", path: "extra/physics/waves/homework-4-waves-ws.pdf", pages: 2, bytes: 490626 },
+    ] },
+    { id: "interference", name: "Interference", unit: "Quanta and waves", files: [
+      { title: "Homework 5: interference", kind: "q", path: "extra/physics/interference/homework-5-interference-q.pdf", pages: 5, bytes: 421763 },
+      { title: "Homework 5: interference", kind: "ws", path: "extra/physics/interference/homework-5-interference-ws.pdf", pages: 3, bytes: 1283485 },
+    ] },
+    { id: "polarisation", name: "Polarisation", unit: "Quanta and waves", files: [
+      { title: "Homework 6: polarisation", kind: "q", path: "extra/physics/polarisation/homework-6-polarisation-q.pdf", pages: 8, bytes: 512760 },
+      { title: "Homework 6: polarisation", kind: "ws", path: "extra/physics/polarisation/homework-6-polarisation-ws.pdf", pages: 3, bytes: 1004045 },
+    ] },
+    { id: "electric-fields", name: "Electric fields", unit: "Electromagnetism", files: [
+      { title: "Homework 1: electric fields", kind: "q", path: "extra/physics/electric-fields/homework-1-electric-fields-q.pdf", pages: 4, bytes: 646079 },
+      { title: "Homework 1: electric fields", kind: "ws", path: "extra/physics/electric-fields/homework-1-electric-fields-ws.pdf", pages: 4, bytes: 605825 },
+    ] },
+    { id: "magnetic-fields", name: "Magnetic fields", unit: "Electromagnetism", files: [
+      { title: "Homework 2: magnetic fields", kind: "q", path: "extra/physics/magnetic-fields/homework-2-magnetic-fields-q.pdf", pages: 3, bytes: 393426 },
+      { title: "Homework 2: magnetic fields", kind: "ws", path: "extra/physics/magnetic-fields/homework-2-magnetic-fields-ws.pdf", pages: 3, bytes: 474820 },
+    ] },
+    { id: "capacitors-and-inductors", name: "Capacitors and inductors", unit: "Electromagnetism", files: [
+      { title: "Homework 3: capacitors and inductors", kind: "q", path: "extra/physics/capacitors-and-inductors/homework-3-capacitors-and-inductors-q.pdf", pages: 5, bytes: 607587 },
+      { title: "Homework 3: capacitors and inductors", kind: "ws", path: "extra/physics/capacitors-and-inductors/homework-3-capacitors-and-inductors-ws.pdf", pages: 3, bytes: 432794 },
+    ] },
+    { id: "booklets", name: "Tutorial and homework booklets", unit: "Booklets and revision", files: [
+      { title: "Unit 1 tutorial booklet: rotational motion and astrophysics", kind: "qa", path: "extra/physics/booklets/unit-1-tutorial-booklet-rotational-motion-and-astrophysics-qa.pdf", pages: 24, bytes: 1656218 },
+      { title: "Unit 2 tutorial booklet: quanta and waves", kind: "qa", path: "extra/physics/booklets/unit-2-tutorial-booklet-quanta-and-waves-qa.pdf", pages: 23, bytes: 1989572 },
+      { title: "Unit 3 tutorial booklet: electricity", kind: "qa", path: "extra/physics/booklets/unit-3-tutorial-booklet-electricity-qa.pdf", pages: 20, bytes: 2324263 },
+      { title: "Unit 2 homework booklet: quanta and waves", kind: "q", path: "extra/physics/booklets/unit-2-homework-booklet-quanta-and-waves-q.pdf", pages: 34, bytes: 1714842 },
+      { title: "Tutorial questions (2024), all three units", kind: "qa", path: "extra/physics/booklets/tutorial-questions-2024-all-three-units-qa.pdf", pages: 85, bytes: 2701760 },
+    ] },
+    { id: "revision-and-open-ended-questions", name: "Revision and open-ended questions", unit: "Booklets and revision", files: [
+      { title: "Compendium of definitions", kind: "notes", path: "extra/physics/revision-and-open-ended-questions/compendium-of-definitions-notes.pdf", pages: 34, bytes: 3605431 },
+      { title: "Open-ended questions: support materials", kind: "notes", path: "extra/physics/revision-and-open-ended-questions/open-ended-questions-support-materials-notes.pdf", pages: 44, bytes: 2959016 },
+    ] },
+  ],
   mechanics: [],
 };
 // extra-data:end
@@ -10297,7 +10378,7 @@ const HUB_CARDS = {
   papers: { icon: 'papers', desc: 'Every paper with its marking instructions and course report.', meta: (s, f) => `${f.papers} papers · ${yearSpan(f)}` },
   topics: { icon: 'topics', desc: 'Past paper questions sorted under each topic, with the picture of each question.', meta: (s, f) => `${formatCount(f.questions)} questions · ${f.topics} topics` },
   daily: { icon: 'daily', desc: 'One question a day, the same for everyone.', meta: () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) },
-  extra: { icon: 'extra', desc: 'Extra practice questions that are not from past papers, as PDFs sorted by topic.', meta: (s) => (extraFileCount(s) ? `${countWords(extraFileCount(s), 'PDF', 'PDFs')} in ${countWords(extraCategories(s).length, 'category', 'categories')}` : 'Nothing added yet') },
+  extra: { icon: 'extra', desc: 'Extra practice questions as PDFs, sorted by topic and kept apart from Questions by Topic.', meta: (s) => (extraFileCount(s) ? `${countWords(extraFileCount(s), 'PDF', 'PDFs')} in ${countWords(extraCategories(s).length, 'category', 'categories')}` : 'Nothing added yet') },
   worksheet: { icon: 'worksheet', desc: 'Choose topics and years, gather the matching questions and make a PDF worksheet.', meta: (s, f) => `${formatCount(f.questions)} questions to choose from` },
   sketch: { icon: 'sketch', desc: 'Rough working space with the picture of the question on the sheet.', meta: () => { const n = sketch.sheets.order.length - 1; return n > 0 ? `${n} on the pad` : 'Shared by all three subjects'; } },
   stats: { icon: 'stats', desc: 'How often each topic has come up in real exam papers.', meta: (s, f) => `${f.realPapers} exam papers counted` },
@@ -10846,7 +10927,7 @@ function extraGrid(subject) {
         h('span', { class: 'topic-meta' }, countWords(c.files.length, 'PDF', 'PDFs')))))),
   ]);
   return h('div', { class: 'extra-panel' },
-    h('p', { class: 'extra-intro' }, 'Extra practice questions that are not from past papers, kept as the PDFs they came in, with their authors\' names on them. Choose a category, then open a PDF to read it here. They are separate from Questions by Topic.'),
+    h('p', { class: 'extra-intro' }, 'Extra practice questions, kept as the PDFs they came in. Choose a category, then open a PDF to read it here. They are separate from Questions by Topic.'),
     groups);
 }
 

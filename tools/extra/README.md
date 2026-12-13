@@ -1,8 +1,8 @@
 # Extra Questions: adding a batch of PDFs
 
-Extra Questions are PDF question sets that are not from past papers. They live in `extra/<subject>/<category>/`, and the list the page shows is
+Extra Questions are PDF question sets, booklets and revision notes kept apart from the past paper questions. They live in `extra/<subject>/<category>/`, and the list the page shows is
 built into `index.html` (section `extraQuestions.js`, between the `extra-data` markers). Both come from one manifest per subject,
-`tools/extra/<subject>.json` (`maths` is there; `physics` and `mechanics` come next).
+`tools/extra/<subject>.json` (`maths` and `physics` are there; `mechanics` comes next).
 
 ## The manifest (what you write)
 
@@ -24,7 +24,11 @@ built into `index.html` (section `extraQuestions.js`, between the `extra-data` m
 - `id` is a plain lower-case id (it becomes the folder name and the address `#<subject>/extra/<id>`); `name` is what the card says.
 - `from` is the file's path inside the folder you were given. `title` is what the list shows: write it from the PDF's own cover and say no
   more than the cover does. `kind` is `q` (questions only), `qa` (questions with answers or worked solutions in the same PDF), `ws` (worked
-  solutions on their own) or `notes` (teaching notes with examples). The same title may appear twice in a category with different kinds.
+  solutions on their own), `ms` (marking instructions on their own, as a marking scheme prints them) or `notes` (teaching or revision notes).
+  The same title may appear twice in a category with different kinds (a homework sheet and its solutions share a title).
+- A source that is not a PDF (a Word file, say) has to be converted first, outside the repository, and the converted PDF put in the folder you
+  pass to `add`. Give its entry a `convertedFrom` note saying what it was and how it was converted; it is then the one kind of file that is not a
+  byte-for-byte copy, and `tests/extra.test.mjs` lists the converted files by name, so a new one needs that list updated.
 - A file that is a byte-for-byte copy of another goes under `skipped`, not in a category. Every PDF in the folder must be in a category or in
   `skipped`, or `add` stops and lists the ones that are not.
 
@@ -40,5 +44,8 @@ node tests/extra.test.mjs && node tests/browser/extra-ui.mjs
 `add` needs `pdfinfo` (poppler-utils) to count pages. The PDFs are copied exactly as they are; their checksums are recorded, and `--check` (and
 the unit test) fails if a file under `extra/` changes, goes missing or is added without being listed.
 
-Physics and Mechanics: when their first PDFs arrive, the same steps apply. The card on the subject's page and the Extra Questions page
-switch from "Nothing added yet" to the categories by themselves as soon as the subject's list is not empty.
+Mechanics: when its first PDFs arrive, the same steps apply (Physics was added this way: `tools/extra/physics.json` is a worked example, with
+a homework sheet and its solutions sharing a title in each topic). The card on the subject's page and the Extra Questions page switch from
+"Nothing added yet" to the categories by themselves as soon as the subject's list is not empty. When the first Mechanics PDFs go in, the
+two test files that count Physics and Maths PDFs (`tests/extra.test.mjs`, `tests/browser/extra-ui.mjs`) also say Mechanics has none yet:
+update those lines.
