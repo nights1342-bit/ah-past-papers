@@ -33,6 +33,8 @@ python3 tools/make-icons.py my-icon.png
 
 It makes every size from that one picture and puts them in `icons/` (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`, `favicon-16.png`, `favicon-32.png`, `favicon.ico`) and keeps the picture as `icons/icon-source.png`. To go back to the placeholder: `python3 tools/make-icons.py --placeholder`.
 
+The owner copy of the site (`owner.html`) has its own icon, so it can be told apart from the students' copy: the same file names with `owner-` in front, made from `icons/owner-icon-source.png`. Giving a picture as above also makes the owner picture again, as the same picture in shades of purple. To use a different picture for the owner copy: `python3 tools/make-icons.py --owner mine.png`. More in `docs/owner-and-student-sites.md`.
+
 A phone that already has the site on its home screen may keep the old icon until the app is removed and added again (iPhone) or updates itself (Android). Browsers also remember tab icons for a long time, so you may need a hard refresh (Ctrl+Shift+R) to see a new one.
 
 ## The address
@@ -54,5 +56,5 @@ Every path inside the site (pages, pictures, icons, the manifest, the service wo
 
 ## Not checked
 
-- The icons were looked at as rendered pictures (the placeholder in the header and the tab, the sizes written to disk). They were **not** seen on a real iPhone or Android home screen, nor in a real install prompt.
+- The icons were looked at as rendered pictures (the placeholder in the header and the tab, the sizes written to disk; the purple owner icon only as a picture of the 512 px file). They were **not** seen on a real iPhone or Android home screen, nor in a real install prompt.
 - `manifest.webmanifest` and the tags in `<head>` are checked by `tests/site.test.mjs` for agreement with each other, not by the install flow of a real browser.

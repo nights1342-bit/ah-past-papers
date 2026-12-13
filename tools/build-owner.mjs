@@ -5,8 +5,8 @@
 //
 // index.html is the student copy and the only file that is edited by hand. owner.html is the same page with the one word SITE_VARIANT
 // changed from 'student' to 'owner' (which switches the owner-only marker on, see the ownerMarker.js section), a few head tags changed so
-// the owner copy is not mistaken for the student one, and its own web app manifest. Run this again after every change to index.html, or
-// the test fails.
+// the owner copy is not mistaken for the student one, its own purple app icon (the owner-* files in icons/, made by tools/make-icons.py)
+// and its own web app manifest. Run this again after every change to index.html, or the test fails.
 //
 // What this does NOT do: it does not make owner.html secret. Both files are on the same public website, and the page's code is public
 // either way. What keeps students out of the marker is the Worker, which checks the login on every request (worker/README.md).
@@ -23,6 +23,10 @@ export const FILES = {
 };
 
 const VARIANT_LINE = "const SITE_VARIANT = 'student';";
+// Every place the page names one of the student icon files: four head links, the header logo and the entry-password card.
+// The owner copy names the purple owner-* twin of each one instead.
+const ICON_FILE = /icons\/(favicon\.ico|favicon-32\.png|favicon-16\.png|apple-touch-icon\.png|icon-192\.png)/g;
+export const ICON_REFERENCES = 6;
 const escapeHtml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 // Replaces exactly one match of `pattern`, or throws, so a change to index.html that this script no longer understands is noticed.
@@ -40,12 +44,19 @@ export function ownerHtml(html) {
   out = replaceOnce(out, /<meta name="apple-mobile-web-app-title" content="([^"]*)">/, (m) => `<meta name="apple-mobile-web-app-title" content="${escapeHtml(`${m[1]} Owner`)}">`, 'apple-mobile-web-app-title tag');
   out = replaceOnce(out, /<link rel="manifest" href="manifest\.webmanifest">/, () => '<link rel="manifest" href="owner.webmanifest">', 'manifest link');
   out = replaceOnce(out, /(<meta name="viewport"[^>]*>)/, (m) => `${m[1]}\n<meta name="robots" content="noindex, nofollow">`, 'viewport tag');
+  const found = out.match(ICON_FILE) || [];
+  if (found.length !== ICON_REFERENCES) throw new Error(`index.html names ${found.length} icon files, expected ${ICON_REFERENCES}`);
+  out = out.replace(ICON_FILE, (_all, file) => `icons/owner-${file}`);
   return out;
 }
 
 export function ownerManifest(manifestText) {
   const m = JSON.parse(manifestText);
-  const next = { ...m, name: `${m.name} Owner`, short_name: `${m.short_name} Owner`.slice(0, 12), start_url: 'owner.html', id: 'owner.html' };
+  const icons = (m.icons || []).map((icon) => {
+    if (!/^icons\/icon-[^/]+\.png$/.test(icon.src)) throw new Error(`manifest.webmanifest has an icon this script does not know: ${icon.src}`);
+    return { ...icon, src: icon.src.replace('icons/icon-', 'icons/owner-icon-') };
+  });
+  const next = { ...m, name: `${m.name} Owner`, short_name: `${m.short_name} Owner`.slice(0, 12), start_url: 'owner.html', id: 'owner.html', icons };
   return `${JSON.stringify(next, null, 2)}\n`;
 }
 
