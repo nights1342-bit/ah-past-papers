@@ -8798,6 +8798,13 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
+    version: '1.13', date: '2026-12-13',
+    changes: [
+      'Extra Questions now has 43 mechanics PDFs: the question bank with its final answers and handwritten solutions, and nineteen homework sets, all but one with handwritten solutions. They are filed by topic, with the mixed sets at the end. They are separate from Questions by Topic.',
+      'Mechanics PDFs open inside the site just like the maths and physics ones, with the mechanics formula sheet and the timer at hand.',
+    ],
+  },
+  {
     version: '1.12', date: '2026-12-13',
     changes: [
       'Extra Questions now has 37 physics PDFs, sorted by course unit and topic: homework sets with their worked solutions or marking instructions, tutorial booklets with solutions, a compendium of definitions and the open-ended questions pack. They are separate from Questions by Topic.',
@@ -9250,7 +9257,69 @@ const EXTRA_QUESTIONS = {
       { title: "Open-ended questions: support materials", kind: "notes", path: "extra/physics/revision-and-open-ended-questions/open-ended-questions-support-materials-notes.pdf", pages: 44, bytes: 2959016 },
     ] },
   ],
-  mechanics: [],
+  mechanics: [
+    { id: "friction-and-inclined-planes", name: "Friction and inclined planes", unit: "Forces, energy and momentum", files: [
+      { title: "Homework 6: inclined planes and friction", kind: "q", path: "extra/mechanics/friction-and-inclined-planes/homework-6-inclined-planes-and-friction-q.pdf", pages: 2, bytes: 335655 },
+      { title: "Homework 6: inclined planes and friction", kind: "ws", path: "extra/mechanics/friction-and-inclined-planes/homework-6-inclined-planes-and-friction-ws.pdf", pages: 5, bytes: 358782 },
+    ] },
+    { id: "impulse-momentum-and-collisions", name: "Impulse, momentum and collisions", unit: "Forces, energy and momentum", files: [
+      { title: "Homework 12: momentum, impulse and collisions", kind: "q", path: "extra/mechanics/impulse-momentum-and-collisions/homework-12-momentum-impulse-and-collisions-q.pdf", pages: 2, bytes: 61249 },
+      { title: "Homework 12: momentum, impulse and collisions", kind: "ws", path: "extra/mechanics/impulse-momentum-and-collisions/homework-12-momentum-impulse-and-collisions-ws.pdf", pages: 4, bytes: 310640 },
+    ] },
+    { id: "work-power-and-energy", name: "Work, power and energy", unit: "Forces, energy and momentum", files: [
+      { title: "Homework 13: work and energy", kind: "q", path: "extra/mechanics/work-power-and-energy/homework-13-work-and-energy-q.pdf", pages: 2, bytes: 67713 },
+      { title: "Homework 13: work and energy", kind: "ws", path: "extra/mechanics/work-power-and-energy/homework-13-work-and-energy-ws.pdf", pages: 5, bytes: 132541 },
+    ] },
+    { id: "motion-and-projectiles", name: "Motion in a line, relative motion and projectiles", unit: "Straight line, periodic and parabolic motion", files: [
+      { title: "Homework 1: straight-line motion and speed-time graphs", kind: "q", path: "extra/mechanics/motion-and-projectiles/homework-1-straight-line-motion-and-speed-time-graphs-q.pdf", pages: 2, bytes: 87675 },
+      { title: "Homework 1: straight-line motion and speed-time graphs", kind: "ws", path: "extra/mechanics/motion-and-projectiles/homework-1-straight-line-motion-and-speed-time-graphs-ws.pdf", pages: 6, bytes: 270715 },
+      { title: "Homework 2: vector motion and an aircraft in a wind", kind: "q", path: "extra/mechanics/motion-and-projectiles/homework-2-vector-motion-and-an-aircraft-in-a-wind-q.pdf", pages: 2, bytes: 72090 },
+      { title: "Homework 2: vector motion and an aircraft in a wind", kind: "ws", path: "extra/mechanics/motion-and-projectiles/homework-2-vector-motion-and-an-aircraft-in-a-wind-ws.pdf", pages: 4, bytes: 115611 },
+      { title: "Homework 3: relative motion and collision courses", kind: "q", path: "extra/mechanics/motion-and-projectiles/homework-3-relative-motion-and-collision-courses-q.pdf", pages: 2, bytes: 91164 },
+      { title: "Homework 3: relative motion and collision courses", kind: "ws", path: "extra/mechanics/motion-and-projectiles/homework-3-relative-motion-and-collision-courses-ws.pdf", pages: 6, bytes: 133416 },
+      { title: "Homework 4: projectiles", kind: "q", path: "extra/mechanics/motion-and-projectiles/homework-4-projectiles-q.pdf", pages: 2, bytes: 174302 },
+      { title: "Homework 4: projectiles", kind: "ws", path: "extra/mechanics/motion-and-projectiles/homework-4-projectiles-ws.pdf", pages: 10, bytes: 324355 },
+      { title: "Homework 5: relative motion, projectiles and variable acceleration", kind: "q", path: "extra/mechanics/motion-and-projectiles/homework-5-relative-motion-projectiles-and-variable-acceleration-q.pdf", pages: 2, bytes: 311441 },
+      { title: "Homework 5: relative motion, projectiles and variable acceleration", kind: "ws", path: "extra/mechanics/motion-and-projectiles/homework-5-relative-motion-projectiles-and-variable-acceleration-ws.pdf", pages: 6, bytes: 385354 },
+    ] },
+    { id: "circular-motion-and-gravitation", name: "Circular motion and gravitation", unit: "Straight line, periodic and parabolic motion", files: [
+      { title: "Homework 8: circular motion, conical pendulums and banked curves", kind: "q", path: "extra/mechanics/circular-motion-and-gravitation/homework-8-circular-motion-conical-pendulums-and-banked-curves-q.pdf", pages: 2, bytes: 208672 },
+      { title: "Homework 8: circular motion, conical pendulums and banked curves", kind: "ws", path: "extra/mechanics/circular-motion-and-gravitation/homework-8-circular-motion-conical-pendulums-and-banked-curves-ws.pdf", pages: 4, bytes: 100893 },
+      { title: "Homework 9: satellites, the chair-o-plane and a banked track", kind: "q", path: "extra/mechanics/circular-motion-and-gravitation/homework-9-satellites-the-chair-o-plane-and-a-banked-track-q.pdf", pages: 1, bytes: 300674 },
+      { title: "Homework 9: satellites, the chair-o-plane and a banked track", kind: "ws", path: "extra/mechanics/circular-motion-and-gravitation/homework-9-satellites-the-chair-o-plane-and-a-banked-track-ws.pdf", pages: 6, bytes: 358865 },
+      { title: "Homework 14: vertical circles and energy", kind: "q", path: "extra/mechanics/circular-motion-and-gravitation/homework-14-vertical-circles-and-energy-q.pdf", pages: 2, bytes: 61449 },
+      { title: "Homework 14: vertical circles and energy", kind: "ws", path: "extra/mechanics/circular-motion-and-gravitation/homework-14-vertical-circles-and-energy-ws.pdf", pages: 6, bytes: 486916 },
+    ] },
+    { id: "simple-harmonic-motion", name: "Simple harmonic motion", unit: "Straight line, periodic and parabolic motion", files: [
+      { title: "Homework 10: simple harmonic motion", kind: "q", path: "extra/mechanics/simple-harmonic-motion/homework-10-simple-harmonic-motion-q.pdf", pages: 1, bytes: 307791 },
+      { title: "Homework 10: simple harmonic motion", kind: "ws", path: "extra/mechanics/simple-harmonic-motion/homework-10-simple-harmonic-motion-ws.pdf", pages: 4, bytes: 112200 },
+      { title: "Homework 11: simple harmonic motion with springs and a piston", kind: "q", path: "extra/mechanics/simple-harmonic-motion/homework-11-simple-harmonic-motion-with-springs-and-a-piston-q.pdf", pages: 2, bytes: 507162 },
+      { title: "Homework 11: simple harmonic motion with springs and a piston", kind: "ws", path: "extra/mechanics/simple-harmonic-motion/homework-11-simple-harmonic-motion-with-springs-and-a-piston-ws.pdf", pages: 5, bytes: 362096 },
+    ] },
+    { id: "differentiation-and-partial-fractions", name: "Differentiation and partial fractions", unit: "Mathematical techniques for mechanics", files: [
+      { title: "Homework 15: differentiation, partial fractions, implicit and parametric equations", kind: "q", path: "extra/mechanics/differentiation-and-partial-fractions/homework-15-differentiation-partial-fractions-implicit-and-parametric-equations-q.pdf", pages: 2, bytes: 627745 },
+      { title: "Homework 15: differentiation, partial fractions, implicit and parametric equations", kind: "ws", path: "extra/mechanics/differentiation-and-partial-fractions/homework-15-differentiation-partial-fractions-implicit-and-parametric-equations-ws.pdf", pages: 6, bytes: 383606 },
+    ] },
+    { id: "question-bank", name: "Mechanics question bank", unit: "Question bank and mixed homework", files: [
+      { title: "Mechanics question bank (Q1–138, final answers at the back)", kind: "qa", path: "extra/mechanics/question-bank/mechanics-question-bank-q1-138-final-answers-at-the-back-qa.pdf", pages: 24, bytes: 883120 },
+      { title: "Question bank worked solutions: Q1–27 (equilibrium, friction, work and energy, power)", kind: "ws", path: "extra/mechanics/question-bank/question-bank-worked-solutions-q1-27-equilibrium-friction-work-and-energy-power-ws.pdf", pages: 13, bytes: 287733 },
+      { title: "Question bank worked solutions: Q28–39 (projectiles, relative motion)", kind: "ws", path: "extra/mechanics/question-bank/question-bank-worked-solutions-q28-39-projectiles-relative-motion-ws.pdf", pages: 21, bytes: 483170 },
+      { title: "Question bank worked solutions: Q40–80 (momentum, resultant velocity, Hooke's law, simple harmonic motion)", kind: "ws", path: "extra/mechanics/question-bank/question-bank-worked-solutions-q40-80-momentum-resultant-velocity-hooke-s-law-simple-harmo-ws.pdf", pages: 27, bytes: 267854 },
+      { title: "Question bank worked solutions: Q81–124 (variable resisting forces, circular motion, gravitation)", kind: "ws", path: "extra/mechanics/question-bank/question-bank-worked-solutions-q81-124-variable-resisting-forces-circular-motion-gravitati-ws.pdf", pages: 38, bytes: 409441 },
+      { title: "Question bank worked solutions: Q125–138 (moments, centres of mass)", kind: "ws", path: "extra/mechanics/question-bank/question-bank-worked-solutions-q125-138-moments-centres-of-mass-ws.pdf", pages: 15, bytes: 145607 },
+    ] },
+    { id: "mixed-homework", name: "Mixed homework", unit: "Question bank and mixed homework", files: [
+      { title: "Homework 7: 2003 Advanced Higher past paper, Section E (Mechanics 1)", kind: "q", path: "extra/mechanics/mixed-homework/homework-7-2003-advanced-higher-past-paper-section-e-mechanics-1-q.pdf", pages: 3, bytes: 250962 },
+      { title: "Homework 7: 2003 Advanced Higher past paper, Section E (Mechanics 1)", kind: "ws", path: "extra/mechanics/mixed-homework/homework-7-2003-advanced-higher-past-paper-section-e-mechanics-1-ws.pdf", pages: 6, bytes: 396392 },
+      { title: "Homework 16: mixed revision across the course", kind: "q", path: "extra/mechanics/mixed-homework/homework-16-mixed-revision-across-the-course-q.pdf", pages: 4, bytes: 424336 },
+      { title: "Homework 17: integration, friction on a slope and relative motion", kind: "q", path: "extra/mechanics/mixed-homework/homework-17-integration-friction-on-a-slope-and-relative-motion-q.pdf", pages: 2, bytes: 422173 },
+      { title: "Homework 17: integration, friction on a slope and relative motion", kind: "ws", path: "extra/mechanics/mixed-homework/homework-17-integration-friction-on-a-slope-and-relative-motion-ws.pdf", pages: 4, bytes: 191300 },
+      { title: "Homework 18: volumes of revolution, circular motion, projectiles and moments", kind: "q", path: "extra/mechanics/mixed-homework/homework-18-volumes-of-revolution-circular-motion-projectiles-and-moments-q.pdf", pages: 2, bytes: 58997 },
+      { title: "Homework 18: volumes of revolution, circular motion, projectiles and moments", kind: "ws", path: "extra/mechanics/mixed-homework/homework-18-volumes-of-revolution-circular-motion-projectiles-and-moments-ws.pdf", pages: 6, bytes: 107066 },
+      { title: "Homework 19: differentiation, resisting forces, power and simple harmonic motion", kind: "q", path: "extra/mechanics/mixed-homework/homework-19-differentiation-resisting-forces-power-and-simple-harmonic-motion-q.pdf", pages: 2, bytes: 475632 },
+      { title: "Homework 19: differentiation, resisting forces, power and simple harmonic motion", kind: "ws", path: "extra/mechanics/mixed-homework/homework-19-differentiation-resisting-forces-power-and-simple-harmonic-motion-ws.pdf", pages: 6, bytes: 369131 },
+    ] },
+  ],
 };
 // extra-data:end
 

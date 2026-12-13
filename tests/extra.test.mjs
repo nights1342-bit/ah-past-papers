@@ -14,14 +14,15 @@ const api = runSections(['extraQuestions'], ['EXTRA_QUESTIONS', 'EXTRA_KINDS', '
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const maths = plain(api.EXTRA_QUESTIONS.maths);
 const physics = plain(api.EXTRA_QUESTIONS.physics);
-const LISTS = { maths, physics };
+const mechanics = plain(api.EXTRA_QUESTIONS.mechanics);
+const LISTS = { maths, physics, mechanics };
 const files = Object.entries(LISTS).flatMap(([subject, cats]) => cats.flatMap((c) => c.files.map((f) => ({ ...f, category: c.id, subject }))));
 
-await test('every subject has a list; Maths and Physics have questions so far and Mechanics does not yet', () => {
+await test('every subject has a list, and all three have questions now', () => {
   assert.deepEqual(Object.keys(api.EXTRA_QUESTIONS).sort(), ['maths', 'mechanics', 'physics']);
   assert.equal(api.extraFileCount('maths'), 119);
   assert.equal(api.extraFileCount('physics'), 37);
-  assert.equal(api.extraFileCount('mechanics'), 0);
+  assert.equal(api.extraFileCount('mechanics'), 43);
   assert.equal(api.extraFileCount('chemistry'), 0, 'a subject that does not exist has none');
   assert.deepEqual(plain(api.extraCategories('chemistry')), []);
 });
@@ -114,6 +115,45 @@ await test('the physics PDFs are sorted by course unit and topic: each homework 
   assert.equal(api.extraCategory('maths', 'gravitation'), null, 'a physics category is not a maths one');
 });
 
+await test('the mechanics PDFs: topics under the course units, the question bank with its solutions, and each homework next to what answers it', () => {
+  const groups = plain(api.extraGroups('mechanics'));
+  assert.deepEqual(groups.map((g) => g.unit), ['Forces, energy and momentum', 'Straight line, periodic and parabolic motion', 'Mathematical techniques for mechanics', 'Question bank and mixed homework']);
+  assert.deepEqual(groups.map((g) => g.categories.map((c) => c.id)), [
+    ['friction-and-inclined-planes', 'impulse-momentum-and-collisions', 'work-power-and-energy'],
+    ['motion-and-projectiles', 'circular-motion-and-gravitation', 'simple-harmonic-motion'],
+    ['differentiation-and-partial-fractions'],
+    ['question-bank', 'mixed-homework'],
+  ]);
+  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [6, 20, 2, 15]);
+  // the first three headings are the course units the site's own topic list uses
+  const data = /const DATA = (\{.*\});/.exec(html)[1];
+  const units = new Set(JSON.parse(data).topics.mechanics.map((t) => t.unit));
+  for (const g of groups.slice(0, 3)) assert.ok(units.has(g.unit), `${g.unit} is one of the units of the topic list`);
+  const byKind = {};
+  for (const f of files.filter((x) => x.subject === 'mechanics')) byKind[f.kind] = (byKind[f.kind] || 0) + 1;
+  assert.deepEqual(byKind, { q: 19, ws: 23, qa: 1 }, 'nineteen homework sheets, 18 sets of their solutions plus five question bank scans, and the bank itself with its answers');
+  // every homework sheet is Homework 1 to 19, listed once as questions, and its solutions come straight after it under the same title (16 has none)
+  const homework = mechanics.flatMap((c) => c.files.map((f, i) => ({ f, next: c.files[i + 1] }))).filter(({ f }) => /^Homework \d+:/.test(f.title) && f.kind === 'q');
+  assert.deepEqual(homework.map(({ f }) => Number(/^Homework (\d+):/.exec(f.title)[1])).sort((a, b) => a - b), Array.from({ length: 19 }, (_, i) => i + 1));
+  for (const { f, next } of homework) {
+    const n = Number(/^Homework (\d+):/.exec(f.title)[1]);
+    if (n === 16) { assert.ok(!next || next.title !== f.title, 'Homework 16 came without solutions'); continue; }
+    assert.ok(next && next.kind === 'ws' && next.title === f.title, `${f.title}: its solutions follow it under the same title`);
+  }
+  // the sets that are mixed or whole-course say where they came from, and the one that is a past paper says so
+  const bank = plain(api.extraCategory('mechanics', 'question-bank'));
+  assert.equal(bank.unit, 'Question bank and mixed homework');
+  assert.deepEqual(bank.files.map((f) => f.kind), ['qa', 'ws', 'ws', 'ws', 'ws', 'ws']);
+  assert.match(bank.files[0].title, /^Mechanics question bank/);
+  assert.deepEqual(bank.files.slice(1).map((f) => /Q(\d+)–(\d+)/.exec(f.title).slice(1).map(Number)), [[1, 27], [28, 39], [40, 80], [81, 124], [125, 138]], 'the five solution scans cover questions 1 to 138 in order, with no gaps');
+  const mixed = plain(api.extraCategory('mechanics', 'mixed-homework'));
+  assert.deepEqual(mixed.files.map((f) => f.title.replace(/:.*/, '')), ['Homework 7', 'Homework 7', 'Homework 16', 'Homework 17', 'Homework 17', 'Homework 18', 'Homework 18', 'Homework 19', 'Homework 19']);
+  assert.match(mixed.files[0].title, /2003 Advanced Higher/, 'Homework 7 is a scanned past paper, and its title says so');
+  assert.equal(api.extraCategory('mechanics', 'simple-harmonic-motion').files.length, 4, 'Homework 10 and 11, each with its solutions');
+  assert.equal(api.extraCategory('mechanics', 'motion-and-projectiles').files.length, 10, 'Homework 1 to 5, each with its solutions');
+  assert.equal(api.extraCategory('physics', 'question-bank'), null, 'a mechanics category is not a physics one');
+});
+
 await test('the page count reads as words', () => {
   assert.equal(api.extraPagesText(1), '1 page');
   assert.equal(api.extraPagesText(2), '2 pages');
@@ -163,7 +203,7 @@ await test('every entry points at a real PDF of the size it says, and no PDF und
 await test('the PDFs are the files that were given, byte for byte: the manifest records each one\'s checksum and it matches', () => {
   const manifests = readManifests(root);
   const byPath = new Map(manifests.flatMap((manifest) => manifest.groups.flatMap((g) => g.categories.flatMap((c) => c.files))).map((f) => [f.path, f]));
-  assert.equal(byPath.size, 119 + 37);
+  assert.equal(byPath.size, 119 + 37 + 43);
   for (const f of files) {
     const m = byPath.get(f.path);
     assert.ok(m, `${f.path} is in the manifest`);
@@ -174,6 +214,7 @@ await test('the PDFs are the files that were given, byte for byte: the manifest 
   }
   assert.equal(manifests.find((m) => m.subject === 'maths').skipped.length, 1, 'the one copy that was left out is recorded');
   assert.equal(manifests.find((m) => m.subject === 'physics').skipped.length, 0, 'no copies among the physics files');
+  assert.equal(manifests.find((m) => m.subject === 'mechanics').skipped.length, 0, 'no copies among the mechanics files');
   // every file is a copy of the original, except one that was a Word document and was converted: that one says so
   const converted = [...byPath.values()].filter((f) => f.convertedFrom);
   assert.deepEqual(converted.map((f) => f.path), ['extra/physics/revision-and-open-ended-questions/open-ended-questions-support-materials-notes.pdf']);

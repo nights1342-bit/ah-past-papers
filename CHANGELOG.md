@@ -6,6 +6,17 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 36)
+
+### Extra Questions (Mechanics)
+- **43 mechanics PDFs, sorted into 9 categories.** Extra Questions on the Mechanics page now opens a page of categories under four headings. The first three are the course units the topic list uses: *Forces, energy and momentum* (friction and inclined planes; impulse, momentum and collisions; work, power and energy), *Straight line, periodic and parabolic motion* (motion in a line, relative motion and projectiles; circular motion and gravitation; simple harmonic motion) and *Mathematical techniques for mechanics* (differentiation and partial fractions). The last heading, *Question bank and mixed homework*, holds the question bank and the mixed homework.
+- **The question bank.** *Mechanics question bank (Q1–138, final answers at the back)* is one PDF with 19 topic sections, so it cannot be filed by topic. It is *Questions with answers* (its last four pages list the final answers). The five handwritten solution scans sit beside it as *Worked solutions*, each titled with the question numbers it covers and the bank's own topic names (Q1–27, Q28–39, Q40–80, Q81–124, Q125–138). Their first and last pages were checked against those ranges.
+- **Homework sets are filed by the topic they mostly cover, and every title says what is in the set.** The 19 sheets are short mixed papers, so the set's title lists its topics. Each sheet is next to its handwritten solutions under one title. Homework 16 has no solutions in the folder, so it is *Questions only*. Homework 15 is pure differentiation and partial fractions. Homework 7 is a scan of the 2003 Advanced Higher paper, Section E (Mechanics 1), questions E1 to E5, and its title says so; Homework 17 to 19 mix integration or differentiation with mechanics. The mixed sets (7, 16, 17, 18, 19) are under *Mixed homework*.
+- **File names did not match what was inside, so every file was opened and checked.** For example `homework1.pdf` is the solutions to Homework 1 and `homework1 (1).pdf` its questions, `homework7.pdf` has no Homework 7 cover, and `homework14_solutions.pdf` is headed just "Homework 14". Each file went where its content says. The site's file names come from the titles, not from the folder's names.
+- **Left out: `Question generator.txt`.** It is not a PDF; it holds one link to an outside question generator website. Nothing was fetched from it and it is not on the site.
+- **Opens like the maths and physics PDFs.** Full-screen reader, browser viewer or page by page, the mechanics formula sheet and the timer at hand. Not in the topic finder, the worksheet maker, the statistics or the topic counts. All 43 PDFs are the files that were given, byte for byte (each file's checksum is in `tools/extra/mechanics.json`, checked by the tests). Release 1.13 in What's new.
+- **Note.** The footer says the PDFs under Extra Questions are not produced by Qualifications Scotland. Homework 7's question sheet is a scan of a Qualifications Scotland (SQA) paper from 2003, used as a homework set by its teacher.
+
 ## 2026-12-13 (PR 35)
 
 ### Extra Questions
