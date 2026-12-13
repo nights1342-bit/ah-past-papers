@@ -339,6 +339,8 @@ html.pad-full .pad-grip { display: none; }
 .side-scroll:hover .side-thumb, .side-scroll.is-dragging .side-thumb { opacity: 1; }
 .side-scroll.is-dragging .side-thumb { background: var(--accent); }
 .side-scroll.is-idle .side-thumb { opacity: 0.25; }
+.side-scroll.is-locked .side-thumb { opacity: 0.25; background: var(--muted); }
+.side-scroll.is-locked { cursor: not-allowed; }
 .side-scroll:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 @media (pointer: coarse) {
   .side-scroll { width: 2.75rem; }
@@ -1879,37 +1881,15 @@ function pageTitle(section, site = SITE) {
    Add, remove or reword entries freely. Keep each one under about 90 characters so it fits the big heading on a phone.
    Only add a name in `by` when you are sure the person said it: an unsigned line is better than a wrong signature. */
 const DAILY_QUOTES = [
-  '*Hard work* beats talent where talent fails to work hard.',
-  { text: 'The only way to learn mathematics is to *do mathematics*.', by: 'Paul Halmos' },
-  'One past paper a day is *a lot* by the end of the month.',
-  'A question you got wrong today is *a mark you will win* on the day.',
-  { text: 'If I have seen further, it is by *standing on the shoulders* of giants.', by: 'Isaac Newton' },
-  'Stuck? *Write down what you know*, then look at what the question gives you.',
-  'Small sessions, every day, beat *one huge session* the night before.',
-  { text: '*Pure mathematics* is, in its way, the poetry of logical ideas.', by: 'Albert Einstein' },
-  'Mistakes are the *marking scheme* of what to practise next.',
-  'You do not need to feel ready. *Start the question.*',
-  'Read the question twice. *Most lost marks* are lost before the working starts.',
-  { text: 'Genius is one per cent inspiration and *ninety-nine per cent perspiration*.', by: 'Thomas Edison' },
-  'Check the marking instructions *after* a real attempt, not before.',
-  'Every topic feels hard *until the third time* you meet it.',
-  'Draw the diagram. *It is nearly always worth a mark.*',
-  'Rest is part of revision. *Sleep* is when it sticks.',
-  'Show every step. *The method marks* are the easiest ones to win.',
-  'Do the paper under time. *Speed is a skill* and it only comes from practice.',
-  'Look back at a topic you could not do in September. *Notice the difference.*',
-  'A wrong answer you understand is *worth more* than a right answer you guessed.',
-  'Keep a list of *what you keep forgetting*, and read it before the exam.',
-  'Ask for help early. *Teachers want you to.*',
-  'Units, signs, brackets. *Check them last*, every time.',
-  'Confidence is built *one solved question* at a time.',
-  'Revise the *formula list* until you know where everything is on it.',
-  'Explain it out loud. *If you can teach it, you know it.*',
-  'Today only needs *one good hour*. Make it a focused one.',
-  'Progress is rarely smooth. *Keep going* through the flat weeks.',
-  'The paper is the same difficulty for *everyone*. Prepare for it better.',
-  'Finish what you start. *One completed question* beats three half-done ones.',
-  'Be kind to yourself on a bad day, then *do the next question*.',
+  '*Lower your ego.* Don’t ever be blind to your competition.',
+  'The worst thing in this world is *wasted potential*.',
+  'You can be *the best*.',
+  'It’s *never too late* to start.',
+  'Don’t wish for it, *work for it*.',
+  'It’s better to *shoot and miss* than to let time run out and wonder what if.',
+  'Did you wake up today with a desire to *be average*?',
+  'A *calm sea* never made a *skilled sailor*.',
+  'A mistake that makes you *humble* is better than an achievement that makes you *arrogant*.',
 ];
 
 // The number of a calendar day. Two moments on the same local date give the same number, whatever the time of day.
@@ -7067,10 +7047,19 @@ function createPdfReader(bytes, options) {
 /* A scroll bar that stands beside a pad (every whiteboard, and the sketch pad) and not on it. Scrolling a long sheet with two fingers is
    tedious, and a touch screen has no scroll bar of its own, so this one is wide enough for a finger or a stylus and can be dragged or
    tapped anywhere along its length. The pad's own scroll bar is hidden (CSS), so there is only this one.
-   The maths is in plain functions so it can be checked without a browser: sideThumb (how big the thumb is and where it sits), sideDragTop
-   (the pad's position after a drag), sideJumpTop (after a tap on the bar) and sideKeyTop (after a key). All lengths are CSS pixels, and
-   nothing here can return NaN. */
-const SIDE_SCROLL = { minThumb: 48, step: 40, pageShare: 0.9 }; // a thumb at least 48 px tall can always be hit; a Page key moves 90% of a screen
+   The maths is in plain functions so it can be checked without a browser: sideThumb (how big the thumb is and where it sits), sideSpeed (how
+   fast a drag moves the pad), sideDragTop (the pad's position after a drag), sideJumpTop (after a tap on the bar), sideKeyTop (after a key),
+   and sideLocked and sideAllows (the bar turns fingers and palms away while someone is writing). All lengths are CSS pixels, and nothing here
+   can return NaN.
+   Dragging is slowed down: the thumb alone would carry the pad (sheet height / bar height) pixels for every pixel of finger, which on a long
+   sheet is a fling. A drag moves the pad dragGain (half) of that, but never less than minSpeed (1: the pad keeps up with the finger), and
+   a tap on the bar still goes straight to the place tapped, so a long way is one tap and the last bit is a drag. dragGain and minSpeed are
+   untuned guesses: raise dragGain for a faster bar, lower it for a slower one. */
+const SIDE_SCROLL = {
+  minThumb: 48, step: 40, pageShare: 0.9, // a thumb at least 48 px tall can always be hit; a Page key moves 90% of a screen
+  dragGain: 0.5, minSpeed: 1, // see above (not calibrated on a real tablet)
+  penTailMs: 1000, lockFlashMs: 600, // how long after the last stylus event the bar still turns fingers away; how long the bar shows that it did
+};
 
 const sideClamp = (n, lo, hi) => Math.min(Math.max(n, lo), hi);
 const sideOr0 = (n) => (Number.isFinite(n) ? n : 0);
@@ -7085,6 +7074,14 @@ function sideThumb({ top, height, view, track, min = SIDE_SCROLL.minThumb }) {
   return { scrollable: true, size, offset: ((track - size) * sideClamp(sideOr0(top), 0, range)) / range, range };
 }
 
+// How many pixels of sheet a drag moves for each pixel of finger, given `natural`, how many the thumb alone would (the pad's scrolling
+// distance divided by the room the thumb has). Half of natural, but at least minSpeed, and never more than natural (so on a sheet barely
+// longer than the bar the thumb still follows the finger exactly). Not a number, or not above zero: 0.
+function sideSpeed(natural) {
+  if (!Number.isFinite(natural) || natural <= 0) return 0;
+  return Math.min(natural, Math.max(SIDE_SCROLL.minSpeed, natural * SIDE_SCROLL.dragGain));
+}
+
 // The thumb has been dragged dy pixels further along the bar: where the pad should be, given where it is now.
 function sideDragTop({ top, dy, height, view, track, min }) {
   const t = sideThumb({ top, height, view, track, min });
@@ -7092,7 +7089,7 @@ function sideDragTop({ top, dy, height, view, track, min }) {
   const here = sideClamp(sideOr0(top), 0, t.range);
   const room = track - t.size; // how far the thumb can travel
   if (!Number.isFinite(dy) || room <= 0) return here;
-  return sideClamp(here + (dy * t.range) / room, 0, t.range);
+  return sideClamp(here + dy * sideSpeed(t.range / room), 0, t.range);
 }
 
 // A tap y pixels below the top of the bar: where the pad should be so that the middle of the thumb is under the finger.
@@ -7120,11 +7117,24 @@ function sideKeyTop({ top, height, view, key }) {
   }
 }
 
+// Is the bar locked? While someone is writing: a stroke is being drawn (holding), or a stylus was seen until the time `until` (both are on the
+// clock of performance.now(), like `now`). A clock reading that is not a number never locks the bar.
+function sideLocked({ now, until, holding } = {}) {
+  return Boolean(holding) || (Number.isFinite(now) && Number.isFinite(until) && now < until);
+}
+
+// May this kind of pointer use the bar? A locked bar turns away fingers and palms (a hand resting beside the pad while it is written on), and
+// nothing else: the stylus that is writing may scroll, and so may a mouse and the keys.
+const sideAllows = ({ pointerType, locked } = {}) => !(locked && pointerType === 'touch');
+
 // The bar for a pad whose scrolling part is `scroller` (its first child is the sheet whose height grows). Put el beside the scroller.
 // A press on the thumb drags it; a press anywhere else on the bar first brings the thumb to the finger and then drags from there, so one
 // touch can go anywhere on the sheet. The mouse wheel over the bar scrolls too. The bar is also a scroll bar for the keyboard and for
 // screen readers (role "scrollbar", with the percentage scrolled).
-function createSideScroll(scroller, label) {
+// While someone is writing the bar is locked to fingers and palms (sideLocked, sideAllows): `holding()` says whether a stroke is being drawn,
+// and the pad calls stylusSeen() for every stylus event over it, which keeps the bar locked for penTailMs more. A refused finger makes the bar
+// show it for a moment (class is-locked), and a finger that was already sliding the thumb is let go of.
+function createSideScroll(scroller, label, { holding = () => false } = {}) {
   const thumb = h('div', { class: 'side-thumb' });
   const el = h('div', {
     class: 'side-scroll', role: 'scrollbar', tabindex: '0', 'aria-orientation': 'vertical', 'aria-label': label,
@@ -7133,7 +7143,10 @@ function createSideScroll(scroller, label) {
   let frame = 0;
   let gone = false;
   let shown = '';
-  let drag = null; // { id, y, pos } while a finger, pen or mouse holds the thumb; pos is the pad's position, kept exact (scrollTop is rounded)
+  let drag = null; // { id, kind, y, pos } while a finger, pen or mouse holds the thumb; pos is the pad's position, kept exact (scrollTop is rounded)
+  let penUntil = 0; // the time (performance.now()) until which the stylus counts as still writing
+  let flash = 0;
+  const locked = () => sideLocked({ now: performance.now(), until: penUntil, holding: holding() });
   const geometry = () => ({ height: scroller.scrollHeight, view: scroller.clientHeight, track: el.clientHeight });
 
   function paint() {
@@ -7155,9 +7168,15 @@ function createSideScroll(scroller, label) {
     drag = null;
     el.classList.remove('is-dragging');
   }
+  function refuse() { // a finger or a palm was turned away: show it for a moment, so a locked bar does not look broken
+    el.classList.add('is-locked');
+    clearTimeout(flash);
+    flash = setTimeout(() => el.classList.remove('is-locked'), SIDE_SCROLL.lockFlashMs);
+  }
   el.addEventListener('pointerdown', (e) => {
     if (drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault(); // no text selection, no focus change by the browser; focus is given below
+    if (!sideAllows({ pointerType: e.pointerType, locked: locked() })) { refuse(); return; }
     try { el.focus({ preventScroll: true }); } catch { /* not focusable just now */ }
     let pos = scroller.scrollTop;
     const grabbed = thumb.getBoundingClientRect();
@@ -7165,12 +7184,13 @@ function createSideScroll(scroller, label) {
       pos = sideJumpTop({ y: e.clientY - el.getBoundingClientRect().top, ...geometry() });
       scroller.scrollTop = pos;
     }
-    drag = { id: e.pointerId, y: e.clientY, pos };
+    drag = { id: e.pointerId, kind: e.pointerType, y: e.clientY, pos };
     el.classList.add('is-dragging');
     try { el.setPointerCapture(e.pointerId); } catch { /* a pointer that has already gone */ }
   });
   el.addEventListener('pointermove', (e) => {
     if (!drag || e.pointerId !== drag.id) return;
+    if (!sideAllows({ pointerType: drag.kind, locked: locked() })) { endDrag(e); refuse(); return; } // the stylus has started writing: this was a hand
     const dy = e.clientY - drag.y;
     drag.y = e.clientY;
     drag.pos = sideDragTop({ top: drag.pos, dy, ...geometry() });
@@ -7203,9 +7223,11 @@ function createSideScroll(scroller, label) {
   return {
     el,
     refresh: schedule,
+    stylusSeen() { penUntil = performance.now() + SIDE_SCROLL.penTailMs; },
     destroy() {
       gone = true;
       cancelAnimationFrame(frame);
+      clearTimeout(flash);
       scroller.removeEventListener('scroll', schedule);
       if (watcher) watcher.disconnect();
     },
@@ -7441,7 +7463,7 @@ function mountBoard({ note, store, say }) {
   const layer = h('div', { class: 'pad-layer board-layer' }, paperCanvas, inkCanvas, overCanvas);
   const sheet = h('div', { class: 'pad-sheet' }, layer);
   const scroller = h('div', { class: 'pad-scroll board-scroll' }, sheet);
-  const rail = createSideScroll(scroller, 'Scroll the whiteboard');
+  const rail = createSideScroll(scroller, 'Scroll the whiteboard', { holding: () => act !== null && act.mode !== 'pan' && act.mode !== 'pan2' }); // locked to fingers while writing, not while the board itself is being scrolled
   const pad = h('div', { class: 'pad board-pad' }, h('div', { class: 'pad-body' }, scroller, rail.el));
   const paperCtx = paperCanvas.getContext('2d');
   const inkCtx = inkCanvas.getContext('2d');
@@ -7730,6 +7752,7 @@ function mountBoard({ note, store, say }) {
     queue();
   }
   function penSeen() {
+    rail.stylusSeen();
     if (penNoticed) return;
     penNoticed = true;
     if (!fingers) return;
@@ -8798,6 +8821,14 @@ function startNotes(acc) {
    The newest release is also shown once in a window when someone opens the site, until they close it (see announceNewRelease), so a new
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
+  {
+    version: '1.15', date: '2026-12-13',
+    changes: [
+      'The scroll bar beside the whiteboards and the sketch pad is calmer. Dragging it now moves the sheet more slowly, so a long sheet no longer flies past. Tap the bar to jump to a place, then drag to fine-tune.',
+      'While a stylus is writing, the scroll bar ignores fingers and palms, so a resting hand cannot scroll the sheet. The stylus can still use the bar, and fingers work again a moment after the stylus has gone.',
+      'The quote on the home page now cycles through a new set of nine lines, one a day. The old study tips are gone.',
+    ],
+  },
   {
     version: '1.14', date: '2026-12-13',
     changes: [
@@ -12057,7 +12088,7 @@ function mountSketch(root) {
     class: 'pad-grip', role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal',
     'aria-label': 'Pad height. Drag, or press the Up and Down arrow keys, to make the pad shorter or taller. Double click to reset.',
   });
-  const rail = createSideScroll(scroller, 'Scroll the sketch pad');
+  const rail = createSideScroll(scroller, 'Scroll the sketch pad', { holding: () => active !== null }); // locked to fingers while a stroke, shape or the ruler is being drawn
   const pad = h('div', { class: 'pad', role: 'group', 'aria-label': 'Sketch pad' }, h('div', { class: 'pad-body' }, scroller, rail.el), grip);
   // The picture of the question, when it is shown beside (or above) the pad instead of on the sheet.
   const zoomText = h('span', { class: 'zoom-text', 'aria-hidden': 'true' }, '100%');
@@ -12680,6 +12711,7 @@ function mountSketch(root) {
   // Every stylus event, hovering or touching, comes here.
   function penNoticed() {
     penBusyUntil = performance.now() + PEN_BUSY_MS;
+    rail.stylusSeen();
     if (sketch.penSeen) return;
     sketch.penSeen = true;
     if (sketch.fingers) {

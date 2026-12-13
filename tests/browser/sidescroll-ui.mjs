@@ -1,6 +1,6 @@
 // The scroll bar beside every whiteboard and beside the sketch pad, in a real browser (headless Chromium): it stands next to the drawing area
-// and not on it, follows the scrolling, and can be dragged, tapped and used with the keys, with a mouse and with a touch screen, in full screen
-// and out of it, without drawing anything. Needs Playwright (npm i playwright, or the Claude Code on the web image). Run with:
+// and not on it, follows the scrolling, and can be dragged (at a slowed-down speed), tapped and used with the keys, with a mouse and with a touch
+// screen, in full screen and out of it, without drawing anything; and it is locked to fingers and palms while a stylus is writing. Needs Playwright (npm i playwright, or the Claude Code on the web image). Run with:
 //   node tests/browser/sidescroll-ui.mjs
 // Skips with a message when Playwright is not installed. A real finger or stylus on a real tablet is not covered: the touch checks send the
 // same pointer events a touch screen sends.
@@ -36,15 +36,27 @@ async function geo(page, scrollSel, railSel) {
 const thumbOffset = (g) => g.thumb.y - g.rail.y;
 const near = (a, b, tol, what) => assert.ok(Math.abs(a - b) <= tol, `${what}: ${a} should be within ${tol} of ${b}`);
 // What a touch screen sends: the finger lands on the thumb (or the bar), slides, and lifts.
-const touchDrag = (page, railSel, fromY, toY, pointerId = 7) => page.evaluate(async ([sel, y0, y1, id]) => {
+const touchDrag = (page, railSel, fromY, toY, pointerId = 7, pointerType = 'touch') => page.evaluate(async ([sel, y0, y1, id, kind]) => {
   const rail = document.querySelector(sel);
   const rect = rail.getBoundingClientRect();
   const x = rect.x + rect.width / 2;
-  const fire = (target, type, y) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: true, clientX: x, clientY: y, button: 0, buttons: type === 'pointerup' ? 0 : 1 }));
+  const fire = (target, type, y) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: id, pointerType: kind, isPrimary: true, clientX: x, clientY: y, button: 0, buttons: type === 'pointerup' ? 0 : 1 }));
   fire(document.elementFromPoint(x, y0) || rail, 'pointerdown', y0);
   for (let i = 1; i <= 8; i++) { fire(rail, 'pointermove', y0 + ((y1 - y0) * i) / 8); await new Promise((r) => requestAnimationFrame(r)); }
   fire(rail, 'pointerup', y1);
-}, [railSel, fromY, toY, pointerId]);
+}, [railSel, fromY, toY, pointerId, pointerType]);
+// What a stylus sends to the drawing area: it hovers (pointermove with no button), touches down and stays down (pointerdown), and lifts (pointerup).
+const penEvent = (page, canvasSel, type, id = 21) => page.evaluate(([sel, kind, pid]) => {
+  const c = document.querySelector(sel);
+  const r = c.getBoundingClientRect();
+  c.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerId: pid, pointerType: 'pen', isPrimary: true, clientX: r.x + 80, clientY: r.y + 80, button: kind === 'pointermove' ? -1 : 0, buttons: kind === 'pointerdown' ? 1 : 0, pressure: kind === 'pointerdown' ? 0.5 : 0 }));
+}, [canvasSel, type, id]);
+const setTop = (page, scrollSel, top) => page.evaluate(([s, t]) => { document.querySelector(s).scrollTop = t; }, [scrollSel, top]);
+const hasClass = (page, sel, name) => page.evaluate(([s, n]) => document.querySelector(s).classList.contains(n), [sel, name]);
+// The pad moves this many pixels of sheet for each pixel the finger moves along the bar. natural is what it would be if the thumb followed the finger.
+const naturalSpeed = (g) => (g.height - g.view) / (g.rail.h - g.thumb.h);
+// Slower than the thumb following the finger, never slower than the finger.
+const slowedBetween = (moved, dy, natural) => moved >= dy * Math.min(natural, 1) - 3 && moved <= dy * Math.max(1, natural * 0.75) + 3;
 const inkPixels = (page) => page.evaluate(async () => {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   const c = document.querySelector('.board-ink');
@@ -92,8 +104,10 @@ try {
       await page.mouse.move(c.x, c.y + 60, { steps: 8 });
       await page.mouse.up();
       const g2 = await geo(page, ...BOARD);
-      assert.ok(g2.top > g1.top + 60, `dragging the thumb down 60 px scrolls the board down (${g1.top} to ${g2.top})`);
-      assert.ok(thumbOffset(g2) > thumbOffset(g1) + 20 && thumbOffset(g2) <= thumbOffset(g1) + 63, `and the thumb follows the mouse (${thumbOffset(g1)} to ${thumbOffset(g2)})`);
+      const n1 = naturalSpeed(g1);
+      assert.ok(g2.top > g1.top + 50, `dragging the thumb down 60 px scrolls the board down, not slower than the mouse moves (${g1.top} to ${g2.top})`);
+      assert.ok(slowedBetween(g2.top - g1.top, 60, n1), `at the slowed speed: the board moved ${g2.top - g1.top} px for 60 px of mouse (the thumb alone would have moved it ${(60 * n1).toFixed(0)})`);
+      assert.ok(thumbOffset(g2) > thumbOffset(g1) + 10 && thumbOffset(g2) <= thumbOffset(g1) + 63, `and the thumb moves down with the mouse, a little behind it (${thumbOffset(g1)} to ${thumbOffset(g2)})`);
       // upwards, and a drag that goes past the top of the bar stops at the top
       await page.mouse.move(g2.thumb.x + g2.thumb.w / 2, g2.thumb.y + g2.thumb.h / 2);
       await page.mouse.down();
@@ -138,8 +152,9 @@ try {
       const startY = g0.thumb.y + g0.thumb.h / 2;
       await touchDrag(page, ...BOARD.slice(1), startY, startY + 80);
       const g1 = await geo(page, ...BOARD);
-      assert.ok(g1.top > 80, `a finger sliding the thumb scrolls the board (${g1.top})`);
-      assert.ok(thumbOffset(g1) > 20, 'and the thumb has moved');
+      assert.ok(g1.top >= 75, `a finger sliding the thumb scrolls the board, at least as far as the finger moved (${g1.top})`);
+      assert.ok(slowedBetween(g1.top, 80, naturalSpeed(g1)), `but slower than the thumb alone would (${g1.top} px for 80 px of finger)`);
+      assert.ok(thumbOffset(g1) > 10, 'and the thumb has moved');
       const y = g1.rail.y + g1.rail.h - 12;
       await touchDrag(page, ...BOARD.slice(1), y, y, 8);
       assert.ok((await geo(page, ...BOARD)).top > g1.top, 'a finger tapping low on the bar scrolls further down');
@@ -172,8 +187,9 @@ try {
       await page.mouse.move(c.x, c.y + 70, { steps: 8 });
       await page.mouse.up();
       const g1 = await geo(page, ...SKETCH);
-      assert.ok(g1.top > 70, `dragging the thumb scrolls the pad (${g1.top})`);
-      assert.ok(thumbOffset(g1) > 20, 'and the thumb moves');
+      assert.ok(g1.top >= 65, `dragging the thumb scrolls the pad, at least as far as the mouse moved (${g1.top})`);
+      assert.ok(slowedBetween(g1.top, 70, naturalSpeed(g1)), `at the slowed speed (${g1.top} px for 70 px of mouse)`);
+      assert.ok(thumbOffset(g1) > 10, 'and the thumb moves');
       await page.evaluate(() => { document.querySelector('.pad-scroll').scrollTop = 0; });
       near(thumbOffset(await geo(page, ...SKETCH)), 0, 1.5, 'scrolled back to the top, the thumb is back at the top');
 
@@ -188,7 +204,109 @@ try {
       await page.mouse.down();
       await page.mouse.move(fc.x, fc.y + 70, { steps: 8 });
       await page.mouse.up();
-      assert.ok((await geo(page, ...SKETCH)).top > 70, 'and works there');
+      assert.ok((await geo(page, ...SKETCH)).top >= 65, 'and works there');
+      assert.deepEqual(s.errors, [], `the page reported errors:\n${s.errors.join('\n')}`);
+    } finally { await s.close(); }
+  });
+  await test('sketch pad: on a long sheet a drag of the thumb scrolls about half as fast as the thumb alone would, so it does not fly past', async () => {
+    const s = await openSite(browser, site, fake, { viewport: { width: 1100, height: 1900 }, goToNotes: false });
+    try {
+      const { page } = s;
+      await page.evaluate(() => { window.location.hash = '#sketch'; });
+      await page.waitForSelector('#sketch-root .side-scroll');
+      for (let i = 0; i < 5; i++) { await setTop(page, SKETCH[0], 1e6); await frames(page); } // each trip to the bottom makes the sheet one screen longer
+      await setTop(page, SKETCH[0], 0);
+      const g0 = await geo(page, ...SKETCH);
+      const natural = naturalSpeed(g0);
+      assert.ok(natural > 4, `the sheet is several screens long now (the thumb alone would move the pad ${natural.toFixed(1)} px per px)`);
+      const c = { x: g0.thumb.x + g0.thumb.w / 2, y: g0.thumb.y + g0.thumb.h / 2 };
+      await page.mouse.move(c.x, c.y);
+      await page.mouse.down();
+      await page.mouse.move(c.x, c.y + 40, { steps: 8 });
+      await page.mouse.up();
+      const g1 = await geo(page, ...SKETCH);
+      const moved = g1.top - g0.top;
+      assert.ok(moved >= 40 * natural * 0.3 && moved <= 40 * natural * 0.7, `a 40 px drag moved the pad ${moved} px, about half of the ${(40 * natural).toFixed(0)} px the thumb alone would (${natural.toFixed(1)} per px)`);
+      assert.ok(moved > 40, 'and still more than the mouse itself moved, so it is not sluggish');
+      assert.deepEqual(s.errors, [], `the page reported errors:\n${s.errors.join('\n')}`);
+    } finally { await s.close(); }
+  });
+
+  // The same checks for both pads: the bar is locked to a finger or a palm while a stylus is writing, and never to the stylus itself.
+  const lockChecks = async (page, [scrollSel, railSel], canvasSel) => {
+    const thumbY = async () => { const g = await geo(page, scrollSel, railSel); return g.thumb.y + g.thumb.h / 2; };
+    const finger = async (dy = 80) => { const y = await thumbY(); await touchDrag(page, railSel, y, y + dy); return (await geo(page, scrollSel, railSel)).top; };
+    const reset = async () => { await setTop(page, scrollSel, 0); await frames(page); };
+
+    assert.ok((await finger()) > 40, 'with nobody writing, a finger on the bar scrolls the pad');
+    await reset();
+
+    await penEvent(page, canvasSel, 'pointermove'); // the stylus hovers over the pad
+    assert.equal(await finger(), 0, 'a finger on the bar does nothing while the stylus is over the pad');
+    assert.equal(await hasClass(page, railSel, 'is-locked'), true, 'and the bar shows that it is locked');
+    await page.waitForFunction((r) => !document.querySelector(r).classList.contains('is-locked'), railSel, { timeout: 3000 });
+
+    await penEvent(page, canvasSel, 'pointermove');
+    const y = await thumbY();
+    await touchDrag(page, railSel, y, y + 80, 9, 'pen');
+    assert.ok((await geo(page, scrollSel, railSel)).top > 40, 'the stylus itself can still scroll with the bar');
+    await reset();
+
+    await page.waitForTimeout(1300); // the stylus has been away for longer than the bar stays locked
+    assert.ok((await finger()) > 40, 'a moment after the stylus has gone, a finger works again');
+    await reset();
+
+    await penEvent(page, canvasSel, 'pointerdown'); // a stroke is being written, and it goes on for longer than the stylus tail
+    await page.waitForTimeout(1300);
+    assert.equal(await finger(), 0, 'while a stroke is being written, a finger on the bar does nothing, however long the stroke takes');
+    await penEvent(page, canvasSel, 'pointerup');
+    await page.waitForTimeout(1300);
+    assert.ok((await finger()) > 40, 'when the stroke has ended and the stylus has gone, the bar works for a finger again');
+    await reset();
+
+    // A finger that is already sliding the thumb is let go of when the stylus starts writing: it was a hand coming down on the bar.
+    await page.waitForTimeout(1300);
+    const seen = await page.evaluate(async ([scrollSel2, railSel2, canvasSel2]) => {
+      const sc = document.querySelector(scrollSel2);
+      const rail = document.querySelector(railSel2);
+      const thumb = rail.querySelector('.side-thumb').getBoundingClientRect();
+      const canvas = document.querySelector(canvasSel2).getBoundingClientRect();
+      const x = thumb.x + thumb.width / 2;
+      const fire = (target, type, y, extra) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 31, isPrimary: true, clientX: x, clientY: y, button: 0, buttons: 1, ...extra }));
+      const frame = () => new Promise((r) => requestAnimationFrame(r));
+      let y = thumb.y + thumb.height / 2;
+      fire(rail, 'pointerdown', y);
+      for (let i = 0; i < 4; i++) { y += 10; fire(rail, 'pointermove', y); await frame(); }
+      const before = sc.scrollTop;
+      document.querySelector(canvasSel2).dispatchEvent(new PointerEvent('pointermove', { bubbles: true, pointerId: 32, pointerType: 'pen', isPrimary: true, clientX: canvas.x + 80, clientY: canvas.y + 80, buttons: 0 }));
+      for (let i = 0; i < 4; i++) { y += 10; fire(rail, 'pointermove', y); await frame(); }
+      const after = sc.scrollTop;
+      fire(rail, 'pointerup', y, { buttons: 0 });
+      return { before, after };
+    }, [scrollSel, railSel, canvasSel]);
+    assert.ok(seen.before > 20, `the finger was scrolling (${seen.before})`);
+    assert.equal(seen.after, seen.before, 'and stopped when the stylus appeared');
+  };
+
+  await test('whiteboard: while a stylus is writing the scroll bar ignores fingers and palms (and says so), but not the stylus; it frees itself a moment after the stylus has gone', async () => {
+    const s = await openSite(browser, site, fake, { viewport: { width: 1100, height: 1900 } });
+    try {
+      const { page } = s;
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-editor .side-scroll');
+      await lockChecks(page, BOARD, '.board-ink');
+      assert.deepEqual(s.errors, [], `the page reported errors:\n${s.errors.join('\n')}`);
+    } finally { await s.close(); }
+  });
+
+  await test('sketch pad: while a stylus is writing the scroll bar ignores fingers and palms (and says so), but not the stylus; it frees itself a moment after the stylus has gone', async () => {
+    const s = await openSite(browser, site, fake, { viewport: { width: 1100, height: 1900 }, goToNotes: false });
+    try {
+      const { page } = s;
+      await page.evaluate(() => { window.location.hash = '#sketch'; });
+      await page.waitForSelector('#sketch-canvas');
+      await page.waitForSelector('#sketch-root .side-scroll');
+      await lockChecks(page, SKETCH, '#sketch-canvas');
       assert.deepEqual(s.errors, [], `the page reported errors:\n${s.errors.join('\n')}`);
     } finally { await s.close(); }
   });
