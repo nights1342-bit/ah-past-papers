@@ -36,11 +36,23 @@ grant usage on schema auth, storage, public to anon, authenticated;
 grant all on storage.objects, storage.buckets to authenticated; -- what Supabase's Storage gives by default
 -- the default Supabase gives every new table in public (this is why the notes files revoke it again)
 alter default privileges in schema public grant all on tables to anon, authenticated;
-insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b');
+insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b'), ('00000000-0000-0000-0000-00000000000c');
 SQL
 
+C=00000000-0000-0000-0000-00000000000c
 echo "== run notes.sql, then notes-v2.sql, then both again"
-q -f "$here/supabase/notes.sql"; q -f "$here/supabase/notes-v2.sql"; q -f "$here/supabase/notes.sql"; q -f "$here/supabase/notes-v2.sql"
+q -f "$here/supabase/notes.sql"
+# The version of notes-v2.sql that was run on the real project first (5 MB files, 50 MB in all), when git still has it: the current file has to
+# upgrade it, and a file note written under the old limits has to survive the upgrade.
+old_v2="$(git -C "$here" show 3733d18:supabase/notes-v2.sql 2>/dev/null || true)"
+if [ -n "$old_v2" ]; then
+  echo "== upgrade: the earlier notes-v2.sql first, a file note under its limits, then the current file"
+  q <<<"$old_v2"
+  q -c "insert into public.user_notes (user_id, note_id, kind, file_path, file_name, file_type, file_size) values ('$C', 'kept1', 'file', '$C/kept1-1.pdf', 'a.pdf', 'application/pdf', 4000000);"
+else
+  echo "(the earlier notes-v2.sql is not in this checkout, so the upgrade from it is not checked)"
+fi
+q -f "$here/supabase/notes-v2.sql"; q -f "$here/supabase/notes.sql"; q -f "$here/supabase/notes-v2.sql"
 q -tA -c "select 'policies on user_notes: ' || count(*) from pg_policies where tablename = 'user_notes'; select 'policies on storage.objects: ' || count(*) from pg_policies where tablename = 'objects'; select 'buckets: ' || count(*) from storage.buckets;"
 
 A=00000000-0000-0000-0000-00000000000a
@@ -68,21 +80,25 @@ check "a blank whiteboard (no file yet) is accepted" ok $A "$(ins $A b0 board nu
 check "a whiteboard with its file in the student's own folder" ok $A "$(ins $A b1 board "'$A/b1-1.json'" "'whiteboard.json'" "'application/json'" 1200)"
 check "an imported PDF" ok $A "$(ins $A f1 file "'$A/f1-1.pdf'" "'notes.pdf'" "'application/pdf'" 4000000)"
 check "re-saving the same note with the upsert the page uses" ok $A "insert into public.user_notes (user_id, note_id, title, kind, file_path, file_name, file_type, file_size) values ('$A', 'b1', 'again', 'board', '$A/b1-2.json', 'whiteboard.json', 'application/json', 1300) on conflict (user_id, note_id) do update set title = excluded.title, file_path = excluded.file_path, file_size = excluded.file_size;"
+if [ -n "$old_v2" ]; then
+  check "a file note written under the old limits survived the upgrade" "1" $C "select count(*) from public.user_notes where note_id = 'kept1' and file_size = 4000000;"
+fi
 # --- what the table refuses
 check "a typed note cannot carry a file" error:user_notes_file_by_kind $A "$(ins $A bad1 text "'$A/bad1-1.pdf'" "'a.pdf'" "'application/pdf'" 10)"
 check "an imported file note must have a file" error:user_notes_file_by_kind $A "$(ins $A bad2 file null null null null)"
 check "a file path in somebody else's folder is refused" error:user_notes_file_details $A "$(ins $A bad3 file "'$B/bad3-1.pdf'" "'a.pdf'" "'application/pdf'" 10)"
 check "a path with .. in it is refused" error:user_notes_file_details $A "$(ins $A bad4 file "'$A/../x.pdf'" "'a.pdf'" "'application/pdf'" 10)"
 check "a file type that is not on the list is refused" error:user_notes_file_details $A "$(ins $A bad5 file "'$A/bad5-1.exe'" "'a.exe'" "'application/x-msdownload'" 10)"
-check "a file over 5 MB is refused" error:user_notes_file_details $A "$(ins $A bad6 file "'$A/bad6-1.pdf'" "'a.pdf'" "'application/pdf'" 5242881)"
+check "a file over 25 MB is refused" error:user_notes_file_details $A "$(ins $A bad6 file "'$A/bad6-1.pdf'" "'a.pdf'" "'application/pdf'" 26214401)"
 check "an unknown kind is refused" error:"check constraint" $A "insert into public.user_notes (user_id, note_id, kind) values ('$A', 'bad7', 'video');"
 check "a unit longer than 60 characters is refused" error:user_notes_unit_size $A "insert into public.user_notes (user_id, note_id, unit) values ('$A', 'bad8', '$(printf 'x%.0s' $(seq 1 61))');"
-# --- the totals: 50 MB of files and 60 notes with files
-check "total file size: 8 files of 5 MB are fine (45.9 MB in all with the 4 MB PDF and the whiteboard)" ok $A "$(for i in 1 2 3 4 5 6 7 8; do ins $A big$i file "'$A/big$i-1.pdf'" "'a.pdf'" "'application/pdf'" 5242880; done)"
-check "total file size: a ninth 5 MB file still fits under 50 MB (51.2 million bytes of 52.4)" ok $A "$(ins $A big9 file "'$A/big9-1.pdf'" "'a.pdf'" "'application/pdf'" 5242880)"
-check "total file size: a tenth 5 MB file goes over 50 MB and is refused" error:"file storage limit" $A "$(ins $A big10 file "'$A/big10-1.pdf'" "'a.pdf'" "'application/pdf'" 5242880)"
+# --- the totals: 100 MB of files and 60 notes with files
+check "a file of exactly 25 MB is accepted (this was refused above 5 MB before)" ok $A "$(ins $A big1 file "'$A/big1-1.pdf'" "'a.pdf'" "'application/pdf'" 26214400)"
+check "total file size: two more files of 25 MB fit (82.6 million bytes of 104.9)" ok $A "$(for i in 2 3; do ins $A big$i file "'$A/big$i-1.pdf'" "'a.pdf'" "'application/pdf'" 26214400; done)"
+check "total file size: a 20 MB file still fits (102.6 million of 104.9)" ok $A "$(ins $A big4 file "'$A/big4-1.pdf'" "'a.pdf'" "'application/pdf'" 20000000)"
+check "total file size: a fourth 25 MB file goes over 100 MB and is refused" error:"file storage limit" $A "$(ins $A big5 file "'$A/big5-1.pdf'" "'a.pdf'" "'application/pdf'" 26214400)"
 check "changing a note that already holds a file never counts it twice" ok $A "update public.user_notes set title = 'renamed' where note_id = 'big1';"
-check "the other student has their own allowance" ok $B "$(ins $B f1 file "'$B/f1-1.pdf'" "'a.pdf'" "'application/pdf'" 5242880)"
+check "the other student has their own allowance" ok $B "$(ins $B f1 file "'$B/f1-1.pdf'" "'a.pdf'" "'application/pdf'" 26214400)"
 check "60 notes with files: fill up to 60 with tiny files" ok $B "insert into public.user_notes (user_id, note_id, kind, file_path, file_type, file_size) select '$B', 'tiny' || g, 'file', '$B/tiny' || g || '-1.pdf', 'application/pdf', 10 from generate_series(1, 59) g;"
 check "the 61st note with a file is refused" error:"file note limit" $B "$(ins $B tiny60 file "'$B/tiny60-1.pdf'" "'a.pdf'" "'application/pdf'" 10)"
 check "typed notes are still allowed at the file limit" ok $B "insert into public.user_notes (user_id, note_id, title) values ('$B', 'typed-at-limit', 'x');"
@@ -96,7 +112,7 @@ check "a logged-in student cannot truncate the table" error:"permission denied" 
 check "logged-in students hold exactly select, insert, update and delete on the table (no truncate, references or trigger)" "t|t|t|t|f|f|f" $A "select concat_ws('|', has_table_privilege('authenticated','public.user_notes','SELECT'), has_table_privilege('authenticated','public.user_notes','INSERT'), has_table_privilege('authenticated','public.user_notes','UPDATE'), has_table_privilege('authenticated','public.user_notes','DELETE'), has_table_privilege('authenticated','public.user_notes','TRUNCATE'), has_table_privilege('authenticated','public.user_notes','REFERENCES'), has_table_privilege('authenticated','public.user_notes','TRIGGER'));"
 check "a visitor who is not logged in holds no permission on the table" "f" anon "select has_table_privilege('anon','public.user_notes','SELECT') or has_table_privilege('anon','public.user_notes','INSERT');"
 # --- the bucket
-check "the bucket is private, 5 MB, with a short list of types" "false|5242880|6" $A "select public || '|' || file_size_limit || '|' || array_length(allowed_mime_types, 1) from storage.buckets where id = 'note-files';" 
+check "the bucket is private, 25 MB, with a short list of types" "false|26214400|6" $A "select public || '|' || file_size_limit || '|' || array_length(allowed_mime_types, 1) from storage.buckets where id = 'note-files';" 
 check "a student can add a file in their own folder" ok $A "insert into storage.objects (bucket_id, name) values ('note-files', '$A/x-1.pdf');"
 check "a student cannot add a file in somebody else's folder" error:"row-level security" $A "insert into storage.objects (bucket_id, name) values ('note-files', '$B/x-1.pdf');"
 check "a student cannot add a file to another bucket through these rules" error:"row-level security" $A "insert into storage.objects (bucket_id, name) values ('other', '$A/x-1.pdf');"

@@ -618,8 +618,10 @@ await test('setFile refuses what does not fit, and changes nothing when it does:
   // the student's total
   const big = { size: L.fileBytes, type: 'application/pdf' };
   files.put = async (k, b) => { files.m.set(k, b); };
-  for (let i = 0; i < 10; i++) assert.equal((await store.setFile(store.create({ kind: 'file' }), big)).ok, true, `file ${i}`);
-  assert.equal(await err(file, big), 'total', '10 files of 5 MB is the 50 MB allowance');
+  const fit = Math.floor(L.totalFileBytes / L.fileBytes);
+  assert.equal(fit, 4, '100 MB in all is four files of the biggest size, 25 MB');
+  for (let i = 0; i < fit; i++) assert.equal((await store.setFile(store.create({ kind: 'file' }), big)).ok, true, `file ${i}`);
+  assert.equal(await err(file, big), 'total', 'a fifth file of 25 MB is past the 100 MB allowance');
   // the number of notes with files
   const many = api.createNotesStore({ storage: memory(), files: fakeFiles(), now: c.now, newId: ids, timers: c.timers });
   for (let i = 0; i < L.maxFileNotes; i++) assert.equal((await many.setFile(many.create({ kind: 'file' }), { size: 10, type: 'application/pdf' })).ok, true);

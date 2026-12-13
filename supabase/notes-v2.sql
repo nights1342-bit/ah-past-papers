@@ -1,6 +1,7 @@
 -- Notes, version 2: whiteboard notes, imported images and PDFs, and units and categories.
 -- Run it once, in the Supabase dashboard: SQL Editor, New query, paste, Run. Run supabase/notes.sql first (it makes the table).
--- It is safe to run again: every statement checks first. It only adds; it never deletes or rewrites a note.
+-- It is safe to run again: every statement checks first. It never deletes or rewrites a note. Run it again whenever this file changes in the
+-- repository (it brings the limits below up to date): the last run decides the limits.
 --
 -- What it adds
 --   * columns on public.user_notes: kind ('text', 'board' or 'file'), unit, category, and the details of an attached file;
@@ -8,14 +9,16 @@
 --   * row rules on that bucket so a logged-in student can read, add, replace and delete ONLY files inside their own folder (the folder is
 --     named after their user id), and a visitor who is not logged in can do nothing;
 --   * limits that hold even if somebody skips the page and talks to the table or the bucket directly:
---       - each file at most 5 MB (the bucket refuses bigger ones) and only the file types listed below;
---       - each student at most 60 notes with a file and 50 MB of files in total (counted from the sizes written on their rows);
+--       - each file at most 25 MB (the bucket refuses bigger ones; Supabase's free plan allows at most 50 MB a file) and only the file types
+--         listed below;
+--       - each student at most 60 notes with a file and 100 MB of files in total (counted from the sizes written on their rows);
 --       - a note's file path must lie in its owner's own folder.
 --
 -- What it does not do (please read)
---   * The 50 MB total is counted from the size the page writes on the row. A person who talks to the bucket directly can upload files
---     without a row, so the per-file limit (5 MB) and the bucket rules are what really bound the bucket; the total is the page's fair-use
---     rule. If storage space ever matters, the Supabase dashboard (Storage, note-files) shows who uses what.
+--   * The 100 MB total is counted from the size the page writes on the row. A person who talks to the bucket directly can upload files
+--     without a row, so the per-file limit (25 MB) and the bucket rules are what really bound the bucket; the total is the page's fair-use
+--     rule. Supabase's free plan keeps 1 GB of files for the whole project, all students together: if storage space ever matters, the
+--     Supabase dashboard (Storage, note-files) shows who uses what, and the two numbers can be lowered here.
 --   * Deleting a student's login does NOT delete their files in the bucket (Supabase's Storage keeps them until they are removed through
 --     its own API or dashboard; deleting rows from storage.objects with SQL leaves the stored bytes behind, so this file does not do that).
 --     The note rows go with the login automatically. See "Files of deleted accounts" in docs/notes-setup.md.
@@ -52,18 +55,18 @@ begin
       or (kind = 'board')
       or (kind = 'file' and file_path is not null));
   end if;
-  -- The file sits in the student's own folder, and what is said about it is plausible.
-  if not exists (select 1 from pg_constraint where conname = 'user_notes_file_details' and conrelid = 'public.user_notes'::regclass) then
-    alter table public.user_notes add constraint user_notes_file_details check (
-      (file_path is null and file_name is null and file_type is null and file_size is null)
-      or (file_path is not null and file_type is not null and file_size is not null
-          and char_length(file_path) <= 200
-          and file_path like user_id::text || '/%'
-          and file_path not like '%..%'
-          and char_length(coalesce(file_name, '')) <= 200
-          and file_type in ('image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf', 'application/json')
-          and file_size between 0 and 5242880));
-  end if;
+  -- The file sits in the student's own folder, and what is said about it is plausible. Dropped and added again on every run so that a change
+  -- of the size limit below takes effect (adding it checks the rows already there, which all pass).
+  alter table public.user_notes drop constraint if exists user_notes_file_details;
+  alter table public.user_notes add constraint user_notes_file_details check (
+    (file_path is null and file_name is null and file_type is null and file_size is null)
+    or (file_path is not null and file_type is not null and file_size is not null
+        and char_length(file_path) <= 200
+        and file_path like user_id::text || '/%'
+        and file_path not like '%..%'
+        and char_length(coalesce(file_name, '')) <= 200
+        and file_type in ('image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf', 'application/json')
+        and file_size between 0 and 26214400));
 end $$;
 
 -- ---------- limits on how many files and how much ----------
@@ -89,7 +92,7 @@ begin
   if other_files >= 60 then
     raise exception 'file note limit reached' using errcode = '54000';
   end if;
-  if other_bytes + coalesce(new.file_size, 0) > 52428800 then
+  if other_bytes + coalesce(new.file_size, 0) > 104857600 then
     raise exception 'file storage limit reached' using errcode = '54000';
   end if;
   return new;
@@ -108,11 +111,11 @@ revoke all on public.user_notes from anon, authenticated, public;
 grant select, insert, update, delete on public.user_notes to authenticated;
 
 -- ---------- the private bucket for files ----------
--- public = false: nothing in it can be fetched without a logged-in student's token. The bucket itself refuses files over 5 MB and
+-- public = false: nothing in it can be fetched without a logged-in student's token. The bucket itself refuses files over 25 MB and
 -- any type that is not in the list (whiteboards are saved as application/json).
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('note-files', 'note-files', false, 5242880,
+values ('note-files', 'note-files', false, 26214400,
         array['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf', 'application/json'])
 on conflict (id) do update
   set public = false,

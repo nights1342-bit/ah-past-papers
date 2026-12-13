@@ -4,13 +4,18 @@
 // Skips with a message when Playwright is not installed. It checks what the page does; it does not replace trying the site on a phone,
 // a tablet with a stylus and the real account service.
 import assert from 'node:assert/strict';
+import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { counter } from '../_sections.mjs';
 import { playwright, serveSite, fakeAccounts, openSite, openNotes, until } from './harness.mjs';
 
 const pw = playwright();
 if (!pw) { console.log('Playwright is not installed: browser checks skipped.'); process.exit(0); }
 
-const { test, done } = counter();
+const { test: runTest, done } = counter();
+// ONLY="large imports" node tests/browser/notes-ui.mjs runs just the checks whose name contains that text
+const test = (name, fn) => (process.env.ONLY && !name.includes(process.env.ONLY) ? undefined : runTest(name, fn));
 const site = await serveSite();
 const browser = await pw.chromium.launch();
 const fake = fakeAccounts();
@@ -297,7 +302,7 @@ try {
       assert.equal(by['diagram'].kind, 'file');
       assert.equal(by['diagram'].file.type, 'image/png');
       assert.equal(by['IMG 0001'].file.type, 'image/jpeg', 'the big picture was shrunk to a JPEG');
-      assert.ok(by['IMG 0001'].file.size <= 5 * 1024 * 1024, `and now fits (${by['IMG 0001'].file.size})`);
+      assert.ok(by['IMG 0001'].file.size <= 25 * 1024 * 1024, `and now fits (${by['IMG 0001'].file.size})`);
       assert.equal(by['formulae'].file.type, 'application/pdf');
       // open the imported picture and the PDF
       await page.click('.note-item[data-kind="file"]:has-text("diagram")');
@@ -610,6 +615,122 @@ try {
       assert.equal((await deviceNotes(page)).length, 1);
       noErrors(s);
     } finally { await s.close(); }
+  });
+
+  // ---------------------------------------------------------------- full screen
+  await test('whiteboard: Full screen fills the window and freezes the page behind it, still draws, and Escape leaves it; a mouse screen does not start in it', async () => {
+    const s = await openSite(browser, site, fake, { viewport: { width: 900, height: 700 } });
+    try {
+      const { page } = s;
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      const state = () => page.evaluate(() => {
+        const el = document.querySelector('.board-editor');
+        const r = el.getBoundingClientRect();
+        return { full: document.documentElement.classList.contains('board-full'), pos: getComputedStyle(el).position, x: r.x, y: r.y, w: r.width, h: r.height, iw: innerWidth, ih: innerHeight, htmlOverflow: getComputedStyle(document.documentElement).overflow, scroller: document.querySelector('.board-scroll').clientHeight, scrollY };
+      });
+      const touchmove = (selector, touches = 1) => page.evaluate(([sel, n]) => {
+        const e = new Event('touchmove', { bubbles: true, cancelable: true });
+        e.touches = Array.from({ length: n }, () => ({}));
+        document.querySelector(sel).dispatchEvent(e);
+        return e.defaultPrevented;
+      }, [selector, touches]);
+      let st = await state();
+      assert.equal(st.full, false, 'a screen with a mouse does not start in full screen');
+      assert.equal(await touchmove('.board-foot'), false, 'outside full screen and with nothing being drawn the page scrolls as usual');
+      await page.evaluate(() => window.scrollTo(0, 90));
+      const before = (await state()).scrollY;
+      assert.ok(before > 0, `the test page can scroll (${before})`);
+      const button = page.locator('[data-action="fullscreen"]');
+      assert.equal(await button.textContent(), 'Full screen');
+      await button.evaluate((el) => el.click()); // not page.click: that scrolls the page to the button first
+      assert.equal(await button.textContent(), 'Exit full screen');
+      st = await state();
+      assert.equal(st.full, true);
+      assert.equal(st.pos, 'fixed');
+      assert.deepEqual([st.x, st.y, Math.round(st.w), Math.round(st.h)], [0, 0, st.iw, st.ih], 'the board fills the window');
+      assert.equal(st.htmlOverflow, 'hidden', 'the page behind cannot scroll');
+      assert.ok(st.scroller > st.ih * 0.4, `the drawing area gets most of the window (${st.scroller} of ${st.ih})`);
+      assert.equal(await touchmove('.board-foot'), true, 'a touch that moves anywhere but the toolbar never scrolls or zooms the page');
+      assert.equal(await touchmove('.board-bar', 2), true, 'two fingers on the toolbar are a pinch, not a scroll');
+      assert.equal(await touchmove('.board-bar', 1), false, 'one finger may scroll the toolbar when it does not fit');
+      await drag(page, [100, 100], [320, 170]);
+      assert.ok(await inkPixels(page) > 0, 'drawing works in full screen');
+      await waitSaved(page);
+      await page.keyboard.press('Escape');
+      st = await state();
+      assert.equal(st.full, false, 'Escape leaves full screen');
+      assert.notEqual(st.pos, 'fixed');
+      assert.equal(await button.textContent(), 'Full screen');
+      assert.equal(st.scrollY, before, 'the page is where it was');
+      assert.ok(await inkPixels(page) > 0, 'and the drawing is still there');
+      await button.click();
+      await button.click();
+      st = await state();
+      assert.equal(st.full, false, 'the button toggles both ways');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('whiteboard: a touch screen opens a board in full screen, as the sketch pad does, until Exit full screen is pressed once', async () => {
+    const s = await openSite(browser, site, fake, { viewport: { width: 412, height: 800 }, hasTouch: true, isMobile: true });
+    try {
+      const { page } = s;
+      assert.equal(await page.evaluate(() => matchMedia('(pointer: coarse)').matches), true, 'the emulated phone reports a coarse pointer');
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      const isFull = () => page.evaluate(() => document.documentElement.classList.contains('board-full'));
+      await until(isFull, 'the board to open in full screen');
+      const rect = await page.locator('.board-editor').boundingBox();
+      assert.deepEqual([rect.x, rect.y, Math.round(rect.width)], [0, 0, 412]);
+      await page.click('[data-action="fullscreen"]'); // now reads Exit full screen
+      assert.equal(await isFull(), false);
+      await page.click('.notes-back');
+      await page.click('#note-new-board');
+      await page.waitForSelector('.board-ink');
+      await page.waitForTimeout(300);
+      assert.equal(await isFull(), false, 'having left once, the next board stays in the page');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  // ---------------------------------------------------------------- large imports
+  await test('large imports: a very long text file becomes several notes in order, a 24 MB PDF is kept in the account, a PDF over 25 MB is refused with the reason', async () => {
+    const acct = fakeAccounts();
+    const s = await openSite(browser, site, acct, { signedInAs: 'user-1' });
+    let cleanup = () => {};
+    try {
+      const { page } = s;
+      const paras = Array.from({ length: 6000 }, (_, i) => `Item ${i + 1}: ${'lorem ipsum '.repeat(8).trim()}`);
+      const book = `# Whole course\n\n${paras.join('\n\n')}`;
+      const padPdf = (megabytes) => Buffer.concat([PDF, Buffer.alloc(megabytes * 1024 * 1024 - PDF.length, 0x20)]);
+      const big = padPdf(24);
+      // Playwright refuses more than 50 MB of in-memory buffers in one call, so the files go in from a temp folder
+      const dir = mkdtempSync(join(tmpdir(), 'notes-big-'));
+      const paths = { course: join(dir, 'course.md'), scanned: join(dir, 'scanned notes.pdf'), library: join(dir, 'whole library.pdf') };
+      writeFileSync(paths.course, book);
+      writeFileSync(paths.scanned, big);
+      writeFileSync(paths.library, padPdf(26));
+      cleanup = () => rmSync(dir, { recursive: true, force: true });
+      await page.setInputFiles('.notes-file-input', [paths.course, paths.scanned, paths.library]);
+      await page.waitForFunction(() => /Imported \d+ files?/.test(document.querySelector('.notes-import-result')?.textContent || ''), null, { timeout: 120000 });
+      const result = await page.locator('.notes-import-result').textContent();
+      assert.match(result, /Imported 2 files as \d+ notes/);
+      assert.match(result, /course\.md: .*split into \d+ notes/);
+      assert.match(result, /whole library\.pdf: .*up to 25 MB/);
+      const madeNotes = Number(/as (\d+) notes/.exec(result)[1]);
+      await until(() => [...acct.db.rows.values()].filter((r) => r.kind === 'text').length === madeNotes - 1, 'every part saved to the account', 60000);
+      const notes = [...acct.db.rows.values()].filter((r) => r.kind === 'text').sort((a, b) => Number(/part (\d+)/.exec(a.title)[1]) - Number(/part (\d+)/.exec(b.title)[1]));
+      assert.ok(notes.length >= 7 && notes.length <= 10, `${notes.length} parts`);
+      notes.forEach((n, i) => { assert.equal(n.title, `Whole course (part ${i + 1} of ${notes.length})`); assert.ok(n.body.length <= 100000); });
+      assert.equal(notes.map((n) => n.body).join('\n\n'), book, 'the parts, in order, are the whole text');
+      await until(() => [...acct.db.rows.values()].filter((r) => r.kind === 'file').length === 1 && acct.db.files.size === 1, 'the big PDF on the server', 60000);
+      const row = [...acct.db.rows.values()].find((r) => r.kind === 'file');
+      assert.equal(row.file_size, big.length);
+      assert.equal(acct.db.files.get(row.file_path).bytes.length, big.length, 'every byte of it is in the bucket');
+      assert.equal(acct.db.refused.length, 0, `the account service refused nothing: ${acct.db.refused.join(', ')}`);
+      noErrors(s);
+    } finally { await s.close(); cleanup(); }
   });
 
 } finally {

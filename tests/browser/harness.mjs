@@ -128,7 +128,7 @@ export function fakeAccounts({ ready = true } = {}) {
       if (req.method() === 'POST') {
         const part = multipartParts(req.postDataBuffer(), req.headers()['content-type']).find((x) => x.name === '');
         if (!part) { await reply(json(400, { error: 'no file' })); return; }
-        if (part.bytes.length > 5 * 1024 * 1024) { refuse('file over 5 MiB'); await reply(json(413, { error: 'too big' })); return; }
+        if (part.bytes.length > 25 * 1024 * 1024) { refuse('file over 25 MiB'); await reply(json(413, { error: 'too big' })); return; } // the bucket's limit (supabase/notes-v2.sql)
         db.files.set(filePath, { bytes: part.bytes, type: part.type });
         await reply(json(200, { Key: `note-files/${filePath}` }));
         return;
@@ -148,8 +148,8 @@ export function fakeAccounts({ ready = true } = {}) {
 export const sessionFor = (id) => JSON.stringify({ access_token: `token-${id}`, refresh_token: `refresh-${id}`, expires_at: Math.floor(Date.now() / 1000) + 86400, user: { id, email: `${id}@example.test` } });
 
 // A page with the site open. `signedInAs` seeds a stored login before the page starts. Returns { page, context, errors, close }.
-export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
-  const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch, acceptDownloads: true });
+export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, isMobile = false, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
+  const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch, isMobile, acceptDownloads: true });
   const errors = [];
   const workerLog = []; // every request the page made to the Worker (the marking and entry-password service)
   await context.route(/^https:\/\/marker-api\.nights1342\.workers\.dev\//, (route) => {
