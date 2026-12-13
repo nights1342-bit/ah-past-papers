@@ -4,7 +4,7 @@ What changed on the site (Summit), newest first. Each entry says what a student 
 
 Update this file in every pull request. Put the entry under a new dated heading, and name the pull request.
 
-## 2026-12-13
+## 2026-12-13 (PR 22)
 
 ### Notes
 - **Whiteboards open in full screen**, like the sketch pad. A *Full screen* button in the toolbar fills the window and freezes the page behind it, so drawing with a pen or a finger no longer scrolls the page. Escape leaves it. On a touch screen a whiteboard opens in full screen by itself, until *Exit full screen* has been pressed once.
