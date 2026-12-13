@@ -469,7 +469,11 @@ await test('cleanNote: kind, unit, category and file are validated; a typed note
   for (const bad of ['../x/a.pdf', 'u1/../a.pdf', 'a.pdf', '/a.pdf', 'u1/a b.pdf', 'u1/a/b.pdf', `u1/${'a'.repeat(200)}.pdf`, 7, null]) assert.equal(api.cleanFile(FILE(bad)), null, String(bad));
   assert.equal(api.cleanFile(FILE('u1/a-1.exe', { type: 'application/x-msdownload' })), null);
   assert.equal(api.cleanFile(FILE('u1/a-1x3.pdf', { size: 70 * 1024 * 1024 })).size, 70 * 1024 * 1024, 'a file the owner kept in parts is read back');
-  assert.equal(api.cleanFile(FILE('u1/a-1x5.pdf', { size: api.OWNER_FILE_LIMITS.fileBytes + 1 })), null, 'nothing is bigger than the owner\'s limit');
+  assert.equal(api.cleanFile(FILE('u1/a-1x5.pdf', { size: api.OWNER_FILE_LIMITS.fileBytes + 1 })).size, api.OWNER_FILE_LIMITS.fileBytes + 1, 'what is allowed is decided when a file is added: a file already saved is never hidden because of its size, even by an older limit');
+  assert.equal(api.cleanFile(FILE('u1/a-1x5.pdf', { size: 2147483647 })).size, 2147483647);
+  assert.equal(api.cleanFile(FILE('u1/a-1x5.pdf', { size: 2147483648 })), null, 'only a size no database column could hold is refused');
+  assert.equal(api.cleanFile(FILE('u1/a-1.pdf', { size: Infinity })), null);
+  assert.equal(api.cleanFile(FILE('u1/a-1.pdf', { size: 'big' })), null);
   assert.equal(api.cleanFile(FILE('u1/a-1.pdf', { size: -1 })), null);
   assert.equal(api.cleanNote({ id: 'a', kind: 'file', file: FILE('../x.pdf') }).file, null, 'a note with an odd file keeps its text and loses only the file');
 });

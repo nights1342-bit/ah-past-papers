@@ -6,6 +6,14 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 27)
+
+### Notes
+- **A PDF now opens inside the note on a tablet or phone.** Browsers that cannot show a PDF inside a page (Chrome on Android, and every browser on an iPhone or iPad) used to offer to download it every time the note was opened. They now get a built-in page-by-page reader: the pages one under another, a "Page 3 of 40" counter, + and - zoom buttons, and the Download button. Browsers that can show a PDF keep using their own viewer, with a *Read page by page* button to switch (and *Use the browser's viewer* to switch back). *Open in a new tab* is no longer offered where it can only download.
+- **A file that is saved can no longer disappear from its note.** An older copy of the page (a tab left open from before the 100 MB limit) treated a file over 25 MB as "no file" and showed "This note has no file." although the file was in the account. File sizes are now only checked when a file is added, never when it is read back. A note whose file has not reached the page yet says so ("The file for this note has not reached this page yet...") and shows the file by itself when it arrives, instead of needing the note to be closed and opened again.
+- The reader is PDF.js (Apache-2.0) copied into `vendor/pdfjs-6.5.438/`, loaded only when it is used, and kept by the service worker (`vendor/` joins `q/`, `m/` and `formulae/` there) so it works offline after the first use. Its folder name carries the version on purpose; see `vendor/pdfjs-6.5.438/README.md` to update it.
+- The words in a PDF cannot be selected or searched in the reader (they are drawn as pictures); *Download the file* opens it in another app for that. Not tried on a real tablet or phone yet, only in headless Chromium.
+
 ## 2026-12-13 (PR 26)
 
 ### Owner copy

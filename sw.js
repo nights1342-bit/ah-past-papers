@@ -7,6 +7,8 @@
    - The page itself (index.html): network first, with the saved copy used when the network is down or slower than NAVIGATE_WAIT_MS.
    - q/ and m/ pictures and formulae/ PDFs: saved copy first, fetched and saved on first use. The "Save for offline use" button on the
      home page fills this cache ahead of time.
+   - vendor/ (the PDF reader's library): the same, but only ever fetched on first use. The version is in its folder name, so a new
+     version is a new address and the saved copy of the old one is simply never asked for again.
 
    MEDIA_CACHE must be the cache name that offlineCacheName() in index.html gives for its OFFLINE_VERSION (tests/offline.test.mjs checks
    it). Change both when any existing file in q/, m/ or formulae/ changes, otherwise phones keep showing the old picture. */
@@ -15,7 +17,7 @@ const SHELL_CACHE = 'ah-shell-v1';
 const MEDIA_CACHE = 'ah-media-v2';
 const NAVIGATE_WAIT_MS = 4000;
 const SHELL_FILES = ['index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png', 'icons/favicon.ico', 'icons/favicon-32.png', 'icons/favicon-16.png'];
-const MEDIA_FOLDERS = ['q/', 'm/', 'formulae/'];
+const MEDIA_FOLDERS = ['q/', 'm/', 'formulae/', 'vendor/'];
 
 // Reads one "Range" request header against a file of `size` bytes. Returns { start, end } (end included), 'unsatisfiable', or null when
 // the header is absent or is not a single byte range (the whole file is then sent).
