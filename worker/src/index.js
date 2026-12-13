@@ -12,6 +12,7 @@
 // about itself is trusted. The Claude key (ANTHROPIC_API_KEY) is a Worker secret and never leaves this file.
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, bearerToken, buildMessages, checkOwner, configProblems, corsHeaders, createLimiter, originAllowed, parseOrigins, validateMarkRequest } from './policy.js';
+import { AI_LIMITS, aiErrorCode, aiMessages, aiModel, markerProvider, readAiStream } from './ai.js';
 import { GATE_LIMITS, createFailureLimiter, gateConfigProblems, gateEnabled, issueToken, passwordMatches, verifyToken } from './gate.js';
 
 const DEFAULT_MODEL = 'claude-opus-5-5';
@@ -157,6 +158,47 @@ export function createHandler({
     });
   }
 
+  // The same answer as mark(), but from Workers AI (the free provider). One JSON object per line, in the shape the page already reads.
+  async function markFree(request, env, cors) {
+    if (!limiter.take()) return json(429, { error: 'rate_limited' }, cors);
+    const declared = Number(request.headers.get('content-length'));
+    if (Number.isFinite(declared) && declared > LIMITS.maxBodyBytes) return json(413, { error: 'too_long' }, cors);
+    const text = await request.text();
+    if (text.length > LIMITS.maxBodyBytes) return json(413, { error: 'too_long' }, cors);
+    let body = null;
+    try { body = JSON.parse(text); } catch { return json(400, { error: 'bad_request' }, cors); }
+    const checked = validateMarkRequest(body);
+    if (!checked.ok) return json(checked.error === 'bad_request' ? 400 : 413, { error: checked.error }, cors);
+    const { messages } = aiMessages(checked.value);
+
+    const encoder = new TextEncoder();
+    let closed = false;
+    const readable = new ReadableStream({
+      async start(controller) {
+        const send = (line) => { if (!closed) controller.enqueue(encoder.encode(`${JSON.stringify(line)}\n`)); };
+        let sent = 0;
+        try {
+          const result = await env.AI.run(aiModel(env), { messages, stream: true, max_tokens: AI_LIMITS.maxOutputTokens });
+          const { truncated } = await readAiStream(result, (delta) => { sent += delta.length; send({ t: 'text', d: delta }); });
+          if (sent === 0) send({ t: 'error', code: 'empty_completion' });
+          else send({ t: 'done', truncated });
+        } catch (err) {
+          if (!closed) {
+            console.warn('marker: the call to Workers AI failed', err && err.message);
+            send({ t: 'error', code: aiErrorCode(err) });
+          }
+        } finally {
+          if (!closed) { closed = true; controller.close(); }
+        }
+      },
+      cancel() { closed = true; },
+    });
+    return new Response(readable, {
+      status: 200,
+      headers: { 'content-type': 'application/x-ndjson; charset=utf-8', 'cache-control': 'no-store', 'x-accel-buffering': 'no', ...cors },
+    });
+  }
+
   return async function handle(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('origin');
@@ -177,8 +219,9 @@ export function createHandler({
     }
     const who = await authenticate(request, env);
     if (!who.ok) return json(who.status, { error: who.error, owner: false }, cors);
-    if (url.pathname === '/whoami') return json(200, { owner: true }, cors);
-    return mark(request, env, cors);
+    const provider = markerProvider(env);
+    if (url.pathname === '/whoami') return json(200, { owner: true, provider }, cors);
+    return provider === 'workers-ai' ? markFree(request, env, cors) : mark(request, env, cors);
   };
 }
 

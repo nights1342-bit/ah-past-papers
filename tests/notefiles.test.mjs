@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['notes', 'noteFiles'], ['NOTE_LIMITS', 'parseInline', 'parseMarkdown', 'applyMarkdownEdit', 'IMPORT_LIMITS', 'IMPORT_ACCEPT', 'IMPORT_REASONS', 'fileExtension', 'importKind', 'titleFromFileName', 'decodeTextBytes', 'noteFromText', 'looksLikePdf', 'planImage', 'IMAGE_ATTEMPTS']);
+const api = runSections(['notes', 'noteFiles'], ['NOTE_LIMITS', 'parseInline', 'parseMarkdown', 'applyMarkdownEdit', 'IMPORT_LIMITS', 'IMPORT_ACCEPT', 'IMPORT_REASONS', 'fileExtension', 'importKind', 'titleFromFileName', 'decodeTextBytes', 'noteFromText', 'splitLongText', 'notesFromText', 'looksLikePdf', 'planImage', 'IMAGE_ATTEMPTS']);
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 const enc = (s) => new TextEncoder().encode(s);
@@ -157,6 +157,61 @@ await test('import: a PDF must start like one; a picture is kept as it is when i
   assert.equal(smallButHeavy.action, 'resize');
   assert.equal(smallButHeavy.attempts[0].width, 800, 'a small picture is never made bigger');
   assert.equal(api.planImage({ width: 800, height: 600, bytes: 100, type: 'image/bmp' }).action, 'resize', 'a type the page does not keep is converted');
+});
+
+await test('large text: a text is cut at a blank line when it can, then at a line end, then anywhere, and nothing but the blank space at a cut is lost', () => {
+  same(api.splitLongText('short', 100), ['short']);
+  same(api.splitLongText('', 100), []);
+  same(api.splitLongText('  \n\n ', 100), []);
+  const paras = Array.from({ length: 40 }, (_, i) => `Paragraph ${i + 1}: ${'word '.repeat(20).trim()}`);
+  const parts = api.splitLongText(paras.join('\n\n'), 500);
+  assert.ok(parts.length > 4);
+  for (const p of parts) assert.ok(p.length <= 500 && p.length > 0, `a piece of ${p.length}`);
+  same(parts.join('\n\n'), paras.join('\n\n'), 'cut only at blank lines, and put back with a blank line they are the original');
+  const lines = Array.from({ length: 200 }, (_, i) => `line ${i + 1}`);
+  const byLine = api.splitLongText(lines.join('\n'), 300);
+  for (const p of byLine) assert.ok(p.length <= 300);
+  same(byLine.join('\n'), lines.join('\n'), 'with no blank lines it cuts at line ends');
+  const solid = 'x'.repeat(2345);
+  const hard = api.splitLongText(solid, 1000);
+  same(hard.map((p) => p.length), [1000, 1000, 345]);
+  same(hard.join(''), solid);
+  const emoji = '😀'.repeat(1001); // every one is two code units: a cut at 1000 would land inside a pair
+  const safe = api.splitLongText(emoji, 1001);
+  assert.ok(safe.every((p) => !/[\ud800-\udbff]$/.test(p) && !/^[\udc00-\udfff]/.test(p)), 'no piece starts or ends in the middle of an emoji');
+  same(safe.join(''), emoji);
+});
+
+await test('large text: a text longer than one note becomes several notes called "Title (part 1 of 3)", each within the limit, in order, nothing lost', () => {
+  const small = api.notesFromText('week3.md', '# Integration by parts\n\nuv - ∫v du');
+  same(small, { ok: true, parts: [{ title: 'Integration by parts', body: '# Integration by parts\n\nuv - ∫v du' }] });
+  same(api.notesFromText('plain_notes.txt', 'words'), { ok: true, parts: [{ title: 'plain notes', body: 'words' }] });
+  const paras = Array.from({ length: 6000 }, (_, i) => `Item ${i + 1}: ${'lorem ipsum '.repeat(8).trim()}`);
+  const big = `# Whole course\n\n${paras.join('\n\n')}`;
+  assert.ok(big.length > api.NOTE_LIMITS.body * 3, `the test text is ${big.length} characters`);
+  const made = api.notesFromText('course.md', big);
+  assert.equal(made.ok, true);
+  const n = made.parts.length;
+  assert.ok(n >= Math.ceil(big.length / api.IMPORT_LIMITS.partChars) && n <= Math.ceil(big.length / (api.IMPORT_LIMITS.partChars * 0.9)) + 1, `${n} parts for ${big.length} characters`);
+  made.parts.forEach((part, i) => {
+    assert.equal(part.title, `Whole course (part ${i + 1} of ${n})`);
+    assert.ok(part.body.length <= api.IMPORT_LIMITS.partChars && part.body.length <= api.NOTE_LIMITS.body);
+  });
+  same(made.parts.map((p) => p.body).join('\n\n'), big, 'the parts, in order, are the whole text');
+  const longName = 'a'.repeat(300);
+  const long = api.notesFromText(`${longName}.txt`, 'y\n\n'.repeat(api.NOTE_LIMITS.body));
+  assert.ok(long.parts.length > 1 && long.parts.every((p) => p.title.length <= api.NOTE_LIMITS.title && /\(part \d+ of \d+\)$/.test(p.title)), 'a long file name still leaves room for the part number');
+  assert.ok(api.IMPORT_LIMITS.partChars < api.NOTE_LIMITS.body && api.IMPORT_LIMITS.textFileBytes >= 5 * 1024 * 1024);
+});
+
+await test('large files: a PDF or picture up to 25 MB is allowed, a whiteboard up to 3 MB, and a student has 100 MB in all', () => {
+  assert.equal(api.NOTE_LIMITS.fileBytes, 25 * 1024 * 1024);
+  assert.equal(api.NOTE_LIMITS.totalFileBytes, 100 * 1024 * 1024);
+  assert.equal(api.NOTE_LIMITS.boardBytes, 3 * 1024 * 1024);
+  assert.equal(api.NOTE_LIMITS.body, 100000, 'the table refuses a note over 100000 characters, so the page must not allow more');
+  assert.equal(api.IMPORT_LIMITS.pdfBytes, api.NOTE_LIMITS.fileBytes);
+  assert.match(api.IMPORT_REASONS.too_big, /25 MB/);
+  assert.match(api.IMPORT_REASONS.too_long, /5 MB/);
 });
 
 done();

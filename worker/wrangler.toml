@@ -14,7 +14,29 @@ SUPABASE_ANON_KEY = "sb_publishable_4qF07WO6Hz7dhLBhNqRSvw_KoZ2GeWj"
 ALLOWED_ORIGINS = "https://nights1342-bit.github.io"
 # Optional. How many days the entry password is remembered on a device (1 to 365). Default 30.
 # GATE_DAYS = "30"
+# Who does the marking. "workers-ai" is the free way: a model that runs on Cloudflare itself, with no key and no bill (see the AI binding below
+# and worker/README.md, "Marking for free"). Remove this line, or write "claude", to mark with Claude instead; that needs ANTHROPIC_API_KEY,
+# which costs money per marking.
+MARKER_PROVIDER = "workers-ai"
+# Optional. The Workers AI model used by the free way. The default is in src/ai.js.
+# MARKER_AI_MODEL = "@cf/meta/llama-4-scout-17b-16e-instruct"
 # Optional. The default model is set in src/index.js. Use a Claude 5 model; older ones do not accept the settings used here.
 # MARKER_MODEL = "claude-opus-5-5"
 # Set to "off" to stop asking Claude to retry on another model when it declines a request.
 # MARKER_FALLBACKS = "default"
+
+# Workers AI, used only when MARKER_PROVIDER is "workers-ai". It needs no key. On the free Workers plan Cloudflare allows a fixed daily amount
+# of use (10,000 neurons a day, reset at 00:00 UTC); when it is used up, marking says so and waits for the reset. It is not billed.
+[ai]
+binding = "AI"
+
+# Preview builds (the Cloudflare check on every branch and pull request runs `wrangler preview`, which asks for this block).
+# A preview has no secrets, so it only answers "not set up"; it never marks anything and never touches the live Worker.
+[previews.vars]
+SUPABASE_URL = "https://xuhiwklhmuzwaiyvuurx.supabase.co"
+SUPABASE_ANON_KEY = "sb_publishable_4qF07WO6Hz7dhLBhNqRSvw_KoZ2GeWj"
+ALLOWED_ORIGINS = "https://nights1342-bit.github.io"
+MARKER_PROVIDER = "workers-ai"
+
+[previews.ai]
+binding = "AI"

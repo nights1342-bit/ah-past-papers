@@ -19,15 +19,17 @@ Be clear about this part, because the site's files are public:
 
 - **The owner address is not a secret.** The repository is public, so anyone who looks at the file list can see `owner.html`. Do not rely on the address staying unknown.
 - **What protects the marker is the server, not the page.** Every marking request goes to the small server program in `worker/` (a Cloudflare Worker). It asks the login service (Supabase) who the login token belongs to, and compares the answer with *your* account (`OWNER_USER_ID`). Anyone else gets "403 not allowed" and nothing is sent to Claude. A student who opens `owner.html` sees the same site as in the student copy, with no marker card, and cannot make one work by editing the page, because the check is on the server. `worker/test` has a test for exactly this ("a stranger never reaches Claude").
-- **The Claude key is only ever on the Worker**, as a secret. It is not in the repository or in either copy of the page.
+- **By default the marker uses a free model on Cloudflare, so there is no Claude key at all.** If you switch to Claude, the key is only ever on the Worker, as a secret; it is not in the repository or in either copy of the page.
 - **In the student copy the marker code is switched off**, so it does not even ask the Worker who the owner is. The only thing the student copy still asks the Worker is the entry password check, if you have that turned on.
-- **Money.** The only account that can make the Worker call Claude is yours. The real limit on what that can cost is the **monthly spend limit you set in the Claude Console** (below). The Worker also has a small brake against a runaway loop, but that is not a budget.
+- **Money.** The only account that can make the Worker mark anything is yours. With the free model there is nothing to pay: Cloudflare's free allowance is 10,000 "neurons" a day and, once used, marking stops until 00:00 UTC. If you switch to Claude, the real limit on what that can cost is the **monthly spend limit you set in the Claude Console** (below). The Worker also has a small brake against a runaway loop, but that is not a budget.
 
 If you ever need the owner page itself to be private (not just the marker), that needs a different host that checks who you are before it sends any file, for example Cloudflare Pages behind Cloudflare Access. It is a bigger change; see "Later: a private address" at the end.
 
-## What you have to do (in this order)
+## What you have to do
 
-Nothing here is done yet. **The Claude key and the spend limit do not exist yet**, so today the marker is switched off for everybody, including you: the Worker answers "not set up" and the page shows nothing.
+**The free way (the default, nothing to pay).** `worker/wrangler.toml` already says `MARKER_PROVIDER = "workers-ai"` and has the `[ai]` binding. After the Worker has been deployed from this repository and `OWNER_USER_ID` is set as a Worker secret (Supabase dashboard → *Authentication* → *Users* → your row → *User UID*), open the owner address, log in as yourself, draw on **Sketch** and press **Mark my working**. The card tells you that a free, much smaller model is marking and to check every correction. If it ever says today's free allowance is used up, it comes back at midnight UTC. Quality caveats and the "tested here with a fake, not for real" note are in `worker/README.md`, "Marking for free".
+
+**The Claude way (optional, costs money).** Do this only if the free model's marking is not good enough. In this order:
 
 1. **Claude Console account and spend limit.** Sign in at https://platform.claude.com , add credit under billing (API use is billed separately from a claude.ai subscription), then in the Console's limits settings set a **monthly spend limit**. Set the limit *before* you create the key. Pick a number you would be happy to lose, for example £10.
 2. **Create a key** (Console → *API keys*). Copy it once.
@@ -43,7 +45,9 @@ Nothing here is done yet. **The Claude key and the spend limit do not exist yet*
    - Log in as a second account on the owner address. Expect: no marker card.
 7. **Check the bill** in the Console after the first day, and again after a week.
 
-To turn the marker off again at any time: delete the `ANTHROPIC_API_KEY` secret (the Worker then answers "not set up"), or revoke the key in the Console.
+Then change `MARKER_PROVIDER` in `worker/wrangler.toml` to `claude` (or delete the line) and deploy.
+
+To turn the marker off again at any time: with the free way, delete the `OWNER_USER_ID` secret (nobody is then the owner and the Worker refuses everybody); with Claude, delete the `ANTHROPIC_API_KEY` secret or revoke the key in the Console.
 
 ## Keeping the two copies in step
 

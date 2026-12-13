@@ -89,7 +89,7 @@ test('whoami: the owner -> 200, and Supabase was sent the token and the public k
   const w = world();
   const res = await w.handle(req('/whoami'), ENV);
   assert.equal(res.status, 200);
-  assert.deepEqual(await res.json(), { owner: true });
+  assert.deepEqual(await res.json(), { owner: true, provider: 'claude' });
   assert.equal(res.headers.get('access-control-allow-origin'), SITE);
   assert.equal(w.calls.supabase[0].headers.apikey, 'public-anon');
   assert.equal(w.calls.supabase[0].headers.authorization, 'Bearer owner-token');
@@ -257,4 +257,94 @@ test('mark: the limiter stops a runaway loop before it reaches Claude', async ()
   }
   assert.deepEqual(statuses, [200, 200, 429]);
   assert.equal(calls.claude, 2);
+});
+
+// ---------- the free provider (Workers AI) ----------
+
+const FREE_ENV = { SUPABASE_URL: ENV.SUPABASE_URL, SUPABASE_ANON_KEY: ENV.SUPABASE_ANON_KEY, ALLOWED_ORIGINS: SITE, OWNER_USER_ID: OWNER.id, MARKER_PROVIDER: 'workers-ai' };
+const aiSse = (...texts) => new ReadableStream({
+  start(c) { const e = new TextEncoder(); for (const t of texts) c.enqueue(e.encode(`data: ${JSON.stringify({ response: t })}\n\n`)); c.enqueue(e.encode('data: [DONE]\n\n')); c.close(); },
+});
+function freeWorld({ run = async () => aiSse('Good ', 'working.'), ...opts } = {}) {
+  const w = world({ claude: () => { throw new Error('Claude must not be called by the free provider'); }, ...opts });
+  const aiCalls = [];
+  const env = { ...FREE_ENV, AI: { run: async (model, input) => { aiCalls.push({ model, input }); return run(model, input); } } };
+  return { ...w, env, aiCalls };
+}
+
+test('free provider: whoami says which provider marks, and still needs the owner login', async () => {
+  const w = freeWorld();
+  const owner = await w.handle(req('/whoami'), w.env);
+  assert.equal(owner.status, 200);
+  assert.deepEqual(await owner.json(), { owner: true, provider: 'workers-ai' });
+  assert.equal((await w.handle(req('/whoami', { token: 'stranger-token' }), w.env)).status, 403);
+  assert.equal((await w.handle(req('/whoami', { token: '' }), w.env)).status, 401);
+  assert.equal(w.aiCalls.length, 0);
+});
+
+test('free provider: marking streams the text in the page\'s own format, from Workers AI, and Claude is never called', async () => {
+  const w = freeWorld();
+  const res = await w.handle(req('/mark', { body: markBody() }), w.env);
+  assert.equal(res.status, 200);
+  assert.match(res.headers.get('content-type'), /x-ndjson/);
+  assert.deepEqual(await lines(res), [{ t: 'text', d: 'Good ' }, { t: 'text', d: 'working.' }, { t: 'done', truncated: false }]);
+  assert.equal(w.aiCalls.length, 1);
+  assert.equal(w.calls.claude.length, 0);
+  const { model, input } = w.aiCalls[0];
+  assert.equal(model, '@cf/meta/llama-4-scout-17b-16e-instruct');
+  assert.equal(input.stream, true);
+  assert.ok(input.max_tokens > 0 && input.max_tokens <= 2500, 'the answer length is bounded');
+  assert.equal(input.messages[0].role, 'system');
+  assert.equal(input.messages[1].content[0].image_url.url, 'data:image/png;base64,iVBORw0KGgo=');
+  assert.equal(input.messages[1].content.at(-1).text, 'Mark this working.');
+});
+
+test('free provider: a stranger is turned away before any model is called, and so is a request with no login', async () => {
+  const w = freeWorld();
+  assert.equal((await w.handle(req('/mark', { token: 'stranger-token', body: markBody() }), w.env)).status, 403);
+  assert.equal((await w.handle(req('/mark', { token: '', body: markBody() }), w.env)).status, 401);
+  assert.equal((await w.handle(req('/mark', { token: 'forged', body: markBody() }), w.env)).status, 401);
+  assert.equal(w.aiCalls.length, 0, 'no neurons were spent on strangers');
+});
+
+test('free provider: MARKER_AI_MODEL picks the model; a bad request is refused before the model is called', async () => {
+  const w = freeWorld();
+  await (await w.handle(req('/mark', { body: markBody() }), { ...w.env, MARKER_AI_MODEL: '@cf/mistralai/mistral-small-3.1-24b-instruct' })).text();
+  assert.equal(w.aiCalls[0].model, '@cf/mistralai/mistral-small-3.1-24b-instruct');
+  const bad = await w.handle(req('/mark', { body: { turns: [], images: [] } }), w.env);
+  assert.ok(bad.status === 400 || bad.status === 413);
+  assert.equal(w.aiCalls.length, 1);
+});
+
+test('free provider: the free allowance running out is reported as quota_used, not as a broken service', async () => {
+  const w = freeWorld({ run: async () => { throw new Error('4006: you have used up your daily free allocation of 10,000 neurons'); } });
+  const res = await w.handle(req('/mark', { body: markBody() }), w.env);
+  assert.deepEqual(await lines(res), [{ t: 'error', code: 'quota_used' }]);
+});
+
+test('free provider: an empty answer, a model that fails half way, and a model that does not stream are each handled', async () => {
+  assert.deepEqual(await lines(await (async () => { const w = freeWorld({ run: async () => aiSse() }); return w.handle(req('/mark', { body: markBody() }), w.env); })()), [{ t: 'error', code: 'empty_completion' }]);
+  let pulls = 0; // the first read gives a piece of text, the second fails: erroring a stream straight away would throw the piece away
+  const half = freeWorld({ run: async () => new ReadableStream({ pull(c) { pulls += 1; if (pulls === 1) c.enqueue(new TextEncoder().encode('data: {"response":"Start"}\n\n')); else c.error(new Error('connection reset')); } }) });
+  assert.deepEqual(await lines(await half.handle(req('/mark', { body: markBody() }), half.env)), [{ t: 'text', d: 'Start' }, { t: 'error', code: 'service_error' }]);
+  const plain = freeWorld({ run: async () => ({ response: 'One piece.' }) });
+  assert.deepEqual(await lines(await plain.handle(req('/mark', { body: markBody() }), plain.env)), [{ t: 'text', d: 'One piece.' }, { t: 'done', truncated: false }]);
+});
+
+test('free provider: without the AI binding the service says it is not set up, and the Claude key is not asked for', async () => {
+  const w = freeWorld();
+  const { AI, ...noBinding } = w.env;
+  const res = await w.handle(req('/mark', { body: markBody() }), noBinding);
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, 'not_configured');
+});
+
+test('the default stays Claude: an unset or mistyped provider never switches to the free model', async () => {
+  for (const MARKER_PROVIDER of [undefined, '', 'workers', 'free']) {
+    const w = world();
+    const res = await w.handle(req('/mark', { body: markBody() }), { ...ENV, MARKER_PROVIDER, AI: { run: () => { throw new Error('must not be called'); } } });
+    assert.equal(res.status, 200, String(MARKER_PROVIDER));
+    await res.text();
+    assert.equal(w.calls.claude.length, 1, String(MARKER_PROVIDER));
+  }
 });

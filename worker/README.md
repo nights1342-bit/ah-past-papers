@@ -2,7 +2,7 @@
 
 This folder is a small server program (a Cloudflare Worker) that does two jobs the static site cannot do for itself, because anything written in the site's files is public:
 
-1. It lets **one account, the owner's**, use "Mark my working" on the sketch pad. The Claude key lives here, as a secret that only this program can read.
+1. It lets **one account, the owner's**, use "Mark my working" on the sketch pad. By default a **free model on Cloudflare** does the marking (no key, no bill; see "Marking for free"). Claude can do it instead, with a key that lives here as a secret that only this program can read, but that costs money per marking.
 2. It checks the **entry password** (the page that asks visitors for a password before showing the site). The password and the key that signs the "let me in" tokens live here, as secrets.
 
 The two jobs are independent: each is on only when its own secrets are set. The sections below cover the marker first, then the entry password.
@@ -12,13 +12,13 @@ The two jobs are independent: each is on only when its own secrets are set. The 
 1. The sketch page sends the signed-in account's login token to this service. The token is the one the site's login (Supabase) already gave the browser.
 2. The service asks Supabase, with that token, who the account is (`GET /auth/v1/user`). A forged, expired or signed-out token is refused by Supabase itself.
 3. The service compares the answer with the owner it was configured with (`OWNER_USER_ID`, and optionally `OWNER_EMAIL`). Anyone else gets `403`.
-4. Only then does it call Claude, using the key it holds, and streams the feedback back.
+4. Only then does it ask the model to mark (the free Cloudflare model, or Claude with the key it holds, depending on `MARKER_PROVIDER`), and streams the feedback back.
 
 The page decides nothing about who the owner is. Hiding the card in the page is only tidiness; the lock is step 3, on the server. The site's code is public, so anyone can read that a marker exists, and none of them can use it.
 
 | What | Where it lives | Secret? |
 | --- | --- | --- |
-| Claude key (`ANTHROPIC_API_KEY`) | Cloudflare, as a secret | **Yes** |
+| Claude key (`ANTHROPIC_API_KEY`), only if Claude does the marking | Cloudflare, as a secret | **Yes** |
 | Owner's Supabase user id (`OWNER_USER_ID`) | Cloudflare, as a secret | Not really, but there is no reason to publish it |
 | Supabase address and public key | `wrangler.toml` (they are already in the site) | No |
 | Allowed site address (`ALLOWED_ORIGINS`) | `wrangler.toml` | No |
@@ -30,8 +30,18 @@ The page decides nothing about who the owner is. Hiding the card in the page is 
 Never paste a key into a chat or into a file in this repository. Each key goes only into the place named below.
 
 1. **A Cloudflare account** (free): https://dash.cloudflare.com/sign-up . The free Workers plan is enough to start.
-2. **A Claude Console account with API credit.** Sign in at https://platform.claude.com , add credit under billing (API use is billed separately from a claude.ai subscription), then create a key under *API keys*. Also set a **monthly spend limit** in the Console's limits settings. That limit is the real cap on cost; the small limiter in this program is only a safety net.
+2. **Only if you want Claude to mark instead of the free model: a Claude Console account with API credit.** Sign in at https://platform.claude.com , add credit under billing (API use is billed separately from a claude.ai subscription), then create a key under *API keys*. Also set a **monthly spend limit** in the Console's limits settings. That limit is the real cap on cost; the small limiter in this program is only a safety net.
 3. **Your Supabase user id.** Supabase dashboard, your project, *Authentication*, *Users*, your row, copy the *User UID*. (You can use your email instead, see `OWNER_EMAIL` below.)
+
+## Marking for free
+
+`wrangler.toml` sets `MARKER_PROVIDER = "workers-ai"` and an `[ai]` binding. With that, the marker uses a model that runs on Cloudflare (Workers AI, default `@cf/meta/llama-4-scout-17b-16e-instruct`, which can read pictures) and **no Claude key is needed or used**. The owner check described above still runs first, so only the owner can use it.
+
+- **Cost.** The free Workers plan gives a fixed daily allowance (Cloudflare counts it in "neurons": 10,000 a day, reset at 00:00 UTC). When it is used up, further markings fail with "Today's free marking allowance is used up" until the reset; on the free plan that is a refusal, not a charge. A marking sends the working's pictures and the marking instructions and gets a few paragraphs back. My rough estimate, not a measurement, is that one marking costs a couple of hundred neurons, so something like fifty a day; watch *Workers & Pages* → *AI* in the dashboard for the real figure. If the Worker is ever moved to the paid Workers plan, use beyond the allowance is billed (Cloudflare lists $0.011 per 1,000 neurons), so keep it on the free plan if you want it free.
+- **Quality.** This model is far smaller than Claude. Reading handwriting and judging working are the hard parts, and it will sometimes misread a line or be too generous or too harsh. The page says so above the button. Treat it as a quick second look, not as marking you rely on. It sends at most four pictures per marking and a shorter reply than Claude does.
+- **Not tested for real.** Everything around the call is tested here with a fake `env.AI` (`worker/test/ai.test.mjs`, `handler.test.mjs`): the owner check, limits, the stream, the "allowance used up" case. A real call to Workers AI was **not** run from here, because that needs the deployed Worker. The way pictures are handed to the model (message parts of type `image_url` holding a `data:` address) matches Cloudflare's published input description for vision models, but that is documentation, not a live test. Open `owner.html` after deploying, log in as the owner, draw, press **Mark my working** once. If the model answers that it cannot see the picture, or the reply is empty, tell whoever maintains this: the place to adjust is `aiMessages` in `src/ai.js`.
+- **Another model.** Set `MARKER_AI_MODEL` (in `wrangler.toml` or the dashboard) to another Workers AI model id that accepts pictures. Cloudflare's model list says which do.
+- **Back to Claude.** Delete the `MARKER_PROVIDER` line (or set it to `claude`), set the `ANTHROPIC_API_KEY` secret and deploy. Nothing else changes.
 
 ## Deploy
 
@@ -62,13 +72,15 @@ const API_ENDPOINT = 'https://marker-api.<your-subdomain>.workers.dev';
 
 That line serves both jobs and is already set to this Worker. With it empty, the page never contacts the service: no marker and no entry password page.
 
-The marker exists only in the **owner copy** of the site, `owner.html` (made from `index.html` by `node tools/build-owner.mjs`). The student copy, `index.html`, never asks this service who the owner is and never sends a marking request; it uses the service only for the entry password. See `docs/owner-and-student-sites.md` for the two addresses and the steps. After the secrets above are set, open `owner.html`, log in as the owner and open the sketch pad: the "Mark my working" card appears under the pad. Logged out, or logged in as anyone else, it does not. Until `ANTHROPIC_API_KEY` and `OWNER_USER_ID` are both set, this service answers `/whoami` with 503 "not set up" and nobody sees the marker.
+The marker exists only in the **owner copy** of the site, `owner.html` (made from `index.html` by `node tools/build-owner.mjs`). The student copy, `index.html`, never asks this service who the owner is and never sends a marking request; it uses the service only for the entry password. See `docs/owner-and-student-sites.md` for the two addresses and the steps. After the secrets above are set, open `owner.html`, log in as the owner and open the sketch pad: the "Mark my working" card appears under the pad. Logged out, or logged in as anyone else, it does not. Until `OWNER_USER_ID` is set (and, when `MARKER_PROVIDER` is not `workers-ai`, `ANTHROPIC_API_KEY` too; with `workers-ai`, the `[ai]` binding instead), this service answers `/whoami` with 503 "not set up" and nobody sees the marker.
 
 ## Settings
 
 | Name | Kind | Meaning |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | secret | the Claude key |
+| `MARKER_PROVIDER` | `wrangler.toml` | `workers-ai` (the free Cloudflare model, needs the `[ai]` binding) or `claude` (the default when the line is missing or is anything else; needs `ANTHROPIC_API_KEY`). It never affects who may use the marker |
+| `MARKER_AI_MODEL` | optional | the Workers AI model id used when the provider is `workers-ai`. Default `@cf/meta/llama-4-scout-17b-16e-instruct` |
+| `ANTHROPIC_API_KEY` | secret | the Claude key. Needed only when the provider is `claude` |
 | `OWNER_USER_ID` | secret | Supabase user id of the owner. Compared ignoring case |
 | `OWNER_EMAIL` | secret, optional | if set, the account's email must match **and be confirmed**. If both this and `OWNER_USER_ID` are set, both must match. At least one of the two is required: with neither, the service refuses everybody |
 | `ALLOWED_ORIGINS` | `wrangler.toml` | the site's address (no path), for example `https://nights1342-bit.github.io`. Several can be separated with commas. Pages on other sites are refused |

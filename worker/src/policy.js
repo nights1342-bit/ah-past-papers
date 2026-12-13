@@ -1,3 +1,5 @@
+import { aiProblems, markerProvider } from './ai.js';
+
 // Pure helpers for the marking endpoint: who may call it, and what a request may contain.
 // Nothing here touches the network, so test/policy.test.mjs can check every rule without a server.
 
@@ -29,7 +31,9 @@ export function originAllowed(origin, allowed) {
 // The settings the endpoint cannot work without. Returns the names of any that are missing or malformed.
 export function configProblems(env) {
   const problems = [];
-  if (!env.ANTHROPIC_API_KEY) problems.push('ANTHROPIC_API_KEY');
+  // The Claude key is needed only when Claude does the marking. With the free provider (MARKER_PROVIDER = workers-ai) it is the AI binding instead.
+  if (markerProvider(env) === 'workers-ai') problems.push(...aiProblems(env));
+  else if (!env.ANTHROPIC_API_KEY) problems.push('ANTHROPIC_API_KEY');
   if (!/^https:\/\/[^\s/]+$/.test(String(env.SUPABASE_URL || '').replace(/\/+$/, ''))) problems.push('SUPABASE_URL');
   if (!env.SUPABASE_ANON_KEY) problems.push('SUPABASE_ANON_KEY');
   if (!env.OWNER_USER_ID && !env.OWNER_EMAIL) problems.push('OWNER_USER_ID');

@@ -1,0 +1,53 @@
+# Changelog
+
+What changed on the site (Summit), newest first. Each entry says what a student or the owner can now do. The entries before 2026-12-13 are written from the project's merge history, so they are short.
+
+Update this file in every pull request. Put the entry under a new dated heading, and name the pull request.
+
+## 2026-12-13 (PR 22)
+
+### Notes
+- **Whiteboards open in full screen**, like the sketch pad. A *Full screen* button in the toolbar fills the window and freezes the page behind it, so drawing with a pen or a finger no longer scrolls the page. Escape leaves it. On a touch screen a whiteboard opens in full screen by itself, until *Exit full screen* has been pressed once.
+- **Large notes can be imported.** A text or Markdown file up to 5 MB is accepted (it was 2 MB). A text too long for one note is split into several notes in order ("Title (part 1 of 4)"), cut at a blank line where possible, and the import message says so.
+- **Bigger limits**: a picture or PDF up to 25 MB (was 5 MB), 100 MB of files per student (was 50 MB), 100,000 characters in one note (was 50,000).
+- Fixed: a whiteboard briefly went blank when the text under it appeared or changed.
+
+### Marker (owner only)
+- **The marker now works without paying for Claude.** It uses a free model running on Cloudflare (Workers AI) by default. The owner check is unchanged and still runs first on the server, so students still cannot use it, in either copy of the site.
+- The marker card tells the owner that the free model is much smaller than Claude and that every correction should be checked.
+- When Cloudflare's free daily allowance is used up, the card says so and that it comes back at midnight UTC.
+- Claude can still be used by setting `MARKER_PROVIDER` back to `claude` and adding an `ANTHROPIC_API_KEY` secret (this costs money).
+
+### Needs doing on the Supabase project
+- Run `supabase/notes-v2.sql` again. It raises the bucket's file limit to 25 MB and the per-student total to 100 MB. Until then, files over the old 5 MB limit stay on the device they were made on.
+
+### Not tested in the real thing
+- The free marker against the real Workers AI, a 20 MB upload through the real Supabase Storage, and whiteboard full screen on a real phone or tablet. They are covered by tests with stand-ins, and `docs/notes-setup.md` and `worker/README.md` say what to check by hand.
+
+## 2026-12-12
+
+- **PR 21 — Notes and the owner-only marker.**
+  - Notes: typed notes with preview, whiteboards (pen, highlighter, eraser, shapes, ruler, undo and redo, save as PNG), import of text, Markdown, pictures and PDFs, organising by subject, unit and category, saved to the student's account (Supabase) and kept on the device for offline use.
+  - Two copies of the site: `index.html` for students, with no marker at all, and `owner.html` for the owner, generated from it by `node tools/build-owner.mjs`. The marker runs on the Worker, which checks the login against the owner's account.
+- **PR 20** — The site is named Summit.
+- **PR 19** — The site is pointed at the deployed Worker, and the entry password page is on.
+- **PR 18** — Site name and icon setup, the daily quote, email confirmation on sign-up, the entry password, and a first Notes tab.
+- **PR 17** — Worksheet solutions, sketch solutions and sketch shortcuts, and Mechanics worked solutions.
+
+## 2026-12-11
+
+- **PR 16** — Marking instructions for the older papers (88 of 91 papers).
+- **PR 15** — Marking instructions under each question, and a launch fade instead of the welcome screen.
+- **PR 14** — Install the site on a phone and use the pictures and formula sheets offline.
+- **PR 13** — Tick questions as done, a paper timer, and the sketch pad opens in full screen on touch screens.
+- **PR 12** — Opens on the home page, a plain white sketch pad, eraser size, and a finger-off page lock.
+- **PR 11** — A formula button in the reader, one-click formulae, cleaner pages, and fixed question cut-outs (no sliced brackets, stray barcodes or half-cut first questions).
+- **PR 10** — Formula List PDFs for Maths, Mechanics and Physics.
+- **PR 9** — The owner-only AI Marker, with the login checked on the server and the Claude key held by the server. (On 2026-12-13 a free model became the default.)
+- **PR 8** — Redesign: home, subject hubs, Questions by Topic and the Worksheet Builder.
+- Fixes: PDFs scroll on phones in the in-site reader (PR 1), and the question of the day shows its picture (PR 2).
+
+## 2026-12-10
+
+- The first version of the study site, with question pictures for Maths, Mechanics and Physics, SQA PDFs opened through the in-site reader, and updated credit text.
+- Removed questions on topics that are no longer in the course specifications, and showed only the sections that exist in the paper files for Maths 2001 and 2003 and Mechanics 2003.
