@@ -897,6 +897,10 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .note-file-view { display: grid; gap: 0.6rem; }
 .note-image { max-width: 100%; height: auto; justify-self: start; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; }
 .note-pdf { width: 100%; height: 70vh; min-height: 22rem; background: #ffffff; border: 1px solid var(--line); border-radius: 8px; }
+.board-pdfnote { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.board-pdfnote[hidden] { display: none; }
+.board-pdfnote .btn { margin-top: 0; }
+.board-page { font-variant-numeric: tabular-nums; }
 .pdf-reader { display: grid; gap: 0.5rem; min-width: 0; }
 .pdf-reader-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
 .pdf-reader-bar[hidden], .pdf-reader-scroll[hidden], .pdf-reader-status[hidden] { display: none; }
@@ -929,7 +933,7 @@ html.board-full, html.board-full body { height: 100%; overflow: hidden; overscro
 .board-editor.is-full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem; overflow: hidden; background: var(--bg); touch-action: pan-x pan-y; }
 .board-editor.is-full .board-hint { display: none; }
 .board-editor.is-full .board-bar { flex: 0 0 auto; margin: 0; padding: 0.4rem 0.5rem; max-height: 45vh; overflow: auto; overscroll-behavior: contain; }
-.board-editor.is-full .board-confirm, .board-editor.is-full .board-foot { flex: 0 0 auto; }
+.board-editor.is-full .board-confirm, .board-editor.is-full .board-foot, .board-editor.is-full .board-pdfnote { flex: 0 0 auto; }
 .board-editor.is-full .board-pad { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .board-editor.is-full .board-pad .pad-scroll { flex: 1 1 auto; min-height: 0; height: auto; max-height: none; }
 .notes-body { width: 100%; min-height: 50vh; padding: 0.7rem; font: inherit; line-height: 1.55; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
@@ -6144,11 +6148,11 @@ const lineStatsText = (a, b) => { const s = lineStats(a, b); return `Length ${s.
 // The ruler: a bar with its centre (x, y), a turn in radians (0 = lying flat, pointing right), a length and a thickness, all in board units.
 const RULER_DEFAULT = { x: 0.5, y: 0.35, angle: 0, length: 0.8, thickness: 0.09 };
 const RULER_SNAP = 0.025; // how close a pen has to start to the ruler's edge to be drawn along it, in board units
-function rulerClamp(r) {
+function rulerClamp(r, maxY = BOARD_MAX_UNITS) {
   const length = Math.min(1.4, Math.max(0.3, Number.isFinite(r.length) ? r.length : RULER_DEFAULT.length));
   return {
     x: Math.min(1.2, Math.max(-0.2, Number.isFinite(r.x) ? r.x : RULER_DEFAULT.x)),
-    y: Math.min(BOARD_MAX_UNITS, Math.max(0, Number.isFinite(r.y) ? r.y : RULER_DEFAULT.y)),
+    y: Math.min(maxY, Math.max(0, Number.isFinite(r.y) ? r.y : RULER_DEFAULT.y)),
     angle: Number.isFinite(r.angle) ? r.angle : 0,
     length,
     thickness: Math.min(0.2, Math.max(0.04, Number.isFinite(r.thickness) ? r.thickness : RULER_DEFAULT.thickness)),
@@ -6637,6 +6641,13 @@ function pdfFailText(err) {
   return 'The page-by-page reader could not open this PDF. Check the connection and try again, or use Download the file.';
 }
 
+// The options PDF.js opens a document with. base is the page's address (document.baseURI): the folders are given as whole web addresses that end in a
+// slash, which is how PDF.js wants them. isEvalSupported and enableXfa are off so nothing in a file can run as code.
+function pdfDocumentOptions(bytes, base) {
+  const url = (p) => new URL(p, base).href;
+  return { data: bytes, wasmUrl: url(PDF_LIBRARY.wasm), standardFontDataUrl: url(PDF_LIBRARY.fonts), isEvalSupported: false, enableXfa: false };
+}
+
 let pdfLibraryPromise = null;
 function loadPdfLibrary() {
   if (!pdfLibraryPromise) {
@@ -6648,6 +6659,44 @@ function loadPdfLibrary() {
     pdfLibraryPromise.catch(() => { pdfLibraryPromise = null; }); // a failed load (offline, say) may be tried again
   }
   return pdfLibraryPromise;
+}
+
+// The pages of a PDF as pictures, for the whiteboard that is written on a PDF (the reader below does its own drawing). Resolves to
+// { count, aspects(), render(n, cssWidth, dpr), destroy() }. aspects() gives each page's height divided by its width, null for a page that could not
+// be read. render() gives a canvas the caller owns (set its width to 0 when done with it); a page is never drawn bigger than 6 million pixels.
+async function openPdfPages(bytes) {
+  const lib = await loadPdfLibrary();
+  const task = lib.getDocument(pdfDocumentOptions(bytes, document.baseURI));
+  let doc;
+  try { doc = await task.promise; } catch (err) { try { task.destroy(); } catch { /* already closed */ } throw err; }
+  let gone = false;
+  return {
+    count: doc.numPages,
+    async aspects() {
+      const out = [];
+      for (let from = 1; from <= doc.numPages && !gone; from += 16) {
+        const part = Array.from({ length: Math.min(16, doc.numPages - from + 1) }, (_, i) => doc.getPage(from + i).then((pg) => { const v = pg.getViewport({ scale: 1 }); return v.width > 0 && v.height > 0 ? v.height / v.width : null; }, () => null));
+        out.push(...await Promise.all(part));
+      }
+      return out;
+    },
+    async render(n, cssWidth, dpr) {
+      const page = await doc.getPage(n);
+      const view = page.getViewport({ scale: 1 });
+      const s = pdfRenderScale({ pageWidth: view.width, pageHeight: view.height, boxWidth: cssWidth, zoom: 1, dpr, maxPixels: 6e6 });
+      if (!s) throw new Error('page size');
+      const canvas = document.createElement('canvas');
+      canvas.width = s.width;
+      canvas.height = s.height;
+      const context = canvas.getContext('2d', { alpha: false });
+      if (!context) throw new Error('no canvas');
+      await page.render({ canvasContext: context, viewport: page.getViewport({ scale: s.scale }), background: '#ffffff' }).promise;
+      try { page.cleanup(); } catch { /* the document is closing */ }
+      if (gone) { canvas.width = 0; canvas.height = 0; throw new Error('closed'); }
+      return canvas;
+    },
+    destroy() { gone = true; try { task.destroy(); } catch { /* already closed */ } },
+  };
 }
 
 // The reader: { el, ready, destroy }. `ready` settles once the document is open (rejects if it cannot be). Put `el` on the page straight
@@ -6802,8 +6851,7 @@ function createPdfReader(bytes, options) {
   async function open() {
     const lib = await loadPdfLibrary();
     if (destroyed) return;
-    const url = (p) => new URL(p, document.baseURI).href;
-    loading = lib.getDocument({ data: bytes, wasmUrl: url(PDF_LIBRARY.wasm), standardFontDataUrl: url(PDF_LIBRARY.fonts), isEvalSupported: false, enableXfa: false });
+    loading = lib.getDocument(pdfDocumentOptions(bytes, document.baseURI));
     doc = await loading.promise;
     bytes = null; // the document owns the bytes now
     if (destroyed) { destroyDocument(); return; }
@@ -6897,6 +6945,13 @@ const BOARD_TEXTS = {
   fingersOff: 'Fingers are off. The Hand tool still scrolls with a finger.',
   fullOn: 'Full screen: nothing behind the whiteboard can scroll or zoom, so a pen, a hand or a sleeve cannot move the page. Press Exit full screen, or the Escape key, when you are done.',
   fullOff: 'Back to the note.',
+  pdfOpening: 'Opening the PDF…',
+  pdfMissing: 'The PDF this was written on is not on this device and could not be found in your account (was the PDF note deleted?). Your writing is kept on blank sheets until the PDF is back.',
+  pdfOffline: 'The PDF is kept in your account, but this device could not reach it just now, so the pages are blank for the moment. Check the connection and try again.',
+  pdfSignedOut: 'You were logged out, so the PDF could not be fetched from your account. Log in again, then open this board.',
+  pdfError: 'The PDF could not be opened for the pages. Try again in a moment.',
+  pdfTooMany: `Only the first ${PDF_BOARD.maxPages} pages of the PDF are shown on a whiteboard.`,
+  pagesFull: 'This board has reached the most pages it can hold.',
   rulerHelp: 'Ruler: drag the bar to move it and the round end to turn it. Then choose Pen or Shapes and start on an edge of the ruler to draw a straight line along it.',
 };
 const BOARD_SAVE_ERRORS = {
@@ -6986,8 +7041,14 @@ function mountBoard({ note, store, say }) {
   let full = false; // full screen: the whiteboard fills the window and the page behind it is frozen
   let fullScroll = 0; // where the page was scrolled to when full screen began
   const touches = new Map(); // fingers on the board: pointerId -> { x, y, ignore }
-  const past = []; // what can be undone: { op: 'add', item } | { op: 'clear', items }
+  const past = []; // what can be undone: { op: 'add', item } | { op: 'clear', items } | { op: 'page', index, page }
   const future = [];
+  let layout = null; // where each page of a PDF board sits (pdfBoardLayout), null for a plain whiteboard
+  let pdfSource = null; // the PDF's pages as pictures (openPdfPages), once it is open
+  let pdfState = 'none'; // 'none' | 'loading' | 'ready' | 'failed'
+  const pdfBitmaps = new Map(); // "page@width" -> canvas, oldest first; a few at a time, so a long PDF does not fill the memory
+  const pdfPending = new Set();
+  const pdfBroken = new Set(); // page numbers that could not be drawn
 
   /* ----- the three canvases ----- */
   const paperCanvas = h('canvas', { class: 'board-canvas board-paper', 'aria-hidden': 'true' });
@@ -7004,6 +7065,8 @@ function mountBoard({ note, store, say }) {
   const readout = h('p', { class: 'small muted board-readout' });
   const saveLine = h('span', { class: 'small muted board-save', role: 'status' });
   const hint = h('p', { class: 'small muted board-hint' });
+  const pdfNote = h('p', { class: 'small muted board-pdfnote', hidden: true, role: 'status' });
+  const pageInfo = h('span', { class: 'small muted board-page', 'aria-hidden': 'true' });
 
   const toPoint = (e) => {
     const r = inkCanvas.getBoundingClientRect();
@@ -7017,26 +7080,148 @@ function mountBoard({ note, store, say }) {
   }
   function liveItem() {
     if (!act) return null;
-    if (act.mode === 'stroke') return makeStroke({ kind: act.skind, colour: act.colour, width: act.width, points: act.pts });
-    if (act.mode === 'shape') return makeShape({ shape: act.shape, colour: act.colour, width: act.width, from: act.from, to: act.to });
+    if (act.mode === 'stroke') return makeStroke({ kind: act.skind, colour: act.colour, width: act.width, points: act.pts, maxY: board.maxUnits });
+    if (act.mode === 'shape') return makeShape({ shape: act.shape, colour: act.colour, width: act.width, from: act.from, to: act.to, maxY: board.maxUnits });
     return null;
   }
   function draw() {
     if (torn || !cssW || !board) return;
     const top = scroller.scrollTop;
-    paperCtx.fillStyle = '#ffffff';
-    paperCtx.fillRect(0, 0, cssW, cssH);
-    drawPaper(paperCtx, board.paper, cssW, cssH, top);
+    if (board.pdf) drawPdfPaper(top);
+    else {
+      paperCtx.fillStyle = '#ffffff';
+      paperCtx.fillRect(0, 0, cssW, cssH);
+      drawPaper(paperCtx, board.paper, cssW, cssH, top);
+    }
     inkCtx.clearRect(0, 0, cssW, cssH);
     for (const it of boardItemsInView(board, top / cssW, (top + cssH) / cssW)) drawBoardItem(inkCtx, it, cssW, top);
     const live = liveItem();
     if (live) drawBoardItem(inkCtx, live, cssW, top);
     overCtx.clearRect(0, 0, cssW, cssH);
     if (ruler) drawBoardRuler(overCtx, ruler, cssW, top);
+    updatePageInfo();
   }
+  /* ----- a PDF as the paper ----- */
+  const pdfDpr = () => Math.min(window.devicePixelRatio || 1, 2);
+  function wantPdfPage(n, key) {
+    if (!pdfSource || pdfPending.has(key) || pdfPending.size >= 2 || pdfBroken.has(n)) return;
+    pdfPending.add(key);
+    pdfSource.render(n, cssW, pdfDpr()).then((canvas) => {
+      pdfPending.delete(key);
+      if (torn) { canvas.width = 0; return; }
+      pdfBitmaps.set(key, canvas);
+      while (pdfBitmaps.size > 5) { const [oldKey, old] = pdfBitmaps.entries().next().value; old.width = 0; pdfBitmaps.delete(oldKey); }
+      queue();
+    }, () => { pdfPending.delete(key); pdfBroken.add(n); queue(); });
+  }
+  function pdfBitmap(n) {
+    const key = `${n}@${Math.round(cssW)}x${pdfDpr()}`;
+    const have = pdfBitmaps.get(key);
+    if (have) { pdfBitmaps.delete(key); pdfBitmaps.set(key, have); return have; }
+    wantPdfPage(n, key);
+    return null;
+  }
+  // The pages on a grey desk: a PDF page's picture, or a blank sheet with its own paper, or a placeholder while the picture is made or if it cannot be.
+  function drawPdfPaper(top) {
+    paperCtx.fillStyle = '#d3d9e8';
+    paperCtx.fillRect(0, 0, cssW, cssH);
+    const pages = board.pdf.pages;
+    for (let i = Math.max(0, pdfPageAt(layout, top / cssW) - 1); i < pages.length; i++) {
+      const pg = pages[i];
+      const y = layout.rows[i].top * cssW - top;
+      if (y > cssH) break;
+      const sheetH = pg.a * cssW;
+      if (y + sheetH < 0) continue;
+      paperCtx.fillStyle = '#ffffff';
+      paperCtx.fillRect(0, y, cssW, sheetH);
+      if (pg.s === 'b') {
+        paperCtx.save();
+        paperCtx.beginPath();
+        paperCtx.rect(0, y, cssW, sheetH);
+        paperCtx.clip();
+        paperCtx.translate(0, y);
+        drawPaper(paperCtx, pg.paper, cssW, sheetH, 0);
+        paperCtx.restore();
+      } else {
+        const picture = pdfBitmap(pg.n);
+        if (picture) paperCtx.drawImage(picture, 0, y, cssW, sheetH);
+        else {
+          paperCtx.fillStyle = '#7a8499';
+          paperCtx.font = '15px system-ui, sans-serif';
+          paperCtx.textAlign = 'center';
+          paperCtx.fillText(pdfBroken.has(pg.n) ? `Page ${pg.n} of the PDF could not be drawn` : pdfState === 'failed' ? `Page ${pg.n} of the PDF is not available` : `Page ${pg.n}…`, cssW / 2, Math.min(Math.max(y + sheetH / 2, 28), cssH - 14));
+        }
+      }
+      paperCtx.strokeStyle = '#9aa5bd';
+      paperCtx.lineWidth = 1;
+      paperCtx.strokeRect(0.5, y + 0.5, cssW - 1, sheetH - 1);
+    }
+  }
+  function showPdfNote(text, button) {
+    pdfNote.replaceChildren(...[text, button].filter(Boolean));
+    pdfNote.hidden = !text;
+  }
+  function updatePageInfo() {
+    const text = !board || !board.pdf || !board.pdf.pages.length || !cssW ? '' : `Page ${pdfPageAt(layout, (scroller.scrollTop + cssH / 3) / cssW) + 1} of ${board.pdf.pages.length}`;
+    if (pageInfo.textContent !== text) pageInfo.textContent = text;
+  }
+  const relayout = () => { layout = pdfBoardLayout(board.pdf.pages); };
+  // What the PDF note holds is fetched through the notes store (this device or the account) and opened for its pages.
+  async function openPdf() {
+    pdfState = 'loading';
+    showPdfNote(BOARD_TEXTS.pdfOpening);
+    const retry = h('button', { type: 'button', class: 'btn', onclick: openPdf }, 'Try again');
+    const fail = (text) => { pdfState = 'failed'; showPdfNote(text, retry); queue(); };
+    const got = await store.getFile(board.pdf.note);
+    if (torn) return;
+    if (!got.ok) { fail(got.error === 'offline' ? BOARD_TEXTS.pdfOffline : got.error === 'signedOut' ? BOARD_TEXTS.pdfSignedOut : got.error === 'error' ? BOARD_TEXTS.pdfError : BOARD_TEXTS.pdfMissing); return; }
+    let source = null;
+    try { source = await openPdfPages(new Uint8Array(await got.blob.arrayBuffer())); } catch (err) { if (!torn) fail(err && err.name === 'PasswordException' ? 'This PDF is locked with a password, so its pages cannot be shown. Your writing is kept on blank sheets.' : BOARD_TEXTS.pdfError); return; }
+    if (torn) { source.destroy(); return; }
+    if (pdfSource) pdfSource.destroy();
+    pdfSource = source;
+    pdfBroken.clear();
+    if (!board.pdf.pages.length) {
+      let aspects = [];
+      try { aspects = await source.aspects(); } catch { aspects = []; }
+      if (torn || pdfSource !== source) return;
+      if (!aspects.length) { fail(BOARD_TEXTS.pdfError); return; }
+      board.pdf.pages = aspects.slice(0, PDF_BOARD.maxPages).map((a, i) => ({ s: 'p', n: i + 1, a: Number.isFinite(a) && a >= PDF_BOARD.minAspect && a <= PDF_BOARD.maxAspect ? boardRound(a) : PDF_BOARD.blankAspect }));
+      board.maxUnits = pdfBoardLayout(board.pdf.pages).rows.length ? Math.min(PDF_BOARD.maxUnits, pdfBoardLayout(board.pdf.pages).total) : BOARD_MAX_UNITS;
+      relayout();
+      dirty = true;
+      changed();
+      showPdfNote(aspects.length > PDF_BOARD.maxPages ? BOARD_TEXTS.pdfTooMany : '');
+    } else showPdfNote('');
+    pdfState = 'ready';
+    updatePageInfo();
+    queue();
+  }
+  // The pages "Add page" and "Insert page here" make are blank, as wide as the page they come after, on the paper chosen in the toolbar.
+  function addPage(atEnd) {
+    if (!board || !board.pdf || !board.pdf.pages.length) return;
+    const pages = board.pdf.pages;
+    const after = atEnd ? pages.length - 1 : pdfPageAt(layout, (scroller.scrollTop + cssH / 3) / cssW);
+    const made = pdfInsertPage(board, after, pdfBlankPage(pages[after].a, board.paper));
+    if (!made) { say(BOARD_TEXTS.pagesFull); return; }
+    past.push({ op: 'page', index: made.index, page: { ...board.pdf.pages[made.index] } });
+    if (past.length > 200) past.shift();
+    future.length = 0;
+    relayout();
+    changed();
+    scroller.scrollTop = Math.round(layout.rows[made.index].top * cssW);
+    updatePageInfo();
+  }
+
   // The page is at least two screens tall and always one screen longer than the lowest thing drawn, up to the limit.
   function grow() {
     if (!cssW || !board) return;
+    if (board.pdf) { // a board with a PDF is exactly as tall as its pages
+      sheetUnits = layout.total;
+      const fixed = `${Math.max(Math.ceil(sheetUnits * cssW), cssH + 1)}px`;
+      if (sheet.style.height !== fixed) sheet.style.height = fixed;
+      return;
+    }
     sheetUnits = sheetHeightFor({ current: sheetUnits, used: boardUsedHeight(board), bottom: (scroller.scrollTop + cssH) / cssW, viewport: cssH / cssW, max: BOARD_MAX_UNITS });
     const px = `${Math.max(Math.ceil(sheetUnits * cssW), cssH + 1)}px`;
     if (sheet.style.height !== px) sheet.style.height = px;
@@ -7060,7 +7245,7 @@ function mountBoard({ note, store, say }) {
     scroller.scrollTop = Math.round(topUnits * cssW);
     draw(); // at once: setting a canvas's size clears it, and waiting for the next frame would show one blank frame
   }
-  scroller.addEventListener('scroll', () => { grow(); queue(); }, { passive: true });
+  scroller.addEventListener('scroll', () => { grow(); updatePageInfo(); queue(); }, { passive: true });
 
   /* ----- saving ----- */
   function setSaveText(text) { if (!torn) saveLine.textContent = text; }
@@ -7071,7 +7256,7 @@ function mountBoard({ note, store, say }) {
     dirty = false;
     setSaveText(BOARD_TEXTS.saving);
     const blob = new Blob([serializeBoard(board)], { type: 'application/json' });
-    const r = await store.setFile(id, blob, { name: 'whiteboard.json', type: 'application/json' });
+    const r = await store.setFile(id, blob, { name: (board.pdf && pdfBoardFileName(board.pdf.note)) || 'whiteboard.json', type: 'application/json' }); // the name of a board written on a PDF is how that PDF finds it
     if (r.ok) { if (!dirty) setSaveText(BOARD_TEXTS.saved); return; }
     dirty = true; // the next change tries again
     setSaveText('Not saved.');
@@ -7099,14 +7284,16 @@ function mountBoard({ note, store, say }) {
   function undo() {
     const op = past.pop();
     if (!op) return;
-    if (op.op === 'add') boardUndo(board); else board.items.push(...op.items);
+    if (op.op === 'add') boardUndo(board);
+    else if (op.op === 'page') { pdfRemovePage(board, op.index); relayout(); } else board.items.push(...op.items);
     future.push(op);
     changed();
   }
   function redo() {
     const op = future.pop();
     if (!op) return;
-    if (op.op === 'add') boardRedo(board, op.item); else boardClear(board);
+    if (op.op === 'add') boardRedo(board, op.item);
+    else if (op.op === 'page') { pdfInsertPage(board, op.index - 1, op.page); relayout(); } else boardClear(board);
     past.push(op);
     changed();
   }
@@ -7167,7 +7354,7 @@ function mountBoard({ note, store, say }) {
     say(BOARD_TEXTS.penSeen);
   }
   inkCanvas.addEventListener('pointerdown', (e) => {
-    if (!cssW || !board || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    if (!cssW || !board || (board.pdf && !board.pdf.pages.length) || (e.pointerType === 'mouse' && e.button !== 0)) return; // a PDF board whose pages are not known yet cannot be written on
     e.preventDefault();
     try { inkCanvas.setPointerCapture(e.pointerId); } catch { /* capture is optional */ }
     if (e.pointerType === 'pen') { penSeen(); dropTouches(); }
@@ -7192,8 +7379,8 @@ function mountBoard({ note, store, say }) {
     if (e.pointerId !== act.id) return;
     e.preventDefault();
     if (act.mode === 'pan') { scroller.scrollTop = act.top - (e.clientY - act.y); return; }
-    if (act.mode === 'move') { ruler = rulerClamp({ ...ruler, x: toPoint(e).x - act.dx, y: toPoint(e).y - act.dy }); readout.textContent = rulerReadout(); queue(); return; }
-    if (act.mode === 'turn') { ruler = rulerClamp(rulerTurnedTo(ruler, toPoint(e))); readout.textContent = rulerReadout(); queue(); return; }
+    if (act.mode === 'move') { ruler = rulerClamp({ ...ruler, x: toPoint(e).x - act.dx, y: toPoint(e).y - act.dy }, board.maxUnits); readout.textContent = rulerReadout(); queue(); return; }
+    if (act.mode === 'turn') { ruler = rulerClamp(rulerTurnedTo(ruler, toPoint(e)), board.maxUnits); readout.textContent = rulerReadout(); queue(); return; }
     if (act.mode === 'stroke') {
       const events = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
       for (const ev of events.length ? events : [e]) {
@@ -7220,8 +7407,8 @@ function mountBoard({ note, store, say }) {
     act = null;
     queue();
     if (e.type === 'pointercancel' && e.pointerType === 'touch') return; // the system took the touch for a palm or a gesture: keep nothing of it
-    if (a.mode === 'stroke') commit(makeStroke({ kind: a.skind, colour: a.colour, width: a.width, points: a.pts }));
-    else if (a.mode === 'shape') commit(makeShape({ shape: a.shape, colour: a.colour, width: a.width, from: a.from, to: a.to }));
+    if (a.mode === 'stroke') commit(makeStroke({ kind: a.skind, colour: a.colour, width: a.width, points: a.pts, maxY: board.maxUnits }));
+    else if (a.mode === 'shape') commit(makeShape({ shape: a.shape, colour: a.colour, width: a.width, from: a.from, to: a.to, maxY: board.maxUnits }));
   }
   inkCanvas.addEventListener('pointerup', finish);
   inkCanvas.addEventListener('pointercancel', finish);
@@ -7256,10 +7443,12 @@ function mountBoard({ note, store, say }) {
   snapBtn.title = 'Lines turn to the nearest 15 degrees; rectangles and ovals become squares and circles';
   const fingerBtn = h('button', { type: 'button', class: 'btn', title: 'Let a finger draw (two fingers scroll). Turned off by itself when a stylus is used.', onclick: () => { fingers = !fingers; if (!fingers) dropTouches(); refreshBar(); say(fingers ? BOARD_TEXTS.fingersOn : BOARD_TEXTS.fingersOff); } }, 'Fingers');
   const hideRulerBtn = h('button', { type: 'button', class: 'btn', onclick: () => { ruler = null; if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen'; hint.textContent = ''; refreshBar(); queue(); } }, 'Hide ruler');
-  const undoBtn = h('button', { type: 'button', class: 'btn', onclick: undo }, 'Undo');
-  const redoBtn = h('button', { type: 'button', class: 'btn', onclick: redo }, 'Redo');
+  const undoBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'undo', onclick: undo }, 'Undo');
+  const redoBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'redo', onclick: redo }, 'Redo');
   const clearBtn = h('button', { type: 'button', class: 'btn', onclick: () => confirmClear(true) }, 'Clear');
-  const pngBtn = h('button', { type: 'button', class: 'btn', onclick: savePng }, 'Save PNG');
+  const pngBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'save-png', onclick: savePng }, 'Save PNG');
+  const addPageBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'add-page', title: 'A blank page at the end of the PDF, for more handwriting', onclick: () => addPage(true) }, 'Add page');
+  const insertPageBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'insert-page', title: 'A blank page after the page you are looking at', onclick: () => addPage(false) }, 'Insert page here');
   const fullBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'fullscreen', onclick: () => { if (full) boardPrefs.leftFull = true; setFull(!full); } }, 'Full screen');
   fullBtn.title = 'The whiteboard fills the screen and the page behind it cannot scroll or zoom. Escape leaves it.';
   const saveBtn = h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { dirty = true; save(); } }, 'Save now');
@@ -7278,7 +7467,7 @@ function mountBoard({ note, store, say }) {
       if (ruler && boardPrefs.tool === 'ruler') { hideRulerBtn.click(); return; }
       if (!ruler) {
         const top = cssW ? scroller.scrollTop / cssW : 0;
-        ruler = rulerClamp({ ...RULER_DEFAULT, y: top + (cssH && cssW ? (cssH / cssW) * 0.4 : RULER_DEFAULT.y) });
+        ruler = rulerClamp({ ...RULER_DEFAULT, y: top + (cssH && cssW ? (cssH / cssW) * 0.4 : RULER_DEFAULT.y) }, board.maxUnits);
       }
       hint.textContent = BOARD_TEXTS.rulerHelp;
     }
@@ -7304,6 +7493,11 @@ function mountBoard({ note, store, say }) {
     undoBtn.disabled = past.length === 0;
     redoBtn.disabled = future.length === 0;
     clearBtn.disabled = !board || board.items.length === 0;
+    const onPdf = Boolean(board && board.pdf);
+    addPageBtn.hidden = !onPdf || !board.pdf.pages.length;
+    insertPageBtn.hidden = addPageBtn.hidden;
+    pngBtn.hidden = onPdf; // the picture would leave the PDF out
+    paperPick.setAttribute('aria-label', onPdf ? 'Paper for new pages' : 'Paper');
     if (board) paperPick.value = board.paper;
     inkCanvas.style.cursor = tool === 'hand' ? 'grab' : tool === 'ruler' ? 'move' : 'crosshair';
   }
@@ -7364,15 +7558,16 @@ function mountBoard({ note, store, say }) {
   }
   function start(loaded) {
     board = loaded;
+    layout = board.pdf ? pdfBoardLayout(board.pdf.pages) : null;
     host.replaceChildren(
       h('div', { class: 'sketch-bar board-bar', role: 'group', 'aria-label': 'Whiteboard tools' },
         h('div', { class: 'group' }, [...toolButtons.values()], shapePick, snapBtn, hideRulerBtn),
         h('div', { class: 'group', role: 'group', 'aria-label': 'Colour' }, swatches),
         h('div', { class: 'group' }, widthField, eraserField),
         h('div', { class: 'group' }, paperPick, fingerBtn, fullBtn),
-        h('div', { class: 'group' }, undoBtn, redoBtn, clearBtn, pngBtn, saveBtn)),
-      confirmBar, hint, pad,
-      h('div', { class: 'board-foot' }, readout, saveLine));
+        h('div', { class: 'group' }, undoBtn, redoBtn, clearBtn, addPageBtn, insertPageBtn, pngBtn, saveBtn)),
+      confirmBar, hint, pdfNote, pad,
+      h('div', { class: 'board-foot' }, readout, pageInfo, saveLine));
     refreshBar();
     if (typeof ResizeObserver === 'function') { observer = new ResizeObserver(() => resize()); observer.observe(scroller); }
     requestAnimationFrame(() => resize());
@@ -7392,6 +7587,7 @@ function mountBoard({ note, store, say }) {
     const parsed = parseBoard(text);
     if (!parsed) { showMessage(BOARD_TEXTS.damaged, [blank]); return; }
     start(parsed);
+    if (parsed.pdf) openPdf();
   }
 
   /* ----- leaving ----- */
@@ -7406,6 +7602,9 @@ function mountBoard({ note, store, say }) {
     cancelAnimationFrame(frame);
     clearTimeout(saveTimer);
     if (observer) observer.disconnect();
+    if (pdfSource) { pdfSource.destroy(); pdfSource = null; }
+    for (const picture of pdfBitmaps.values()) picture.width = 0;
+    pdfBitmaps.clear();
     window.removeEventListener('pagehide', flushNow);
     document.removeEventListener('visibilitychange', onHide);
     document.removeEventListener('touchmove', guardTouch, { passive: false });
@@ -7416,7 +7615,7 @@ function mountBoard({ note, store, say }) {
   }
 
   load();
-  return { el: host, teardown, focus: () => { if (board) inkCanvas.focus({ preventScroll: true }); }, hasContent: () => Boolean(board) && (board.items.length > 0 || dirty) };
+  return { el: host, teardown, focus: () => { if (board) inkCanvas.focus({ preventScroll: true }); }, hasContent: () => Boolean(board) && (board.pdf !== null || board.items.length > 0 || dirty) };
 }
 
 // ---- site/src/notesUi.js
@@ -7934,6 +8133,29 @@ function notesPanel() {
       none: 'The file for this note has not reached this page yet. If you added it on another device, give it a moment, then reload the page.',
     };
     function dropReader() { if (reader) { reader.destroy(); reader = null; } }
+    // Owner copy: write on the PDF. The writing is a whiteboard whose paper is this PDF (see whiteboard.js); a PDF that already has one opens it.
+    let writing = false;
+    async function writeOnPdf() {
+      if (writing) return;
+      writing = true;
+      try {
+        const existing = findPdfBoard(store.getState().notes, note.id);
+        if (existing) { openNote(existing.id); return; }
+        const st = store.getState();
+        if (st.files === 'none') { say(NOTES_TEXTS.noFiles); return; }
+        if (st.fileNotes >= NOTE_LIMITS.maxFileNotes) { say(IMPORT_REASONS.count); return; }
+        const pdfNote = store.get(note.id);
+        if (!pdfNote) return;
+        const id = store.create({ subject: pdfNote.subject, unit: pdfNote.unit, category: pdfNote.category, kind: 'board' });
+        if (!id) { say(NOTES_TEXTS.limit); return; }
+        store.update(id, { title: `${noteHeading(pdfNote)} (annotated)` });
+        const first = new Blob([serializeBoard(createBoard({ note: note.id, pages: [] }))], { type: 'application/json' });
+        const saved = await store.setFile(id, first, { name: pdfBoardFileName(note.id), type: 'application/json' });
+        if (!saved.ok) { store.remove(id); say(BOARD_SAVE_ERRORS[saved.error] || BOARD_SAVE_ERRORS.type); return; }
+        openNote(id);
+      } finally { writing = false; }
+    }
+    const writeButton = () => (OWNER_COPY ? h('button', { type: 'button', class: 'btn primary', 'data-action': 'write-on-pdf', onclick: writeOnPdf }, findPdfBoard(store.getState().notes, note.id) ? 'Open the annotated copy' : 'Write on this PDF') : null);
     function showPdf(file, blob, name, title, mode) {
       const mine = ++paint;
       dropReader();
@@ -7942,11 +8164,11 @@ function notesPanel() {
       if (mode === 'browser') {
         view.replaceChildren(
           h('iframe', { class: 'note-pdf', src: url, title: `PDF: ${title}` }),
-          h('div', { class: 'formulae-actions' }, h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener', 'data-action': 'open' }, 'Open in a new tab'), download, switchTo('reader')),
+          h('div', { class: 'formulae-actions' }, h('a', { class: 'btn', href: url, target: '_blank', rel: 'noopener', 'data-action': 'open' }, 'Open in a new tab'), download, switchTo('reader'), writeButton()),
           h('p', { class: 'small muted' }, 'If the PDF does not show above, try Read page by page, or use Open in a new tab or Download the file.'));
         return;
       }
-      const actions = h('div', { class: 'formulae-actions' }, download, inline ? switchTo('browser') : null);
+      const actions = h('div', { class: 'formulae-actions' }, download, inline ? switchTo('browser') : null, writeButton());
       view.replaceChildren(h('p', { class: 'muted' }, 'Opening the PDF…'), actions);
       blob.arrayBuffer().then((buffer) => {
         if (closed || mine !== paint) return;

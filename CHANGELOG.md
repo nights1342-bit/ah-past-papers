@@ -6,6 +6,17 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 28)
+
+### Owner copy
+- **Write on a PDF, and add pages to it.** Every PDF note in the owner copy has a **Write on this PDF** button. It opens a whiteboard whose paper is the PDF (its pages one under another), so the pens, shapes, ruler, undo and redo, and a stylus all work on the PDF itself. **Add page** puts a blank page at the end and **Insert page here** puts one after the page in view (writing on the pages below moves down with them); both can be undone. The paper choice in the toolbar is the paper of the new pages. A **Page X of N** counter shows where you are.
+- The PDF itself is never changed. The writing is a second note, "<name> (annotated)", an ordinary whiteboard note that follows the account to every device; the button then reads **Open the annotated copy** and opens the same board on any device. The link is the board file's name (`pdf-<id of the PDF note>.json`), so no SQL had to be run and `supabase/notes-v2.sql` did not change.
+- The board's file format is now version 2 when a PDF is behind it (`{"v":2,"paper":…,"pdf":{"note":…,"pages":[…]},"items":[…]}`); a plain whiteboard's file is byte for byte what it was. A page of the site opened before this update calls a version 2 file damaged until it is reloaded (it does not drop the PDF quietly). Limits for a PDF board: 500 pages, 12,000 strokes and shapes, 3 MB of drawing.
+- A board whose PDF has been deleted still shows the writing, on blank sheets, and says so. The student copy has the same code but never shows the button (`OWNER_COPY`).
+- `openPdfPages` in the PDF reader's section is a second way into PDF.js: page sizes first, then one page drawn on demand (at most five page pictures kept, two being drawn).
+- Not in this change: downloading the PDF with the writing on it (next), zoom, deleting or moving a page, *Save PNG* on a PDF board (hidden). Not tried on a real tablet or stylus, only in headless Chromium with mouse and touch events.
+- Backstage only, so it is not in the What's new tab.
+
 ## 2026-12-13 (PR 27)
 
 ### Notes

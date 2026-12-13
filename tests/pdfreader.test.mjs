@@ -7,7 +7,7 @@ import path from 'node:path';
 import { runSections, counter, root } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['pdfReader'], ['PDF_LIBRARY', 'PDF_READER', 'canShowPdfInline', 'pdfRenderScale', 'pagesToKeep', 'mostVisiblePage', 'nextPdfZoom', 'pdfFailText']);
+const api = runSections(['pdfReader'], ['PDF_LIBRARY', 'PDF_READER', 'canShowPdfInline', 'pdfRenderScale', 'pagesToKeep', 'mostVisiblePage', 'nextPdfZoom', 'pdfFailText', 'pdfDocumentOptions'], { URL });
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 
@@ -105,6 +105,17 @@ await test('when the reader cannot open a file it says why in plain words: a pas
     assert.match(t, /Download the file/, 'every message points to the way out');
     assert.ok(!/boom|Exception/.test(t), 'no code names for a student to read');
   }
+});
+
+await test('how a document is opened: the bytes, web addresses of the wasm and font folders that end in a slash, and nothing that runs code from the file', () => {
+  const bytes = new Uint8Array([1, 2, 3]);
+  const o = api.pdfDocumentOptions(bytes, 'https://example.org/site/index.html?x=1#notes');
+  assert.equal(o.data, bytes);
+  assert.equal(o.wasmUrl, 'https://example.org/site/vendor/pdfjs-6.5.438/wasm/');
+  assert.equal(o.standardFontDataUrl, 'https://example.org/site/vendor/pdfjs-6.5.438/standard_fonts/');
+  assert.equal(o.isEvalSupported, false);
+  assert.equal(o.enableXfa, false);
+  assert.equal(api.pdfDocumentOptions(bytes, 'http://127.0.0.1:8080/owner.html').wasmUrl, 'http://127.0.0.1:8080/vendor/pdfjs-6.5.438/wasm/');
 });
 
 await test('the reader\'s files: every path the page loads is a real file in the repository, with its licence beside it', () => {
