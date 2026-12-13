@@ -4,6 +4,13 @@ What changed on the site (Summit), newest first. Each entry says what a student 
 
 Update this file in every pull request. Put the entry under a new dated heading, and name the pull request.
 
+What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. `node tests/whatsnew.test.mjs` checks the list.
+
+## 2026-12-13 (PR 23)
+
+### Site
+- **A What's new tab**, the last tab in the bar (address `#whatsnew`), listing the main changes since the first release as versions 1.0 to 1.8, newest first, each with a date and bullet points. It only mentions what a student sees or does: nothing about the owner copy, the servers or the database. It is on both copies of the site.
+
 ## 2026-12-13 (PR 22)
 
 ### Notes
