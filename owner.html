@@ -812,6 +812,10 @@ body[data-subject="whatsnew"] { --accent: var(--whatsnew); }
 .release-latest { padding: 0.1rem 0.55rem; border-radius: 999px; background: var(--accent); color: var(--on-accent); font-size: 0.75rem; font-weight: 700; }
 .release ul { margin: 0.3rem 0 0; padding-left: 1.25rem; }
 .release li { margin: 0.35rem 0; line-height: 1.45; }
+.release-popup { max-width: none; margin: 0; padding: 0; }
+.release-more { font-size: 0.92rem; color: var(--muted); }
+.release-more .link-btn { min-height: 0; padding: 0; font-size: inherit; }
+html:has(.whatsnew-dialog[open]) { overflow: hidden; }
 
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: 0.75rem; padding: 0.3rem 0; color: var(--text); font-weight: 800; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
 .brand[hidden] { display: none; }
@@ -7619,7 +7623,9 @@ function startNotes(acc) {
 /* The What's new tab: the main changes to the site, newest first, written for the people who use it.
    Only what a student sees or does goes here. Anything behind the scenes (the owner's copy, the servers, the database, the tests) belongs in
    CHANGELOG.md instead; tests/whatsnew.test.mjs refuses a few of those words.
-   To add a release: put a new entry at the top with the next version number (1.9 after 1.8) and the date it went live. Nothing else changes. */
+   To add a release: put a new entry at the top with the next version number (1.9 after 1.8) and the date it went live. Nothing else changes.
+   The newest release is also shown once in a window when someone opens the site, until they close it (see announceNewRelease), so a new
+   entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
     version: '1.8', date: '2026-12-13',
@@ -7627,6 +7633,7 @@ const WHATS_NEW = [
       'Whiteboards open in full screen, like the sketch pad, so the pen no longer scrolls the page. Escape or Exit full screen puts the page back. On a touch screen a whiteboard opens in full screen by itself.',
       'Large notes can be imported. A text or Markdown file of up to 5 MB is split into several notes in order ("part 1 of 4" and so on), and a PDF or picture can be up to 25 MB.',
       'More room for notes: 100 MB of files per account, and up to 100,000 characters in one note.',
+      'A What\'s new tab lists every release. The newest one also opens in a window when you open the site and stays until you close it.',
     ],
   },
   {
@@ -7723,19 +7730,79 @@ function releaseDateText(iso) {
   return `${day} ${MONTH_NAMES[month - 1]} ${year}`;
 }
 
+// The heading line and the bullet list of one release, shared by the tab and by the window that announces the newest release.
+function releaseParts(release, headingId, latest) {
+  return [
+    h('div', { class: 'release-head' },
+      h('h3', { id: headingId }, release.version),
+      latest ? h('span', { class: 'release-latest' }, 'Latest') : null,
+      h('span', { class: 'release-date' }, releaseDateText(release.date))),
+    h('ul', {}, release.changes.map((text) => h('li', {}, text))),
+  ];
+}
+
 function whatsNewPanel() {
   return h('div', { class: 'whatsnew' },
     h('h2', { tabindex: '-1' }, 'What\'s new'),
     h('p', { class: 'intro' }, 'The main changes to the site, newest first.'),
     WHATS_NEW.map((release, i) => {
       const headingId = `release-${release.version.replace(/\W/g, '-')}`;
-      return h('section', { class: 'card release', 'aria-labelledby': headingId },
-        h('div', { class: 'release-head' },
-          h('h3', { id: headingId }, release.version),
-          i === 0 ? h('span', { class: 'release-latest' }, 'Latest') : null,
-          h('span', { class: 'release-date' }, releaseDateText(release.date))),
-        h('ul', {}, release.changes.map((text) => h('li', {}, text))));
+      return h('section', { class: 'card release', 'aria-labelledby': headingId }, ...releaseParts(release, headingId, i === 0));
     }));
+}
+
+/* The window that shows the newest release when someone opens the site. It stays until they close it (the Close button, Escape, or a tap
+   outside it), and closing it is what makes the site remember that this release has been seen: reloading the page without closing it
+   shows it again. A release newer than the one last closed shows it again once; the same release never shows twice. The version is kept on
+   this device only (not in the student's account). */
+const WHATS_NEW_SEEN_KEY = 'ah-whatsnew-seen-v1';
+
+const versionParts = (v) => {
+  const m = /^(\d+)\.(\d+)$/.exec(String(v === null || v === undefined ? '' : v));
+  return m ? [Number(m[1]), Number(m[2])] : null;
+};
+
+// The release to show to someone whose last closed release was `seenVersion` (null or anything unreadable: none yet), or null when there is
+// nothing new for them. A version newer than the newest release counts as seen, so going back to an older copy of the site shows nothing.
+function releaseToAnnounce(releases, seenVersion) {
+  const newest = Array.isArray(releases) ? releases[0] : null;
+  const wanted = newest ? versionParts(newest.version) : null;
+  if (!wanted) return null;
+  const seen = versionParts(seenVersion);
+  if (seen && (seen[0] > wanted[0] || (seen[0] === wanted[0] && seen[1] >= wanted[1]))) return null;
+  return newest;
+}
+
+// Opens the window if there is something new for this device. Returns the window, or null when it is not shown.
+function announceNewRelease({ storage = deviceStorage(), openTab = (id) => selectTab(id) } = {}) {
+  let seen = null;
+  try { seen = storage ? storage.getItem(WHATS_NEW_SEEN_KEY) : null; } catch (e) { seen = null; }
+  const release = releaseToAnnounce(WHATS_NEW, seen);
+  if (!release) return null;
+  const titleId = uid('whatsnew-title');
+  const headingId = `popup-release-${release.version.replace(/\W/g, '-')}`;
+  const dlg = h('dialog', { class: 'formulae-dialog whatsnew-dialog', 'aria-labelledby': titleId });
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    try { if (storage) storage.setItem(WHATS_NEW_SEEN_KEY, release.version); } catch (e) { /* it shows again next time, which is harmless */ }
+    dlg.remove();
+  };
+  const closeWindow = () => { if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); finish(); } };
+  dlg.addEventListener('close', finish);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) closeWindow(); });
+  const heading = h('h2', { id: titleId, tabindex: '-1' }, 'What\'s new');
+  const tabLink = h('button', { type: 'button', class: 'link-btn', onclick: () => { closeWindow(); openTab('whatsnew'); } }, 'What\'s new tab');
+  dlg.append(h('div', { class: 'formulae-body' },
+    heading,
+    h('div', { class: 'release release-popup', role: 'group', 'aria-labelledby': headingId }, ...releaseParts(release, headingId, false)),
+    h('p', { class: 'release-more' }, 'You can find every older change log in the ', tabLink, '.'),
+    h('div', { class: 'formulae-actions' }, h('button', { type: 'button', class: 'btn primary', onclick: closeWindow }, 'Close'))));
+  document.body.append(dlg);
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  heading.focus();
+  return dlg;
 }
 
 // ---- site/src/app.js
@@ -11355,6 +11422,7 @@ function startSite() {
   window.addEventListener('hashchange', followAddress);
   window.addEventListener('popstate', followAddress);
   watchQuoteDay();
+  announceNewRelease(); // after the password page, if there is one: the newest release, until the visitor closes it
 }
 
 removeLaunchFade();

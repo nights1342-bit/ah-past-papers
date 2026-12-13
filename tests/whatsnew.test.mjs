@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
-const { WHATS_NEW, releaseDateText } = runSections(['whatsNew'], ['WHATS_NEW', 'releaseDateText']);
+const { WHATS_NEW, releaseDateText, releaseToAnnounce } = runSections(['whatsNew'], ['WHATS_NEW', 'releaseDateText', 'releaseToAnnounce']);
 const { test, done } = counter();
 
 const minor = (r) => Number(/^1\.(\d+)$/.exec(r.version)[1]);
@@ -45,6 +45,21 @@ await test('dates are written out in words, and anything that is not a calendar 
   assert.equal(releaseDateText('2026-01-01'), '1 January 2026');
   assert.equal(releaseDateText('2028-02-29'), '29 February 2028');
   for (const bad of ['2027-02-29', '2026-13-01', '2026-00-10', '2026-12-32', '13 December 2026', '', null, undefined, 20261213]) assert.equal(releaseDateText(bad), '', String(bad));
+});
+
+await test('the window shows the newest release to anyone who has not closed it or a newer one, and never twice', () => {
+  const newest = WHATS_NEW[0];
+  const releases = [{ version: '1.9' }, { version: '1.8' }, { version: '1.2' }];
+  for (const none of [null, undefined, '', 'abc', '1', '1.', '1.x', 'v1.8', 7, {}]) assert.equal(releaseToAnnounce(WHATS_NEW, none), newest, `seen ${JSON.stringify(none)}`);
+  assert.equal(releaseToAnnounce(WHATS_NEW, '1.0'), newest, 'last closed an older release');
+  assert.equal(releaseToAnnounce(WHATS_NEW, newest.version), null, 'closed this one already');
+  assert.equal(releaseToAnnounce(WHATS_NEW, '999.0'), null, 'a copy older than what was last closed shows nothing');
+  assert.equal(releaseToAnnounce(releases, '1.8').version, '1.9', 'a new release shows once more');
+  assert.equal(releaseToAnnounce(releases, '1.9'), null);
+  assert.equal(releaseToAnnounce(releases, '1.10'), null, 'numbers, not text: 1.10 is after 1.9');
+  assert.equal(releaseToAnnounce([{ version: '1.10' }, { version: '1.9' }], '1.9').version, '1.10');
+  assert.equal(releaseToAnnounce(releases, '2.0'), null);
+  for (const bad of [[], null, undefined, [{ version: 'next' }], [{}]]) assert.equal(releaseToAnnounce(bad, null), null, JSON.stringify(bad));
 });
 
 done();

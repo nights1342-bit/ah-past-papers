@@ -4,7 +4,14 @@ What changed on the site (Summit), newest first. Each entry says what a student 
 
 Update this file in every pull request. Put the entry under a new dated heading, and name the pull request.
 
-What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. `node tests/whatsnew.test.mjs` checks the list.
+What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
+
+## 2026-12-13 (PR 24)
+
+### Site
+- **The newest release opens in a window when the site is opened**, and stays until it is closed (Close button, Escape, or a tap outside it). Closing it is what makes the device remember that release (`ah-whatsnew-seen-v1` in the browser's storage, not in the account), so reloading without closing shows it again, and the same release never shows twice. A newer release shows once more. With the entry password page in front, it waits until the password is accepted.
+- The sentence at the bottom of the window tells people that every older change log is in the What's new tab, and links to it.
+- Adding a release to `WHATS_NEW` now also announces it to every student the next time they open the site, so only add changes a student would notice.
 
 ## 2026-12-13 (PR 23)
 

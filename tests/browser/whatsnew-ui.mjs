@@ -87,6 +87,99 @@ try {
       noErrors(s);
     } finally { await s.close(); }
   });
+
+  // ---------------------------------------------------------------- the window that announces the newest release
+  const popup = (page) => page.locator('dialog.whatsnew-dialog[open]');
+  const seenKey = (page) => page.evaluate(() => localStorage.getItem('ah-whatsnew-seen-v1'));
+
+  await test('first visit: the newest release opens in a window that stays until it is closed, and is not remembered until then', async () => {
+    const s = await openSite(browser, site, fakeAccounts(), { seenWhatsNew: null, goToNotes: false });
+    try {
+      const { page } = s;
+      await popup(page).waitFor();
+      const shown = await page.locator('dialog.whatsnew-dialog .release-head h3').textContent();
+      assert.match(shown, /^1\.\d+$/);
+      assert.ok((await page.locator('dialog.whatsnew-dialog li').count()) >= 1, 'it lists what changed');
+      assert.equal(await page.locator('dialog.whatsnew-dialog .release-latest').count(), 0);
+      assert.match(await page.locator('dialog.whatsnew-dialog .release-more').textContent(), /^You can find every older change log in the What's new tab\.$/);
+      await page.waitForTimeout(3500);
+      assert.equal(await popup(page).count(), 1, 'it does not go away by itself');
+      assert.equal(await seenKey(page), null, 'open is not the same as read: nothing is remembered yet');
+      assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.textContent), 'What\'s new', 'the screen reader starts at its heading');
+      await page.reload();
+      await popup(page).waitFor();
+      await page.click('dialog.whatsnew-dialog .btn.primary');
+      await page.waitForSelector('dialog.whatsnew-dialog', { state: 'detached' });
+      assert.equal(await seenKey(page), shown, 'closing it is what is remembered');
+      await page.reload();
+      await page.waitForSelector('.tabs-wrap');
+      await page.waitForTimeout(1500);
+      assert.equal(await page.locator('dialog.whatsnew-dialog').count(), 0, 'the same release does not come back');
+      // someone whose last closed release was an older one is shown the newest once more, and Escape closes it too
+      await page.evaluate(() => localStorage.setItem('ah-whatsnew-seen-v1', '1.0'));
+      await page.reload();
+      await popup(page).waitFor();
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('dialog.whatsnew-dialog', { state: 'detached' });
+      assert.equal(await seenKey(page), shown);
+      // the tab's newest release is the one the window showed
+      await openTab(page);
+      assert.equal((await readReleases(page))[0].version, shown);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('the sentence at the bottom of the window takes you to the What\'s new tab and closes the window', async () => {
+    const s = await openSite(browser, site, fakeAccounts(), { path: '/owner.html', seenWhatsNew: null, goToNotes: false });
+    try {
+      const { page } = s;
+      await popup(page).waitFor();
+      await page.click('dialog.whatsnew-dialog .release-more .link-btn');
+      await page.waitForSelector('dialog.whatsnew-dialog', { state: 'detached' });
+      await page.waitForSelector('.whatsnew .release');
+      assert.equal(await page.evaluate(() => window.location.hash), '#whatsnew');
+      assert.ok((await page.locator('.whatsnew .release').count()) >= 9);
+      assert.notEqual(await seenKey(page), null, 'going to the tab closes the window, so the release counts as read');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('with the entry password page in front, the window waits and appears only once the password is accepted', async () => {
+    const s = await openSite(browser, site, fakeAccounts(), { seenWhatsNew: null, goToNotes: false, gatePassword: 'letmein' });
+    try {
+      const { page } = s;
+      await page.waitForSelector('.gate input[name="site-password"]');
+      await page.waitForTimeout(1200);
+      assert.equal(await page.locator('dialog.whatsnew-dialog').count(), 0, 'nothing in front of the password page');
+      await page.fill('.gate input[name="site-password"]', 'wrong');
+      await page.press('.gate input[name="site-password"]', 'Enter');
+      await page.waitForSelector('.gate .account-error:not(:empty)');
+      assert.equal(await page.locator('dialog.whatsnew-dialog').count(), 0, 'a wrong password shows nothing either');
+      await page.fill('.gate input[name="site-password"]', 'letmein');
+      await page.press('.gate input[name="site-password"]', 'Enter');
+      await popup(page).waitFor();
+      assert.equal(await page.locator('.gate').count(), 0);
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('phone width: the window fits the screen and its Close button can be reached', async () => {
+    const s = await openSite(browser, site, fakeAccounts(), { viewport: { width: 390, height: 640 }, hasTouch: true, isMobile: true, seenWhatsNew: null, goToNotes: false });
+    try {
+      const { page } = s;
+      await popup(page).waitFor();
+      const fit = await page.evaluate(() => {
+        const d = document.querySelector('dialog.whatsnew-dialog');
+        const r = d.getBoundingClientRect();
+        return { inside: r.left >= 0 && r.right <= window.innerWidth && r.top >= 0 && r.bottom <= window.innerHeight, sideways: d.scrollWidth - d.clientWidth };
+      });
+      assert.deepEqual(fit, { inside: true, sideways: 0 });
+      await page.locator('dialog.whatsnew-dialog .btn.primary').scrollIntoViewIfNeeded();
+      await page.tap('dialog.whatsnew-dialog .btn.primary');
+      await page.waitForSelector('dialog.whatsnew-dialog', { state: 'detached' });
+      noErrors(s);
+    } finally { await s.close(); }
+  });
 } finally {
   await browser.close();
   await site.close();
