@@ -6075,6 +6075,25 @@ function findPdfBoard(notes, pdfNoteId) {
   return best;
 }
 
+// The notes the Notes list shows. A PDF that has been written on is ONE note: the whiteboard that holds the writing is kept beside it and is
+// not listed again. That PDF is listed with the time of the latest change to either one, and writtenOn: true. A whiteboard whose PDF is not
+// there (deleted, or not arrived on this device yet) is listed as a whiteboard, so its writing can still be reached. hide is false for the
+// copy of the site that cannot write on PDFs: it lists everything as it always did. Returns { notes, companions } where companions maps a PDF
+// note's id to the whiteboard that holds its writing. The notes it is given are not changed.
+function listedNotes(notes, hide = true) {
+  const all = Array.isArray(notes) ? notes.filter((n) => n && typeof n === 'object') : [];
+  const companions = new Map();
+  if (!hide) return { notes: all, companions };
+  for (const n of all) {
+    if (n.kind !== 'file' || !n.file || n.file.type !== 'application/pdf') continue;
+    const board = findPdfBoard(all, n.id);
+    if (board) companions.set(n.id, board);
+  }
+  const hidden = new Set([...companions.values()].map((b) => b.id));
+  const listed = all.filter((n) => !hidden.has(n.id)).map((n) => (companions.has(n.id) ? { ...n, updatedAt: Math.max(n.updatedAt, companions.get(n.id).updatedAt), writtenOn: true } : n));
+  return { notes: listed, companions };
+}
+
 // The drawing as text to save. Only what is needed to draw it again.
 function serializeBoard(board) {
   const items = board.items.map((it) => (it.t === 'p' ? { t: 'p', k: it.k, c: it.c, w: it.w, p: it.p } : { t: it.t, c: it.c, w: it.w, a: it.a }));
@@ -7826,7 +7845,7 @@ const NOTE_KIND_FILTER = [['all', 'All types'], ['text', 'Typed notes'], ['board
 let notesStore = null; // made by startNotes()
 let notesTeardown = null; // set by an open Notes tab; renderPanel() calls it when another tab opens
 // Kept while the page is open, so a tab switch does not lose the place.
-const notesView = { selectedId: null, query: '', subject: 'all', unit: 'all', category: 'all', kind: 'all', group: 'subject' };
+const notesView = { selectedId: null, original: null, query: '', subject: 'all', unit: 'all', category: 'all', kind: 'all', group: 'subject' }; // original: the PDF note being looked at without its writing
 
 function notesSyncText(st) {
   if (st.storage === 'none' && st.mode === 'device') return NOTES_TEXTS.none;
@@ -8070,14 +8089,15 @@ function notesPanel() {
     return h('li', {},
       h('button', { type: 'button', class: 'note-item', 'data-id': n.id, 'data-kind': n.kind, 'aria-current': n.id === notesView.selectedId ? 'true' : null, onclick: () => openNote(n.id) },
         h('span', { class: 'note-item-title' }, noteHeading(n)),
-        h('span', { class: 'note-item-meta' }, h('span', { class: `note-kind note-kind-${n.kind}` }, noteTypeLabel(n)), [labels, noteWhen(n.updatedAt)].filter(Boolean).join(' · ')),
+        h('span', { class: 'note-item-meta' }, h('span', { class: `note-kind note-kind-${n.kind}` }, noteTypeLabel(n)), n.writtenOn ? h('span', { class: 'note-kind note-kind-board note-written' }, 'Written on') : null, [labels, noteWhen(n.updatedAt)].filter(Boolean).join(' · ')),
         noteSnippet(n) ? h('span', { class: 'note-item-snippet' }, noteSnippet(n)) : null));
   }
 
   function paintList(st = store.getState()) {
     paintFilters(st);
-    const shown = filterNotes(st.notes, { query: notesView.query, subject: notesView.subject, unit: notesView.unit, category: notesView.category, kind: notesView.kind });
-    const key = JSON.stringify([shown.map((n) => [n.id, n.title, n.updatedAt, n.subject, n.unit, n.category, n.kind, Boolean(n.file)]), notesView.selectedId, st.notes.length, notesView.group]);
+    // On the owner copy a PDF that has been written on is one note in the list; the whiteboard that holds the writing is not listed beside it.
+    const shown = filterNotes(listedNotes(st.notes, OWNER_COPY).notes, { query: notesView.query, subject: notesView.subject, unit: notesView.unit, category: notesView.category, kind: notesView.kind });
+    const key = JSON.stringify([shown.map((n) => [n.id, n.title, n.updatedAt, n.subject, n.unit, n.category, n.kind, Boolean(n.file), Boolean(n.writtenOn)]), notesView.selectedId, st.notes.length, notesView.group]);
     if (key === shownList) return;
     shownList = key;
     if (st.notes.length === 0) {
@@ -8118,6 +8138,7 @@ function notesPanel() {
   function openNote(id) {
     if (notesView.selectedId === id && editor) { editor.focus(); return; }
     if (notesView.selectedId && notesView.selectedId !== id) { closeEditor(); store.flush(); }
+    if (notesView.original !== id) notesView.original = null;
     notesView.selectedId = id;
     say('');
     paintEditor();
@@ -8300,14 +8321,15 @@ function notesPanel() {
       none: 'The file for this note has not reached this page yet. If you added it on another device, give it a moment, then reload the page.',
     };
     function dropReader() { if (reader) { reader.destroy(); reader = null; } }
-    // Owner copy: write on the PDF. The writing is a whiteboard whose paper is this PDF (see whiteboard.js); a PDF that already has one opens it.
+    // Owner copy: write on the PDF. The writing is a whiteboard whose paper is this PDF (see whiteboard.js) and is kept beside the PDF, not listed as a
+    // second note; a PDF that already has one goes back to it.
     let writing = false;
     async function writeOnPdf() {
       if (writing) return;
       writing = true;
       try {
         const existing = findPdfBoard(store.getState().notes, note.id);
-        if (existing) { openNote(existing.id); return; }
+        if (existing) { showWriting(); return; }
         const st = store.getState();
         if (st.files === 'none') { say(NOTES_TEXTS.noFiles); return; }
         if (st.fileNotes >= NOTE_LIMITS.maxFileNotes) { say(IMPORT_REASONS.count); return; }
@@ -8319,10 +8341,16 @@ function notesPanel() {
         const first = new Blob([serializeBoard(createBoard({ note: note.id, pages: [] }))], { type: 'application/json' });
         const saved = await store.setFile(id, first, { name: pdfBoardFileName(note.id), type: 'application/json' });
         if (!saved.ok) { store.remove(id); say(BOARD_SAVE_ERRORS[saved.error] || BOARD_SAVE_ERRORS.type); return; }
-        openNote(id);
+        showWriting();
       } finally { writing = false; }
     }
-    const writeButton = () => (OWNER_COPY ? h('button', { type: 'button', class: 'btn primary', 'data-action': 'write-on-pdf', onclick: writeOnPdf }, findPdfBoard(store.getState().notes, note.id) ? 'Open the annotated copy' : 'Write on this PDF') : null);
+    // The PDF and its writing are one note: this note's editor is rebuilt, now showing the PDF with the writing on it.
+    function showWriting() {
+      notesView.original = null;
+      paintEditor();
+      paintList();
+    }
+    const writeButton = () => (OWNER_COPY ? h('button', { type: 'button', class: 'btn primary', 'data-action': 'write-on-pdf', onclick: writeOnPdf }, findPdfBoard(store.getState().notes, note.id) ? 'Back to my writing' : 'Write on this PDF') : null);
     function showPdf(file, blob, name, title, mode) {
       const mine = ++paint;
       dropReader();
@@ -8395,14 +8423,17 @@ function notesPanel() {
     let seen = note.updatedAt; // the version of the note the fields show; a newer one from the account replaces them
     let board = null;
     const meta = metaFields(note, () => push());
-    const body = note.kind === 'board' ? null : note.kind === 'file' ? fileBody(note, () => push()) : typedBody(note, () => push());
-    if (note.kind === 'board') board = mountBoard({ note, store, say });
+    // A PDF that has been written on (owner copy) opens as the writing on it; the whiteboard that holds the writing is kept beside the note.
+    const writtenOn = OWNER_COPY && note.kind === 'file' && notesView.original !== id && note.file && note.file.type === 'application/pdf' ? findPdfBoard(store.getState().notes, id) : null;
+    const asBoard = note.kind === 'board' || Boolean(writtenOn);
+    const body = asBoard ? null : note.kind === 'file' ? fileBody(note, () => push()) : typedBody(note, () => push());
+    if (asBoard) board = mountBoard({ note: writtenOn || note, store, say });
     const actions = h('div', { class: 'formulae-actions notes-actions' });
     // The four fields would push a whiteboard down the screen, so they fold away behind one line that says what they hold. On a wide screen
     // they stay open only while the whiteboard has no title yet, so a new one invites a name.
-    const summaryText = (n) => `Details: ${[n.title.trim() || 'Untitled whiteboard', n.subject ? SUBJECTS[n.subject].label : '', n.unit.trim(), n.category.trim()].filter(Boolean).join(' · ')}`;
+    const summaryText = (n) => `Details: ${[n.title.trim() || (writtenOn ? noteHeading(n) : 'Untitled whiteboard'), n.subject ? SUBJECTS[n.subject].label : '', n.unit.trim(), n.category.trim()].filter(Boolean).join(' · ')}`;
     const summaryEl = h('summary', {}, summaryText(note));
-    const metaBlock = note.kind === 'board'
+    const metaBlock = asBoard
       ? h('details', { class: 'notes-meta', open: note.title.trim() === '' && Boolean(window.matchMedia && window.matchMedia('(min-width: 860px)').matches) }, summaryEl, meta.el)
       : meta.el;
 
@@ -8412,16 +8443,28 @@ function notesPanel() {
       if (now) { seen = now.updatedAt; summaryEl.textContent = summaryText(now); }
     }
 
+    const twin = () => (OWNER_COPY && note.kind === 'file' ? findPdfBoard(store.getState().notes, id) : null); // the whiteboard holding the writing on this PDF
     function paintActions(confirming) {
       if (confirming) {
         actions.replaceChildren(
-          h('span', { class: 'notes-confirm-text', role: 'alert' }, note.kind === 'text' ? 'Delete this note for good?' : 'Delete this note and its file for good?'),
-          h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-delete', onclick: () => { if (board) board.teardown(); if (body && body.teardown) body.teardown(); editor = null; notesView.selectedId = null; store.remove(id); paintEditor(); paintList(); } }, 'Yes, delete it'),
+          h('span', { class: 'notes-confirm-text', role: 'alert' }, note.kind === 'text' ? 'Delete this note for good?' : twin() ? 'Delete this PDF and the writing on it for good?' : 'Delete this note and its file for good?'),
+          h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-delete', onclick: () => {
+            if (board) board.teardown();
+            if (body && body.teardown) body.teardown();
+            editor = null;
+            notesView.selectedId = null;
+            const writing = twin(); // the writing goes with its PDF
+            store.remove(id);
+            if (writing) store.remove(writing.id);
+            paintEditor();
+            paintList();
+          } }, 'Yes, delete it'),
           h('button', { type: 'button', class: 'btn', onclick: () => paintActions(false) }, 'Keep it'));
         return;
       }
       fillWith(actions,
-        note.kind === 'board' ? null : h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { push(); store.flush(); say(''); } }, 'Save now'),
+        asBoard ? null : h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { push(); store.flush(); say(''); } }, 'Save now'),
+        writtenOn ? h('button', { type: 'button', class: 'btn', 'data-action': 'show-original', onclick: () => { notesView.original = id; paintEditor(); paintList(); } }, 'Show the original PDF') : null,
         body && body.download ? h('button', { type: 'button', class: 'btn', 'data-action': 'download', onclick: () => { const n = store.get(id); if (n) body.download(n); } }, body.downloadLabel) : null,
         h('button', { type: 'button', class: 'btn', 'data-action': 'delete', onclick: () => paintActions(true) }, 'Delete'));
     }

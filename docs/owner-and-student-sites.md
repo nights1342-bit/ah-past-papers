@@ -19,7 +19,7 @@ The owner copy also lets the owner account import a PDF of up to 100 MB into Not
 
 ## Writing on PDFs
 
-The owner copy also has **Write on this PDF** under every PDF note: it opens a whiteboard whose paper is the PDF, so you can write on it with a stylus and add or insert blank pages. The original PDF is never changed; the writing is a second note called "<name> (annotated)". The student copy contains the same code but never shows the button. Details and limits are in `docs/notes-setup.md` (Writing on a PDF).
+The owner copy also has **Write on this PDF** under every PDF note: it opens a whiteboard whose paper is the PDF, so you can write on it with a stylus and add or insert blank pages. The original PDF is never changed; the writing is kept in a second note that the list does not show, so the PDF stays one note, now marked *Written on*. The student copy contains the same code but never shows the button. Details and limits are in `docs/notes-setup.md` (Writing on a PDF).
 
 ## What actually keeps students out of the marker, and off your Claude bill
 

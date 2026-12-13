@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'BOARD_COLOURS', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE', 'PDF_BOARD', 'pdfBoardLayout', 'pdfPageAt', 'pdfBlankPage', 'pdfInsertPage', 'pdfRemovePage', 'pdfBoardFileName', 'pdfNoteIdFromFileName', 'findPdfBoard']);
+const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'BOARD_COLOURS', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE', 'PDF_BOARD', 'pdfBoardLayout', 'pdfPageAt', 'pdfBlankPage', 'pdfInsertPage', 'pdfRemovePage', 'pdfBoardFileName', 'pdfNoteIdFromFileName', 'findPdfBoard', 'listedNotes']);
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 const near = (a, b, m, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${m || ''} ${a} is not ${b}`);
@@ -438,6 +438,48 @@ await test('PDF board: a PDF note finds its board through the board\'s file name
   assert.equal(api.findPdfBoard(notes, 'p3'), null);
   assert.equal(api.findPdfBoard(null, 'p1'), null);
   assert.equal(api.findPdfBoard(notes, '../x'), null);
+});
+
+await test('the Notes list shows a PDF that has been written on as one note: the board that holds the writing is not listed beside it, and the PDF carries the time of the latest change to either', () => {
+  const pdf = (id, updatedAt, type = 'application/pdf') => ({ id, kind: 'file', createdAt: 1, updatedAt, title: id, file: { name: `${id}.pdf`, type } });
+  const board = (id, name, createdAt, updatedAt) => ({ id, kind: 'board', createdAt, updatedAt, title: id, file: name === null ? null : { name } });
+  const notes = [pdf('p1', 100), board('w1', 'pdf-p1.json', 5, 300), pdf('p2', 200), { id: 't', kind: 'text', createdAt: 1, updatedAt: 50, title: 't', file: null }, board('plain', 'whiteboard.json', 1, 10)];
+  const got = api.listedNotes(notes, true);
+  assert.deepEqual(got.notes.map((n) => n.id), ['p1', 'p2', 't', 'plain'], 'the writing\'s board is gone from the list, everything else stays in order');
+  const p1 = got.notes.find((n) => n.id === 'p1');
+  assert.equal(p1.writtenOn, true);
+  assert.equal(p1.updatedAt, 300, 'the PDF is as recent as the writing on it');
+  assert.equal(got.notes.find((n) => n.id === 'p2').writtenOn, undefined, 'a PDF nobody wrote on is as it was');
+  assert.equal(got.notes.find((n) => n.id === 'p2').updatedAt, 200);
+  assert.equal(got.companions.get('p1').id, 'w1', 'and the board that holds the writing can be found');
+  assert.equal(got.companions.has('p2'), false);
+  assert.equal(notes[0].updatedAt, 100, 'the notes it was given are not changed');
+  assert.equal(notes[0].writtenOn, undefined);
+
+  // a PDF that is older than its writing keeps its own time when the writing is older
+  const older = api.listedNotes([pdf('p1', 900), board('w1', 'pdf-p1.json', 5, 300)], true).notes[0];
+  assert.equal(older.updatedAt, 900);
+
+  // a board whose PDF is not there (deleted, or not arrived yet) is listed as a whiteboard, so its writing can be reached
+  const orphan = api.listedNotes([board('w9', 'pdf-gone.json', 5, 300), pdf('p1', 100)], true);
+  assert.deepEqual(orphan.notes.map((n) => n.id), ['w9', 'p1']);
+  assert.equal(orphan.notes[0].writtenOn, undefined);
+  // a picture is not a PDF: a board named after it is not its writing
+  const picture = api.listedNotes([pdf('img', 100, 'image/png'), board('w2', 'pdf-img.json', 5, 300)], true);
+  assert.deepEqual(picture.notes.map((n) => n.id), ['img', 'w2']);
+  // two boards made at once for one PDF: the oldest is the writing, the other stays listed so nothing is hidden for good
+  const twins = api.listedNotes([pdf('p1', 100), board('late', 'pdf-p1.json', 50, 400), board('early', 'pdf-p1.json', 10, 300)], true);
+  assert.deepEqual(twins.notes.map((n) => n.id), ['p1', 'late']);
+  assert.equal(twins.companions.get('p1').id, 'early');
+  assert.equal(twins.notes[0].updatedAt, 300, 'the PDF takes the time of the board that is its writing');
+
+  // the copy that cannot write on PDFs lists everything as it always did
+  const plain = api.listedNotes(notes, false);
+  assert.deepEqual(plain.notes.map((n) => n.id), notes.map((n) => n.id));
+  assert.equal(plain.companions.size, 0);
+  // rubbish in, nothing out and no error
+  for (const bad of [null, undefined, 'x', 5, {}]) assert.equal(api.listedNotes(bad, true).notes.length, 0, String(bad));
+  assert.deepEqual(api.listedNotes([null, undefined, 5, pdf('p1', 1)], true).notes.map((n) => n.id), ['p1'], 'entries that are not notes are dropped');
 });
 
 done();

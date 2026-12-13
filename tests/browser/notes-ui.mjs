@@ -1054,7 +1054,12 @@ try {
       await paperIs(page, 0.3, PAGE_COLOURS[0], 'page 1 of the PDF behind the pen');
       assert.match(await page.locator('.board-page').textContent(), /Page 1 of 3/);
       assert.equal(await page.locator('[data-action="save-png"]').isVisible(), false, 'no Save PNG: it would leave the PDF out');
-      assert.equal(await page.locator('.notes-fields input[placeholder="Title"]').inputValue(), 'past paper (annotated)', 'the board is called after the PDF');
+      assert.equal(await page.locator('.notes-fields input[placeholder="Title"]').inputValue(), 'past paper', 'the note keeps the PDF\'s own title');
+      // one note: the PDF with its writing, not a PDF and a second note beside it
+      assert.equal(await page.locator('.note-item').count(), 1, 'the list has one note');
+      assert.equal(await page.locator('.note-item').getAttribute('data-kind'), 'file');
+      await page.waitForSelector('.note-item .note-written');
+      assert.equal(await page.locator('.note-item .note-written').textContent(), 'Written on');
 
       // write on page 1, then on page 2 (the board is W pixels wide, so a place at 0.5 units down is 0.5 * W pixels down)
       const W = await page.locator('.board-scroll').evaluate((e) => e.clientWidth);
@@ -1115,14 +1120,12 @@ try {
       assert.deepEqual(acct.db.refused, [], 'the account service refused nothing');
       noErrors(one);
 
-      // another device: the PDF note offers the same board, and the board has its pages and writing
+      // another device: one note in the list, and it opens straight into the writing
       await one.close();
       two = await openSite(browser, site, acct, { path: '/owner.html', signedInAs: 'user-1' });
-      await two.page.waitForFunction(() => document.querySelectorAll('.note-item').length === 2);
+      await two.page.waitForSelector('.note-item .note-written');
+      assert.equal(await two.page.locator('.note-item').count(), 1, 'one note, not a PDF and a whiteboard');
       await openFileNote(two.page, 'past paper');
-      await two.page.waitForSelector('[data-action="write-on-pdf"]');
-      assert.equal(await two.page.locator('[data-action="write-on-pdf"]').textContent(), 'Open the annotated copy');
-      await two.page.click('[data-action="write-on-pdf"]');
       await two.page.waitForSelector('[data-action="add-page"]');
       assert.match(await two.page.locator('.board-page').textContent(), /Page 1 of 5/);
       await paperIs(two.page, 0.3, PAGE_COLOURS[0], 'page 1 on the second device');
@@ -1130,16 +1133,26 @@ try {
       assert.equal([...acct.db.rows.values()].filter((r) => r.kind === 'board').length, 1, 'no second board was made');
       noErrors(two);
 
-      // the PDF note is deleted: the board still opens with its writing, on blank sheets, and says why
-      await two.page.evaluate(() => document.querySelector('.notes-back').click());
-      await openFileNote(two.page, 'past paper');
-      await two.page.click('[data-action="delete"]');
-      await two.page.click('[data-action="confirm-delete"]');
-      await until(() => [...acct.db.rows.values()].every((r) => r.kind !== 'file'), 'the PDF note deleted from the account', 30000);
-      await two.page.click('.note-item[data-kind="board"]');
+      // the original PDF is still there, untouched, and one press brings the writing back
+      await two.page.click('[data-action="show-original"]');
+      await two.page.waitForSelector('.note-pdf, .pdf-reader');
+      assert.equal(await two.page.locator('[data-action="write-on-pdf"]').textContent(), 'Back to my writing');
+      assert.equal(await two.page.locator('[data-action="add-page"]').count(), 0, 'the original has no writing tools');
+      const pdfRow = [...acct.db.rows.values()].find((r) => r.kind === 'file');
+      assert.ok(acct.db.files.get(pdfRow.file_path).bytes.equals(pdf), 'the PDF in the account is byte for byte what was imported');
+      await two.page.click('[data-action="write-on-pdf"]');
       await two.page.waitForSelector('[data-action="add-page"]');
-      await until(async () => /PDF/.test(await two.page.locator('.board-pdfnote').textContent()), 'the board to say its PDF is gone');
-      await until(async () => (await inkAt(two.page, 0.52)) > 50, 'the writing still shows');
+      assert.equal(await two.page.locator('.note-item').count(), 1, 'still one note');
+      assert.equal([...acct.db.rows.values()].filter((r) => r.kind === 'board').length, 1, 'and still one board');
+
+      // deleting the note takes the PDF and the writing away together
+      const mine = [...acct.db.rows.values()].map((r) => r.file_path); // the two files the notes point at (an old version of a file a fast second save left behind is not this feature's)
+      assert.equal(mine.length, 2);
+      await two.page.click('[data-action="delete"]');
+      assert.match(await two.page.locator('.notes-confirm-text').textContent(), /PDF and the writing/);
+      await two.page.click('[data-action="confirm-delete"]');
+      await until(() => acct.db.rows.size === 0 && mine.every((path) => !acct.db.files.has(path)), 'the PDF and its writing deleted from the account', 30000);
+      assert.equal(await two.page.locator('.note-item').count(), 0, 'the list is empty');
       await two.close();
       two = null;
 
@@ -1150,6 +1163,37 @@ try {
       await student.page.waitForSelector('[data-action="download-file"]');
       assert.equal(await student.page.locator('[data-action="write-on-pdf"]').count(), 0);
     } finally { await one.close().catch(() => {}); if (two) await two.close(); if (student) await student.close(); }
+  });
+
+  await test('write on a PDF: if the PDF is gone but its writing is still in the account, the writing is listed as a whiteboard and opens with the reason', async () => {
+    const acct = fakeAccounts();
+    const pdf = makePdf([{ width: 595, height: 842, color: PAGE_COLOURS[0] }]);
+    const one = await openSite(browser, site, acct, { path: '/owner.html', signedInAs: 'user-1' });
+    let two = null;
+    try {
+      const { page } = one;
+      await importPdf(page, 'gone paper.pdf', pdf);
+      await openFileNote(page, 'gone paper');
+      await page.click('[data-action="write-on-pdf"]');
+      await page.waitForSelector('[data-action="add-page"]');
+      const W = await page.locator('.board-scroll').evaluate((e) => e.clientWidth);
+      await drag(page, [0.25 * W, 0.45 * W], [0.8 * W, 0.6 * W]);
+      await until(() => savedBoard(acct)?.data.items.length === 1, 'the stroke saved', 30000);
+      await one.close();
+      // the PDF's row and file go (deleted by an older page, or by hand); the writing stays
+      const [key, row] = [...acct.db.rows.entries()].find(([, r]) => r.kind === 'file');
+      acct.db.rows.delete(key);
+      acct.db.files.delete(row.file_path);
+      two = await openSite(browser, site, acct, { path: '/owner.html', signedInAs: 'user-1' });
+      await two.page.waitForSelector('.note-item[data-kind="board"]');
+      assert.equal(await two.page.locator('.note-item').count(), 1, 'the writing is listed, on its own');
+      assert.equal(await two.page.locator('.note-item .note-written').count(), 0, 'as a whiteboard, not as a PDF written on');
+      await two.page.click('.note-item[data-kind="board"]');
+      await two.page.waitForSelector('[data-action="add-page"]');
+      await until(async () => /PDF/.test(await two.page.locator('.board-pdfnote').textContent()), 'the board to say its PDF is gone');
+      await until(async () => (await inkAt(two.page, 0.52)) > 50, 'the writing still shows');
+      noErrors(two);
+    } finally { await one.close().catch(() => {}); if (two) await two.close(); }
   });
 
 } finally {
