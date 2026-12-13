@@ -285,7 +285,7 @@ body[data-subject="sketch"], html:has(body[data-subject="sketch"]) { overscroll-
 /* Full screen: the tools and the pad fill the screen and nothing behind them can scroll, so a hand or a stencil on the glass has nothing to move. */
 html.pad-full, html.pad-full body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 html.pad-full #sketch-root { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem; overflow: hidden; background: var(--bg); touch-action: pan-x pan-y; }
-html.pad-full #sketch-root > .subject-head, html.pad-full #sketch-root > .pad-card, html.pad-full #sketch-root > .image-bar, html.pad-full #sketch-root > .mark-card, html.pad-full #sketch-root > .pad-hint, html.pad-full #sketch-root > .preview { display: none; }
+html.pad-full #sketch-root > .subject-head, html.pad-full #sketch-root > .pad-card, html.pad-full #sketch-root > .image-bar, html.pad-full #sketch-root > .mark-card, html.pad-full #sketch-root > .pad-hint, html.pad-full #sketch-root > .pad-help, html.pad-full #sketch-root > .preview { display: none; }
 html.pad-full #sketch-root > .pad-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
 html.pad-full .tray, html.pad-full .sketch-bar { flex: 0 0 auto; margin: 0; }
 html.pad-full .sketch-bar { padding: 0.4rem 0.5rem; }
@@ -946,6 +946,23 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .pdf-page { position: relative; flex: none; background: #ffffff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3); }
 .pdf-page canvas { display: block; width: 100%; height: 100%; }
 .pdf-page-note { position: absolute; inset: 0; display: grid; place-items: center; padding: 0.5rem; color: #444444; font-size: 0.9rem; text-align: center; }
+/* the page-by-page reader inside the full-screen reader (a PDF of this site): it fills the stage and scrolls on its own */
+.reader-stage .pdf-reader { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 0; background: var(--bg); }
+.reader-stage .pdf-reader-status { margin: 0; padding: 1rem; }
+.reader-stage .pdf-reader-bar { padding: 0.4rem 0.75rem; background: var(--surface); border-bottom: 1px solid var(--line); }
+.reader-stage .pdf-reader-scroll { flex: 1 1 auto; height: auto; min-height: 0; border: 0; border-radius: 0; }
+.reader-loading { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; background: var(--bg); }
+/* extra questions */
+.extra-intro { margin: 0 0 1rem; max-width: 46rem; color: var(--muted); }
+.extra-file { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; padding: 0.75rem 1rem; }
+.extra-file-text { flex: 1 1 16rem; min-width: 0; display: grid; gap: 0.25rem; justify-items: start; }
+.extra-file-title { font-size: 1rem; overflow-wrap: anywhere; }
+.extra-file .badges { margin: 0; }
+.extra-open { flex: 0 0 auto; min-width: 6rem; }
+.badge.xk-qa { background: var(--official-bg); color: var(--official-fg); }
+.badge.xk-ws { background: var(--modified-bg); color: var(--modified-fg); }
+.badge.xk-q { background: var(--specimen-bg); color: var(--specimen-fg); }
+.badge.xk-notes { background: var(--archive-bg); color: var(--archive-fg); }
 .board-editor { display: grid; gap: 0.6rem; min-width: 0; }
 .board-bar { margin-bottom: 0; }
 .board-bar [hidden] { display: none; }
@@ -8781,6 +8798,14 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
+    version: '1.11', date: '2026-12-13',
+    changes: [
+      'Extra Questions now has 119 maths PDFs sorted by topic: question sets with answers and worked solutions, mixed unit practice, practice papers and prelim mock papers. They are separate from Questions by Topic.',
+      'Open a PDF and it reads inside the site, with the formula sheet and the timer at hand. On a tablet or phone it shows page by page, so it scrolls and zooms instead of downloading.',
+      'On the sketch pad in full screen, the How the sketch pad works box no longer takes up room.',
+    ],
+  },
+  {
     version: '1.10', date: '2026-12-13',
     changes: [
       'The sketch pad has the same tools as a whiteboard: shapes (line, arrow, rectangle, oval and triangle) with their size shown as you draw, a ruler to move and turn and draw straight lines along, Redo, and plain, squared or lined paper.',
@@ -8971,6 +8996,198 @@ function announceNewRelease({ storage = deviceStorage(), openTab = (id) => selec
   if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
   heading.focus();
   return dlg;
+}
+
+// ---- site/src/extraQuestions.js
+/* Extra Questions: PDF question sets that are not from past papers, sorted into categories. The list is written into this file by
+   tools/build-extra.mjs from the manifest tools/extra/<subject>.json, which also copies the PDFs into extra/ (tools/extra/README.md says how);
+   tests/extra.test.mjs checks that the list, the manifest and the files agree. A subject's list is an array of categories
+   { id, name, unit, files: [{ title, kind, path, pages, bytes }] }; unit is the heading a category is shown under. These are not past paper
+   questions: the topic finder, the worksheet maker and the statistics never see them. */
+
+// What a PDF is, in the words the list shows. q: the questions alone. qa: the questions with their answers or worked solutions in the same
+// PDF. ws: worked solutions alone (a separate PDF for questions that are in another one). notes: teaching notes with examples.
+const EXTRA_KINDS = {
+  q: { label: 'Questions only' },
+  qa: { label: 'Questions with answers' },
+  ws: { label: 'Worked solutions' },
+  notes: { label: 'Notes and examples' },
+};
+// extra-data:begin (written by tools/build-extra.mjs from the manifests in tools/extra/; do not edit by hand)
+const EXTRA_QUESTIONS = {
+  maths: [
+    { id: "differentiation", name: "Differentiation", unit: "Calculus", files: [
+      { title: "Basic differentiation", kind: "qa", path: "extra/maths/differentiation/basic-differentiation-qa.pdf", pages: 31, bytes: 414513 },
+      { title: "Basic differentiation", kind: "ws", path: "extra/maths/differentiation/basic-differentiation-ws.pdf", pages: 24, bytes: 270810 },
+      { title: "Further differentiation", kind: "qa", path: "extra/maths/differentiation/further-differentiation-qa.pdf", pages: 47, bytes: 644414 },
+      { title: "Further differentiation", kind: "ws", path: "extra/maths/differentiation/further-differentiation-ws.pdf", pages: 38, bytes: 461516 },
+      { title: "Differentiation booklet: first principles to related rates", kind: "qa", path: "extra/maths/differentiation/differentiation-booklet-first-principles-to-related-rates-qa.pdf", pages: 46, bytes: 10952818 },
+      { title: "Unit assessment practice: differentiation 1", kind: "qa", path: "extra/maths/differentiation/unit-assessment-practice-differentiation-1-qa.pdf", pages: 1, bytes: 218838 },
+      { title: "Unit assessment practice: differentiation 2", kind: "qa", path: "extra/maths/differentiation/unit-assessment-practice-differentiation-2-qa.pdf", pages: 1, bytes: 165443 },
+      { title: "Prelim revision: differentiation 1", kind: "qa", path: "extra/maths/differentiation/prelim-revision-differentiation-1-qa.pdf", pages: 2, bytes: 71275 },
+      { title: "Prelim revision: differentiation 2", kind: "qa", path: "extra/maths/differentiation/prelim-revision-differentiation-2-qa.pdf", pages: 2, bytes: 86495 },
+    ] },
+    { id: "integration", name: "Integration", unit: "Calculus", files: [
+      { title: "Basic integration", kind: "qa", path: "extra/maths/integration/basic-integration-qa.pdf", pages: 23, bytes: 394395 },
+      { title: "Basic integration", kind: "ws", path: "extra/maths/integration/basic-integration-ws.pdf", pages: 18, bytes: 264982 },
+      { title: "Further integration", kind: "qa", path: "extra/maths/integration/further-integration-qa.pdf", pages: 69, bytes: 692264 },
+      { title: "Further integration", kind: "ws", path: "extra/maths/integration/further-integration-ws.pdf", pages: 61, bytes: 545454 },
+      { title: "Integration revision booklet", kind: "qa", path: "extra/maths/integration/integration-revision-booklet-qa.pdf", pages: 32, bytes: 6372363 },
+      { title: "Prelim revision: integration 1", kind: "qa", path: "extra/maths/integration/prelim-revision-integration-1-qa.pdf", pages: 2, bytes: 96399 },
+      { title: "Prelim revision: integration 2", kind: "qa", path: "extra/maths/integration/prelim-revision-integration-2-qa.pdf", pages: 2, bytes: 49991 },
+      { title: "Integration by parts: exam questions", kind: "qa", path: "extra/maths/integration/integration-by-parts-exam-questions-qa.pdf", pages: 2, bytes: 72106 },
+      { title: "Integration by parts", kind: "notes", path: "extra/maths/integration/integration-by-parts-notes.pdf", pages: 8, bytes: 92507 },
+      { title: "Integration by substitution", kind: "notes", path: "extra/maths/integration/integration-by-substitution-notes.pdf", pages: 5, bytes: 70770 },
+      { title: "Integration by partial fractions", kind: "notes", path: "extra/maths/integration/integration-by-partial-fractions-notes.pdf", pages: 4, bytes: 56870 },
+      { title: "Trigonometric integrals", kind: "notes", path: "extra/maths/integration/trigonometric-integrals-notes.pdf", pages: 4, bytes: 61220 },
+      { title: "Trigonometric substitution", kind: "notes", path: "extra/maths/integration/trigonometric-substitution-notes.pdf", pages: 4, bytes: 53140 },
+    ] },
+    { id: "differential-equations", name: "Differential equations", unit: "Calculus", files: [
+      { title: "Differential equations 1", kind: "qa", path: "extra/maths/differential-equations/differential-equations-1-qa.pdf", pages: 34, bytes: 547946 },
+      { title: "Differential equations 1", kind: "ws", path: "extra/maths/differential-equations/differential-equations-1-ws.pdf", pages: 25, bytes: 411021 },
+      { title: "Differential equations 2", kind: "qa", path: "extra/maths/differential-equations/differential-equations-2-qa.pdf", pages: 10, bytes: 323175 },
+      { title: "Differential equations 2", kind: "ws", path: "extra/maths/differential-equations/differential-equations-2-ws.pdf", pages: 7, bytes: 201435 },
+      { title: "Differential equations 3", kind: "qa", path: "extra/maths/differential-equations/differential-equations-3-qa.pdf", pages: 26, bytes: 403539 },
+      { title: "Differential equations 3", kind: "ws", path: "extra/maths/differential-equations/differential-equations-3-ws.pdf", pages: 21, bytes: 274250 },
+      { title: "Differential equations booklet: variables separable to second order", kind: "qa", path: "extra/maths/differential-equations/differential-equations-booklet-variables-separable-to-second-order-qa.pdf", pages: 22, bytes: 6045065 },
+      { title: "Separable differential equations", kind: "q", path: "extra/maths/differential-equations/separable-differential-equations-q.pdf", pages: 2, bytes: 67880 },
+      { title: "Separable differential equations: handwritten solutions", kind: "ws", path: "extra/maths/differential-equations/separable-differential-equations-handwritten-solutions-ws.pdf", pages: 12, bytes: 1546079 },
+    ] },
+    { id: "partial-fractions", name: "Partial fractions", unit: "Algebra, proof and number theory", files: [
+      { title: "Partial fractions", kind: "qa", path: "extra/maths/partial-fractions/partial-fractions-qa.pdf", pages: 22, bytes: 413633 },
+      { title: "Partial fractions", kind: "ws", path: "extra/maths/partial-fractions/partial-fractions-ws.pdf", pages: 18, bytes: 265279 },
+      { title: "Partial fractions booklet, including long division", kind: "qa", path: "extra/maths/partial-fractions/partial-fractions-booklet-including-long-division-qa.pdf", pages: 8, bytes: 836511 },
+      { title: "Partial fractions practice", kind: "qa", path: "extra/maths/partial-fractions/partial-fractions-practice-qa.pdf", pages: 3, bytes: 188155 },
+      { title: "Unit assessment practice: partial fractions", kind: "qa", path: "extra/maths/partial-fractions/unit-assessment-practice-partial-fractions-qa.pdf", pages: 1, bytes: 187123 },
+      { title: "Prelim revision: partial fractions", kind: "qa", path: "extra/maths/partial-fractions/prelim-revision-partial-fractions-qa.pdf", pages: 2, bytes: 47401 },
+    ] },
+    { id: "functions-and-graphs", name: "Functions and graphs", unit: "Algebra, proof and number theory", files: [
+      { title: "Functions and graphs", kind: "qa", path: "extra/maths/functions-and-graphs/functions-and-graphs-qa.pdf", pages: 34, bytes: 721032 },
+      { title: "Functions and graphs", kind: "ws", path: "extra/maths/functions-and-graphs/functions-and-graphs-ws.pdf", pages: 26, bytes: 480980 },
+      { title: "Properties of functions and curve sketching", kind: "qa", path: "extra/maths/functions-and-graphs/properties-of-functions-and-curve-sketching-qa.pdf", pages: 16, bytes: 2037137 },
+      { title: "Properties of functions", kind: "q", path: "extra/maths/functions-and-graphs/properties-of-functions-q.pdf", pages: 1, bytes: 89981 },
+      { title: "Properties of functions: handwritten solutions", kind: "ws", path: "extra/maths/functions-and-graphs/properties-of-functions-handwritten-solutions-ws.pdf", pages: 2, bytes: 109828 },
+      { title: "Unit assessment practice: properties of functions", kind: "qa", path: "extra/maths/functions-and-graphs/unit-assessment-practice-properties-of-functions-qa.pdf", pages: 2, bytes: 226320 },
+      { title: "Prelim revision: curve sketching", kind: "qa", path: "extra/maths/functions-and-graphs/prelim-revision-curve-sketching-qa.pdf", pages: 2, bytes: 67720 },
+    ] },
+    { id: "binomial-theorem", name: "Binomial theorem", unit: "Algebra, proof and number theory", files: [
+      { title: "Binomial theorem: older SQA questions", kind: "qa", path: "extra/maths/binomial-theorem/binomial-theorem-older-sqa-questions-qa.pdf", pages: 16, bytes: 358130 },
+      { title: "Binomial theorem", kind: "ws", path: "extra/maths/binomial-theorem/binomial-theorem-ws.pdf", pages: 11, bytes: 230917 },
+      { title: "Binomial theorem: general practice", kind: "qa", path: "extra/maths/binomial-theorem/binomial-theorem-general-practice-qa.pdf", pages: 6, bytes: 922739 },
+      { title: "Binomial theorem practice", kind: "qa", path: "extra/maths/binomial-theorem/binomial-theorem-practice-qa.pdf", pages: 4, bytes: 161131 },
+      { title: "Binomial theorem homework exercises (June 2015)", kind: "q", path: "extra/maths/binomial-theorem/binomial-theorem-homework-exercises-june-2015-q.pdf", pages: 1, bytes: 88840 },
+      { title: "Binomial theorem homework exercises (June 2015): answers", kind: "ws", path: "extra/maths/binomial-theorem/binomial-theorem-homework-exercises-june-2015-answers-ws.pdf", pages: 2, bytes: 94638 },
+      { title: "Unit assessment practice: binomial theorem", kind: "qa", path: "extra/maths/binomial-theorem/unit-assessment-practice-binomial-theorem-qa.pdf", pages: 1, bytes: 72912 },
+      { title: "Prelim revision: binomial theorem", kind: "qa", path: "extra/maths/binomial-theorem/prelim-revision-binomial-theorem-qa.pdf", pages: 1, bytes: 67810 },
+    ] },
+    { id: "sequences-and-series", name: "Sequences and series", unit: "Algebra, proof and number theory", files: [
+      { title: "Sequences and series 1", kind: "qa", path: "extra/maths/sequences-and-series/sequences-and-series-1-qa.pdf", pages: 23, bytes: 438777 },
+      { title: "Sequences and series 1", kind: "ws", path: "extra/maths/sequences-and-series/sequences-and-series-1-ws.pdf", pages: 18, bytes: 350852 },
+      { title: "Sequences and series booklet: arithmetic series to Maclaurin series", kind: "qa", path: "extra/maths/sequences-and-series/sequences-and-series-booklet-arithmetic-series-to-maclaurin-series-qa.pdf", pages: 12, bytes: 1909231 },
+      { title: "Sigma notation: general practice", kind: "qa", path: "extra/maths/sequences-and-series/sigma-notation-general-practice-qa.pdf", pages: 2, bytes: 221018 },
+      { title: "Sequences and series practice sheet", kind: "q", path: "extra/maths/sequences-and-series/sequences-and-series-practice-sheet-q.pdf", pages: 1, bytes: 89297 },
+      { title: "Sequences and series practice sheet: handwritten solutions", kind: "ws", path: "extra/maths/sequences-and-series/sequences-and-series-practice-sheet-handwritten-solutions-ws.pdf", pages: 3, bytes: 26478 },
+      { title: "Unit assessment practice: sequences and series", kind: "qa", path: "extra/maths/sequences-and-series/unit-assessment-practice-sequences-and-series-qa.pdf", pages: 1, bytes: 84767 },
+      { title: "Prelim revision: sequences and series", kind: "qa", path: "extra/maths/sequences-and-series/prelim-revision-sequences-and-series-qa.pdf", pages: 2, bytes: 88148 },
+    ] },
+    { id: "maclaurin-expansion", name: "Maclaurin expansion", unit: "Algebra, proof and number theory", files: [
+      { title: "Sequences and series 2", kind: "qa", path: "extra/maths/maclaurin-expansion/sequences-and-series-2-qa.pdf", pages: 23, bytes: 463639 },
+      { title: "Sequences and series 2", kind: "ws", path: "extra/maths/maclaurin-expansion/sequences-and-series-2-ws.pdf", pages: 19, bytes: 337547 },
+      { title: "Maclaurin series: exam questions", kind: "qa", path: "extra/maths/maclaurin-expansion/maclaurin-series-exam-questions-qa.pdf", pages: 3, bytes: 167845 },
+      { title: "Unit assessment practice: Maclaurin series", kind: "qa", path: "extra/maths/maclaurin-expansion/unit-assessment-practice-maclaurin-series-qa.pdf", pages: 1, bytes: 73380 },
+    ] },
+    { id: "number-theory-and-proofs", name: "Number theory and proofs", unit: "Algebra, proof and number theory", files: [
+      { title: "Number theory and methods of proof", kind: "qa", path: "extra/maths/number-theory-and-proofs/number-theory-and-methods-of-proof-qa.pdf", pages: 35, bytes: 456471 },
+      { title: "Number theory and methods of proof", kind: "ws", path: "extra/maths/number-theory-and-proofs/number-theory-and-methods-of-proof-ws.pdf", pages: 29, bytes: 321262 },
+      { title: "Proof by induction", kind: "qa", path: "extra/maths/number-theory-and-proofs/proof-by-induction-qa.pdf", pages: 13, bytes: 317565 },
+      { title: "Proof by induction", kind: "ws", path: "extra/maths/number-theory-and-proofs/proof-by-induction-ws.pdf", pages: 10, bytes: 201383 },
+      { title: "Proof, logic and number theory booklet", kind: "qa", path: "extra/maths/number-theory-and-proofs/proof-logic-and-number-theory-booklet-qa.pdf", pages: 10, bytes: 1666300 },
+      { title: "Unit assessment practice: Euclidean algorithm", kind: "qa", path: "extra/maths/number-theory-and-proofs/unit-assessment-practice-euclidean-algorithm-qa.pdf", pages: 1, bytes: 56483 },
+      { title: "Homework 5: proof by induction and curve sketching", kind: "qa", path: "extra/maths/number-theory-and-proofs/homework-5-proof-by-induction-and-curve-sketching-qa.pdf", pages: 8, bytes: 582905 },
+      { title: "Homework 6: proof, complex numbers and Gaussian elimination", kind: "qa", path: "extra/maths/number-theory-and-proofs/homework-6-proof-complex-numbers-and-gaussian-elimination-qa.pdf", pages: 8, bytes: 466181 },
+      { title: "Homework 7: more proof", kind: "qa", path: "extra/maths/number-theory-and-proofs/homework-7-more-proof-qa.pdf", pages: 8, bytes: 506622 },
+      { title: "Prelim revision: number theory", kind: "q", path: "extra/maths/number-theory-and-proofs/prelim-revision-number-theory-q.pdf", pages: 1, bytes: 20869 },
+    ] },
+    { id: "gaussian-elimination", name: "Gaussian elimination", unit: "Matrices, vectors and complex numbers", files: [
+      { title: "Gaussian elimination", kind: "qa", path: "extra/maths/gaussian-elimination/gaussian-elimination-qa.pdf", pages: 24, bytes: 460168 },
+      { title: "Gaussian elimination", kind: "ws", path: "extra/maths/gaussian-elimination/gaussian-elimination-ws.pdf", pages: 19, bytes: 336032 },
+      { title: "Gaussian elimination worksheet", kind: "qa", path: "extra/maths/gaussian-elimination/gaussian-elimination-worksheet-qa.pdf", pages: 2, bytes: 51673 },
+      { title: "Prelim revision: Gaussian elimination", kind: "qa", path: "extra/maths/gaussian-elimination/prelim-revision-gaussian-elimination-qa.pdf", pages: 1, bytes: 63362 },
+    ] },
+    { id: "matrices", name: "Matrices", unit: "Matrices, vectors and complex numbers", files: [
+      { title: "Matrices", kind: "qa", path: "extra/maths/matrices/matrices-qa.pdf", pages: 33, bytes: 494787 },
+      { title: "Matrices", kind: "ws", path: "extra/maths/matrices/matrices-ws.pdf", pages: 25, bytes: 348675 },
+      { title: "Matrices and systems of equations booklet: order and elements to ill-conditioning", kind: "qa", path: "extra/maths/matrices/matrices-and-systems-of-equations-booklet-order-and-elements-to-ill-conditioning-qa.pdf", pages: 30, bytes: 5718956 },
+      { title: "Matrices practice", kind: "qa", path: "extra/maths/matrices/matrices-practice-qa.pdf", pages: 4, bytes: 160166 },
+      { title: "Unit assessment practice: matrices and systems of equations", kind: "qa", path: "extra/maths/matrices/unit-assessment-practice-matrices-and-systems-of-equations-qa.pdf", pages: 2, bytes: 191339 },
+      { title: "Prelim revision: matrices", kind: "qa", path: "extra/maths/matrices/prelim-revision-matrices-qa.pdf", pages: 2, bytes: 55600 },
+    ] },
+    { id: "vectors", name: "Vectors", unit: "Matrices, vectors and complex numbers", files: [
+      { title: "Vectors", kind: "qa", path: "extra/maths/vectors/vectors-qa.pdf", pages: 42, bytes: 622280 },
+      { title: "Vectors", kind: "ws", path: "extra/maths/vectors/vectors-ws.pdf", pages: 35, bytes: 447908 },
+      { title: "Unit assessment practice: vectors", kind: "qa", path: "extra/maths/vectors/unit-assessment-practice-vectors-qa.pdf", pages: 5, bytes: 250522 },
+      { title: "Vector equation of a line", kind: "qa", path: "extra/maths/vectors/vector-equation-of-a-line-qa.pdf", pages: 2, bytes: 83262 },
+      { title: "Vector lines and planes", kind: "qa", path: "extra/maths/vectors/vector-lines-and-planes-qa.pdf", pages: 2, bytes: 79867 },
+    ] },
+    { id: "complex-numbers", name: "Complex numbers", unit: "Matrices, vectors and complex numbers", files: [
+      { title: "Complex numbers 2", kind: "qa", path: "extra/maths/complex-numbers/complex-numbers-2-qa.pdf", pages: 41, bytes: 595133 },
+      { title: "Complex numbers 2", kind: "ws", path: "extra/maths/complex-numbers/complex-numbers-2-ws.pdf", pages: 34, bytes: 425374 },
+      { title: "Complex numbers 1", kind: "ws", path: "extra/maths/complex-numbers/complex-numbers-1-ws.pdf", pages: 12, bytes: 230676 },
+      { title: "Complex numbers: older SQA questions", kind: "qa", path: "extra/maths/complex-numbers/complex-numbers-older-sqa-questions-qa.pdf", pages: 16, bytes: 356329 },
+      { title: "Complex numbers practice", kind: "qa", path: "extra/maths/complex-numbers/complex-numbers-practice-qa.pdf", pages: 6, bytes: 163446 },
+      { title: "Loci in the complex plane", kind: "qa", path: "extra/maths/complex-numbers/loci-in-the-complex-plane-qa.pdf", pages: 2, bytes: 122777 },
+      { title: "Roots of complex numbers", kind: "qa", path: "extra/maths/complex-numbers/roots-of-complex-numbers-qa.pdf", pages: 3, bytes: 102939 },
+      { title: "Prelim revision: complex numbers", kind: "qa", path: "extra/maths/complex-numbers/prelim-revision-complex-numbers-qa.pdf", pages: 2, bytes: 70782 },
+    ] },
+    { id: "mixed-unit-practice", name: "Mixed unit practice", unit: "Mixed questions and practice papers", files: [
+      { title: "Methods in Algebra and Calculus: practice 1", kind: "qa", path: "extra/maths/mixed-unit-practice/methods-in-algebra-and-calculus-practice-1-qa.pdf", pages: 13, bytes: 4807470 },
+      { title: "Methods in Algebra and Calculus: practice 2", kind: "qa", path: "extra/maths/mixed-unit-practice/methods-in-algebra-and-calculus-practice-2-qa.pdf", pages: 13, bytes: 2474838 },
+      { title: "Methods in Algebra and Calculus: practice 3", kind: "qa", path: "extra/maths/mixed-unit-practice/methods-in-algebra-and-calculus-practice-3-qa.pdf", pages: 13, bytes: 4546186 },
+      { title: "Applications of Algebra and Calculus: practice 4", kind: "qa", path: "extra/maths/mixed-unit-practice/applications-of-algebra-and-calculus-practice-4-qa.pdf", pages: 12, bytes: 2332421 },
+      { title: "Applications of Algebra and Calculus: practice 5", kind: "qa", path: "extra/maths/mixed-unit-practice/applications-of-algebra-and-calculus-practice-5-qa.pdf", pages: 12, bytes: 2331972 },
+      { title: "Applications of Algebra and Calculus: practice 6", kind: "qa", path: "extra/maths/mixed-unit-practice/applications-of-algebra-and-calculus-practice-6-qa.pdf", pages: 12, bytes: 2364575 },
+      { title: "Geometry, Proof and Systems of Equations: practice 7", kind: "qa", path: "extra/maths/mixed-unit-practice/geometry-proof-and-systems-of-equations-practice-7-qa.pdf", pages: 9, bytes: 3561577 },
+      { title: "Geometry, Proof and Systems of Equations: practice 8", kind: "qa", path: "extra/maths/mixed-unit-practice/geometry-proof-and-systems-of-equations-practice-8-qa.pdf", pages: 9, bytes: 3620083 },
+      { title: "Geometry, Proof and Systems of Equations: practice 9", kind: "qa", path: "extra/maths/mixed-unit-practice/geometry-proof-and-systems-of-equations-practice-9-qa.pdf", pages: 9, bytes: 3609897 },
+    ] },
+    { id: "practice-papers", name: "Practice papers", unit: "Mixed questions and practice papers", files: [
+      { title: "Practice paper 1", kind: "qa", path: "extra/maths/practice-papers/practice-paper-1-qa.pdf", pages: 7, bytes: 364309 },
+      { title: "Practice paper 2", kind: "qa", path: "extra/maths/practice-papers/practice-paper-2-qa.pdf", pages: 7, bytes: 449751 },
+      { title: "Practice paper 3", kind: "qa", path: "extra/maths/practice-papers/practice-paper-3-qa.pdf", pages: 10, bytes: 443839 },
+      { title: "Practice paper 4", kind: "qa", path: "extra/maths/practice-papers/practice-paper-4-qa.pdf", pages: 12, bytes: 824207 },
+      { title: "Practice paper 5", kind: "qa", path: "extra/maths/practice-papers/practice-paper-5-qa.pdf", pages: 16, bytes: 1276984 },
+      { title: "Practice paper 6", kind: "qa", path: "extra/maths/practice-papers/practice-paper-6-qa.pdf", pages: 23, bytes: 1061784 },
+      { title: "Practice paper 7", kind: "q", path: "extra/maths/practice-papers/practice-paper-7-q.pdf", pages: 5, bytes: 400959 },
+      { title: "Practice paper 8", kind: "qa", path: "extra/maths/practice-papers/practice-paper-8-qa.pdf", pages: 14, bytes: 560284 },
+      { title: "Practice paper 9", kind: "qa", path: "extra/maths/practice-papers/practice-paper-9-qa.pdf", pages: 11, bytes: 1485669 },
+      { title: "Practice paper 10", kind: "qa", path: "extra/maths/practice-papers/practice-paper-10-qa.pdf", pages: 11, bytes: 319121 },
+      { title: "Practice paper 11", kind: "qa", path: "extra/maths/practice-papers/practice-paper-11-qa.pdf", pages: 7, bytes: 1110425 },
+    ] },
+    { id: "prelim-mock-papers", name: "Prelim mock papers", unit: "Mixed questions and practice papers", files: [
+      { title: "Prelim mock 2026–27, paper 1 (non-calculator)", kind: "q", path: "extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-1-non-calculator-q.pdf", pages: 10, bytes: 385552 },
+      { title: "Prelim mock 2026–27, paper 2 (calculator)", kind: "q", path: "extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-2-calculator-q.pdf", pages: 17, bytes: 423072 },
+    ] },
+  ],
+  physics: [],
+  mechanics: [],
+};
+// extra-data:end
+
+const hasOwn = (object, key) => Object.prototype.hasOwnProperty.call(object, key);
+const extraCategories = (subject) => (typeof subject === 'string' && hasOwn(EXTRA_QUESTIONS, subject) ? EXTRA_QUESTIONS[subject] : []);
+const extraCategory = (subject, id) => (typeof id === 'string' ? extraCategories(subject).find((c) => c.id === id) || null : null);
+const extraFileCount = (subject) => extraCategories(subject).reduce((n, c) => n + c.files.length, 0);
+const extraKindLabel = (kind) => (typeof kind === 'string' && hasOwn(EXTRA_KINDS, kind) ? EXTRA_KINDS[kind].label : '');
+const extraPagesText = (pages) => (Number.isInteger(pages) && pages >= 1 ? `${pages.toLocaleString('en-GB')} ${pages === 1 ? 'page' : 'pages'}` : '');
+// The categories under their headings, in the order they are listed: [{ unit, categories }].
+function extraGroups(subject) {
+  const groups = [];
+  for (const c of extraCategories(subject)) {
+    let g = groups[groups.length - 1];
+    if (!g || g.unit !== c.unit) { g = { unit: c.unit, categories: [] }; groups.push(g); }
+    g.categories.push(c);
+  }
+  return groups;
 }
 
 // ---- site/src/app.js
@@ -9195,6 +9412,8 @@ function canSwitchView(url) {
   try { const u = new URL(url); return /\.pdf$/i.test(u.pathname) && !SQA_PDF(u); } catch (err) { return false; }
 }
 const isPdfAddress = (url) => { try { return /\.pdf$/i.test(new URL(url).pathname); } catch (err) { return false; } };
+// A PDF kept on this site itself (the Extra Questions): the reader can fetch it and draw it page by page, so it never needs Google's viewer.
+const isOwnPdf = (url) => { try { const u = new URL(url); return u.origin === window.location.origin && /\.pdf$/i.test(u.pathname); } catch (err) { return false; } };
 const hostName = (url) => { try { return new URL(url).hostname.replace(/^www\./, ''); } catch (err) { return ''; } };
 
 // A link to another site is a button that carries the address and opens the reader. It is not an <a href>, because the page this one is
@@ -9221,6 +9440,8 @@ const reader = (() => {
   let run = 0; // bumped for every load, so a late event from an older load is ignored
   let formulaOpen = false; // whether the formula sheet is showing over or beside the document
   let formulaLoaded = ''; // the subject whose sheet is in the panel, so closing and reopening the panel keeps the place in the sheet
+  let pagesReader = null; // the page-by-page reader (createPdfReader) while a PDF of this site is shown that way
+  function dropPages() { if (pagesReader) { pagesReader.destroy(); pagesReader = null; } }
 
   function closeDialog() {
     if (!dlg) return;
@@ -9230,6 +9451,7 @@ const reader = (() => {
     run += 1;
     clearTimeout(timer);
     document.removeEventListener('securitypolicyviolation', onViolation);
+    dropPages();
     if (ui) ui.stage.replaceChildren(ui.panel);
     current = null;
     formulaOpen = false;
@@ -9299,9 +9521,12 @@ const reader = (() => {
   }
   const HINT = 'If this stays blank or says it refused to connect, that site does not allow itself to be shown inside other pages.';
   const TOUCH_HINT = 'Not scrolling, or blank? Open the PDF in your browser, which has its own scrolling and zoom.';
-  const idleHint = () => (current && current.touch && isPdfAddress(current.url) ? TOUCH_HINT : HINT);
-  function showPanel(kind) {
-    ui.panelTitle.textContent = 'This page cannot be shown inside this site';
+  const PAGES_HINT = 'The pages are shown one under another. Use + and − to zoom. Open in a new tab to save the PDF or open it in another app.';
+  const OWN_HINT = 'If the PDF does not show, use Read page by page, or Open in a new tab.';
+  const idleHint = () => (current && current.local ? (current.mode === 'pages' ? PAGES_HINT : OWN_HINT) : current && current.touch && isPdfAddress(current.url) ? TOUCH_HINT : HINT);
+  function showPanel(kind, text) {
+    ui.panelTitle.textContent = kind === 'pdf' ? 'This PDF could not be opened' : 'This page cannot be shown inside this site';
+    if (kind === 'pdf') { ui.panelText.textContent = text; ui.panel.hidden = false; return; }
     ui.panelText.textContent = kind === 'blocked'
       ? `The page this site is hosted on does not let pages from other websites appear inside it, so ${hostName(current.url) || 'that site'} cannot be shown here. You can open it on its own instead, then come back.`
       : `${hostName(current.url) || 'That site'} did not show anything inside this site. It may not allow itself to be shown inside other pages. You can try again, or open it on its own and then come back.`;
@@ -9318,11 +9543,41 @@ const reader = (() => {
     ui.hint.textContent = 'The browser blocked this page from appearing inside the site.';
     showPanel('blocked');
   }
+  // A PDF of this site, page by page: fetched here and drawn by the page-by-page reader, which scrolls and zooms on a tablet or a phone.
+  async function loadPages(my) {
+    ui.hint.textContent = `Opening the PDF… ${idleHint()}`;
+    ui.stage.replaceChildren(h('p', { class: 'reader-loading muted', role: 'status' }, 'Opening the PDF…'), ui.panel);
+    let buffer;
+    try {
+      const res = await fetch(current.url);
+      if (!res.ok) throw new Error(`status ${res.status}`);
+      buffer = await res.arrayBuffer();
+    } catch (err) {
+      if (my !== run) return;
+      ui.stage.replaceChildren(ui.panel);
+      ui.hint.textContent = 'The PDF could not be fetched.';
+      showPanel('pdf', 'The PDF could not be fetched. Check the connection and try again, or open it in a new tab.');
+      return;
+    }
+    if (my !== run) return;
+    const mine = createPdfReader(new Uint8Array(buffer), { label: current.title });
+    pagesReader = mine;
+    ui.stage.replaceChildren(mine.el, ui.panel);
+    ui.hint.textContent = idleHint();
+    mine.ready.catch((err) => {
+      if (my !== run || pagesReader !== mine) return;
+      dropPages();
+      ui.stage.replaceChildren(ui.panel);
+      showPanel('pdf', pdfFailText(err));
+    });
+  }
   function load() {
     if (!dlg || !current) return;
     const my = ++run;
     clearTimeout(timer);
+    dropPages();
     ui.panel.hidden = true;
+    if (current.local && current.mode === 'pages') { loadPages(my); return; }
     ui.hint.textContent = `Loading ${hostName(current.url)}… ${idleHint()}`;
     const attrs = { class: 'reader-frame', src: current.embed, title: current.title, referrerpolicy: 'no-referrer' };
     // The browser's own PDF viewer will not run inside a sandboxed frame, so a PDF goes in without one; a web page is kept from
@@ -9342,23 +9597,43 @@ const reader = (() => {
   }
   // Shows which way the file is being displayed: the label of the switch button, the address line and the frame's address.
   function describeView() {
+    if (current.local) {
+      ui.host.textContent = current.note || hostName(current.url);
+      ui.switchBtn.hidden = !canShowPdfInline(navigator); // with no viewer of its own in the browser, page by page is the only way
+      ui.switchBtn.textContent = current.mode === 'pages' ? 'Use the browser’s PDF viewer' : 'Read page by page';
+      return;
+    }
     ui.host.textContent = current.embed !== current.url && /docs\.google\.com$/.test(new URL(current.embed).hostname) ? `${hostName(current.url)}, shown through Google's viewer` : hostName(current.url);
     ui.switchBtn.hidden = !(current.touch && canSwitchView(current.url));
     ui.switchBtn.textContent = current.mode === 'viewer' ? 'Show the file itself' : "Show in Google's viewer";
   }
   function switchView() {
     if (!current) return;
+    if (current.local) {
+      current.mode = current.mode === 'pages' ? 'direct' : 'pages';
+      current.embed = `${current.url}#view=FitH`;
+      describeView();
+      ui.hint.textContent = idleHint();
+      load();
+      return;
+    }
     current.mode = current.mode === 'viewer' ? 'direct' : 'viewer';
     current.embed = readerAddress(current.url, current.mode);
     describeView();
     load();
   }
-  // subject: for a past paper, the subject it belongs to, which adds the Formulae button to the top bar.
-  function open(url, title, trigger, subject) {
+  // subject: for a past paper, the subject it belongs to, which adds the Formulae button to the top bar. options.local: the PDF is on this site
+  // (an extra question), so it is shown by the browser's own viewer where there is one and page by page everywhere else, never through Google's
+  // viewer; options.note is the line under the title.
+  function open(url, title, trigger, subject, options = {}) {
     build();
     const touch = onTouchScreen();
-    const mode = touch ? 'viewer' : 'direct';
-    current = { url, embed: readerAddress(url, mode), title: title || hostName(url), touch, mode, subject: subject && formulaPdfs(subject).length ? subject : '' };
+    const local = Boolean(options.local) && isOwnPdf(url);
+    const mode = local ? (canShowPdfInline(navigator) ? 'direct' : 'pages') : touch ? 'viewer' : 'direct';
+    current = {
+      url, embed: local ? `${url}#view=FitH` : readerAddress(url, mode), title: title || hostName(url), touch, mode, local, note: local ? String(options.note || '') : '',
+      subject: subject && formulaPdfs(subject).length ? subject : '',
+    };
     opener = trigger || document.activeElement;
     ui.title.textContent = current.title;
     ui.formBtn.hidden = !current.subject;
@@ -9370,7 +9645,7 @@ const reader = (() => {
     describeView();
     ui.newTab.href = url;
     // On a touch screen with a PDF the browser's own viewer is the dependable way to scroll, so that button leads.
-    ui.newTab.className = touch && isPdfAddress(url) ? 'btn primary' : 'btn';
+    ui.newTab.className = touch && isPdfAddress(url) && !local ? 'btn primary' : 'btn';
     ui.panelTab.href = url;
     document.addEventListener('securitypolicyviolation', onViolation);
     if (!dlg.open) { if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', ''); }
@@ -9387,7 +9662,8 @@ const reader = (() => {
       try { url = new URL(el.getAttribute('data-url')); } catch (err) { return; }
       if (url.protocol !== 'http:' && url.protocol !== 'https:') return;
       e.preventDefault();
-      open(url.href, el.getAttribute('data-title') || el.textContent.replace(/\s+/g, ' ').trim(), el, el.getAttribute('data-subject') || '');
+      open(url.href, el.getAttribute('data-title') || el.textContent.replace(/\s+/g, ' ').trim(), el, el.getAttribute('data-subject') || '',
+        { local: el.getAttribute('data-local') === 'pdf', note: el.getAttribute('data-note') || '' });
     });
   }
   return { open, install };
@@ -10022,7 +10298,7 @@ const HUB_CARDS = {
   papers: { icon: 'papers', desc: 'Every paper with its marking instructions and course report.', meta: (s, f) => `${f.papers} papers · ${yearSpan(f)}` },
   topics: { icon: 'topics', desc: 'Past paper questions sorted under each topic, with the picture of each question.', meta: (s, f) => `${formatCount(f.questions)} questions · ${f.topics} topics` },
   daily: { icon: 'daily', desc: 'One question a day, the same for everyone.', meta: () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) },
-  extra: { icon: 'extra', desc: 'Extra practice questions that are not from past papers.', meta: (s) => `${(EXTRA_QUESTIONS[s] || []).length} questions so far` },
+  extra: { icon: 'extra', desc: 'Extra practice questions that are not from past papers, as PDFs sorted by topic.', meta: (s) => (extraFileCount(s) ? `${countWords(extraFileCount(s), 'PDF', 'PDFs')} in ${countWords(extraCategories(s).length, 'category', 'categories')}` : 'Nothing added yet') },
   worksheet: { icon: 'worksheet', desc: 'Choose topics and years, gather the matching questions and make a PDF worksheet.', meta: (s, f) => `${formatCount(f.questions)} questions to choose from` },
   sketch: { icon: 'sketch', desc: 'Rough working space with the picture of the question on the sheet.', meta: () => { const n = sketch.sheets.order.length - 1; return n > 0 ? `${n} on the pad` : 'Shared by all three subjects'; } },
   stats: { icon: 'stats', desc: 'How often each topic has come up in real exam papers.', meta: (s, f) => `${f.realPapers} exam papers counted` },
@@ -10049,7 +10325,7 @@ function hubView(subject) {
     h('h2', { class: 'hub-label' }, title),
     h('ul', { class: `hub-grid ${cls}`.trim() }, ids.map((id) => {
       const c = HUB_CARDS[id];
-      const soon = (id === 'extra' && !(EXTRA_QUESTIONS[subject] || []).length) || (id === 'formulae' && !formulaPdfs(subject).length);
+      const soon = (id === 'extra' && !extraFileCount(subject)) || (id === 'formulae' && !formulaPdfs(subject).length);
       const inside = [
         h('span', { class: 'hub-icon' }, icon(c.icon, 24)),
         h('span', { class: 'hub-title' }, SECTION_LABEL[id], h('span', { class: 'hub-arrow' }, icon('arrow', 18))),
@@ -10106,8 +10382,7 @@ function formulaSheetsFor(subject) {
   return { title: SHEET_LINKS[subject].title, intro: '', links: pdfs.map((x) => ({ label: x.title, url: pageAddress(x.path) })), isNew: true };
 }
 
-// Extra Questions: empty on purpose. Questions will be added here later.
-const EXTRA_QUESTIONS = { maths: [], physics: [], mechanics: [] };
+// Extra Questions: the list of PDFs is in the extraQuestions section above, written by tools/build-extra.mjs.
 
 /* ---------- using the site on a phone: add to home screen, and work without internet ---------- */
 
@@ -10549,11 +10824,57 @@ function formulaePanel(subject) {
         readerButton(l.url, l.label, 'btn', `${l.label}, official Qualifications Scotland PDF, opens inside this site`, l.label)))));
 }
 
+// Extra Questions: a subject's extra PDFs, sorted into categories. #maths/extra is the page of categories and #maths/extra/<category id> is
+// one category's list. A PDF opens in the reader, inside this site. None of it is part of Questions by Topic.
 function extraPanel(subject) {
-  return h('div', { class: 'placeholder' },
-    h('span', { class: 'ph-icon' }, icon('extra', 28)),
-    h('h2', {}, 'No extra questions yet'),
-    h('p', {}, `Extra ${SUBJECTS[subject].label} practice questions will be added here. There is nothing to show for now.`));
+  if (!extraFileCount(subject)) {
+    return h('div', { class: 'placeholder' },
+      h('span', { class: 'ph-icon' }, icon('extra', 28)),
+      h('h2', {}, 'No extra questions yet'),
+      h('p', {}, `Extra ${SUBJECTS[subject].label} practice questions will be added here. There is nothing to show for now.`));
+  }
+  const category = state.topic[subject] ? extraCategory(subject, state.topic[subject]) : null;
+  return category ? extraCategoryView(subject, category) : extraGrid(subject);
+}
+
+// The page of categories: a card for each, under the course unit it belongs to, with how many PDFs it holds.
+function extraGrid(subject) {
+  const groups = extraGroups(subject).flatMap((g) => [
+    h('h2', { class: 'hub-label' }, g.unit),
+    h('ul', { class: 'topic-grid' }, g.categories.map((c) => h('li', {},
+      h('a', { class: 'topic-card', href: `#${subject}/extra/${c.id}` },
+        h('span', { class: 'topic-name' }, c.name),
+        h('span', { class: 'topic-meta' }, countWords(c.files.length, 'PDF', 'PDFs')))))),
+  ]);
+  return h('div', { class: 'extra-panel' },
+    h('p', { class: 'extra-intro' }, 'Extra practice questions that are not from past papers, kept as the PDFs they came in, with their authors\' names on them. Choose a category, then open a PDF to read it here. They are separate from Questions by Topic.'),
+    groups);
+}
+
+// One category: its PDFs, each with what it is (questions, answers, worked solutions), how long it is and how big, and a button that opens it.
+function extraCategoryView(subject, category) {
+  return h('div', { class: 'extra-panel' },
+    h('div', { class: 'section-head topic-head' },
+      h('a', { class: 'btn', href: `#${subject}/extra` }, icon('arrow', 18), 'All extra questions'),
+      h('p', { class: 'eyebrow' }, category.unit),
+      h('h1', {}, category.name),
+      h('p', { class: 'summary-line' }, `${countWords(category.files.length, 'PDF', 'PDFs')}. Open one to read it here.`)),
+    h('ul', { class: 'list extra-files' }, category.files.map((f) => extraFileRow(subject, category, f))));
+}
+
+function extraFileRow(subject, category, file) {
+  const kind = extraKindLabel(file.kind);
+  const open = readerButton(pageAddress(file.path), file.title, 'btn primary extra-open', `Open ${file.title}, ${kind}, ${extraPagesText(file.pages)}, inside this site`, 'Open');
+  // data-local: this PDF is on this site, so the reader fetches it itself and can draw it page by page; data-subject adds the Formulae button.
+  open.setAttribute('data-local', 'pdf');
+  open.setAttribute('data-subject', subject);
+  open.setAttribute('data-note', `${SUBJECTS[subject].label} · ${category.name} · ${kind}`);
+  return h('li', { class: 'card extra-file' },
+    h('div', { class: 'extra-file-text' },
+      h('strong', { class: 'extra-file-title' }, file.title),
+      h('span', { class: 'badges' }, h('span', { class: `badge xk-${file.kind}` }, kind)),
+      h('span', { class: 'extra-file-meta small muted' }, `${extraPagesText(file.pages)} · ${formatBytes(file.bytes)}`)),
+    open);
 }
 
 function showSub(subject, sub, topic = null) {
@@ -10579,7 +10900,9 @@ function renderSubject(subject) {
   const sub = state.sub[subject];
   if (sub === 'hub') return hubView(subject);
   const body = h('div', {}, sectionFor(subject, sub));
-  const topicCrumb = sub === 'topics' && state.topic[subject] ? [[SECTION_LABEL.topics, `#${subject}/topics`], [TOPIC_NAME[state.topic[subject]]]] : [[SECTION_LABEL[sub]]];
+  const inCategory = sub === 'extra' && state.topic[subject] ? extraCategory(subject, state.topic[subject]) : null;
+  const topicCrumb = sub === 'topics' && state.topic[subject] ? [[SECTION_LABEL.topics, `#${subject}/topics`], [TOPIC_NAME[state.topic[subject]]]]
+    : inCategory ? [[SECTION_LABEL.extra, `#${subject}/extra`], [inCategory.name]] : [[SECTION_LABEL[sub]]];
   // The title is not drawn, but a screen reader still gets one unless the section brings its own (a topic's page does).
   const heading = body.querySelector('h1') ? null : h('h1', { class: 'visually-hidden' }, `${meta.short} ${SECTION_LABEL[sub]}`);
   return h('div', { class: 'page' },
@@ -12573,7 +12896,7 @@ function renderSketch() {
     h('div', { class: 'subject-head' },
       crumbs([['Home', '#home'], ...(state.lastSubject ? [[SUBJECTS[state.lastSubject].label, `#${state.lastSubject}`]] : []), ['Sketch Pad']]),
       h('h2', {}, 'Sketch pad')),
-    h('details', { class: 'callout' },
+    h('details', { class: 'callout pad-help' },
       h('summary', {}, 'How the sketch pad works'),
       h('p', {}, 'Rough working space that keeps going as far down as you need. Draw with a mouse, finger or stylus.'),
       h('p', {}, 'The tools are the same as on a whiteboard: pen, eraser, shapes (line, arrow, rectangle, oval, triangle), a ruler to move and turn, and a hand for scrolling. A line started on the edge of the ruler is drawn straight along it. Choose a colour from the grid or type a hex code, and pick plain, squared or lined paper. Undo and Redo go back and forward one stroke at a time.'),
@@ -12607,7 +12930,7 @@ function renderPanel() {
 
 /* ---------- where the page is: the address after the # ---------- */
 
-// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/topics/<topic id>, #sketch, #notes, #tracker, #failed, #whatsnew.
+// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/topics/<topic id>, #maths/extra/<category id>, #sketch, #notes, #tracker, #failed, #whatsnew.
 // #maths/finder is the old name of #maths/topics.
 function parseRoute(hash) {
   const parts = String(hash || '').replace(/^#/, '').split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
@@ -12618,7 +12941,8 @@ function parseRoute(hash) {
   const sub = second === 'finder' ? 'topics' : second;
   if (!sub) return { tab: head, sub: 'hub', topic: null };
   if (!SECTION_IDS.includes(sub)) return { tab: head, sub: 'hub', topic: null };
-  const topic = sub === 'topics' && third && DATA.topics[head].some((t) => t.id === third) ? third : null;
+  const topic = sub === 'topics' && third && DATA.topics[head].some((t) => t.id === third) ? third
+    : sub === 'extra' && third && extraCategory(head, third) ? third : null; // a category of the Extra Questions
   return { tab: head, sub, topic };
 }
 function routeHash(r) {

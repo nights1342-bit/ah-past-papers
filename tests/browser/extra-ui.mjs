@@ -1,0 +1,246 @@
+// Extra Questions in a real browser (headless Chromium): the card on a subject's page, the page of categories, a category's list of PDFs, and
+// the reader that opens one of them inside the site: the browser's own viewer where it has one, page by page (PDF.js) where it does not
+// (tablets, phones), never through Google's viewer. Also that none of it leaks into the topic finder. Needs Playwright (npm i playwright,
+// or the Claude Code on the web image). Run with:  node tests/browser/extra-ui.mjs
+// Skips with a message when Playwright is not installed. A real tablet is not covered: the touch checks use Chromium's touch emulation.
+import assert from 'node:assert/strict';
+import { counter } from '../_sections.mjs';
+import { playwright, serveSite, fakeAccounts, openSite, until } from './harness.mjs';
+
+const pw = playwright();
+if (!pw) { console.log('Playwright is not installed: browser checks skipped.'); process.exit(0); }
+
+const { test: runTest, done } = counter();
+const test = (name, fn) => (process.env.ONLY && !name.includes(process.env.ONLY) ? undefined : runTest(name, fn));
+const site = await serveSite();
+const browser = await pw.chromium.launch();
+const fake = fakeAccounts();
+
+const OPEN = { goToNotes: false };
+const go = async (page, hash) => { await page.evaluate((h) => { window.location.hash = h; }, hash); await page.waitForFunction((h) => window.location.hash === h, hash); };
+const frames = (page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+const texts = (page, sel) => page.$$eval(sel, (els) => els.map((e) => e.textContent.replace(/\s+/g, ' ').trim()));
+const DIFF_QA = 'extra/maths/differentiation/basic-differentiation-qa.pdf'; // 31 pages, a PDF locked against copying (it still opens)
+const INK_PIXELS = (canvas) => { const c = canvas.getContext('2d'); const d = c.getImageData(0, 0, canvas.width, canvas.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 128) n++; return n; };
+
+try {
+  await test('the Extra Questions card on the Maths page counts the PDFs, and the other subjects still say there is nothing yet', async () => {
+    const s = await openSite(browser, site, fake, OPEN);
+    await go(s.page, '#maths');
+    await s.page.waitForSelector('.hub-grid');
+    const card = s.page.locator('a.hub-card[href="#maths/extra"]');
+    assert.ok(!(await card.getAttribute('class')).includes('is-soon'), 'Maths has extra questions, so the card is not marked as coming soon');
+    assert.equal((await card.locator('.hub-meta').textContent()).trim(), '119 PDFs in 16 categories');
+    await go(s.page, '#physics');
+    await s.page.waitForSelector('.hub-grid');
+    const other = s.page.locator('a.hub-card[href="#physics/extra"]');
+    assert.ok((await other.getAttribute('class')).includes('is-soon'));
+    assert.equal((await other.locator('.hub-meta').textContent()).trim(), 'Nothing added yet');
+    await go(s.page, '#physics/extra');
+    assert.match(await s.page.locator('.placeholder').textContent(), /No extra questions yet/);
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('the page of categories groups them under the course units, a card for each, with how many PDFs it holds', async () => {
+    const s = await openSite(browser, site, fake, OPEN);
+    await go(s.page, '#maths/extra');
+    await s.page.waitForSelector('.topic-grid');
+    assert.deepEqual(await texts(s.page, 'h2.hub-label'), ['Calculus', 'Algebra, proof and number theory', 'Matrices, vectors and complex numbers', 'Mixed questions and practice papers']);
+    const cards = await s.page.$$eval('a.topic-card', (as) => as.map((a) => ({ href: a.getAttribute('href'), name: a.querySelector('.topic-name').textContent.trim(), meta: a.querySelector('.topic-meta').textContent.trim() })));
+    assert.equal(cards.length, 16);
+    assert.deepEqual(cards[0], { href: '#maths/extra/differentiation', name: 'Differentiation', meta: '9 PDFs' });
+    assert.deepEqual(cards.find((c) => c.name === 'Maclaurin expansion'), { href: '#maths/extra/maclaurin-expansion', name: 'Maclaurin expansion', meta: '4 PDFs' });
+    assert.deepEqual(cards.find((c) => c.name === 'Prelim mock papers'), { href: '#maths/extra/prelim-mock-papers', name: 'Prelim mock papers', meta: '2 PDFs' });
+    assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 119, 'the cards add up to every PDF');
+    assert.match(await s.page.locator('.extra-intro').textContent(), /not from past papers/);
+    assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Maths', 'Extra Questions']);
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('a category lists its PDFs with what each one is, how long it is and how big, a way back, and an address that can be shared', async () => {
+    const s = await openSite(browser, site, fake, OPEN);
+    await go(s.page, '#maths/extra');
+    await s.page.locator('a.topic-card', { hasText: 'Differentiation' }).first().click();
+    await s.page.waitForSelector('.extra-files');
+    assert.equal(await s.page.evaluate(() => window.location.hash), '#maths/extra/differentiation');
+    assert.equal((await texts(s.page, 'h1'))[0], 'Differentiation');
+    assert.equal((await texts(s.page, '.topic-head .eyebrow'))[0], 'Calculus');
+    assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Maths', 'Extra Questions', 'Differentiation']);
+    const rows = await s.page.$$eval('.extra-file', (els) => els.map((e) => ({
+      title: e.querySelector('.extra-file-title').textContent.trim(), kind: e.querySelector('.badge').textContent.trim(), meta: e.querySelector('.extra-file-meta').textContent.trim(),
+      url: e.querySelector('button[data-url]').getAttribute('data-url'), subject: e.querySelector('button[data-url]').getAttribute('data-subject'), label: e.querySelector('button[data-url]').getAttribute('aria-label'),
+    })));
+    assert.equal(rows.length, 9);
+    assert.deepEqual({ ...rows[0], url: rows[0].url.replace(/^https?:\/\/[^/]+\//, '') }, {
+      title: 'Basic differentiation', kind: 'Questions with answers', meta: '31 pages · 405 KB', url: DIFF_QA, subject: 'maths',
+      label: 'Open Basic differentiation, Questions with answers, 31 pages, inside this site',
+    });
+    assert.equal(rows[1].kind, 'Worked solutions');
+    assert.ok(rows.every((r) => /\.pdf$/.test(r.url) && r.subject === 'maths'));
+    // the way back, and the browser's own Back
+    await s.page.locator('.topic-head a.btn').click();
+    await s.page.waitForSelector('.topic-grid');
+    assert.equal(await s.page.evaluate(() => window.location.hash), '#maths/extra');
+    await s.page.goBack();
+    await s.page.waitForSelector('.extra-files');
+    // a category that does not exist shows the page of categories, not an error
+    await go(s.page, '#maths/extra/nope');
+    await s.page.waitForSelector('.topic-grid');
+    assert.equal((await s.page.$$('a.topic-card')).length, 16);
+    await go(s.page, '#physics/extra/differentiation');
+    assert.match(await s.page.locator('.placeholder').textContent(), /No extra questions yet/, 'another subject has no such category');
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('a PDF opens inside the site in the browser\'s own viewer, never through Google, with the formula sheet at hand, and can be read page by page instead', async () => {
+    const s = await openSite(browser, site, fake, OPEN); // the browser says it can show a PDF in a frame
+    const asked = [];
+    s.page.on('request', (r) => asked.push(r.url()));
+    await go(s.page, '#maths/extra/differentiation');
+    const open = s.page.locator('.extra-file button[data-url]').first();
+    await open.click();
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.waitFor();
+    assert.equal((await dlg.locator('.reader-title strong').textContent()).trim(), 'Basic differentiation');
+    assert.equal((await dlg.locator('.reader-host').textContent()).trim(), 'Maths · Differentiation · Questions with answers');
+    assert.ok(await dlg.locator('button.formulae-open').isVisible(), 'the formula sheet button is there, as on a past paper');
+    const frame = dlg.locator('iframe.reader-frame');
+    assert.ok((await frame.getAttribute('src')).endsWith(`${DIFF_QA}#view=FitH`), 'the frame shows the PDF itself');
+    assert.equal(await frame.getAttribute('sandbox'), null, 'the browser\'s PDF viewer will not run in a sandboxed frame');
+    assert.ok(!asked.some((u) => /google/.test(u)), 'nothing was asked of Google');
+    const toggle = dlg.locator('.reader-bar button', { hasText: 'Read page by page' });
+    assert.ok(await toggle.isVisible());
+    assert.equal((await dlg.locator('.reader-bar a[data-newtab]').getAttribute('href')).replace(/^https?:\/\/[^/]+\//, ''), DIFF_QA);
+    await toggle.click();
+    await dlg.locator('.pdf-reader-page').waitFor();
+    assert.equal((await dlg.locator('.pdf-reader-page').textContent()).trim(), 'Page 1 of 31');
+    assert.equal(await dlg.locator('iframe.reader-frame').count(), 0, 'the frame is gone');
+    await until(() => dlg.locator('.pdf-page canvas').count().then((n) => n >= 1), 'the first page to be drawn');
+    await dlg.locator('.reader-bar button', { hasText: 'Use the browser’s PDF viewer' }).click();
+    await dlg.locator('iframe.reader-frame').waitFor();
+    assert.equal(await dlg.locator('.pdf-reader').count(), 0, 'and the page-by-page reader is gone');
+    await dlg.locator('.reader-head button', { hasText: 'Back to the site' }).click();
+    await until(() => dlg.count().then((n) => n === 0), 'the reader to close');
+    assert.equal(await s.page.evaluate(() => document.activeElement && document.activeElement.getAttribute('data-url')), await open.getAttribute('data-url'), 'focus returns to the button that opened it');
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('where the browser cannot show a PDF in a page, it opens page by page, drawn from the file itself: a page is on screen, zoom works, no other site is asked', async () => {
+    const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false });
+    const asked = [];
+    s.page.on('request', (r) => asked.push(r.url()));
+    await go(s.page, '#maths/extra/binomial-theorem');
+    await s.page.locator('.extra-file button[data-url]', { hasText: 'Open' }).first().click();
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.locator('.pdf-reader-page').waitFor();
+    assert.match((await dlg.locator('.pdf-reader-page').textContent()).trim(), /^Page 1 of \d+$/);
+    await until(() => dlg.locator('.pdf-page canvas').count().then((n) => n >= 1), 'the first page to be drawn');
+    const ink = await dlg.locator('.pdf-page canvas').first().evaluate(INK_PIXELS);
+    assert.ok(ink > 500, `the page has writing on it (${ink} dark pixels)`);
+    assert.ok(await dlg.locator('button.formulae-open').isVisible());
+    assert.equal(await dlg.locator('.reader-bar button', { hasText: /browser’s PDF viewer/ }).isVisible(), false, 'no switch to a viewer the browser does not have');
+    await dlg.locator('button[data-action="pdf-zoom-in"]').click();
+    assert.equal((await dlg.locator('.pdf-reader-zoom').textContent()).trim(), '150%');
+    assert.ok(!asked.some((u) => /google|sqa\.org/.test(u)), 'nothing was asked of another site');
+    assert.ok(asked.some((u) => u.includes('/extra/maths/binomial-theorem/')), 'the PDF came from this site');
+    await s.page.keyboard.press('Escape');
+    await until(() => dlg.count().then((n) => n === 0), 'Escape to close the reader');
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('on a tablet it reads page by page and scrolls with the finger: the page number follows, the formula sheet opens over it', async () => {
+    const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false, hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } });
+    const asked = [];
+    s.page.on('request', (r) => asked.push(r.url()));
+    await s.context.route(/^https:\/\/docs\.google\.com\//, (route) => route.fulfill({ contentType: 'text/html', body: '<p>the viewer</p>' })); // the formula sheet's own viewer on a touch screen, stood in for
+    await go(s.page, '#maths/extra/differentiation');
+    await s.page.locator('.extra-file button[data-url]').first().tap();
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.locator('.pdf-reader-page').waitFor();
+    await until(() => dlg.locator('.pdf-page canvas').count().then((n) => n >= 1), 'the first page to be drawn');
+    assert.equal(await dlg.locator('iframe').count(), 0, 'no frame at all: nothing for the tablet to turn into a download');
+    const box = await dlg.locator('.pdf-reader-scroll').boundingBox();
+    const stage = await dlg.locator('.reader-stage').boundingBox();
+    assert.ok(box.height > stage.height * 0.8, `the pages use the room the reader has (${Math.round(box.height)} of ${Math.round(stage.height)})`);
+    await dlg.locator('.pdf-reader-scroll').evaluate((el) => { el.scrollTop = el.scrollHeight * 0.5; });
+    await until(async () => { const n = Number(/Page (\d+) of/.exec(await dlg.locator('.pdf-reader-page').textContent())[1]); return n >= 10 && n <= 22; }, 'the page number to follow the scrolling');
+    await until(() => dlg.locator('.pdf-page canvas').count().then((n) => n >= 1 && n <= 8), 'only a few pages to be kept drawn');
+    assert.ok(!asked.some((u) => /google/.test(u)), 'nothing was asked of Google for the PDF');
+    await dlg.locator('button.formulae-open').tap();
+    await dlg.locator('section.formula-view:not([hidden])').waitFor();
+    assert.ok(!asked.some((u) => /google/.test(u) && /\/extra\//.test(decodeURIComponent(u))), 'the formula sheet may use the viewer it always used, but the extra question never does');
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('a PDF that cannot be fetched says so and offers to try again, then opens once it can be', async () => {
+    const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false });
+    let blocked = true;
+    await s.page.route('**/extra/maths/vectors/*', (route) => (blocked ? route.fulfill({ status: 404, body: 'gone' }) : route.continue()));
+    await go(s.page, '#maths/extra/vectors');
+    await s.page.locator('.extra-file button[data-url]').first().click();
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.locator('.reader-panel:not([hidden])').waitFor();
+    assert.match(await dlg.locator('.reader-panel h2').textContent(), /could not be opened/);
+    assert.equal(await dlg.locator('.pdf-reader-page').count(), 0);
+    blocked = false;
+    await dlg.locator('.reader-panel button', { hasText: 'Try again' }).click();
+    await dlg.locator('.pdf-reader-page').waitFor();
+    assert.match((await dlg.locator('.pdf-reader-page').textContent()).trim(), /^Page 1 of \d+$/);
+    assert.equal(await dlg.locator('.reader-panel:not([hidden])').count(), 0, 'the message is gone');
+    await s.close();
+  });
+
+  await test('a PDF that is not a PDF says so instead of showing nothing', async () => {
+    const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false });
+    await s.page.route('**/extra/maths/vectors/*', (route) => route.fulfill({ status: 200, contentType: 'application/pdf', body: 'this is not a PDF at all' }));
+    await go(s.page, '#maths/extra/vectors');
+    await s.page.locator('.extra-file button[data-url]').first().click();
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.locator('.reader-panel:not([hidden])').waitFor();
+    assert.match(await dlg.locator('.reader-panel p').first().textContent(), /not a valid PDF|damaged/);
+    await s.close();
+  });
+
+  await test('other links keep working as before: an official paper still goes through the viewer on a tablet, not the new reader', async () => {
+    const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false, hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } });
+    await go(s.page, '#maths/info');
+    await s.page.waitForSelector('button[data-url]');
+    const url = await s.page.locator('button[data-url]').first().getAttribute('data-url');
+    await s.page.evaluate(() => { document.querySelector('button[data-url]').click(); });
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.waitFor();
+    assert.equal(await dlg.locator('.pdf-reader').count(), 0, `${url} does not use the page-by-page reader`);
+    assert.equal(await dlg.locator('iframe.reader-frame').count(), 1);
+    await s.close();
+  });
+
+  await test('none of it is in the topic finder, the worksheet maker or the topic pages', async () => {
+    const s = await openSite(browser, site, fake, OPEN);
+    for (const hash of ['#maths/topics', '#maths/topics/m-diff-rules', '#maths/topics/m-partial-fractions', '#maths/worksheet', '#maths/papers', '#maths/stats']) {
+      await go(s.page, hash);
+      await frames(s.page);
+      assert.equal(await s.page.locator('[data-url*="/extra/"], a[href*="extra/maths"]').count(), 0, `${hash}: no extra PDF`);
+    }
+    await go(s.page, '#maths/topics');
+    const cards = await s.page.$$('a.topic-card');
+    assert.equal(cards.length, 21, 'the topic finder still has the twenty-one Maths topics');
+    for (const c of cards) assert.ok(!/PDF/.test(await c.textContent()), 'a topic card counts questions, not PDFs');
+    // typing a PDF's name into the topic page's search finds nothing from the extra questions
+    await go(s.page, '#maths/topics/m-diff-rules');
+    await s.page.fill('.filters input[type="search"]', 'Basic differentiation');
+    await frames(s.page);
+    assert.equal(await s.page.locator('[data-url*="/extra/"]').count(), 0);
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+} finally {
+  await browser.close();
+  await site.close();
+}
+done();
