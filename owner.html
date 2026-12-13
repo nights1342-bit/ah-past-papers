@@ -1028,6 +1028,7 @@ html.board-full, html.board-full body { height: 100%; overflow: hidden; overscro
   <div class="wrap">
     <p><strong>Independent.</strong> This site is independent. It is not run or endorsed by Qualifications Scotland.</p>
     <p><strong>Credit.</strong> The past papers and marking instructions are produced by Qualifications Scotland (formerly SQA). This site links to them. For every Maths, Mechanics and Physics question it also shows a cropped picture of the question taken from the published paper, so you can work on it on the sketch pad; if a picture cannot be loaded the site draws a summary card instead. Every paper remains the work of Qualifications Scotland.</p>
+    <p><strong>Extra Questions.</strong> The PDFs under Extra Questions are not produced by Qualifications Scotland. Each one is the work of its own author.</p>
     <p><strong>Official and archive links.</strong> A link marked Official goes to a Qualifications Scotland or SQA web address. A link marked Archive goes to a school, teacher or other site that keeps older papers; it is not official and may move or disappear.</p>
     <p><strong>Check the details.</strong> Topic labels and question summaries were written for this site by reading each paper, and may contain mistakes. Marks are shown only where they could be confirmed. Always check the paper itself and the official course page.</p>
     <p class="muted" id="data-note"></p>
@@ -10928,7 +10929,7 @@ function extraGrid(subject) {
         h('span', { class: 'topic-meta' }, countWords(c.files.length, 'PDF', 'PDFs')))))),
   ]);
   return h('div', { class: 'extra-panel' },
-    h('p', { class: 'extra-intro' }, 'Extra practice questions, kept as the PDFs they came in. Choose a category, then open a PDF to read it here. They are separate from Questions by Topic.'),
+    h('p', { class: 'extra-intro' }, 'Extra practice questions as PDFs. Choose a category, then open a PDF to read it here. They are separate from Questions by Topic.'),
     groups);
 }
 

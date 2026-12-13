@@ -6,6 +6,12 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 35)
+
+### Extra Questions
+- **The footer credits the authors of the Extra Questions PDFs.** It already credited Qualifications Scotland for the past papers. A new line says the PDFs under Extra Questions are not produced by Qualifications Scotland and that each one is the work of its own author.
+- **The Extra Questions page no longer says the PDFs are kept as they came in.** One physics file was a Word document that had to be converted to PDF, so the page now just says they are extra practice questions as PDFs, separate from Questions by Topic.
+
 ## 2026-12-13 (PR 34)
 
 ### Extra Questions (Physics)
