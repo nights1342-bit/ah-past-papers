@@ -21,8 +21,29 @@ Where it is saved: **not logged in**, in this browser only (text in localStorage
 | A note's text | 100,000 characters (a longer imported text is split into several notes) | the page and the table |
 | A text file to import | 5 MB (about 50 notes' worth) | the page |
 | A picture to import | up to 30 MB in, then shrunk to at most 25 MB and 2,200 pixels on the longest side | the page |
+| **The owner:** one PDF | 100 MB (sent in parts of at most 24 MB) | the owner copy of the site, **and** the database (the `note_owners` table, below) |
+| **The owner:** files in total | 600 MB | the page and the database |
 
 The database and bucket limits hold even if somebody skips the page and talks to Supabase directly. The 100 MB total is the one exception: it is counted from the size the page writes on each row, so someone talking to the bucket directly could upload files without a row. What really bounds the bucket is the 25 MB per file and the rule that a student can only write inside their own folder.
+
+## The owner's bigger files (up to 100 MB each)
+
+The owner account (and nobody else) can import a PDF of up to 100 MB, and keeps up to 600 MB of files. Everybody else is held to the table above.
+
+- **Why parts.** Supabase's free plan allows at most 50 MB for one upload (*Storage → Files → Settings* shows "Free Plan has a fixed upload file size limit of 50 MB"; only the paid Pro plan can raise it). So a file over 25 MB is not sent as one object. The page cuts it into parts of at most 24 MB, sends them one after the other, and puts them back together when the note is opened. 70 MB is three parts. Each part is still an ordinary object that the bucket accepts, so the bucket's own 25 MB limit and every row rule stay as they were for everybody. A big file's path says how many parts it has (`<your id>/<note>-<revision>x3.pdf`, parts `….pdf.p1` to `.p3` next to it); deleting the note or replacing the file removes every part.
+- **Who counts as the owner.** The owner copy of the site (`owner.html`) asks the marking service whether the signed-in account is the owner's, the same question that decides who sees "Mark my working". Only a "yes" switches the bigger limits on; the student copy never asks and never switches them on. That is the page. The **database** also refuses anything bigger than 25 MB (and 100 MB in all) for any account that is not listed in the table `public.note_owners`, so editing the page in a browser does not help anybody.
+- **Making an account the owner** (once, in the SQL Editor; the user id is not in the repository because the repository is public). Use the same account the marker's `OWNER_USER_ID` secret names:
+
+  ```sql
+  insert into public.note_owners (user_id)
+  select id from auth.users where email = 'the-owner@example.com'
+  on conflict do nothing;
+  ```
+
+  Check it with `select count(*) from public.note_owners;` (1). Nobody logged in through the site can read or change that table (row security is on, with no policy, and the permissions are taken away). Running `supabase/notes-v2.sql` again never changes the list.
+- **Space.** The free plan keeps 1 GB of files for the whole project. The owner's 600 MB is a large share of it, so students' files and the owner's share the rest. To change the owner's numbers, edit `OWNER_FILE_LIMITS` in `index.html`, the three numbers `104857600` / `629145600` in `user_notes_file_limits` in `supabase/notes-v2.sql`, run `node tools/build-owner.mjs`, and run the SQL file again.
+- **Speed.** A 70 MB file is read from the device into the browser's file store at once, so the note appears straight away, and is then sent to the account in the background: the status line says "saving" until the last part is up. On a slow connection that can take minutes. Closing the page part-way leaves it on the device, and it is sent the next time the site is opened.
+- **Not checked for real:** a 70 MB upload to the real Supabase (the browser test sends one to a stand-in that applies the same size rules), and a very large PDF in a phone's browser, where memory is smaller than on a computer.
 
 **Space on Supabase's free plan.** The free plan gives the whole project 1 GB of file storage and allows files up to 50 MB, so the 25 MB limit fits, but ten students who each fill their 100 MB would use all of the 1 GB. If storage ever matters, lower `totalFileBytes` in `NOTE_LIMITS` (and the matching number in `supabase/notes-v2.sql`) and re-run the file. If storage ever matters, *Storage → note-files* in the dashboard shows who uses what.
 
@@ -33,7 +54,7 @@ The table for typed notes (`supabase/notes.sql`) is already live. Whiteboards, i
 1. Supabase dashboard → **SQL Editor → New query**.
 2. Paste the whole of `supabase/notes-v2.sql` and press **Run**. It is safe to run again. Supabase may warn that the query "drops" something: that is the file replacing its own earlier size rules with the new ones, and it is expected.
 
-**Run it again whenever this file changes.** The 25 MB per file, 100 MB per student and 100,000 characters per note limits above are written in it; until it has been run again on the project, the bucket still refuses files over its old 5 MB limit and the page keeps the file on the device it came from.
+**Run it again whenever this file changes.** The 25 MB per file, 100 MB per student, the owner's bigger limits and 100,000 characters per note limits above are written in it; until it has been run again on the project, the bucket still refuses files over its old 5 MB limit and the page keeps the file on the device it came from.
 
 What it does: adds the new columns to `user_notes` (kind, unit, category and the file's details) with checks on them; makes the **private** bucket `note-files` (25 MB per file, only the file types listed in the file); adds the bucket's row rules so a logged-in student can read, add, replace and delete only files in a folder named after their own user id, and nobody who is not logged in can do anything; and repeats the "no extra default grants" step that `notes.sql` does, for the new columns.
 

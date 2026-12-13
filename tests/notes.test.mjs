@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['notes'], ['NOTE_LIMITS', 'NOTE_BUCKET', 'NOTES_DEVICE_KEY', 'notesAccountKey', 'cleanNote', 'cleanFile', 'noteFromRow', 'noteToRow', 'noteToLegacyRow', 'noteFitsLegacy', 'columnMissing', 'mergeNotes', 'sortedNotes', 'filterNotes', 'noteTypeLabel', 'usedLabels', 'groupNotes', 'unitSuggestions', 'noteHeading', 'noteSnippet', 'noteAsText', 'noteFileName', 'noteFailure', 'notePayloadPath', 'createNotesRemote', 'createNotesStore'], { FormData, Blob });
+const api = runSections(['notes'], ['NOTE_LIMITS', 'NOTE_BUCKET', 'NOTES_DEVICE_KEY', 'notesAccountKey', 'cleanNote', 'cleanFile', 'noteFromRow', 'noteToRow', 'noteToLegacyRow', 'noteFitsLegacy', 'columnMissing', 'mergeNotes', 'sortedNotes', 'filterNotes', 'noteTypeLabel', 'usedLabels', 'groupNotes', 'unitSuggestions', 'noteHeading', 'noteSnippet', 'noteAsText', 'noteFileName', 'noteFailure', 'notePayloadPath', 'notePartCount', 'pathPartCount', 'pathPartNames', 'OWNER_FILE_LIMITS', 'FILE_PART_BYTES', 'MAX_FILE_PARTS', 'setOwnerFileAllowance', 'onFileAllowance', 'fileLimits', 'createNotesRemote', 'createNotesStore'], { FormData, Blob });
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x))); // results come out of the page's sandbox, a different realm
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 const L = api.NOTE_LIMITS;
@@ -468,7 +468,8 @@ await test('cleanNote: kind, unit, category and file are validated; a typed note
   assert.equal(api.cleanNote({ id: 'a', unit: 'x'.repeat(100) }).unit.length, L.unit);
   for (const bad of ['../x/a.pdf', 'u1/../a.pdf', 'a.pdf', '/a.pdf', 'u1/a b.pdf', 'u1/a/b.pdf', `u1/${'a'.repeat(200)}.pdf`, 7, null]) assert.equal(api.cleanFile(FILE(bad)), null, String(bad));
   assert.equal(api.cleanFile(FILE('u1/a-1.exe', { type: 'application/x-msdownload' })), null);
-  assert.equal(api.cleanFile(FILE('u1/a-1.pdf', { size: L.fileBytes + 1 })), null);
+  assert.equal(api.cleanFile(FILE('u1/a-1x3.pdf', { size: 70 * 1024 * 1024 })).size, 70 * 1024 * 1024, 'a file the owner kept in parts is read back');
+  assert.equal(api.cleanFile(FILE('u1/a-1x5.pdf', { size: api.OWNER_FILE_LIMITS.fileBytes + 1 })), null, 'nothing is bigger than the owner\'s limit');
   assert.equal(api.cleanFile(FILE('u1/a-1.pdf', { size: -1 })), null);
   assert.equal(api.cleanNote({ id: 'a', kind: 'file', file: FILE('../x.pdf') }).file, null, 'a note with an odd file keeps its text and loses only the file');
 });
@@ -839,6 +840,140 @@ await test('account: the calls for files use the private bucket, the student\'s 
   assert.equal(calls[3].path, `/storage/v1/object/authenticated/${api.NOTE_BUCKET}/user-7/a%20b%23c.pdf`);
   assert.equal(api.notePayloadPath('u', 'n', 7, 'image/jpeg'), 'u/n-7.jpg');
   assert.equal(api.notePayloadPath('u', 'n', 7, 'application/json'), 'u/n-7.json');
+});
+
+// ---------- the owner's bigger files, sent in parts ----------
+const MiB = 1024 * 1024;
+await test('big files: a path made for a file over 25 MB says how many parts it has, and every other path is exactly as before', () => {
+  assert.equal(api.FILE_PART_BYTES, 24 * MiB, 'parts stay under the bucket\'s 25 MB');
+  assert.equal(api.MAX_FILE_PARTS, 5, '100 MB in parts of 24 MB');
+  assert.equal(api.notePayloadPath('u', 'n', 7, 'application/pdf', 25 * MiB), 'u/n-7.pdf', 'exactly 25 MB is still one object');
+  assert.equal(api.notePayloadPath('u', 'n', 7, 'application/pdf', 25 * MiB + 1), 'u/n-7x2.pdf');
+  assert.equal(api.notePayloadPath('u', 'n', 7, 'application/pdf', 70 * MiB), 'u/n-7x3.pdf');
+  assert.equal(api.notePayloadPath('u', 'n', 7, 'application/pdf', 72 * MiB), 'u/n-7x3.pdf', 'three parts of 24 MB make exactly 72 MB');
+  assert.equal(api.notePayloadPath('u', 'n', 7, 'application/pdf', 72 * MiB + 1), 'u/n-7x4.pdf');
+  assert.equal(api.notePayloadPath('u', 'n', 7, 'application/pdf', 100 * MiB), 'u/n-7x5.pdf');
+  assert.equal(api.notePayloadPath('u', 'n', 7, 'image/jpeg'), 'u/n-7.jpg');
+  assert.equal(api.pathPartCount('u/n-7x3.pdf'), 3);
+  assert.equal(api.pathPartCount('u/123e4567-e89b-12d3-a456-426614174000-1734091283000x5.pdf'), 5);
+  assert.equal(api.pathPartCount('u/n-7.pdf'), 1);
+  assert.equal(api.pathPartCount('u/n-7x1.pdf'), 1, 'one part is not "in parts"');
+  assert.equal(api.pathPartCount('u/n-7x9.pdf'), 1, 'more parts than the largest file can have: not a path this page made');
+  assert.equal(api.pathPartCount('u/a-1x2-7.pdf'), 1, 'a note id that happens to contain x2 is not a part count');
+  same(api.pathPartNames('u/n-7x3.pdf'), ['u/n-7x3.pdf.p1', 'u/n-7x3.pdf.p2', 'u/n-7x3.pdf.p3']);
+  same(api.pathPartNames('u/n-7.pdf'), ['u/n-7.pdf']);
+  for (let size = 1; size <= 100 * MiB; size += 7 * MiB + 13) {
+    const parts = api.notePartCount(size);
+    assert.ok(parts * api.FILE_PART_BYTES >= size && (parts - 1) * api.FILE_PART_BYTES < size || parts === 1, `${size} bytes in ${parts} parts`);
+  }
+});
+
+await test('big files: the remote sends a big file part by part, reads it back whole, removes every part, and refuses a blob that does not fit its path', async () => {
+  const objects = new Map();
+  const calls = [];
+  const rest = async (method, path, opts = {}) => {
+    calls.push(`${method} ${path.replace(`/storage/v1/object/${api.NOTE_BUCKET}/`, '').replace('/storage/v1/object/authenticated/' + api.NOTE_BUCKET + '/', 'GET:')}`);
+    const name = decodeURIComponent(path.replace(/^.*note-files\//, ''));
+    if (method === 'POST') { const part = opts.rawBody.get(''); if (part.size > 25 * MiB) throw { code: 'failed', status: 413 }; objects.set(name, part); return { status: 200, data: null }; }
+    if (method === 'GET') { if (!objects.has(name)) throw { code: 'failed', status: 404 }; return { status: 200, data: objects.get(name) }; }
+    if (!objects.has(name)) throw { code: 'failed', status: 404 };
+    objects.delete(name);
+    return { status: 200, data: null };
+  };
+  const remote = api.createNotesRemote({ rest, userId: 'u1' });
+  const bytes = new Uint8Array(60 * MiB);
+  for (let i = 0; i < bytes.length; i += 4096) bytes[i] = (i / 4096) % 251;
+  const whole = new Blob([bytes], { type: 'application/pdf' });
+  await remote.putFile({ path: 'u1/n-5x3.pdf', type: 'application/pdf' }, whole);
+  same(calls, ['POST u1/n-5x3.pdf.p1', 'POST u1/n-5x3.pdf.p2', 'POST u1/n-5x3.pdf.p3']);
+  assert.deepEqual([...objects.values()].map((b) => b.size), [24 * MiB, 24 * MiB, 12 * MiB]);
+  assert.ok(![...objects.keys()].includes('u1/n-5x3.pdf'), 'no object under the path itself');
+  const back = await remote.getFile('u1/n-5x3.pdf');
+  assert.equal(back.size, whole.size);
+  assert.equal(back.type, 'application/pdf');
+  const got = new Uint8Array(await back.arrayBuffer());
+  assert.ok(got.every((v, i) => v === bytes[i]), 'the parts put back together are the file that was sent');
+  calls.length = 0;
+  await remote.removeFile('u1/n-5x3.pdf');
+  same(calls, ['DELETE u1/n-5x3.pdf.p1', 'DELETE u1/n-5x3.pdf.p2', 'DELETE u1/n-5x3.pdf.p3']);
+  assert.equal(objects.size, 0);
+  await remote.removeFile('u1/n-5x3.pdf'); // every part already gone (an earlier attempt got there): nothing to complain about
+  await assert.rejects(() => remote.getFile('u1/n-5x3.pdf'), (e) => e.status === 404, 'a missing part is a missing file');
+  // a failure other than "already gone" is passed on, so the page tries again later
+  const flaky = api.createNotesRemote({ rest: async (m) => { if (m === 'DELETE') throw { code: 'unavailable', status: 0, network: true }; return { status: 200 }; }, userId: 'u1' });
+  await assert.rejects(() => flaky.removeFile('u1/n-5x3.pdf'), (e) => e.network === true);
+  // a single object is still one call, and a missing single object is still reported
+  calls.length = 0;
+  await remote.putFile({ path: 'u1/n-6.pdf', type: 'application/pdf' }, new Blob([new Uint8Array(1000)], { type: 'application/pdf' }));
+  same(calls, ['POST u1/n-6.pdf']);
+  await assert.rejects(() => remote.removeFile('u1/n-7.pdf'), (e) => e.status === 404);
+  // the blob must be the size the path was made for
+  calls.length = 0;
+  await assert.rejects(() => remote.putFile({ path: 'u1/n-8x3.pdf', type: 'application/pdf' }, new Blob([new Uint8Array(10)])), (e) => e.errorCode === 'parts_do_not_match');
+  await assert.rejects(() => remote.putFile({ path: 'u1/n-8x2.pdf', type: 'application/pdf' }, new Blob([new Uint8Array(49 * MiB)])), (e) => e.errorCode === 'parts_do_not_match');
+  same(calls, [], 'nothing was sent');
+});
+
+await test('big files: only the owner may import more than 25 MB, up to 100 MB a file and 600 MB in all, and only into an account', async () => {
+  const big = (mb) => ({ size: mb * MiB, type: 'application/pdf' });
+  const seen = [];
+  const off = api.onFileAllowance((on) => seen.push(on));
+  try {
+    assert.equal(api.fileLimits().fileBytes, 25 * MiB, 'nobody gets more until the page says the signed-in account is the owner\'s');
+    // not the owner: refused, with no change
+    const student = fileAccount();
+    assert.equal((await student.store.setFile(student.store.create({ kind: 'file' }), big(70))).error, 'too_big');
+    // the owner
+    api.setOwnerFileAllowance(true);
+    api.setOwnerFileAllowance(true);
+    api.setOwnerFileAllowance('yes');
+    same(seen, [true, false], 'listeners hear about a change once; only the value true switches it on');
+    api.setOwnerFileAllowance(true);
+    assert.equal(api.fileLimits().fileBytes, 100 * MiB);
+    assert.equal(api.fileLimits().totalFileBytes, 600 * MiB);
+    assert.equal(api.fileLimits(false).fileBytes, 25 * MiB, 'files kept on a device keep the old limit');
+    const owner = fileAccount({ userId: 'o1' });
+    const id = owner.store.create({ kind: 'file' });
+    assert.equal((await owner.store.setFile(id, big(100.5))).error, 'too_big', 'over 100 MB');
+    assert.equal((await owner.store.setFile(id, big(70), { name: 'Big book.pdf' })).ok, true);
+    const file = owner.store.get(id).file;
+    assert.equal(file.size, 70 * MiB);
+    assert.match(file.path, /^o1\/note\d+-\d+x3\.pdf$/, 'three parts');
+    assert.equal(file.name, 'Big book.pdf');
+    await owner.c.runTimers();
+    assert.ok(owner.remote.log.includes(`putFile ${file.path}`), 'the whole file goes to the account in one putFile call (the remote cuts it into parts)');
+    assert.equal(owner.store.getState().usedBytes, 70 * MiB);
+    // the total: 70 + 100 + 100 + 100 + 100 + 100 = 570; another 100 does not fit, 30 does
+    for (let i = 0; i < 5; i++) assert.equal((await owner.store.setFile(owner.store.create({ kind: 'file' }), big(100))).ok, true, `file ${i}`);
+    assert.equal((await owner.store.setFile(owner.store.create({ kind: 'file' }), big(100))).error, 'total');
+    assert.equal((await owner.store.setFile(owner.store.create({ kind: 'file' }), big(30))).ok, true, 'exactly 600 MB');
+    assert.equal(owner.store.getState().usedBytes, 600 * MiB);
+    // replacing the big file with a smaller one gives a plain path again
+    assert.equal((await owner.store.setFile(id, big(10))).ok, true);
+    assert.doesNotMatch(owner.store.get(id).file.path, /x\d\.pdf$/);
+    // a device with nobody logged in keeps the old limit, owner or not
+    const device = api.createNotesStore({ storage: memory(), files: fakeFiles(), now: clock().now, newId: ids, timers: clock().timers });
+    assert.equal((await device.setFile(device.create({ kind: 'file' }), big(30))).error, 'too_big');
+    // and when the page says it is no longer the owner, the old limit is back (what is already kept stays)
+    api.setOwnerFileAllowance(false);
+    assert.equal((await owner.store.setFile(owner.store.create({ kind: 'file' }), big(30))).error, 'too_big');
+    assert.equal(owner.store.get(id).file.size, 10 * MiB);
+  } finally { api.setOwnerFileAllowance(false); off(); }
+});
+
+await test('big files: a note whose file the account holds in parts is read back from the account like any other, whoever is looking', async () => {
+  const remote = fakeRemote2([]);
+  remote.files.set('o1/n9-5x3.pdf', blobOf('whole file', 'application/pdf'));
+  remote.rows.set('n9', mk('n9', { kind: 'file', file: { name: 'Big.pdf', type: 'application/pdf', size: 70 * MiB, path: 'o1/n9-5x3.pdf' } }));
+  const student = fileAccount({ remote, userId: 'o1' }); // the student copy: the allowance is off, nothing needs it to read or delete
+  await student.store.sync();
+  const note = student.store.get('n9');
+  assert.equal(note.file.size, 70 * MiB, 'a size over the usual limit is not thrown away when it is read back');
+  const got = await student.store.getFile('n9');
+  assert.equal(got.ok, true);
+  student.store.remove('n9');
+  await student.c.runTimers();
+  assert.ok(remote.log.includes('removeFile o1/n9-5x3.pdf'));
 });
 
 await test('account: adding the notes saved on this device moves their files into the account\'s own folder and sends them; discarding clears them', async () => {

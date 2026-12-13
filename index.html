@@ -2781,6 +2781,7 @@ function startProgress() {
   const acc = startAccounts(); // null unless this build has an account service
   if (acc) readEmailLink(acc);
   ownerMarker = createOwnerMarker({ endpoint: MARKER_ENDPOINT, accounts: acc });
+  if (ownerMarker) ownerMarker.subscribe(setOwnerFileAllowance); // the owner's bigger file allowance for Notes (the student copy has no marker, so never gets it)
   progress = makeProgressStore(acc);
   progress.subscribe(onProgress);
   startNotes(acc); // the Notes tab's own store: it keeps notes apart from the marks
@@ -5125,6 +5126,26 @@ const NOTE_LIMITS = {
   totalFileBytes: 100 * 1024 * 1024, // all of one student's files (Supabase's free plan keeps 1 GB for everybody together)
   maxFileNotes: 60, // notes that hold a file
 };
+// What the owner of the site may keep instead: 100 MB for one file and 600 MB in all. The owner copy of the site switches this on once the
+// marking service has said that the signed-in account is the owner's (see startProgress); the student copy never does. The account's own
+// rules (supabase/notes-v2.sql, the note_owners table) hold the same numbers for the owner's account only, so a student cannot use them.
+// Supabase's free plan allows at most 50 MB for one upload, and the bucket allows 25 MB, so a file over NOTE_LIMITS.fileBytes is not sent as
+// one object: it is cut into parts of FILE_PART_BYTES (24 MB) at most, and put back together when it is opened.
+const OWNER_FILE_LIMITS = { fileBytes: 100 * 1024 * 1024, totalFileBytes: 600 * 1024 * 1024 };
+const FILE_PART_BYTES = 24 * 1024 * 1024;
+const MAX_FILE_PARTS = Math.ceil(OWNER_FILE_LIMITS.fileBytes / FILE_PART_BYTES);
+const fileAllowance = { owner: false, listeners: new Set() };
+function setOwnerFileAllowance(on) {
+  const next = on === true;
+  if (fileAllowance.owner === next) return;
+  fileAllowance.owner = next;
+  for (const fn of [...fileAllowance.listeners]) { try { fn(next); } catch { /* one listener must not stop the others */ } }
+}
+// Calls fn(isOwner) whenever the allowance changes. Returns a function that stops the calls.
+function onFileAllowance(fn) { fileAllowance.listeners.add(fn); return () => { fileAllowance.listeners.delete(fn); }; }
+// The limits for an imported file and for all of one account's files. Only an account can hold the bigger ones: files kept on a device are
+// capped as before.
+const fileLimits = (inAccount = true) => (inAccount && fileAllowance.owner ? OWNER_FILE_LIMITS : NOTE_LIMITS);
 const NOTE_SUBJECTS = ['maths', 'physics', 'mechanics'];
 const NOTE_KINDS = ['text', 'board', 'file'];
 const NOTE_FILE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif', 'application/pdf', 'application/json'];
@@ -5153,7 +5174,7 @@ function cleanFile(raw) {
   if (typeof raw.path !== 'string' || !NOTE_PATH.test(raw.path) || raw.path.includes('..')) return null;
   if (!NOTE_FILE_TYPES.includes(raw.type)) return null;
   const size = Number(raw.size);
-  if (!Number.isFinite(size) || size < 0 || size > NOTE_LIMITS.fileBytes) return null;
+  if (!Number.isFinite(size) || size < 0 || size > OWNER_FILE_LIMITS.fileBytes) return null; // what is allowed is decided when a file is added, not when it is read back
   return { name: cleanFileName(raw.name), type: raw.type, size: Math.floor(size), path: raw.path };
 }
 
@@ -5314,9 +5335,20 @@ const worseFailure = (a, b) => (!a || (FAILURE_RANK[b] || 0) > (FAILURE_RANK[a] 
 
 // Where a note's file is kept: <owner>/<note id>-<revision>.<ext>. The owner is the student's user id on the account, 'device' without one.
 // The account's file rules look at the first part, so a student can only ever write into their own folder.
-function notePayloadPath(owner, id, revision, type) {
-  return `${owner}/${id}-${revision}.${NOTE_FILE_EXT[type] || 'bin'}`;
+// A file over NOTE_LIMITS.fileBytes is sent in parts, and its path says how many: <owner>/<note id>-<revision>x3.pdf is three objects in the
+// bucket, <path>.p1, <path>.p2 and <path>.p3, and no object under the path itself. Everything else about the path is the same.
+const notePartCount = (size) => (size > NOTE_LIMITS.fileBytes ? Math.ceil(size / FILE_PART_BYTES) : 1);
+function notePayloadPath(owner, id, revision, type, size = 0) {
+  const parts = notePartCount(size);
+  return `${owner}/${id}-${revision}${parts > 1 ? `x${parts}` : ''}.${NOTE_FILE_EXT[type] || 'bin'}`;
 }
+function pathPartCount(path) {
+  const m = /-\d+x(\d{1,2})\.[A-Za-z0-9]{1,8}$/.exec(String(path));
+  const n = m ? Number(m[1]) : 1;
+  return n >= 2 && n <= MAX_FILE_PARTS ? n : 1;
+}
+// The bucket objects a file path stands for, in order.
+const pathPartNames = (path) => { const n = pathPartCount(path); return n === 1 ? [path] : Array.from({ length: n }, (_, i) => `${path}.p${i + 1}`); };
 
 // The calls the store makes on the account, in one small object so tests can fake it.
 //   rest(method, path, { query, body, headers, rawBody, asBlob }) is acc.rest from accounts.js (it renews the login when needed).
@@ -5362,18 +5394,34 @@ function createNotesRemote({ rest, userId, pageSize = NOTES_PAGE_SIZE }) {
       await rest('DELETE', '/rest/v1/user_notes', { query: { note_id: `eq.${id}` } });
     },
     // Files. The path is the file's own (userId/noteId-revision.ext). Uploading the same path twice is allowed (a retry after a lost answer).
+    // A path made for a big file (see notePayloadPath) is sent as several objects, one after the other, and read and removed the same way.
     async putFile(file, blob) {
-      const form = new FormData();
-      form.append('cacheControl', '3600');
-      form.append('', blob);
-      await rest('POST', `/storage/v1/object/${NOTE_BUCKET}/${storagePath(file.path)}`, { rawBody: form, headers: { 'x-upsert': 'true' } });
+      const names = pathPartNames(file.path);
+      if (names.length > 1 && !(blob.size > (names.length - 1) * FILE_PART_BYTES && blob.size <= names.length * FILE_PART_BYTES)) throw { code: 'failed', status: 400, errorCode: 'parts_do_not_match' };
+      for (let i = 0; i < names.length; i++) {
+        const form = new FormData();
+        form.append('cacheControl', '3600');
+        form.append('', names.length === 1 ? blob : blob.slice(i * FILE_PART_BYTES, (i + 1) * FILE_PART_BYTES, blob.type));
+        await rest('POST', `/storage/v1/object/${NOTE_BUCKET}/${storagePath(names[i])}`, { rawBody: form, headers: { 'x-upsert': 'true' } });
+      }
     },
     async getFile(path) {
-      const { data } = await rest('GET', `/storage/v1/object/authenticated/${NOTE_BUCKET}/${storagePath(path)}`, { asBlob: true });
-      return data;
+      const names = pathPartNames(path);
+      const got = [];
+      for (const name of names) {
+        const { data } = await rest('GET', `/storage/v1/object/authenticated/${NOTE_BUCKET}/${storagePath(name)}`, { asBlob: true });
+        got.push(data);
+      }
+      return names.length === 1 ? got[0] : new Blob(got, { type: got[0] && got[0].type });
     },
     async removeFile(path) {
-      await rest('DELETE', `/storage/v1/object/${NOTE_BUCKET}/${storagePath(path)}`);
+      const names = pathPartNames(path);
+      for (let i = 0; i < names.length; i++) {
+        try { await rest('DELETE', `/storage/v1/object/${NOTE_BUCKET}/${storagePath(names[i])}`); } catch (e) {
+          if (names.length > 1 && e && e.status === 404) continue; // a part that is already gone (an earlier try got that far)
+          throw e;
+        }
+      }
     },
   };
 }
@@ -5662,15 +5710,16 @@ function createNotesStore({
       if (n.kind === 'text' || !NOTE_FILE_TYPES.includes(type) || (n.kind === 'board') !== (type === 'application/json')) return { ok: false, error: 'type' };
       const size = blob && Number.isFinite(blob.size) ? blob.size : -1;
       if (size < 0) return { ok: false, error: 'type' };
-      if (size > (n.kind === 'board' ? NOTE_LIMITS.boardBytes : NOTE_LIMITS.fileBytes)) return { ok: false, error: 'too_big' };
+      const limits = fileLimits(Boolean(account));
+      if (size > (n.kind === 'board' ? NOTE_LIMITS.boardBytes : limits.fileBytes)) return { ok: false, error: 'too_big' };
       const others = [...notes.values()].filter((x) => x.id !== id && x.file);
-      if (others.reduce((sum, x) => sum + x.file.size, 0) + size > NOTE_LIMITS.totalFileBytes) return { ok: false, error: 'total' };
+      if (others.reduce((sum, x) => sum + x.file.size, 0) + size > limits.totalFileBytes) return { ok: false, error: 'total' };
       if (!n.file && others.length >= NOTE_LIMITS.maxFileNotes) return { ok: false, error: 'count' };
       if (!files || (files.ready && !(await files.ready.catch(() => false)))) return { ok: false, error: 'no_files' };
       const old = n.file ? n.file.path : '';
       let revision = now();
-      let path = notePayloadPath(owner, id, revision, type);
-      while (path === old) path = notePayloadPath(owner, id, ++revision, type);
+      let path = notePayloadPath(owner, id, revision, type, size);
+      while (path === old) path = notePayloadPath(owner, id, ++revision, type, size);
       try { await files.put(path, blob); } catch { return { ok: false, error: 'storage_full' }; }
       const latest = notes.get(id);
       if (!latest || closed) { quiet(files.delete(path)); return { ok: false, error: 'gone' }; }
@@ -5740,11 +5789,11 @@ function createNotesStore({
       if (notes.has(n.id)) continue;
       let mine = n;
       if (n.file) {
-        const room = files && filesState !== 'none' && bytes + n.file.size <= NOTE_LIMITS.totalFileBytes && held < NOTE_LIMITS.maxFileNotes;
+        const room = files && filesState !== 'none' && bytes + n.file.size <= fileLimits(true).totalFileBytes && held < NOTE_LIMITS.maxFileNotes;
         if (!room) mine = withoutFile(n); // no room for the file: the note comes without it
         else {
           const from = n.file.path;
-          const to = notePayloadPath(owner, n.id, Math.max(now(), n.updatedAt + 1), n.file.type);
+          const to = notePayloadPath(owner, n.id, Math.max(now(), n.updatedAt + 1), n.file.type, n.file.size);
           mine = { ...n, file: { ...n.file, path: to } };
           bytes += n.file.size;
           held += 1;
@@ -6239,7 +6288,6 @@ const IMPORT_LIMITS = {
   partChars: Math.floor(NOTE_LIMITS.body * 0.9), // a text longer than one note holds is cut into notes of about this many characters
   imageInputBytes: 30 * 1024 * 1024, // a photo straight off a phone can be big; it is shrunk before it is kept
   imageSide: 2200, // the longest side a kept picture may have
-  pdfBytes: NOTE_LIMITS.fileBytes,
   maxFilesAtOnce: 20,
 };
 const IMPORT_ACCEPT = '.txt,.md,.markdown,.png,.jpg,.jpeg,.webp,.gif,.pdf,text/plain,text/markdown,image/png,image/jpeg,image/webp,image/gif,application/pdf';
@@ -6257,6 +6305,7 @@ function importKind(name, type) {
   if (['doc', 'docx', 'odt', 'rtf', 'pages', 'ppt', 'pptx', 'xls', 'xlsx'].includes(ext)) return { kind: null, reason: 'document' };
   return { kind: null, reason: 'unknown' };
 }
+const tooBigText = (bytes) => `The file is too big. A file can be up to ${Math.round(bytes / 1048576)} MB.`;
 const IMPORT_REASONS = {
   heic: 'Photos in the HEIC format cannot be shown by a browser. Choose "Most Compatible" in the camera settings, or share the photo as a JPEG.',
   document: 'Word, PowerPoint and other office files cannot be imported. Save or export the file as a PDF, or copy its text into a typed note.',
@@ -6264,7 +6313,7 @@ const IMPORT_REASONS = {
   empty: 'The file is empty, so there is nothing to import.',
   binary: 'This does not look like a text file, so it was not imported.',
   too_long: `This text file is bigger than ${Math.round(IMPORT_LIMITS.textFileBytes / 1048576)} MB, which is too much to import. Split it into smaller files.`,
-  too_big: `The file is too big. A file can be up to ${Math.round(NOTE_LIMITS.fileBytes / 1048576)} MB.`,
+  too_big: tooBigText(NOTE_LIMITS.fileBytes),
   not_pdf: 'This file is named like a PDF but is not one, so it was not imported.',
   not_image: 'This picture could not be read. It may be damaged or not really a picture.',
   no_files: 'This browser cannot keep files on this device (private browsing, perhaps). Log in to keep files in your account, or use a normal window.',
@@ -7028,7 +7077,7 @@ function renderMarkdown(text) {
 /* ---------- importing ---------- */
 
 const IMAGE_TYPES_BY_EXTENSION = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
-const importReasonText = (reason) => IMPORT_REASONS[reason] || 'The file could not be imported.';
+const importReasonText = (reason) => (reason === 'too_big' ? tooBigText(fileLimits(true).fileBytes) : IMPORT_REASONS[reason]) || 'The file could not be imported.';
 
 async function readPicture(file) {
   if (typeof createImageBitmap === 'function') {
@@ -7090,7 +7139,7 @@ async function importOneFile(store, file, defaults) {
   let type;
   let name = String(file.name || '').replace(/^.*[\\/]/, '');
   if (what.kind === 'pdf') {
-    if (file.size > IMPORT_LIMITS.pdfBytes) return { ok: false, reason: 'too_big' };
+    if (file.size > fileLimits(store.getState().mode === 'account').fileBytes) return { ok: false, reason: 'too_big' };
     if (!looksLikePdf(await file.slice(0, 1024).arrayBuffer())) return { ok: false, reason: 'not_pdf' };
     blob = file;
     type = 'application/pdf';
@@ -7156,7 +7205,7 @@ function notesPanel() {
     filesNote.hidden = !noFiles;
     filesNote.textContent = noFiles ? NOTES_TEXTS.noFiles : '';
     boardBtn.disabled = noFiles;
-    usageEl.textContent = st.fileNotes > 0 ? `${st.fileNotes} ${st.fileNotes === 1 ? 'note has' : 'notes have'} a file or drawing · ${formatBytes(st.usedBytes)} of ${formatBytes(NOTE_LIMITS.totalFileBytes)} used` : '';
+    usageEl.textContent = st.fileNotes > 0 ? `${st.fileNotes} ${st.fileNotes === 1 ? 'note has' : 'notes have'} a file or drawing · ${formatBytes(st.usedBytes)} of ${formatBytes(fileLimits(st.mode === 'account').totalFileBytes)} used` : '';
     const n = st.mode === 'account' ? st.devicePending : 0;
     if (n === 0) { choice.hidden = true; choice.replaceChildren(); return; }
     if (!choice.hidden && choice.dataset.n === String(n)) return;
@@ -7569,6 +7618,7 @@ function notesPanel() {
     banner, filesNote, choice, message, importBox, layout);
 
   const unsubscribe = store.subscribe(onStore);
+  const stopAllowance = onFileAllowance(() => paintStatus(store.getState())); // the usage line shows the owner's bigger total once the owner is known
   paintStatus(store.getState());
   if (notesView.selectedId && !store.get(notesView.selectedId)) notesView.selectedId = null;
   paintEditor();
@@ -7576,6 +7626,7 @@ function notesPanel() {
   notesTeardown = () => {
     gone = true;
     unsubscribe();
+    stopAllowance();
     closeEditor(true);
     store.flush();
     notesTeardown = null;

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['notes', 'noteFiles'], ['NOTE_LIMITS', 'parseInline', 'parseMarkdown', 'applyMarkdownEdit', 'IMPORT_LIMITS', 'IMPORT_ACCEPT', 'IMPORT_REASONS', 'fileExtension', 'importKind', 'titleFromFileName', 'decodeTextBytes', 'noteFromText', 'splitLongText', 'notesFromText', 'looksLikePdf', 'planImage', 'IMAGE_ATTEMPTS']);
+const api = runSections(['notes', 'noteFiles'], ['NOTE_LIMITS', 'parseInline', 'parseMarkdown', 'applyMarkdownEdit', 'IMPORT_LIMITS', 'IMPORT_ACCEPT', 'IMPORT_REASONS', 'fileExtension', 'importKind', 'titleFromFileName', 'decodeTextBytes', 'noteFromText', 'splitLongText', 'notesFromText', 'looksLikePdf', 'planImage', 'IMAGE_ATTEMPTS', 'tooBigText', 'OWNER_FILE_LIMITS']);
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 const enc = (s) => new TextEncoder().encode(s);
@@ -209,8 +209,10 @@ await test('large files: a PDF or picture up to 25 MB is allowed, a whiteboard u
   assert.equal(api.NOTE_LIMITS.totalFileBytes, 100 * 1024 * 1024);
   assert.equal(api.NOTE_LIMITS.boardBytes, 3 * 1024 * 1024);
   assert.equal(api.NOTE_LIMITS.body, 100000, 'the table refuses a note over 100000 characters, so the page must not allow more');
-  assert.equal(api.IMPORT_LIMITS.pdfBytes, api.NOTE_LIMITS.fileBytes);
   assert.match(api.IMPORT_REASONS.too_big, /25 MB/);
+  assert.equal(api.tooBigText(100 * 1024 * 1024), 'The file is too big. A file can be up to 100 MB.', 'what the owner is told');
+  assert.equal(api.OWNER_FILE_LIMITS.fileBytes, 100 * 1024 * 1024);
+  assert.equal(api.OWNER_FILE_LIMITS.totalFileBytes, 600 * 1024 * 1024);
   assert.match(api.IMPORT_REASONS.too_long, /5 MB/);
 });
 

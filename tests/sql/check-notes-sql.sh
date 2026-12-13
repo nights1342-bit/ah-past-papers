@@ -36,7 +36,7 @@ grant usage on schema auth, storage, public to anon, authenticated;
 grant all on storage.objects, storage.buckets to authenticated; -- what Supabase's Storage gives by default
 -- the default Supabase gives every new table in public (this is why the notes files revoke it again)
 alter default privileges in schema public grant all on tables to anon, authenticated;
-insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b'), ('00000000-0000-0000-0000-00000000000c');
+insert into auth.users values ('00000000-0000-0000-0000-00000000000a'), ('00000000-0000-0000-0000-00000000000b'), ('00000000-0000-0000-0000-00000000000c'), ('00000000-0000-0000-0000-00000000000d');
 SQL
 
 C=00000000-0000-0000-0000-00000000000c
@@ -89,7 +89,7 @@ check "an imported file note must have a file" error:user_notes_file_by_kind $A 
 check "a file path in somebody else's folder is refused" error:user_notes_file_details $A "$(ins $A bad3 file "'$B/bad3-1.pdf'" "'a.pdf'" "'application/pdf'" 10)"
 check "a path with .. in it is refused" error:user_notes_file_details $A "$(ins $A bad4 file "'$A/../x.pdf'" "'a.pdf'" "'application/pdf'" 10)"
 check "a file type that is not on the list is refused" error:user_notes_file_details $A "$(ins $A bad5 file "'$A/bad5-1.exe'" "'a.exe'" "'application/x-msdownload'" 10)"
-check "a file over 25 MB is refused" error:user_notes_file_details $A "$(ins $A bad6 file "'$A/bad6-1.pdf'" "'a.pdf'" "'application/pdf'" 26214401)"
+check "a file over 25 MB is refused" error:"file is bigger" $A "$(ins $A bad6 file "'$A/bad6-1.pdf'" "'a.pdf'" "'application/pdf'" 26214401)"
 check "an unknown kind is refused" error:"check constraint" $A "insert into public.user_notes (user_id, note_id, kind) values ('$A', 'bad7', 'video');"
 check "a unit longer than 60 characters is refused" error:user_notes_unit_size $A "insert into public.user_notes (user_id, note_id, unit) values ('$A', 'bad8', '$(printf 'x%.0s' $(seq 1 61))');"
 # --- the totals: 100 MB of files and 60 notes with files
@@ -102,6 +102,26 @@ check "the other student has their own allowance" ok $B "$(ins $B f1 file "'$B/f
 check "60 notes with files: fill up to 60 with tiny files" ok $B "insert into public.user_notes (user_id, note_id, kind, file_path, file_type, file_size) select '$B', 'tiny' || g, 'file', '$B/tiny' || g || '-1.pdf', 'application/pdf', 10 from generate_series(1, 59) g;"
 check "the 61st note with a file is refused" error:"file note limit" $B "$(ins $B tiny60 file "'$B/tiny60-1.pdf'" "'a.pdf'" "'application/pdf'" 10)"
 check "typed notes are still allowed at the file limit" ok $B "insert into public.user_notes (user_id, note_id, title) values ('$B', 'typed-at-limit', 'x');"
+# --- the owner's bigger allowance: 100 MB a file and 600 MB in all (the account is listed by hand, like the real project)
+D=00000000-0000-0000-0000-00000000000d
+if [ "$(q -tA -c "select count(*) from public.note_owners;")" = 0 ]; then pass=$((pass+1)); echo "ok   nobody is an owner until they are listed: the table is empty"; else fail=$((fail+1)); echo "FAIL the owners table should start empty"; fi
+q -c "insert into public.note_owners values ('$D');"
+# the file is run once more with the owner listed: running it again must not touch the list
+q -f "$here/supabase/notes-v2.sql" 2>&1 | grep -v NOTICE || true
+if [ "$(q -tA -c "select count(*) from public.note_owners;")" = 1 ]; then pass=$((pass+1)); echo "ok   running notes-v2.sql again keeps the list of owners"; else fail=$((fail+1)); echo "FAIL running notes-v2.sql again changed the list of owners"; fi
+check "a logged-in student cannot read the owners table" error:"permission denied" $A "select count(*) from public.note_owners;"
+check "a logged-in student cannot add themselves as an owner" error:"permission denied" $A "insert into public.note_owners values ('$A');"
+check "a logged-in student cannot call the limits function" error:"permission denied" $A "select public.user_notes_file_limits();"
+check "a student who is not an owner is still refused a 70 MB file" error:"file is bigger" $C "$(ins $C notowner file "'$C/notowner-1x3.pdf'" "'a.pdf'" "'application/pdf'" 73400320)"
+check "the owner may keep a 70 MB file" ok $D "$(ins $D o1 file "'$D/o1-1x3.pdf'" "'a.pdf'" "'application/pdf'" 73400320)"
+check "the owner may keep a file of exactly 100 MB" ok $D "$(ins $D o2 file "'$D/o2-1x5.pdf'" "'a.pdf'" "'application/pdf'" 104857600)"
+check "the owner is refused a file over 100 MB (the trigger says so first; the table's own 100 MB check is a second line)" error:"file is bigger" $D "$(ins $D o3 file "'$D/o3-1x5.pdf'" "'a.pdf'" "'application/pdf'" 104857601)"
+check "the owner's total: 170 MB so far, three more files of 100 MB fit (470 of 600 MB)" ok $D "$(for i in 4 5 6; do ins $D o$i file "'$D/o$i-1x5.pdf'" "'a.pdf'" "'application/pdf'" 104857600; done)"
+check "the owner's total: another 100 MB file fits (570 of 600 MB)" ok $D "$(ins $D o7 file "'$D/o7-1x5.pdf'" "'a.pdf'" "'application/pdf'" 104857600)"
+check "the owner's total: a 30 MB file makes exactly 600 MB, which fits" ok $D "$(ins $D o8 file "'$D/o8-1x2.pdf'" "'a.pdf'" "'application/pdf'" 31457280)"
+check "the owner's total: one byte more is refused" error:"file storage limit" $D "$(ins $D o9 file "'$D/o9-1.pdf'" "'a.pdf'" "'application/pdf'" 1)"
+check "a student who is not an owner still has an ordinary allowance" ok $C "$(ins $C notowner2 file "'$C/notowner2-1.pdf'" "'a.pdf'" "'application/pdf'" 10)"
+check "the 100 MB student limit did not change for other students (A is still at 100 MB: another 25 MB is refused)" error:"file storage limit" $A "$(ins $A stillfull file "'$A/stillfull-1.pdf'" "'a.pdf'" "'application/pdf'" 26214400)"
 # --- who can see what (row rules and permissions)
 check "student B sees only their own rows" "61" $B "select count(*) from public.user_notes;"
 check "student B cannot change A's note (0 rows changed)" "0" $B "with u as (update public.user_notes set title = 'hacked' where note_id = 'old1' returning 1) select count(*) from u;"
