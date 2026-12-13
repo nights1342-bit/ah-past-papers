@@ -211,6 +211,15 @@ await test('the checking tool notices a list that is out of date, a missing file
   assert.equal(again, html, 'writing the block again changes nothing');
 });
 
+await test('the footer credits the Extra Questions authors, not Qualifications Scotland, and the page does not claim the PDFs are untouched', () => {
+  const footer = /<footer class="site-footer">([\s\S]*?)<\/footer>/.exec(html)[1];
+  assert.match(footer, /<strong>Extra Questions\.<\/strong> The PDFs under Extra Questions are not produced by Qualifications Scotland\. Each one is the work of its own author\./);
+  assert.ok(footer.indexOf('Extra Questions.') > footer.indexOf('Credit.') && footer.indexOf('Extra Questions.') < footer.indexOf('Official and archive links.'), 'it sits right after the credit to Qualifications Scotland');
+  const intro = /h\('p', \{ class: 'extra-intro' \}, '([^']*(?:\\'[^']*)*)'\)/.exec(html)[1];
+  assert.match(intro, /separate from Questions by Topic/);
+  assert.ok(!/came in|untouched|unchanged/.test(intro), 'one physics PDF was converted from Word, so the intro does not say the files are untouched');
+});
+
 await test('every subject the site has is in the list of subjects the tool writes', () => {
   assert.deepEqual([...EXTRA_SUBJECTS].sort(), ['maths', 'mechanics', 'physics']);
 });

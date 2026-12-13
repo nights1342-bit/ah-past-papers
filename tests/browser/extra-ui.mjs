@@ -59,7 +59,7 @@ try {
     assert.deepEqual(cards.find((c) => c.name === 'Prelim mock papers'), { href: '#maths/extra/prelim-mock-papers', name: 'Prelim mock papers', meta: '2 PDFs' });
     assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 119, 'the cards add up to every PDF');
     const intro = await s.page.locator('.extra-intro').textContent();
-    assert.match(intro, /kept as the PDFs they came in/);
+    assert.match(intro, /^\s*Extra practice questions as PDFs\./);
     assert.match(intro, /separate from Questions by Topic/);
     assert.ok(!/not from past papers/.test(intro), 'some of the physics homework is past paper homework, so the page does not say that');
     assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Maths', 'Extra Questions']);
@@ -117,6 +117,7 @@ try {
     assert.deepEqual(cards.find((c) => c.name === 'Tutorial and homework booklets'), { href: '#physics/extra/booklets', name: 'Tutorial and homework booklets', meta: '5 PDFs' });
     assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 37, 'the cards add up to every PDF');
     assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Physics', 'Extra Questions']);
+    assert.match(await s.page.locator('.site-footer').textContent(), /Extra Questions\. The PDFs under Extra Questions are not produced by Qualifications Scotland\. Each one is the work of its own author\./, 'the footer credits the authors');
     await s.page.locator('a.topic-card', { hasText: 'Gravitation' }).click();
     await s.page.waitForSelector('.extra-files');
     assert.equal(await s.page.evaluate(() => window.location.hash), '#physics/extra/gravitation');
