@@ -8799,6 +8799,12 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
+    version: '1.14', date: '2026-12-13',
+    changes: [
+      'Extra Questions no longer has any past papers or sets of past paper questions. Out: mechanics Homework 7, four physics past paper homework sets and two older SQA question booklets in maths. The lists now hold 117 maths, 29 physics and 41 mechanics PDFs.',
+    ],
+  },
+  {
     version: '1.13', date: '2026-12-13',
     changes: [
       'Extra Questions now has 43 mechanics PDFs: the question bank with its final answers and handwritten solutions, and nineteen homework sets, all but one with handwritten solutions. They are filed by topic, with the mixed sets at the end. They are separate from Questions by Topic.',
@@ -9088,7 +9094,6 @@ const EXTRA_QUESTIONS = {
       { title: "Prelim revision: curve sketching", kind: "qa", path: "extra/maths/functions-and-graphs/prelim-revision-curve-sketching-qa.pdf", pages: 2, bytes: 67720 },
     ] },
     { id: "binomial-theorem", name: "Binomial theorem", unit: "Algebra, proof and number theory", files: [
-      { title: "Binomial theorem: older SQA questions", kind: "qa", path: "extra/maths/binomial-theorem/binomial-theorem-older-sqa-questions-qa.pdf", pages: 16, bytes: 358130 },
       { title: "Binomial theorem", kind: "ws", path: "extra/maths/binomial-theorem/binomial-theorem-ws.pdf", pages: 11, bytes: 230917 },
       { title: "Binomial theorem: general practice", kind: "qa", path: "extra/maths/binomial-theorem/binomial-theorem-general-practice-qa.pdf", pages: 6, bytes: 922739 },
       { title: "Binomial theorem practice", kind: "qa", path: "extra/maths/binomial-theorem/binomial-theorem-practice-qa.pdf", pages: 4, bytes: 161131 },
@@ -9150,7 +9155,6 @@ const EXTRA_QUESTIONS = {
       { title: "Complex numbers 2", kind: "qa", path: "extra/maths/complex-numbers/complex-numbers-2-qa.pdf", pages: 41, bytes: 595133 },
       { title: "Complex numbers 2", kind: "ws", path: "extra/maths/complex-numbers/complex-numbers-2-ws.pdf", pages: 34, bytes: 425374 },
       { title: "Complex numbers 1", kind: "ws", path: "extra/maths/complex-numbers/complex-numbers-1-ws.pdf", pages: 12, bytes: 230676 },
-      { title: "Complex numbers: older SQA questions", kind: "qa", path: "extra/maths/complex-numbers/complex-numbers-older-sqa-questions-qa.pdf", pages: 16, bytes: 356329 },
       { title: "Complex numbers practice", kind: "qa", path: "extra/maths/complex-numbers/complex-numbers-practice-qa.pdf", pages: 6, bytes: 163446 },
       { title: "Loci in the complex plane", kind: "qa", path: "extra/maths/complex-numbers/loci-in-the-complex-plane-qa.pdf", pages: 2, bytes: 122777 },
       { title: "Roots of complex numbers", kind: "qa", path: "extra/maths/complex-numbers/roots-of-complex-numbers-qa.pdf", pages: 3, bytes: 102939 },
@@ -9186,18 +9190,6 @@ const EXTRA_QUESTIONS = {
     ] },
   ],
   physics: [
-    { id: "kinematic-relationships", name: "Kinematic relationships", unit: "Rotational motion and astrophysics", files: [
-      { title: "Homework 1: kinematic relationships", kind: "q", path: "extra/physics/kinematic-relationships/homework-1-kinematic-relationships-q.pdf", pages: 2, bytes: 161314 },
-      { title: "Homework 1: kinematic relationships", kind: "ws", path: "extra/physics/kinematic-relationships/homework-1-kinematic-relationships-ws.pdf", pages: 2, bytes: 518496 },
-    ] },
-    { id: "angular-motion", name: "Angular motion", unit: "Rotational motion and astrophysics", files: [
-      { title: "Homework 2: angular motion", kind: "q", path: "extra/physics/angular-motion/homework-2-angular-motion-q.pdf", pages: 3, bytes: 691969 },
-      { title: "Homework 2: angular motion", kind: "ws", path: "extra/physics/angular-motion/homework-2-angular-motion-ws.pdf", pages: 3, bytes: 109856 },
-    ] },
-    { id: "rotational-dynamics", name: "Rotational dynamics", unit: "Rotational motion and astrophysics", files: [
-      { title: "Homework 3: rotational dynamics", kind: "q", path: "extra/physics/rotational-dynamics/homework-3-rotational-dynamics-q.pdf", pages: 6, bytes: 733392 },
-      { title: "Homework 3: rotational dynamics", kind: "ws", path: "extra/physics/rotational-dynamics/homework-3-rotational-dynamics-ws.pdf", pages: 4, bytes: 1158887 },
-    ] },
     { id: "gravitation", name: "Gravitation", unit: "Rotational motion and astrophysics", files: [
       { title: "Homework 4: gravitation (2023)", kind: "q", path: "extra/physics/gravitation/homework-4-gravitation-2023-q.pdf", pages: 2, bytes: 258049 },
       { title: "Homework 4: gravitation (2023)", kind: "ms", path: "extra/physics/gravitation/homework-4-gravitation-2023-ms.pdf", pages: 2, bytes: 374534 },
@@ -9205,10 +9197,6 @@ const EXTRA_QUESTIONS = {
     { id: "general-relativity", name: "General relativity", unit: "Rotational motion and astrophysics", files: [
       { title: "Homework 5: general relativity", kind: "q", path: "extra/physics/general-relativity/homework-5-general-relativity-q.pdf", pages: 2, bytes: 522725 },
       { title: "Homework 5: general relativity", kind: "ws", path: "extra/physics/general-relativity/homework-5-general-relativity-ws.pdf", pages: 2, bytes: 887200 },
-    ] },
-    { id: "astrophysics", name: "Astrophysics", unit: "Rotational motion and astrophysics", files: [
-      { title: "Homework 6: astrophysics", kind: "q", path: "extra/physics/astrophysics/homework-6-astrophysics-q.pdf", pages: 3, bytes: 267167 },
-      { title: "Homework 6: astrophysics", kind: "ws", path: "extra/physics/astrophysics/homework-6-astrophysics-ws.pdf", pages: 2, bytes: 642247 },
     ] },
     { id: "quantum-theory", name: "Introduction to quantum theory", unit: "Quanta and waves", files: [
       { title: "Homework 1: introduction to quantum theory", kind: "q", path: "extra/physics/quantum-theory/homework-1-introduction-to-quantum-theory-q.pdf", pages: 3, bytes: 462697 },
@@ -9310,8 +9298,6 @@ const EXTRA_QUESTIONS = {
       { title: "Question bank worked solutions: Q125–138 (moments, centres of mass)", kind: "ws", path: "extra/mechanics/question-bank/question-bank-worked-solutions-q125-138-moments-centres-of-mass-ws.pdf", pages: 15, bytes: 145607 },
     ] },
     { id: "mixed-homework", name: "Mixed homework", unit: "Question bank and mixed homework", files: [
-      { title: "Homework 7: 2003 Advanced Higher past paper, Section E (Mechanics 1)", kind: "q", path: "extra/mechanics/mixed-homework/homework-7-2003-advanced-higher-past-paper-section-e-mechanics-1-q.pdf", pages: 3, bytes: 250962 },
-      { title: "Homework 7: 2003 Advanced Higher past paper, Section E (Mechanics 1)", kind: "ws", path: "extra/mechanics/mixed-homework/homework-7-2003-advanced-higher-past-paper-section-e-mechanics-1-ws.pdf", pages: 6, bytes: 396392 },
       { title: "Homework 16: mixed revision across the course", kind: "q", path: "extra/mechanics/mixed-homework/homework-16-mixed-revision-across-the-course-q.pdf", pages: 4, bytes: 424336 },
       { title: "Homework 17: integration, friction on a slope and relative motion", kind: "q", path: "extra/mechanics/mixed-homework/homework-17-integration-friction-on-a-slope-and-relative-motion-q.pdf", pages: 2, bytes: 422173 },
       { title: "Homework 17: integration, friction on a slope and relative motion", kind: "ws", path: "extra/mechanics/mixed-homework/homework-17-integration-friction-on-a-slope-and-relative-motion-ws.pdf", pages: 4, bytes: 191300 },

@@ -20,9 +20,9 @@ const files = Object.entries(LISTS).flatMap(([subject, cats]) => cats.flatMap((c
 
 await test('every subject has a list, and all three have questions now', () => {
   assert.deepEqual(Object.keys(api.EXTRA_QUESTIONS).sort(), ['maths', 'mechanics', 'physics']);
-  assert.equal(api.extraFileCount('maths'), 119);
-  assert.equal(api.extraFileCount('physics'), 37);
-  assert.equal(api.extraFileCount('mechanics'), 43);
+  assert.equal(api.extraFileCount('maths'), 117);
+  assert.equal(api.extraFileCount('physics'), 29);
+  assert.equal(api.extraFileCount('mechanics'), 41);
   assert.equal(api.extraFileCount('chemistry'), 0, 'a subject that does not exist has none');
   assert.deepEqual(plain(api.extraCategories('chemistry')), []);
 });
@@ -36,7 +36,7 @@ await test('the Maths PDFs are sorted into sixteen categories under four heading
     ['gaussian-elimination', 'matrices', 'vectors', 'complex-numbers'],
     ['mixed-unit-practice', 'practice-papers', 'prelim-mock-papers'],
   ]);
-  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [31, 43, 23, 22]);
+  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [31, 42, 22, 22]);
   // The three headings over the topics are the course units the site already uses for its topics.
   const data = /const DATA = (\{.*\});/.exec(html)[1];
   const units = new Set(JSON.parse(data).topics.maths.map((t) => t.unit));
@@ -71,16 +71,16 @@ await test('the Clelland prelim mock papers are marked as having answers, and ev
   for (const f of files) assert.ok(f.path.endsWith(`-${f.kind}.pdf`), `${f.path}: the file name ends with its kind (${f.kind})`);
 });
 
-await test('the physics PDFs are sorted by course unit and topic: each homework next to its solutions, the booklets and revision at the end', () => {
+await test('the physics PDFs (the past paper homework is out) are sorted by course unit and topic: each homework next to its solutions, the booklets and revision at the end', () => {
   const groups = plain(api.extraGroups('physics'));
   assert.deepEqual(groups.map((g) => g.unit), ['Rotational motion and astrophysics', 'Quanta and waves', 'Electromagnetism', 'Booklets and revision']);
   assert.deepEqual(groups.map((g) => g.categories.map((c) => c.id)), [
-    ['kinematic-relationships', 'angular-motion', 'rotational-dynamics', 'gravitation', 'general-relativity', 'astrophysics'],
+    ['gravitation', 'general-relativity'],
     ['quantum-theory', 'particles-from-space', 'simple-harmonic-motion', 'waves', 'interference', 'polarisation'],
     ['electric-fields', 'magnetic-fields', 'capacitors-and-inductors'],
     ['booklets', 'revision-and-open-ended-questions'],
   ]);
-  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [12, 12, 6, 7]);
+  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [4, 12, 6, 7]);
   const units = new Set(plain(api.EXTRA_QUESTIONS.physics).map((c) => c.unit));
   const topicUnits = new Set(['Rotational motion and astrophysics', 'Quanta and waves', 'Electromagnetism']);
   for (const u of topicUnits) assert.ok(units.has(u), `${u} is a heading, spelled as the topic list spells it`);
@@ -97,7 +97,7 @@ await test('the physics PDFs are sorted by course unit and topic: each homework 
   assert.equal(api.extraKindLabel('ms'), 'Marking instructions');
   const byKind = {};
   for (const f of files.filter((x) => x.subject === 'physics')) byKind[f.kind] = (byKind[f.kind] || 0) + 1;
-  assert.deepEqual(byKind, { q: 16, ws: 14, ms: 1, qa: 4, notes: 2 });
+  assert.deepEqual(byKind, { q: 12, ws: 10, ms: 1, qa: 4, notes: 2 });
   const booklets = groups[3].categories.find((c) => c.id === 'booklets');
   assert.deepEqual(booklets.files.map((f) => [f.title, f.kind]), [
     ['Unit 1 tutorial booklet: rotational motion and astrophysics', 'qa'],
@@ -124,34 +124,48 @@ await test('the mechanics PDFs: topics under the course units, the question bank
     ['differentiation-and-partial-fractions'],
     ['question-bank', 'mixed-homework'],
   ]);
-  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [6, 20, 2, 15]);
+  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [6, 20, 2, 13]);
   // the first three headings are the course units the site's own topic list uses
   const data = /const DATA = (\{.*\});/.exec(html)[1];
   const units = new Set(JSON.parse(data).topics.mechanics.map((t) => t.unit));
   for (const g of groups.slice(0, 3)) assert.ok(units.has(g.unit), `${g.unit} is one of the units of the topic list`);
   const byKind = {};
   for (const f of files.filter((x) => x.subject === 'mechanics')) byKind[f.kind] = (byKind[f.kind] || 0) + 1;
-  assert.deepEqual(byKind, { q: 19, ws: 23, qa: 1 }, 'nineteen homework sheets, 18 sets of their solutions plus five question bank scans, and the bank itself with its answers');
-  // every homework sheet is Homework 1 to 19, listed once as questions, and its solutions come straight after it under the same title (16 has none)
+  assert.deepEqual(byKind, { q: 18, ws: 22, qa: 1 }, 'eighteen homework sheets (Homework 7 is out), 17 sets of their solutions plus five question bank scans, and the bank itself with its answers');
+  // every homework sheet is Homework 1 to 19 except 7 (a past paper, taken out), listed once as questions, and its solutions come straight after it under the same title (16 has none)
   const homework = mechanics.flatMap((c) => c.files.map((f, i) => ({ f, next: c.files[i + 1] }))).filter(({ f }) => /^Homework \d+:/.test(f.title) && f.kind === 'q');
-  assert.deepEqual(homework.map(({ f }) => Number(/^Homework (\d+):/.exec(f.title)[1])).sort((a, b) => a - b), Array.from({ length: 19 }, (_, i) => i + 1));
+  assert.deepEqual(homework.map(({ f }) => Number(/^Homework (\d+):/.exec(f.title)[1])).sort((a, b) => a - b), Array.from({ length: 19 }, (_, i) => i + 1).filter((n) => n !== 7));
   for (const { f, next } of homework) {
     const n = Number(/^Homework (\d+):/.exec(f.title)[1]);
     if (n === 16) { assert.ok(!next || next.title !== f.title, 'Homework 16 came without solutions'); continue; }
     assert.ok(next && next.kind === 'ws' && next.title === f.title, `${f.title}: its solutions follow it under the same title`);
   }
-  // the sets that are mixed or whole-course say where they came from, and the one that is a past paper says so
+  // the mixed sets are together at the end
   const bank = plain(api.extraCategory('mechanics', 'question-bank'));
   assert.equal(bank.unit, 'Question bank and mixed homework');
   assert.deepEqual(bank.files.map((f) => f.kind), ['qa', 'ws', 'ws', 'ws', 'ws', 'ws']);
   assert.match(bank.files[0].title, /^Mechanics question bank/);
   assert.deepEqual(bank.files.slice(1).map((f) => /Q(\d+)–(\d+)/.exec(f.title).slice(1).map(Number)), [[1, 27], [28, 39], [40, 80], [81, 124], [125, 138]], 'the five solution scans cover questions 1 to 138 in order, with no gaps');
   const mixed = plain(api.extraCategory('mechanics', 'mixed-homework'));
-  assert.deepEqual(mixed.files.map((f) => f.title.replace(/:.*/, '')), ['Homework 7', 'Homework 7', 'Homework 16', 'Homework 17', 'Homework 17', 'Homework 18', 'Homework 18', 'Homework 19', 'Homework 19']);
-  assert.match(mixed.files[0].title, /2003 Advanced Higher/, 'Homework 7 is a scanned past paper, and its title says so');
+  assert.deepEqual(mixed.files.map((f) => f.title.replace(/:.*/, '')), ['Homework 16', 'Homework 17', 'Homework 17', 'Homework 18', 'Homework 18', 'Homework 19', 'Homework 19']);
   assert.equal(api.extraCategory('mechanics', 'simple-harmonic-motion').files.length, 4, 'Homework 10 and 11, each with its solutions');
   assert.equal(api.extraCategory('mechanics', 'motion-and-projectiles').files.length, 10, 'Homework 1 to 5, each with its solutions');
   assert.equal(api.extraCategory('physics', 'question-bank'), null, 'a mechanics category is not a physics one');
+});
+
+await test('no file here is a past paper or a set of past paper questions: Homework 7 (mechanics), four physics homework sets and two maths booklets are out', () => {
+  for (const f of files) assert.ok(!/past paper|older sqa|\bsqa\b|section e/i.test(f.title), `${f.subject}: "${f.title}" names a past paper`);
+  assert.ok(!files.some((f) => f.subject === 'mechanics' && /^Homework 7:/.test(f.title)), 'no Homework 7 in mechanics');
+  assert.deepEqual(plain(api.extraCategories('physics')).map((c) => c.id).filter((id) => ['kinematic-relationships', 'angular-motion', 'rotational-dynamics', 'astrophysics'].includes(id)), [], 'the four physics topics that were past paper homework are gone');
+  for (const gone of [
+    'extra/mechanics/mixed-homework/homework-7-2003-advanced-higher-past-paper-section-e-mechanics-1-q.pdf',
+    'extra/mechanics/mixed-homework/homework-7-2003-advanced-higher-past-paper-section-e-mechanics-1-ws.pdf',
+    'extra/maths/binomial-theorem/binomial-theorem-older-sqa-questions-qa.pdf',
+    'extra/maths/complex-numbers/complex-numbers-older-sqa-questions-qa.pdf',
+    ...['kinematic-relationships', 'angular-motion', 'rotational-dynamics', 'astrophysics'].map((c) => `extra/physics/${c}`),
+  ]) assert.ok(!fs.existsSync(path.join(root, gone)), `${gone} is gone from the repository`);
+  assert.equal(api.extraCategory('maths', 'binomial-theorem').files.length, 7, 'the other binomial theorem PDFs are still there');
+  assert.equal(api.extraCategory('maths', 'complex-numbers').files.length, 7, 'and the other complex numbers ones');
 });
 
 await test('the page count reads as words', () => {
@@ -203,7 +217,7 @@ await test('every entry points at a real PDF of the size it says, and no PDF und
 await test('the PDFs are the files that were given, byte for byte: the manifest records each one\'s checksum and it matches', () => {
   const manifests = readManifests(root);
   const byPath = new Map(manifests.flatMap((manifest) => manifest.groups.flatMap((g) => g.categories.flatMap((c) => c.files))).map((f) => [f.path, f]));
-  assert.equal(byPath.size, 119 + 37 + 43);
+  assert.equal(byPath.size, 117 + 29 + 41);
   for (const f of files) {
     const m = byPath.get(f.path);
     assert.ok(m, `${f.path} is in the manifest`);

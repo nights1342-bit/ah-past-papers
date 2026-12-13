@@ -6,78 +6,6 @@
       "unit": "Rotational motion and astrophysics",
       "categories": [
         {
-          "id": "kinematic-relationships",
-          "name": "Kinematic relationships",
-          "files": [
-            {
-              "from": "AH_RMA_HW_1_Kinematics.pdf",
-              "title": "Homework 1: kinematic relationships",
-              "kind": "q",
-              "path": "extra/physics/kinematic-relationships/homework-1-kinematic-relationships-q.pdf",
-              "pages": 2,
-              "bytes": 161314,
-              "sha256": "c182bab4660c32f4a8437a44a4dd7a9cf667f9c49c53ca47a6256b2fdb594395"
-            },
-            {
-              "from": "AH_RMA_HW_soln_1_Kin_Rel.pdf",
-              "title": "Homework 1: kinematic relationships",
-              "kind": "ws",
-              "path": "extra/physics/kinematic-relationships/homework-1-kinematic-relationships-ws.pdf",
-              "pages": 2,
-              "bytes": 518496,
-              "sha256": "73cf8b34df06afcc48ca153d2cb9467dc6f2de8c223599554ee61f2aac075935"
-            }
-          ]
-        },
-        {
-          "id": "angular-motion",
-          "name": "Angular motion",
-          "files": [
-            {
-              "from": "AH_RMA_HW_2__Angular_motion_2019.pdf",
-              "title": "Homework 2: angular motion",
-              "kind": "q",
-              "path": "extra/physics/angular-motion/homework-2-angular-motion-q.pdf",
-              "pages": 3,
-              "bytes": 691969,
-              "sha256": "17b1059a043f4607e05d9f633a3416a43ddf0c48235cc8973f1a7f9ec24663bb"
-            },
-            {
-              "from": "AH_RMA_HW_soln_2__Angular_Motion_2019.pdf",
-              "title": "Homework 2: angular motion",
-              "kind": "ws",
-              "path": "extra/physics/angular-motion/homework-2-angular-motion-ws.pdf",
-              "pages": 3,
-              "bytes": 109856,
-              "sha256": "48452725ee8e4ed260bb81589a37a0c4cdcf392dc508d9ff77b7c5c836a89ed6"
-            }
-          ]
-        },
-        {
-          "id": "rotational-dynamics",
-          "name": "Rotational dynamics",
-          "files": [
-            {
-              "from": "AH_RMA_HW_3_RotDynam.pdf",
-              "title": "Homework 3: rotational dynamics",
-              "kind": "q",
-              "path": "extra/physics/rotational-dynamics/homework-3-rotational-dynamics-q.pdf",
-              "pages": 6,
-              "bytes": 733392,
-              "sha256": "7906bfd76f96a0537164456e6b7678815bb8dadf3707d6a6e3c5740650199f04"
-            },
-            {
-              "from": "AH_RMA_HW_soln_3_Rot_Dyn.pdf",
-              "title": "Homework 3: rotational dynamics",
-              "kind": "ws",
-              "path": "extra/physics/rotational-dynamics/homework-3-rotational-dynamics-ws.pdf",
-              "pages": 4,
-              "bytes": 1158887,
-              "sha256": "fbb9a232ae32a90426ddec7ac8c239d6ed3bf8572883df2da4d1b29577603fdb"
-            }
-          ]
-        },
-        {
           "id": "gravitation",
           "name": "Gravitation",
           "files": [
@@ -122,30 +50,6 @@
               "pages": 2,
               "bytes": 887200,
               "sha256": "5c9453a059e4c58c013f9b88cd117ac305e865efd86c7ef4f0f623b9cf285c72"
-            }
-          ]
-        },
-        {
-          "id": "astrophysics",
-          "name": "Astrophysics",
-          "files": [
-            {
-              "from": "AH_RMA_HW_6__Astrophysics.pdf",
-              "title": "Homework 6: astrophysics",
-              "kind": "q",
-              "path": "extra/physics/astrophysics/homework-6-astrophysics-q.pdf",
-              "pages": 3,
-              "bytes": 267167,
-              "sha256": "249f8f7e6e02d3505485ae7ddfba5d34daf8d8e768412196c3d2fa3ec08250cd"
-            },
-            {
-              "from": "AH_RMA_HW_soln_6_Astro.pdf",
-              "title": "Homework 6: astrophysics",
-              "kind": "ws",
-              "path": "extra/physics/astrophysics/homework-6-astrophysics-ws.pdf",
-              "pages": 2,
-              "bytes": 642247,
-              "sha256": "4d57f0a03a173e4ef43b61993aef28c819b8e6dc702725e901743ed2b6ff2724"
             }
           ]
         }

@@ -6,6 +6,16 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 37)
+
+### Extra Questions (past papers taken out)
+- **Past papers and sets made of past paper questions are out of Extra Questions.** Every PDF was checked (its text where it has any, its cover page where it is a scan). Twelve files are removed from the site, from the repository's `extra/` folder and from the manifests: the sheet and the handwritten solutions are removed together.
+  - **Mechanics: Homework 7** (2 files). The sheet was a scan of the 2003 Advanced Higher paper, Section E (Mechanics 1), questions E1 to E5. Mechanics now has 41 PDFs in 9 categories (*Mixed homework* holds 7).
+  - **Physics: Homework 1, 2, 3 and 6 of Rotational Motion & Astrophysics** (8 files). Each sheet's own heading says *Past Paper Homework*. The four topics they sat in (kinematic relationships, angular motion, rotational dynamics, astrophysics) are gone from the Physics page, which now has 29 PDFs in 13 categories. Gravitation and general relativity stay under that heading.
+  - **Maths: Binomial theorem and Complex numbers, "older SQA questions"** (2 files, 1 each). Their covers say *Older SQA Questions*. Maths now has 117 PDFs, still in 16 categories.
+- **What stays, and why.** The Clelland prelim mock papers (their own pages say the questions were written for Clelland Maths and only modelled on past paper questions), the practice papers, the other homework sets, the booklets and the question bank. Several homework sheets reuse questions from past papers inside a teacher's own sheet, which cannot be told apart file by file, so they were left. Physics *Open-ended questions: support materials* is an SQA support document (not a past paper), so it stays too.
+- **What's new 1.14** says so. The original files are still in the PR 35 and PR 36 history if they are ever needed.
+
 ## 2026-12-13 (PR 36)
 
 ### Extra Questions (Mechanics)
