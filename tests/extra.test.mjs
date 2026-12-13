@@ -57,6 +57,16 @@ await test('the kinds of PDF have plain names, and an unknown kind has none', ()
   for (const bad of ['', 'Q', 'toString', '__proto__', undefined, null, 3]) assert.equal(api.extraKindLabel(bad), '', `kind ${String(bad)}`);
 });
 
+await test('the Clelland prelim mock papers are marked as having answers, and every file name ends with its kind', () => {
+  const prelim = maths.find((c) => c.id === 'prelim-mock-papers');
+  assert.equal(prelim.files.length, 2);
+  for (const f of prelim.files) {
+    assert.equal(f.kind, 'qa', `${f.title}: it ends with a Final answers page, so it is questions with answers`);
+    assert.equal(api.extraKindLabel(f.kind), 'Questions with answers');
+  }
+  for (const f of files) assert.ok(f.path.endsWith(`-${f.kind}.pdf`), `${f.path}: the file name ends with its kind (${f.kind})`);
+});
+
 await test('the page count reads as words', () => {
   assert.equal(api.extraPagesText(1), '1 page');
   assert.equal(api.extraPagesText(2), '2 pages');

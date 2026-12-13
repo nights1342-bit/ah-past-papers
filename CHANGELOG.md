@@ -6,6 +6,11 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 33)
+
+### Extra Questions (Maths)
+- **The two Clelland prelim mock papers now say "Questions with answers".** They were labelled "Questions only", but each paper ends with a "Final answers" page (final answers only, not worked solutions), so they now show the same label as the other papers that carry answers. The two files are unchanged byte for byte; only their names (now ending `-qa.pdf`) and label changed.
+
 ## 2026-12-13 (PR 32)
 
 ### Extra Questions (Maths)

@@ -95,6 +95,22 @@ try {
     await s.close();
   });
 
+  await test('the Clelland prelim mock papers say they come with answers, and open from the renamed files', async () => {
+    const s = await openSite(browser, site, fake, OPEN);
+    await go(s.page, '#maths/extra/prelim-mock-papers');
+    await s.page.waitForSelector('.extra-files');
+    const rows = await s.page.$$eval('.extra-file', (els) => els.map((e) => ({
+      title: e.querySelector('.extra-file-title').textContent.trim(), kind: e.querySelector('.badge').textContent.trim(),
+      url: e.querySelector('button[data-url]').getAttribute('data-url').replace(/^https?:\/\/[^/]+\//, ''), label: e.querySelector('button[data-url]').getAttribute('aria-label'),
+    })));
+    assert.deepEqual(rows.map((r) => [r.title, r.kind]), [['Prelim mock 2026–27, paper 1 (non-calculator)', 'Questions with answers'], ['Prelim mock 2026–27, paper 2 (calculator)', 'Questions with answers']]);
+    assert.deepEqual(rows.map((r) => r.url), ['extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-1-non-calculator-qa.pdf', 'extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-2-calculator-qa.pdf']);
+    assert.match(rows[0].label, /Questions with answers/);
+    for (const r of rows) { const res = await s.page.request.get(`${site.url}/${r.url}`); assert.equal(res.status(), 200, `${r.url} is served`); }
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
   await test('a PDF opens inside the site in the browser\'s own viewer, never through Google, with the formula sheet at hand, and can be read page by page instead', async () => {
     const s = await openSite(browser, site, fake, OPEN); // the browser says it can show a PDF in a frame
     const asked = [];

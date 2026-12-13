@@ -1175,8 +1175,8 @@
             {
               "from": "Clelland Maths Practice Papers/Advanced-Higher-Maths-Prelim-Mock-2026-27-Paper-1.pdf",
               "title": "Prelim mock 2026–27, paper 1 (non-calculator)",
-              "kind": "q",
-              "path": "extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-1-non-calculator-q.pdf",
+              "kind": "qa",
+              "path": "extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-1-non-calculator-qa.pdf",
               "pages": 10,
               "bytes": 385552,
               "sha256": "aeb82cb89b9a259d9cc30cd24414ce4bc06873513526ed226b96bd50bc241a70"
@@ -1184,8 +1184,8 @@
             {
               "from": "Clelland Maths Practice Papers/Advanced-Higher-Maths-Prelim-Mock-2026-27-Paper-2.pdf",
               "title": "Prelim mock 2026–27, paper 2 (calculator)",
-              "kind": "q",
-              "path": "extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-2-calculator-q.pdf",
+              "kind": "qa",
+              "path": "extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-2-calculator-qa.pdf",
               "pages": 17,
               "bytes": 423072,
               "sha256": "4e58799d167a7f1277a094e1137e8eeb9ab116d062bd1efb9f82dca8e16514ee"
