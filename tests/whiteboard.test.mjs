@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'BOARD_COLOURS', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE', 'PDF_BOARD', 'pdfBoardLayout', 'pdfPageAt', 'pdfBlankPage', 'pdfInsertPage', 'pdfRemovePage', 'pdfBoardFileName', 'pdfNoteIdFromFileName', 'findPdfBoard', 'listedNotes']);
+const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'DRAW_COLOURS', 'normaliseHex', 'shapePolyline', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE', 'PDF_BOARD', 'pdfBoardLayout', 'pdfPageAt', 'pdfBlankPage', 'pdfInsertPage', 'pdfRemovePage', 'pdfBoardFileName', 'pdfNoteIdFromFileName', 'findPdfBoard', 'listedNotes']);
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 const near = (a, b, m, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${m || ''} ${a} is not ${b}`);
@@ -480,6 +480,70 @@ await test('the Notes list shows a PDF that has been written on as one note: the
   // rubbish in, nothing out and no error
   for (const bad of [null, undefined, 'x', 5, {}]) assert.equal(api.listedNotes(bad, true).notes.length, 0, String(bad));
   assert.deepEqual(api.listedNotes([null, undefined, 5, pdf('p1', 1)], true).notes.map((n) => n.id), ['p1'], 'entries that are not notes are dropped');
+});
+
+await test('the colour grid: 24 different colours, each a #rrggbb, the first five are the pen colours the keys 1 to 5 have always chosen', () => {
+  const grid = plain(api.DRAW_COLOURS);
+  assert.equal(grid.length, 24, 'three rows of eight');
+  assert.equal(new Set(grid.map(([, hex]) => hex)).size, 24, 'no colour twice');
+  assert.equal(new Set(grid.map(([name]) => name)).size, 24, 'every colour has its own name (it is the button label)');
+  for (const [name, hex] of grid) {
+    assert.ok(name && /^[A-Z][A-Za-z ]+$/.test(name), `${name} is a plain name`);
+    assert.match(hex, /^#[0-9a-f]{6}$/, `${name} is written #rrggbb in lower case`);
+  }
+  same(grid.slice(0, 5), [['Black', '#111111'], ['Blue', '#1d4ed8'], ['Red', '#c62828'], ['Green', '#15803d'], ['Orange', '#c2410c']]);
+  assert.ok(grid.some(([name, hex]) => name === 'Purple' && hex === '#7e22ce'), 'the whiteboard’s purple is still there');
+  for (const [, hex] of grid) assert.equal(api.makeStroke({ colour: hex, points: [pt(0.1, 0.1)] }).c, hex, `a stroke keeps ${hex} as it is`);
+});
+
+await test('a hex code typed by hand: with or without #, any case, three digits widen to six; anything else is refused', () => {
+  const ok = [['#1d4ed8', '#1d4ed8'], ['1d4ed8', '#1d4ed8'], ['#1D4ED8', '#1d4ed8'], ['  #1d4ed8  ', '#1d4ed8'], ['\t1D4Ed8\n', '#1d4ed8'], ['#abc', '#aabbcc'], ['F00', '#ff0000'], ['#000', '#000000'], ['fff', '#ffffff']];
+  for (const [typed, want] of ok) assert.equal(api.normaliseHex(typed), want, JSON.stringify(typed));
+  const bad = ['', ' ', '#', '##1d4ed8', '#12', '#1234', '#12345', '#1234567', '#12345678', '#ggg', '#1d4ed8;', 'red', 'rgb(1,2,3)', 'url(javascript:1)', '#1d4 ed8', '0x1d4ed8', '#１２３', null, undefined, 5, {}, [], true];
+  for (const typed of bad) assert.equal(api.normaliseHex(typed), '', String(typed));
+  assert.equal(api.normaliseHex('#1d4ed8'), api.makeStroke({ colour: api.normaliseHex('1D4ED8'), points: [pt(0, 0)] }).c, 'what it returns is always accepted as a stroke colour');
+});
+
+await test('a shape as a path: a line, an arrow with a head, a rectangle, an oval and a triangle, the same outlines the whiteboard draws', () => {
+  const a = pt(0.2, 0.3);
+  const b = pt(0.6, 0.5);
+  same(api.shapePolyline('line', a, b, 0.004), [a, b]);
+  // arrow: the line, then a head of two short strokes back from the tip, each turned half a radian off the line
+  const arrow = plain(api.shapePolyline('arrow', a, b, 0.004));
+  assert.equal(arrow.length, 5);
+  same([arrow[0], arrow[1], arrow[3]], [a, b, b]);
+  const head = Math.max(0.004 * 4, 0.02);
+  const ang = Math.atan2(b.y - a.y, b.x - a.x);
+  for (const [i, turn] of [[2, Math.PI - 0.5], [4, Math.PI + 0.5]]) {
+    near(arrow[i].x, b.x + Math.cos(ang + turn) * head, 'head x', 1e-12);
+    near(arrow[i].y, b.y + Math.sin(ang + turn) * head, 'head y', 1e-12);
+  }
+  near(Math.hypot(arrow[2].x - b.x, arrow[2].y - b.y), head, 'the head is as long as the whiteboard draws it', 1e-12);
+  const fat = plain(api.shapePolyline('arrow', a, b, 0.02));
+  near(Math.hypot(fat[2].x - b.x, fat[2].y - b.y), 0.08, 'a thick pen has a bigger head', 1e-12);
+  // rectangle: closed, and the same whichever corner it was dragged from
+  const rect = [pt(0.2, 0.3), pt(0.6, 0.3), pt(0.6, 0.5), pt(0.2, 0.5), pt(0.2, 0.3)];
+  same(api.shapePolyline('rect', a, b), rect);
+  same(api.shapePolyline('rect', b, a), rect);
+  same(api.shapePolyline('rect', pt(0.2, 0.5), pt(0.6, 0.3)), rect);
+  // triangle: the point at the top in the middle, then the lower right and lower left corners, and back
+  same(api.shapePolyline('triangle', a, b), [pt(0.4, 0.3), pt(0.6, 0.5), pt(0.2, 0.5), pt(0.4, 0.3)]);
+  same(api.shapePolyline('triangle', b, a), [pt(0.4, 0.3), pt(0.6, 0.5), pt(0.2, 0.5), pt(0.4, 0.3)]);
+  // oval: closed, smooth enough that no corner shows, and every point on the ellipse that fits the box
+  const oval = plain(api.shapePolyline('oval', a, b));
+  assert.ok(oval.length >= 48, 'enough points that it looks round');
+  same(oval[0], oval[oval.length - 1], 'it ends where it started');
+  for (const p of oval) near(((p.x - 0.4) / 0.2) ** 2 + ((p.y - 0.4) / 0.1) ** 2, 1, 'on the ellipse', 1e-9);
+  near(Math.min(...oval.map((p) => p.x)), 0.2, 'reaches the left of the box', 1e-9);
+  near(Math.max(...oval.map((p) => p.y)), 0.5, 'reaches the bottom of the box', 1e-9);
+  // a tap is not a shape, and rubbish in gives nothing out
+  for (const shape of ['line', 'arrow', 'rect', 'oval', 'triangle']) {
+    assert.equal(api.shapePolyline(shape, a, pt(0.2005, 0.3005)), null, `${shape}: a tap`);
+    assert.equal(api.shapePolyline(shape, a, pt(NaN, 1)), null, `${shape}: not a number`);
+    assert.equal(api.shapePolyline(shape, null, b), null, `${shape}: no start`);
+  }
+  assert.equal(api.shapePolyline('star', a, b), null);
+  assert.equal(api.shapePolyline(undefined, a, b), null);
 });
 
 done();

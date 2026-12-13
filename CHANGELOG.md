@@ -6,6 +6,19 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 31)
+
+### Whiteboards and the sketch pad
+- **The sketch pad has the whiteboard's layout and tools.** Pen, Eraser, **Shapes** (line, arrow, rectangle, oval, triangle, with the length and angle or the two sides shown while dragging, and **Snap**), **Ruler** (move it, turn it by the round end, start a pen or shape on an edge and the line comes out straight along it; **Hide ruler**), Hand, **Paper** (plain, squared, lined), Finger input, Full screen, Undo, **Redo**, Clear, Save PNG, in the same groups and with the same names as the whiteboard's toolbar. What the pad had on top is still there: Show solution, Keyboard shortcuts, the Formulae and Data Sheet, the sheets for questions with the picture of the question, and the owner's marking card.
+- **A colour grid instead of coloured circles, on both pads.** 24 squares in three rows of eight, and a box for a hex code: type six digits (with or without the `#`) and it is used at once, or three (`#f00`) and press Enter. A wrong code turns the box red and is put right when the box is left. The squares have one Tab stop and the arrow keys move inside the grid.
+- **Keyboard shortcuts are kept.** `1` to `5` pick the first five squares (Black, Blue, Red, Green, Orange, the same colours as before); `P`, `E`, `H`, `S`, `F`, `[`, `]` and `Ctrl+Z` are as they were. New: `L` for Shapes (again for the next shape), `R` for the ruler (again to put it away), `Ctrl+Y` (and `Ctrl+Shift+Z`) for Redo. They show on their buttons and in the Keyboard shortcuts window, whose colour group is now called Colour. A shortcut someone chose themselves beats the starting shortcut of an action they never touched, so the new starting keys cannot take a key from anyone.
+- **The highlighter is gone** from whiteboards. A whiteboard that already has highlighter strokes opens and shows them as before; there is just no tool to make new ones.
+- **Save PNG on the sketch pad includes the paper** (squared or lined lines behind the ink). The images sent for marking are still the ink on white, with no paper and no ruler.
+- Choices made on purpose: the ruler and the paper belong to one sheet (the free sketch and each question keep their own); Clear on the sketch pad still asks twice and cannot be undone (on the whiteboard it can); the sketch pad is still not saved anywhere.
+- How it works: the sketch pad still keeps everything as strokes, so marking, Save PNG and the sheets are untouched. A shape is a straight-sided stroke (`shapePolyline`, flagged `straight` so it is drawn point to point, not smoothed), and one Undo takes a whole shape away. The ruler and the shape being drawn live on an overlay canvas above the ink, the paper on one below it. New in `index.html`: the section `colourPick.js` (`createColourPicker`, `blurTextEntry`), `DRAW_COLOURS` (replacing `BOARD_COLOURS`), `normaliseHex` and `shapePolyline` in `whiteboard.js`, `redo` and `canRedo` in `sketchHistory.js`, `shape`, `ruler` and `redo` in `sketchKeys.js`.
+- The What's new tab has a release 1.10 for it, so every student sees it once when they next open the site.
+- Tests: `tests/sketchhistory.test.mjs` (7 checks) and `tests/browser/draw-ui.mjs` (17 checks) are new; `tests/whiteboard.test.mjs` and `tests/sketchkeys.test.mjs` have new checks. Not tried on a real tablet or stylus, only in headless Chromium with mouse and touch pointer events.
+
 ## 2026-12-13 (PR 30)
 
 ### Owner copy
