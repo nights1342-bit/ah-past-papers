@@ -6,6 +6,18 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 39)
+
+### Whiteboards and the sketch pad (the scroll bar beside them)
+- **Dragging the scroll bar is slower.** Before, the thumb always stayed under the finger, so the sheet moved by (sheet height / bar height) pixels for every pixel of finger: about 2 on a new sheet but 6 or more once the sheet has grown, which flung it past. Now a drag moves the sheet half of that (`SIDE_SCROLL.dragGain`, 0.5), but never less than the finger moves it (`SIDE_SCROLL.minSpeed`, 1), so it is not sluggish, and never more than the thumb following the finger, so a sheet barely longer than the bar behaves as before. Tapping the bar still jumps straight to the place tapped, so a long way is one tap and the last bit is a drag. Wheel and keys are unchanged. The new function is `sideSpeed` in `sideScroll.js`. Both numbers are guesses that have not been tried on a tablet: raise `dragGain` for a faster bar, lower it for a slower one.
+- **The scroll bar is locked to fingers and palms while someone is writing.** "Writing" is a stroke, shape or ruler move in progress (any pointer), or a stylus seen over the pad in the last second (`SIDE_SCROLL.penTailMs`, 1000): a hovering stylus counts, so a palm that lands on the bar between two strokes is turned away too. The stylus and the mouse can always use the bar, and so can the keys. A finger that is already sliding the thumb is let go of when the stylus appears. A turned-away finger makes the bar fade for 0.6 seconds (`is-locked`) so it does not look broken. The Hand tool and two-finger scrolling are not "writing", so they do not lock the bar. New functions `sideLocked` and `sideAllows`, and `createSideScroll(scroller, label, { holding })` returns `stylusSeen()`; both pads call it from the place that already notices the stylus (`penNoticed` in the sketch pad, `penSeen` in the whiteboard).
+
+### Home page
+- **New daily quotes.** The 30 study tips and signed quotes are replaced by the nine lines the owner chose, with spelling and punctuation corrected (full stops added, "then" changed to "than" in *It's better to shoot and miss than to let time run out and wonder what if*, curly apostrophes), followed by 22 new lines in the same voice. Thirty-one in all, so a quote comes round again after 31 days. None is signed. The list is `DAILY_QUOTES` in `siteConfig.js`; `tests/site.test.mjs` now checks that the nine are there word for word, that every line starts with a capital and ends with a full stop, question mark or exclamation mark, that none is longer than 90 characters, and that none repeats.
+
+### What's new
+- Release 1.15 (three points).
+
 ## 2026-12-13 (PR 38)
 
 ### Notes (nothing changes on the site for students)

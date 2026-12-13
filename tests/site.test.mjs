@@ -159,16 +159,41 @@ await test('msUntilNextDay: lands just after the next local midnight', () => {
   assert.ok(api.msUntilNextDay(new Date(2026, 5, 10, 23, 59, 59, 999)) >= 1000);
 });
 
-await test('the shipped quote list: enough entries, none empty, none too long for the big heading, no repeats, every signature is a real name', () => {
+// The nine lines the owner chose, with their spelling and punctuation corrected: full stops added, "then" is "than" in the sixth, curly apostrophes like the rest of the site.
+const OWNER_QUOTES = [
+  'Lower your ego. Don\u2019t ever be blind to your competition.',
+  'The worst thing in this world is wasted potential.',
+  'You can be the best.',
+  'It\u2019s never too late to start.',
+  'Don\u2019t wish for it, work for it.',
+  'It\u2019s better to shoot and miss than to let time run out and wonder what if.',
+  'Did you wake up today with a desire to be average?',
+  'A calm sea never made a skilled sailor.',
+  'A mistake that makes you humble is better than an achievement that makes you arrogant.',
+];
+
+await test('the shipped quote list starts with the nine lines the owner chose, spelled and punctuated properly', () => {
+  const parsed = api.DAILY_QUOTES.map((e) => api.parseQuote(e));
+  assert.deepEqual(Array.from(parsed.slice(0, OWNER_QUOTES.length), (q) => q && q.plain), OWNER_QUOTES); // Array.from: the list was made inside the page's sandbox
+  assert.ok(parsed.slice(0, OWNER_QUOTES.length).every((q) => q.parts.some((p) => p.mark)), 'each of them has words with the coloured underline');
+});
+
+await test('the shipped quote list: enough entries for a month, none empty, none too long for the big heading, no repeats, no old study tips, nobody is credited', () => {
   const list = api.DAILY_QUOTES;
   assert.ok(list.length >= 28, `${list.length} quotes will repeat within a month`);
   const parsed = list.map((e) => api.parseQuote(e));
   parsed.forEach((q, i) => assert.ok(q, `entry ${i} is usable`));
   parsed.forEach((q, i) => assert.ok(q.plain.length <= 90, `entry ${i} is ${q.plain.length} characters: ${q.plain}`));
   assert.equal(new Set(parsed.map((q) => q.plain.toLowerCase())).size, parsed.length, 'no two entries are the same');
-  for (const q of parsed) if (q.by) assert.match(q.by, /^[A-Z][A-Za-z.'’ -]+$/);
-  assert.equal(parsed.filter((q) => q.by).length, 4, 'only the signed quotes the list was written with; edit this number when you add one');
-  assert.ok(parsed[0].plain.startsWith('Hard work beats talent'), 'the line that was on the page before stays in the list');
+  assert.equal(parsed.filter((q) => q.by).length, 0, 'none is signed: a wrong name under a line is worse than none (add one only when sure, and edit this number)');
+  for (const [i, q] of parsed.entries()) {
+    assert.match(q.plain, /^[A-Z]/, `entry ${i} starts with a capital letter: ${q.plain}`);
+    assert.match(q.plain, /[.?!]$/, `entry ${i} ends with a full stop, question mark or exclamation mark: ${q.plain}`);
+    assert.ok(!/ {2}|\s[,.?!]|[,;:][^ ]/.test(q.plain), `entry ${i} has odd spacing: ${q.plain}`);
+    assert.ok(!/['"]/.test(q.plain), `entry ${i} uses a straight quote mark where a curly apostrophe belongs: ${q.plain}`);
+    assert.ok(!/\b(\w+) \1\b/i.test(q.plain), `entry ${i} repeats a word: ${q.plain}`);
+  }
+  assert.ok(!parsed.some((q) => q.plain.startsWith('Hard work beats talent')), 'the old study tips are gone');
   const seen = new Set();
   for (let d = 0; d < list.length; d++) seen.add(api.quoteForDay(list, new Date(2026, 6, 1 + d)).plain);
   assert.equal(seen.size, list.length, 'a full run of days shows every quote once');
