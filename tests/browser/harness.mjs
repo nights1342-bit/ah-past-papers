@@ -147,8 +147,10 @@ export function fakeAccounts({ ready = true } = {}) {
 
 export const sessionFor = (id) => JSON.stringify({ access_token: `token-${id}`, refresh_token: `refresh-${id}`, expires_at: Math.floor(Date.now() / 1000) + 86400, user: { id, email: `${id}@example.test` } });
 
-// A page with the site open. `signedInAs` seeds a stored login before the page starts. Returns { page, context, errors, close }.
-export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, isMobile = false, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
+// A page with the site open. `signedInAs` seeds a stored login before the page starts. `seenWhatsNew` is the release the visitor is taken to have
+// closed already: the default is newer than any release, so the window that announces the newest one stays shut and does not stand in front of
+// the page being tested; pass null to leave it unset, as for a first visit. `gatePassword` puts the entry password page in front of the site. `goToNotes: false` leaves the page where it opened (the Notes tab is opened by default). Returns { page, context, errors, close }.
+export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, isMobile = false, seenWhatsNew = '999.0', gatePassword = null, goToNotes = true, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch, isMobile, acceptDownloads: true });
   const errors = [];
   const workerLog = []; // every request the page made to the Worker (the marking and entry-password service)
@@ -158,18 +160,24 @@ export async function openSite(browser, site, fake, { path: sitePath = '/index.h
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: cors });
     workerLog.push(`${route.request().method()} ${u.pathname}`);
     if (u.pathname === '/whoami') return route.fulfill({ status: whoami.status, contentType: 'application/json', headers: cors, body: JSON.stringify(whoami.body) });
-    if (u.pathname === '/gate/status') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ required: false }) });
+    if (u.pathname === '/gate/status') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ required: gatePassword !== null }) });
+    if (u.pathname === '/gate/unlock' && gatePassword !== null) {
+      const ok = JSON.parse(route.request().postData() || '{}').password === gatePassword;
+      return route.fulfill({ status: ok ? 200 : 401, contentType: 'application/json', headers: cors, body: JSON.stringify(ok ? { ok: true, token: 'gate-token', expiresAt: Math.floor(Date.now() / 1000) + 86400 } : { error: 'wrong_password' }) });
+    }
+    if (u.pathname === '/gate/check') return route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify({ valid: true }) });
     return route.fulfill({ status: 404, contentType: 'application/json', headers: cors, body: '{}' });
   });
   await context.route((u) => u.href.startsWith(fake.base), fake.handle);
   await context.route((u) => !/^(https?:\/\/(127\.0\.0\.1|localhost)|data:|blob:|about:)/.test(u.href) && !u.href.startsWith(fake.base) && !/marker-api\.nights1342/.test(u.href), (route) => route.abort());
   if (signedInAs) await context.addInitScript(([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, ['ah-session-v1', sessionFor(signedInAs)]);
+  if (seenWhatsNew !== null) await context.addInitScript(([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, ['ah-whatsnew-seen-v1', seenWhatsNew]);
   const page = await context.newPage();
   page.on('pageerror', (e) => errors.push(`pageerror: ${e.message}`));
   page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`console: ${m.text()}`); });
   await page.goto(`${site.url}${sitePath}`);
-  await page.waitForSelector('#site-brand, .tabs-wrap');
-  await openNotes(page);
+  await page.waitForSelector(gatePassword !== null ? '.gate' : '#site-brand, .tabs-wrap');
+  if (goToNotes) await openNotes(page);
   return { page, context, errors, workerLog, close: () => context.close() };
 }
 
