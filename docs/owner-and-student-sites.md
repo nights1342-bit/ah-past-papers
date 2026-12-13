@@ -11,7 +11,7 @@
 
 (The addresses assume GitHub Pages publishes this repository from its main branch, which is what Settings → Pages shows. If that screen shows a different address, use that address and add `owner.html` for the second one.)
 
-Both copies are built from the same code, so every other feature (notes, whiteboards, sketch pad, tracker, worksheets) is identical. The owner copy has an "Owner" label in the header and "Owner" in its tab title, so you can tell which one you have open.
+Both copies are built from the same code, so every other feature (notes, whiteboards, sketch pad, tracker, worksheets) is identical. The owner copy has an "Owner" label in the header, "Owner" in its tab title and its own **purple app icon** (the students' icon is dark navy), so you can tell which one you have open, in a browser tab and on a phone's home screen.
 
 ## What actually keeps students out of the marker, and off your Claude bill
 
@@ -58,7 +58,17 @@ node tools/build-owner.mjs           # rewrite owner.html and owner.webmanifest 
 node tools/build-owner.mjs --check   # say whether they are up to date (tests/variants.test.mjs does this too)
 ```
 
-`node tools/site-config.mjs` (the name and icon tool in `docs/site-name-and-url.md`) rebuilds the owner copy by itself. If you forget, `node tests/variants.test.mjs` fails with a message that says what to run. The owner copy differs from the student copy in four lines of the page (the copy word, the title, the home-screen label, the manifest link) plus a `noindex` tag so search engines skip it, and its own `owner.webmanifest` so installing it on a phone makes a separate app called "… Owner". The offline service worker only caches the student copy's files, so the owner page is never kept offline for anybody.
+`node tools/site-config.mjs` (the name and icon tool in `docs/site-name-and-url.md`) rebuilds the owner copy by itself. If you forget, `node tests/variants.test.mjs` fails with a message that says what to run. The owner copy differs from the student copy in four lines of the page (the copy word, the title, the home-screen label, the manifest link), the six places that name an icon file (the four tab and home-screen icon links in `<head>`, the logo in the header and the logo on the entry-password page, which point at the `owner-` icons instead), plus a `noindex` tag so search engines skip it. It also has its own `owner.webmanifest` so installing it on a phone makes a separate app called "… Owner", with the purple icon. The offline service worker only caches the student copy's files, so the owner page is never kept offline for anybody.
+
+## The owner icon
+
+The purple icon is a set of seven files in `icons/` whose names start with `owner-` (`owner-icon-192.png`, `owner-icon-512.png`, `owner-icon-maskable-512.png`, `owner-apple-touch-icon.png`, `owner-favicon-16.png`, `owner-favicon-32.png`, `owner-favicon.ico`), made from `icons/owner-icon-source.png` by `tools/make-icons.py`. The students' icon files are not touched by any of this.
+
+- Give the site a new students' icon with `python3 tools/make-icons.py my-icon.png` and the owner icon is made from it again, as the same picture in shades of purple. Run `node tools/build-owner.mjs` afterwards only if you also changed `index.html`.
+- Use a different picture for the owner copy: `python3 tools/make-icons.py --owner mine.png`.
+- Go back to the plain placeholders (navy and purple): `python3 tools/make-icons.py --placeholder`.
+- A phone that already has the owner copy on its home screen may keep the old icon until the app is removed and added again (iPhone) or updates itself (Android). A browser tab may need a hard refresh (Ctrl+Shift+R).
+- The page's colour in the phone's status bar and the splash background (`theme_color` and `background_color` in the manifest) are still the site's dark colour on both copies; only the icon changed.
 
 ## Why the same address and not a second site
 
@@ -77,5 +87,5 @@ Do this only if the owner page itself must not be reachable. One way: publish th
 
 - A real call to Claude from the owner copy (no key exists yet).
 - The Worker's `/whoami` and `/mark` against your real Supabase login (its tests use a stand-in login service).
-- The owner copy on a real phone or as an installed app.
+- The owner copy on a real phone or as an installed app, including the purple icon: it was only looked at as a rendered picture, and the tests read its pixel colour and file sizes.
 - That GitHub Pages serves `owner.html` and `owner.webmanifest` at the addresses above: the files are in the repository, and the browser checks in `tests/browser/` load them from a local server, but nobody has opened the published address.

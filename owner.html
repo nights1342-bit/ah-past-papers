@@ -7,10 +7,10 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07080d">
 <link rel="manifest" href="owner.webmanifest">
-<link rel="icon" href="icons/favicon.ico" sizes="48x48">
-<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="icons/favicon-16.png">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" href="icons/owner-favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/owner-favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="icons/owner-favicon-16.png">
+<link rel="apple-touch-icon" href="icons/owner-apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Summit Owner">
@@ -944,7 +944,7 @@ html.board-full, html.board-full body { height: 100%; overflow: hidden; overscro
 
 <header class="site-header">
   <div class="wrap topbar">
-    <a class="brand" id="site-brand" href="#home" hidden><img class="brand-icon" src="icons/icon-192.png" alt="" width="28" height="28"><span class="brand-name"></span></a>
+    <a class="brand" id="site-brand" href="#home" hidden><img class="brand-icon" src="icons/owner-icon-192.png" alt="" width="28" height="28"><span class="brand-name"></span></a>
     <nav class="tabs-wrap" aria-label="Main">
       <div class="tabs" role="tablist" id="main-tabs"></div>
     </nav>
@@ -4704,7 +4704,7 @@ function runGate(gate, start, { doc = document } = {}) {
     const brand = siteBrand();
     const node = h('div', { class: 'gate', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'gate-title' },
       h('div', { class: 'gate-card' },
-        brand ? h('p', { class: 'gate-brand' }, h('img', { class: 'gate-icon', src: 'icons/icon-192.png', alt: '', width: 28, height: 28 }), brand) : null,
+        brand ? h('p', { class: 'gate-brand' }, h('img', { class: 'gate-icon', src: 'icons/owner-icon-192.png', alt: '', width: 28, height: 28 }), brand) : null,
         card));
     if (overlay) overlay.replaceWith(node); else body.append(node);
     overlay = node;

@@ -6,6 +6,13 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 25)
+
+### Owner copy
+- **The owner site has its own app icon**: the same document icon on a purple background (the students' icon stays dark navy). It is used for the browser tab, the logo in the header and on the entry-password page, the iPhone home screen and the Android install, so an installed "Summit Owner" app can be told apart at a glance from the students' app.
+- `node tools/build-owner.mjs` points `owner.html` and `owner.webmanifest` at seven new `icons/owner-*` files, and `tools/make-icons.py` makes them (from `icons/owner-icon-source.png`; a new students' picture also remakes the owner one in purple; `--owner mine.png` uses a different picture). The students' files, page and manifest are unchanged.
+- Backstage only, so it is not in the What's new tab. A phone that already has the owner site on its home screen keeps the old icon until the app is removed and added again.
+
 ## 2026-12-13 (PR 24)
 
 ### Site
