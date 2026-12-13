@@ -36,12 +36,26 @@ test('every action has a unique id, and the starting shortcuts are all usable an
   for (const a of api.SKETCH_KEY_ACTIONS) assert.ok(a.label && a.group, `${a.id} needs a label and a group`);
 });
 
-test('the starting shortcuts are what the pad advertises: P E H, 1-5 for colours, [ ] for size, Ctrl+Z, S, F', () => {
+test('the starting shortcuts are what the pad advertises: P E L R H for the tools, 1-5 for the first five colours, [ ] for size, Ctrl+Z and Ctrl+Y, S, F', () => {
   const d = plain(api.sketchDefaultKeys());
   assert.deepEqual(d, {
-    pen: 'P', eraser: 'E', hand: 'H', colour0: '1', colour1: '2', colour2: '3', colour3: '4', colour4: '5',
-    thinner: '[', thicker: ']', undo: 'Ctrl+Z', clear: '', save: '', solution: 'S', fullscreen: 'F', fingers: '',
+    pen: 'P', eraser: 'E', shape: 'L', ruler: 'R', hand: 'H', colour0: '1', colour1: '2', colour2: '3', colour3: '4', colour4: '5',
+    thinner: '[', thicker: ']', undo: 'Ctrl+Z', redo: 'Ctrl+Y', clear: '', save: '', solution: 'S', fullscreen: 'F', fingers: '',
   });
+});
+
+test('the colour shortcuts say which square of the colour grid they pick, and the tools and sheet actions are grouped as the toolbar is', () => {
+  const by = Object.fromEntries(api.SKETCH_KEY_ACTIONS.map((a) => [a.id, a]));
+  assert.deepEqual(['colour0', 'colour1', 'colour2', 'colour3', 'colour4'].map((id) => by[id].label), ['Colour 1 (Black)', 'Colour 2 (Blue)', 'Colour 3 (Red)', 'Colour 4 (Green)', 'Colour 5 (Orange)']);
+  assert.equal(by.colour0.group, 'Colour');
+  assert.deepEqual(['pen', 'eraser', 'shape', 'ruler', 'hand'].map((id) => by[id].group), Array(5).fill('Tools'));
+  assert.equal(by.shape.label, 'Shapes');
+  assert.equal(by.ruler.label, 'Ruler (show or hide it)');
+  assert.equal(by.redo.group, 'Sheet');
+  // the settings window starts a new heading whenever the group changes, so each group must be in one piece
+  const seen = [];
+  for (const a of api.SKETCH_KEY_ACTIONS) if (seen[seen.length - 1] !== a.group) seen.push(a.group);
+  assert.equal(new Set(seen).size, seen.length, `a group is split in two: ${seen.join(', ')}`);
 });
 
 // ---------- writing a key press down ----------
@@ -142,9 +156,28 @@ test('two actions saved with the same shortcut: the one listed first keeps it, t
   const k = plain(api.sketchKeysFromStored({ pen: 'Q', eraser: 'Q' }));
   assert.equal(k.pen, 'Q');
   assert.equal(k.eraser, '');
-  const dup = plain(api.sketchKeysFromStored({ hand: 'P' })); // pen starts with P and is listed before hand
-  assert.equal(dup.pen, 'P');
-  assert.equal(dup.hand, '');
+});
+
+test('a shortcut a person chose beats the starting shortcut of an action they never touched, so a new action can never take a key from them', () => {
+  const dup = plain(api.sketchKeysFromStored({ hand: 'P' })); // pen starts with P and is listed before hand, but only hand was chosen
+  assert.equal(dup.hand, 'P');
+  assert.equal(dup.pen, '');
+  // saved by an older version of the page that had no Shapes or Ruler: those two start on L and R, but this person had given R to Full screen
+  const old = plain(api.sketchKeysFromStored({ fullscreen: 'R', fingers: 'L', undo: 'Ctrl+Y' }));
+  assert.equal(old.fullscreen, 'R');
+  assert.equal(old.fingers, 'L');
+  assert.equal(old.undo, 'Ctrl+Y');
+  assert.equal(old.ruler, '', 'the new action goes without a shortcut rather than take theirs');
+  assert.equal(old.shape, '');
+  assert.equal(old.redo, '', 'Redo starts on Ctrl+Y, which this person gave to Undo');
+  const plainOld = plain(api.sketchKeysFromStored({ pen: 'Q' }));
+  assert.equal(plainOld.shape, 'L', 'a person who changed nothing about these gets the starting shortcuts of the new actions');
+  assert.equal(plainOld.ruler, 'R');
+  assert.equal(plainOld.redo, 'Ctrl+Y');
+  // two choices that clash: still the one listed first
+  const both = plain(api.sketchKeysFromStored({ fullscreen: 'R', ruler: 'R' }));
+  assert.equal(both.ruler, 'R');
+  assert.equal(both.fullscreen, '');
 });
 
 test('only changes are stored, and storing then loading gives the same set back', () => {
