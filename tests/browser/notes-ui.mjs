@@ -733,6 +733,81 @@ try {
     } finally { await s.close(); cleanup(); }
   });
 
+  // ---------------------------------------------------------------- the owner's bigger files
+  await test('owner files: the owner copy keeps a 70 MB PDF in the account in three parts, another device opens it whole, deleting it removes every part; a 101 MB PDF is refused with the owner\'s limit', async () => {
+    const MiB = 1024 * 1024;
+    const acct = fakeAccounts();
+    acct.db.owners.add('owner-1');
+    const dir = mkdtempSync(join(tmpdir(), 'notes-owner-'));
+    const s = await openSite(browser, site, acct, { path: '/owner.html', signedInAs: 'owner-1', whoami: { status: 200, body: { owner: true, provider: 'workers-ai' } } });
+    let second = null;
+    try {
+      const { page } = s;
+      const pdf = (mb) => { const b = Buffer.alloc(mb * MiB, 0x20); PDF.copy(b); return b; };
+      const seventy = pdf(70);
+      writeFileSync(join(dir, 'whole book.pdf'), seventy);
+      writeFileSync(join(dir, 'too big.pdf'), pdf(101));
+      await until(() => s.workerLog.includes('POST /whoami'), 'the owner copy to ask who the owner is');
+      await page.waitForTimeout(300);
+      await page.setInputFiles('.notes-file-input', [join(dir, 'whole book.pdf'), join(dir, 'too big.pdf')]);
+      await page.waitForFunction(() => /Imported \d+ files?|Nothing was imported/.test(document.querySelector('.notes-import-result')?.textContent || ''), null, { timeout: 120000 });
+      const result = await page.locator('.notes-import-result').textContent();
+      assert.match(result, /Imported 1 file\b/);
+      assert.match(result, /too big\.pdf: .*up to 100 MB/);
+      await until(() => acct.db.rows.size === 1 && acct.db.files.size === 3, 'the 70 MB PDF on the server in three parts', 120000);
+      const row = [...acct.db.rows.values()][0];
+      assert.equal(row.file_size, seventy.length);
+      assert.match(row.file_path, /^owner-1\/.+-\d+x3\.pdf$/);
+      const parts = [1, 2, 3].map((i) => acct.db.files.get(`${row.file_path}.p${i}`));
+      assert.ok(parts.every(Boolean), 'three objects, .p1 to .p3');
+      assert.deepEqual(parts.map((p) => p.bytes.length), [24 * MiB, 24 * MiB, 22 * MiB]);
+      assert.equal(acct.db.files.has(row.file_path), false, 'no object under the path itself');
+      assert.ok(Buffer.concat(parts.map((p) => p.bytes)).equals(seventy), 'the parts, in order, are the file');
+      assert.deepEqual(acct.db.refused, [], 'the account service refused nothing');
+      assert.match(await page.locator('.notes-usage').textContent(), /70\.0 MB of 600\.0 MB used/);
+      noErrors(s);
+
+      // another device (the student copy of the site, which has no owner allowance, still reads what the account holds)
+      second = await openSite(browser, site, acct, { signedInAs: 'owner-1' });
+      await second.page.waitForFunction(() => document.querySelectorAll('.note-item').length === 1);
+      await second.page.click('.note-item[data-kind="file"]');
+      await second.page.waitForSelector('iframe.note-pdf', { timeout: 60000 });
+      const size = await second.page.evaluate(async () => { const r = await fetch(document.querySelector('a[data-action="open"]').href); return (await r.blob()).size; });
+      assert.equal(size, seventy.length, 'the file as put back together from its parts');
+      assert.deepEqual(acct.db.refused, []);
+      noErrors(second);
+
+      // deleting the note removes the row and every part
+      await second.page.click('[data-action="delete"]');
+      await second.page.click('[data-action="confirm-delete"]');
+      await until(() => acct.db.rows.size === 0 && acct.db.files.size === 0, 'the row and all three parts removed from the account', 60000);
+    } finally { if (second) await second.close(); await s.close(); rmSync(dir, { recursive: true, force: true }); }
+  });
+
+  await test('owner files: everybody else is held to 25 MB, on the student copy and on the owner copy when the server says "not the owner"', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'notes-student-'));
+    try {
+      const b = Buffer.alloc(26 * 1024 * 1024, 0x20); PDF.copy(b);
+      writeFileSync(join(dir, 'a bit over.pdf'), b);
+      for (const [path, whoami] of [['/index.html', undefined], ['/owner.html', { status: 403, body: { error: 'owner_only', owner: false } }]]) {
+        const acct = fakeAccounts();
+        const s = await openSite(browser, site, acct, { path, signedInAs: 'user-9', ...(whoami ? { whoami } : {}) });
+        try {
+          await s.page.waitForTimeout(500);
+          await s.page.setInputFiles('.notes-file-input', [join(dir, 'a bit over.pdf')]);
+          await s.page.waitForFunction(() => /Nothing was imported|Imported/.test(document.querySelector('.notes-import-result')?.textContent || ''), null, { timeout: 60000 });
+          const result = await s.page.locator('.notes-import-result').textContent();
+          assert.match(result, /Nothing was imported/, path);
+          assert.match(result, /up to 25 MB/, path);
+          assert.equal(acct.db.files.size, 0, path);
+          assert.equal(acct.db.rows.size, 0, path);
+          if (path === '/index.html') assert.deepEqual(s.workerLog.filter((l) => /whoami/.test(l)), [], 'the student copy never asks who the owner is');
+          noErrors(s);
+        } finally { await s.close(); }
+      }
+    } finally { rmSync(dir, { recursive: true, force: true }); }
+  });
+
 } finally {
   await browser.close();
   await site.close();

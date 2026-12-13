@@ -64,7 +64,7 @@ function multipartParts(buffer, contentType) {
 // (supabase/notes.sql and notes-v2.sql), so a page bug that would be refused there is refused here too.
 export function fakeAccounts({ ready = true } = {}) {
   const base = accountUrl();
-  const db = { rows: new Map(), files: new Map(), log: [], refused: [], ready, legacyTable: false, failNext: null, offline: false };
+  const db = { rows: new Map(), files: new Map(), log: [], refused: [], ready, legacyTable: false, failNext: null, offline: false, owners: new Set() }; // owners: user ids listed in the note_owners table
   const userOf = (req) => { const m = /^Bearer token-(.+)$/.exec(req.headers().authorization || ''); return m ? m[1] : null; };
   const json = (status, body) => ({ status, contentType: 'application/json', body: JSON.stringify(body ?? null) });
   const refuse = (what) => { db.refused.push(what); };
@@ -108,7 +108,18 @@ export function fakeAccounts({ ready = true } = {}) {
         if (kind === 'text' && (row.file_path || row.file_name || row.file_type || row.file_size)) { refuse('text with file'); await reply(json(400, { code: '23514' })); return; }
         if (kind === 'file' && !row.file_path) { refuse('file note without file'); await reply(json(400, { code: '23514' })); return; }
         if (row.file_path && (!row.file_path.startsWith(`${user}/`) || row.file_path.includes('..'))) { refuse('file path outside own folder'); await reply(json(400, { code: '23514' })); return; }
-        if (row.file_path && !db.files.has(row.file_path)) refuse('row points at a file that was never uploaded'); // the page must upload first
+        if (row.file_path) {
+          // user_notes_file_limits in supabase/notes-v2.sql: 25 MB a file and 100 MB in all, or 100 MB and 600 MB for a listed owner
+          const owner = db.owners.has(user);
+          const MiB = 1024 * 1024;
+          const others = [...db.rows.values()].filter((r) => r.user_id === user && r.note_id !== row.note_id && r.file_path);
+          if (row.file_size > (owner ? 100 : 25) * MiB) { refuse('file bigger than the account may keep'); await reply(json(400, { code: '54000', message: 'file is bigger than this account may keep' })); return; }
+          if (others.reduce((n, r) => n + r.file_size, 0) + row.file_size > (owner ? 600 : 100) * MiB) { refuse('file storage limit'); await reply(json(400, { code: '54000', message: 'file storage limit reached' })); return; }
+          // a path made for a big file (…-<revision>x3.pdf) stands for the objects <path>.p1 to .p3
+          const parts = /-\d+x(\d{1,2})\.[A-Za-z0-9]{1,8}$/.exec(row.file_path);
+          const names = parts && Number(parts[1]) >= 2 ? Array.from({ length: Number(parts[1]) }, (_, i) => `${row.file_path}.p${i + 1}`) : [row.file_path];
+          if (!names.every((name) => db.files.has(name))) refuse('row points at a file that was never uploaded'); // the page must upload first
+        }
         db.rows.set(`${row.user_id}/${row.note_id}`, row);
         await reply({ status: 201, body: '' });
         return;

@@ -6,6 +6,14 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-13 (PR 26)
+
+### Owner copy
+- **The owner can import much bigger PDFs into Notes: up to 100 MB each (was 25 MB), and 600 MB of files in all (was 100 MB).** Supabase's free plan allows only 50 MB for one upload, so a file over 25 MB is sent as parts of at most 24 MB and joined again when the note is opened; a 70 MB PDF is three parts. Nothing about this costs money. The import message and the usage line show the owner's numbers.
+- Only the owner gets this. The owner copy asks the marking service who the signed-in account is, and only an answer of "owner" switches it on. The database holds everybody else to 25 MB and 100 MB in all, through a new table `note_owners` (empty until the owner is added by hand; the user id is not in this repository). Students, and the owner on a device with nobody logged in, are limited as before.
+- `supabase/notes-v2.sql` changed (the owners table, the limits function, the per-file check now at 100 MB with the trigger holding everyone else to 25 MB). It has to be run again on the Supabase project, and the owner added once; see `docs/notes-setup.md`.
+- Backstage only, so it is not in the What's new tab.
+
 ## 2026-12-13 (PR 25)
 
 ### Owner copy

@@ -13,6 +13,10 @@
 
 Both copies are built from the same code, so every other feature (notes, whiteboards, sketch pad, tracker, worksheets) is identical. The owner copy has an "Owner" label in the header, "Owner" in its tab title and its own **purple app icon** (the students' icon is dark navy), so you can tell which one you have open, in a browser tab and on a phone's home screen.
 
+## Bigger notes files for the owner
+
+The owner copy also lets the owner account import a PDF of up to 100 MB into Notes, and keep 600 MB of files (students: 25 MB and 100 MB). Supabase's free plan allows only 50 MB for one upload, so the page sends a big file in parts of at most 24 MB and joins them when it is opened. The database enforces the owner's limits through a table, `note_owners`, that holds the owner's user id (added by hand once, not stored in this repository). Details and the one statement to run: `docs/notes-setup.md`, "The owner's bigger files".
+
 ## What actually keeps students out of the marker, and off your Claude bill
 
 Be clear about this part, because the site's files are public:
