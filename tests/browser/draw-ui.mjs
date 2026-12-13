@@ -633,6 +633,25 @@ try {
       noErrors(s);
     } finally { await s.close(); }
   });
+
+  await test('sketch pad: the How the sketch pad works box is out of the way in full screen, on a touch screen and with a mouse, and is back when full screen is left', async () => {
+    for (const touch of [true, false]) {
+      const s = await openSketch(touch ? { viewport: { width: 1100, height: 900 }, hasTouch: true } : {});
+      try {
+        const { page } = s;
+        const help = page.locator('#sketch-root > .pad-help');
+        const fullButton = page.locator('#sketch-root button', { hasText: /^(Exit )?[Ff]ull screen$/ });
+        assert.equal(await help.count(), 1);
+        if (touch) await page.waitForFunction(() => document.documentElement.classList.contains('pad-full')); // a touch screen opens it in full screen by itself
+        else { assert.equal(await help.isVisible(), true, 'with a mouse the pad opens on the page, and the box is there'); await fullButton.click(); }
+        assert.equal(await help.isVisible(), false, `${touch ? 'touch' : 'mouse'}: hidden in full screen`);
+        await fullButton.click();
+        await page.waitForFunction(() => !document.querySelector('#sketch-root.pad-full'));
+        assert.equal(await help.isVisible(), true, `${touch ? 'touch' : 'mouse'}: and back when full screen is left`);
+        noErrors(s);
+      } finally { await s.close(); }
+    }
+  });
 } finally {
   await browser.close();
   site.close();
