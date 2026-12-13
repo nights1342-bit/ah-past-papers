@@ -446,15 +446,6 @@
           "name": "Binomial theorem",
           "files": [
             {
-              "from": "questions by topic/Binomail Theroem/Binomial Theroem-Older-SQA-As.pdf",
-              "title": "Binomial theorem: older SQA questions",
-              "kind": "qa",
-              "path": "extra/maths/binomial-theorem/binomial-theorem-older-sqa-questions-qa.pdf",
-              "pages": 16,
-              "bytes": 358130,
-              "sha256": "36ba5304cf08cf7fa3a897754d672e77223658f8f04c3f1e61bdc92ae8d7a427"
-            },
-            {
               "from": "questions by topic/Binomail Theroem/Binomial Theroem-WS-F.pdf",
               "title": "Binomial theorem",
               "kind": "ws",
@@ -923,15 +914,6 @@
               "pages": 12,
               "bytes": 230676,
               "sha256": "6f3f7d27432e6033a487873f67891e1b04b820380cb49652720e71de1b520a70"
-            },
-            {
-              "from": "questions by topic/Complex Numbers/CN-Older-SQA-Qs-As.pdf",
-              "title": "Complex numbers: older SQA questions",
-              "kind": "qa",
-              "path": "extra/maths/complex-numbers/complex-numbers-older-sqa-questions-qa.pdf",
-              "pages": 16,
-              "bytes": 356329,
-              "sha256": "576a25fc74c697375ab61d5e57f6a43ec1686fdcdb0eaa11524b92d4827ca346"
             },
             {
               "from": "questions by topic/Complex Numbers/complex_numbers.pdf",
