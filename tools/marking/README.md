@@ -18,7 +18,7 @@ stitched into one picture. Running headers and footers ("Page 5", the paper's ti
 
 ## Coverage in this version
 
-All 91 of the site's papers and all 1,297 of its 1,297 questions have a picture: 63.1 MB in 160 files.
+All 91 of the site's papers and all 1,297 of its 1,297 questions have a picture: 63.7 MB in 160 files.
 
 | Subject | Papers with pictures | Not covered |
 |---|---|---|
@@ -31,12 +31,13 @@ Official marking instructions or a worked solution:
 - **Official** for every question except the ones below.
 - **Worked solutions** (handwritten, not the SQA's), because the SQA's marking instructions are not on file for them:
   - Mechanics 2002, all 10 questions, from `2002-solutions (1).pdf`.
-  - Mechanics 2007, all 15 questions, from `2007-solutions.pdf`.
+  - Mechanics 2007, 12 of its 15 questions from `2007-solutions.pdf`; A4, A10 and A11 from the paper's linked `2007-Solutions-F.pdf`, because
+    the first file has wrong answers for them (`tools/pictures/recut_spec.py`).
   - Mechanics 2008, all 14 questions, from `2008 Mechanics with worked solutions.pdf`.
   - Mechanics 2011 B1, B3, B5 and B6, from `2011 Mechanics with worked solutions.pdf` (the SQA marking file for 2011 holds Section A only,
     which is cut from it as before).
-- **Mechanics 2004**: C1 to C9 are cut from the scanned `2004-solutions.pdf`, and D2, D4 and D5 are the SQA's own solutions for Section D,
-  cut from the larger `mi_AH_Mathematics-2004.pdf` (second 2004 entry in `spec.py`, with `start_re` and `end_re`).
+- **Mechanics 2004**: all from the SQA's `mi_AH_Mathematics-2004.pdf`. D2, D4 and D5 are cut by the second 2004 entry in `spec.py`; C1 to C9
+  are cut again by `tools/pictures/recut.py`, because the scan `2004-solutions.pdf` lost the end of C7.
 
 `WORKED_MARKING` in `index.html` (written by `build_marking.py --inject`, like `MARKING_PICTURES`) is `paper id -> true` (every question of
 the paper) or `paper id -> [question numbers]`. `isWorkedSolution(paperId, n)` reads it. It decides the button and viewer wording ("worked
@@ -45,6 +46,17 @@ solutions" link on a worksheet's sources page.
 
 `report.json` lists every paper with its cutter, file (or files, joined with `+`), number of questions (`questions` of the site's `of`),
 strips and size; `worked` is `true` or the list of question numbers whose picture is a worked solution.
+
+## Mistakes in the originals
+
+Some official marking instructions have a misprint, and a few lines are cut off in the only copy we have (Mechanics 2006). The picture is left as
+published; `MARKING_NOTES` in `index.html` (`paper id -> { question number: text }`) says what it should be, and the page shows that text above the
+picture (`markingCorrection`). Add one only after working the question through.
+
+## Pictures cut again by hand
+
+`tools/pictures/recut.py` puts right single questions the automatic cutters damaged, for `q/` and `m/`. `recut_spec.py` lists every one, with the reason
+and the place on the page. **After a rebuild with `build_marking.py --inject`, run `recut.py` as well**, or those faults come back.
 
 ## Four cutters
 
@@ -82,7 +94,9 @@ failing the paper.
 ```
 pip install pdfplumber numpy pillow        # and pdftoppm from poppler-utils
 pip install rapidocr-onnxruntime           # only for the six scanned papers (SCAN, SCAN_PAGES in spec.py)
+python3 -I tools/marking/fix_symbol_font.py old.pdf new.pdf      # first, for Physics 2014 (both) and 2015 (Revised), or their symbols are garbled
 python3 tools/marking/build_marking.py --pdfs <folder with the marking PDFs named in spec.py> --inject
+python3 tools/pictures/recut.py --pdfs <folder with q/<paper-id>.pdf and m/<paper-id>.pdf>
 ```
 
 - `spec.py` says which PDF holds which paper (a PDF with Paper 1 and Paper 2 lists both ids in file order) and which options each
@@ -99,9 +113,9 @@ python3 tools/marking/build_marking.py --pdfs <folder with the marking PDFs name
   normal where a scheme gives an alternative method as well.
 - A full rebuild is deterministic: the pictures that were not meant to change are byte-identical afterwards (about 6 minutes).
 - If any file in `m/` changes, also change `OFFLINE_APPROX_BYTES` in `index.html` (it is the exact total size of `q/`, `m/` and
-  `formulae/`; this version has 111236824) and, for files that already existed, `OFFLINE_VERSION` together with `MEDIA_CACHE` in
-  `sw.js`. This version changed `m/mechanics-2004.webp` and `m/mechanics-2011.webp`, so `OFFLINE_VERSION` is 2 and `MEDIA_CACHE` is
-  `ah-media-v2`: people who saved the site for offline use are asked to save it again.
+  `formulae/`; this version has 111811618) and, for files that already existed, `OFFLINE_VERSION` together with `MEDIA_CACHE` in
+  `sw.js`. The last change to
+  existing pictures made `OFFLINE_VERSION` 3 and `MEDIA_CACHE` `ah-media-v3`: people who saved the site for offline use are asked to save it again.
 
 ## Checks
 
