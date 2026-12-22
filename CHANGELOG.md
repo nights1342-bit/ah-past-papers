@@ -6,6 +6,20 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-22 (PR XX)
+
+### The site rebuilt to look like the owner's reference video
+
+- **Home is a shelf of seven books** (`BOOKS` and `bookShelf()` in the new `library.js` section): past papers and topics for each subject, and the Maths textbook. The book that is out is lit, its details sit under the shelf, and the light behind the page (`--glow`, `--glow-x`) moves to it in its colour. Opening a book flies it to the middle and swings the cover open before its page appears; people who ask for reduced motion go straight there. On a touch screen the first press takes a book out and the second opens it.
+- **The covers are the site's own drawings**: `tools/build-art.mjs` makes seven faceted 3D models and writes `art/*.jpg`. `sw.js` saves `art/` on first use.
+- **Under the shelf**: Today (what is left of the next exam's questions, shared over the days until it), the three exam dates, questions done, accuracy, streak, to redo, the last 14 days, the topics that need work, and the whole library as cards. The daily quote, which PR 44 had dropped, is back.
+- **A question page** (`practice.js`, `#maths/practice/<paper or topic id>/<question>`): number strip, question picture, writing space, Correct / Wrong / Revisit, a note, the marking instructions, and a side panel with the counts and neighbouring sets. Marks use the existing lists, so they follow the account: Correct is the done tick, Wrong is the tick and the Failed list, Revisit is the Failed list alone. Working and notes are kept in this browser only (IndexedDB `ah-practice-v1`), as is the count of questions per day (`ah-activity-v1`).
+- **A page for each paper** (`#maths/papers/<paper id>`): its front page, links, difficulty and questions. **This changes what pressing a paper does**: it used to open the PDF at once; now the PDF is the Question paper button on that page.
+- **Past papers, topics, textbook chapters and extra questions are grids of ring cards** under a header card. The past paper shelf from PR 41 is gone; the real front pages are now the thumbnails.
+- **The sidebar** lists the tools first, then each subject with its topics and how much of it is done. It can be hidden. **Every page has one top bar** with back, breadcrumb, timer and a search over topics, papers and all the question summaries. On a phone the header is two rows instead of three.
+- Pictures of questions and marking instructions are shown light on dark (a CSS filter; the enlarged view is as printed).
+- `tests/browser/library-ui.mjs` covers all of this.
+
 ## 2026-12-22 (PR 44)
 
 ### A sidebar-and-dashboard redesign to match the reference app
