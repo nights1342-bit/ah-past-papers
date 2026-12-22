@@ -6,6 +6,13 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-22 (PR 40)
+
+### Mechanics (Question of the day, and everywhere a question is shown)
+- **Mechanics questions from the old pure-maths elective section are now labelled.** A student reported a mechanics question's marking scheme that read exactly like a maths marking scheme. It wasn't a wrong file: several old "Applied Mathematics (Mechanics)" papers (2005–2015, plus 2004 under different letters) bundle a compulsory mechanics section with a pure-maths elective section that has no mechanics content at all (differentiation, integration, differential equations, and so on). `tools/marking/spec.py` and every marking-instruction source file were checked, subject and year, against the paper they belong to; nothing is mismatched. The actual trigger was traced to Question of the day, which is deterministic per calendar date: several recent days' picks for Mechanics (16, 17 and 18 December 2026) landed on exactly these elective questions.
+- **New function `isMathsElective(p, q)`** in `index.html`: true for a Mechanics question numbered `B…` or `D…` (2004's elective letter). `questionHead` now shows a small "Maths elective" badge next to those questions, alongside the existing "Modified paper" badge. `questionHead` is shared by every place a question renders (search results, Question of the day, the failed-questions tracker, the sketch pad), so the label appears everywhere, not only on the daily card.
+- What's new 1.16.
+
 ## 2026-12-13 (PR 39)
 
 ### Whiteboards and the sketch pad (the scroll bar beside them)
