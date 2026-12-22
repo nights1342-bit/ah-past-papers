@@ -1,0 +1,149 @@
+// Checks the flashcards in a real browser: studying with the mouse and the keyboard, undo, cards of one's own, the account, and phone width.
+// Run with:  node tests/browser/flashcards-ui.mjs   (needs Playwright; it is skipped without it)
+import assert from 'node:assert/strict';
+import { playwright, serveSite, fakeAccounts, openSite, until } from './harness.mjs';
+
+const pw = playwright();
+if (!pw) { console.log('skipped: Playwright is not installed'); process.exit(0); }
+const site = await serveSite();
+const browser = await pw.chromium.launch();
+let passed = 0;
+let failed = 0;
+async function test(name, options, fn) {
+  const fake = options.fake || fakeAccounts();
+  const s = await openSite(browser, site, fake, { goToNotes: false, viewport: { width: 1360, height: 850 }, ...options });
+  await s.page.emulateMedia({ reducedMotion: 'reduce' });
+  try { await fn(s.page, fake, s); assert.deepEqual(s.errors, []); assert.deepEqual(fake.db.refused, []); passed++; console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.stack}`); }
+  await s.close();
+}
+const go = async (page, hash) => { await page.evaluate((h) => { window.location.hash = h; }, hash); await page.waitForFunction((h) => window.location.hash === h, hash); await page.waitForTimeout(120); };
+const text = (page, sel) => page.locator(sel).first().innerText();
+const progress = (page) => text(page, '.study-count');
+
+await test('a card turns over, is graded, and Undo brings it back', {}, async (page) => {
+  await go(page, '#flashcards/study/m-matrices');
+  const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
+  assert.ok(total > 3);
+  const first = await page.locator('.flip-face.is-front .card-text').textContent();
+  assert.equal(await page.locator('.study-grade').count(), 0);
+  await page.click('.flip');
+  assert.equal(await page.locator('.flip.is-turned').count(), 1);
+  assert.deepEqual(await page.locator('.study-grade strong').allTextContents(), ['Again', 'Hard', 'Good', 'Easy']);
+  await page.click('.study-grade.is-c');
+  assert.equal(await progress(page), `1 of ${total} done`);
+  assert.notEqual(await page.locator('.flip-face.is-front .card-text').textContent(), first);
+  await page.click('.study-head .q-mark');
+  assert.equal(await progress(page), `0 of ${total} done`);
+  assert.equal(await page.locator('.flip-face.is-front .card-text').textContent(), first);
+});
+
+await test('the keyboard does all of it, a missed card comes round again, and the session ends with a summary', {}, async (page) => {
+  await go(page, '#flashcards/study/m-matrices');
+  const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
+  const first = await page.locator('.flip-face.is-front .card-text').textContent();
+  await page.keyboard.press('Space');
+  await page.keyboard.press('1');
+  assert.equal(await progress(page), `0 of ${total} done`);
+  let again = false;
+  for (let i = 0; i < total; i++) {
+    if (await page.locator('.flip-face.is-front .card-text').textContent() === first) again = true;
+    await page.keyboard.press('Space');
+    await page.keyboard.press('3');
+  }
+  assert.ok(again, 'the missed card came back');
+  assert.match(await text(page, '.study-end'), new RegExp(`went through ${total} cards and knew ${total - 1} first time`));
+  await go(page, '#flashcards/m-matrices');
+  assert.match(await text(page, '.deck-hero .deck-counts'), new RegExp(`${total} known`));
+  assert.match(await text(page, '.deck-hero'), /Done for today/);
+  await page.reload();
+  await page.waitForSelector('#site-brand, .tabs-wrap');
+  await go(page, '#flashcards/m-matrices');
+  assert.match(await text(page, '.deck-hero .deck-counts'), new RegExp(`${total} known`), 'kept after a reload');
+});
+
+await test('own cards: add with a symbol button, study, edit, delete; markup typed into one stays text', {}, async (page) => {
+  await go(page, '#flashcards/p-stellar');
+  const count = await page.locator('.deck-row').count();
+  await page.click('text=Add a card');
+  await page.click('.card-dialog button[type=submit]');
+  assert.match(await text(page, '.card-dialog .account-error'), /both sides/);
+  await page.fill('.card-input[name=front]', '<img src=x onerror=alert(1)> my question ');
+  await page.click('[aria-label=Fraction]');
+  assert.match(await page.inputValue('.card-input[name=front]'), /\$\\frac\{a\}\{b\}\$$/);
+  await page.fill('.card-input[name=back]', '$\\href{javascript:alert(1)}{x}$ and $x^2$');
+  await until(async () => (await page.locator('.card-preview .katex').count()) >= 2, 'the preview');
+  await page.click('.card-dialog .btn.primary');
+  assert.equal(await page.locator('.deck-row').count(), count + 1);
+  const mine = page.locator('.deck-row').last();
+  assert.match(await mine.innerText(), /Yours/);
+  await mine.locator('text=Show answer').click();
+  assert.equal(await page.locator('.deck-list img, .deck-list a').count(), 0);
+  await mine.locator('text=Edit').click();
+  await page.fill('.card-input[name=front]', 'changed');
+  await page.click('.card-dialog .btn.primary');
+  assert.match(await page.locator('.deck-row').last().innerText(), /changed/);
+  await page.locator('.deck-row').last().locator('[aria-label="Delete this card"]').click();
+  assert.equal(await page.locator('.deck-row').count(), count + 1, 'one press only asks');
+  await page.locator('.deck-row').last().locator('[aria-label="Delete this card"]').click();
+  assert.equal(await page.locator('.deck-row').count(), count);
+});
+
+const shared = fakeAccounts();
+await test('logged in: answers go to the account', { fake: shared, signedInAs: 'user-1' }, async (page) => {
+  await go(page, '#flashcards/study/k-kinematics');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('3');
+  await until(() => shared.db.cards.get('user-1') && Object.keys(shared.db.cards.get('user-1').cards).length === 1, 'the card to be saved');
+});
+await test('and appear on another device', { fake: shared, signedInAs: 'user-1' }, async (page) => {
+  await go(page, '#flashcards/k-kinematics');
+  await until(async () => /\b1 known/.test(await text(page, '.deck-hero .deck-counts')), 'the card to arrive');
+});
+await test('but not for somebody else', { fake: shared, signedInAs: 'user-2' }, async (page) => {
+  await go(page, '#flashcards/k-kinematics');
+  await page.waitForTimeout(500);
+  assert.match(await text(page, '.deck-hero .deck-counts'), /\b0 known/);
+});
+
+const noTable = fakeAccounts();
+noTable.db.cardsReady = false;
+await test('an account that cannot hold cards yet: the page says so and keeps them on the device', { fake: noTable, signedInAs: 'user-1' }, async (page) => {
+  await go(page, '#flashcards');
+  await until(async () => /saved on this device only for now/.test(await page.locator('#app').innerText()), 'the notice');
+  await go(page, '#flashcards/study/k-kinematics');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('3');
+  await go(page, '#flashcards/k-kinematics');
+  assert.match(await text(page, '.deck-hero .deck-counts'), /\b1 known/);
+});
+
+await test('getting there: the menu, a topic page, search, and an address that does not exist', {}, async (page) => {
+  await page.click('#tab-flashcards');
+  assert.equal(await page.locator('.deck-card').count(), 3);
+  await go(page, '#maths/topics/m-diff-rules');
+  await page.locator('#app a[href="#flashcards/m-diff-rules"]').first().click();
+  await page.waitForSelector('.deck-list');
+  await go(page, '#flashcards/not-a-topic');
+  assert.equal(await page.locator('.deck-card').count(), 3);
+  await page.keyboard.press('Space'); // a key pressed after leaving a session does nothing
+});
+
+await test('on a phone nothing is wider than its card, with every answer open', { viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true }, async (page) => {
+  const ids = [];
+  for (const s of ['maths', 'physics', 'mechanics']) { await go(page, `#flashcards/${s}`); ids.push(...await page.$$eval('.deck-topic', (a) => a.map((e) => e.getAttribute('href')))); }
+  assert.equal(ids.length, 60);
+  for (const id of ids) {
+    await go(page, id);
+    const bad = await page.evaluate(() => {
+      document.querySelectorAll('.deck-row-side [aria-controls]').forEach((b) => b.click());
+      const { width } = document.querySelector('.deck-list').getBoundingClientRect();
+      return [...document.querySelectorAll('.deck-row')].filter((r) => r.scrollWidth > r.clientWidth + 1 || r.offsetWidth > width + 1 || r.offsetWidth > window.innerWidth || r.querySelector('.katex-error') || [...r.querySelectorAll('.cm-block')].some((e) => e.scrollWidth > e.clientWidth + 4)).map((r) => r.textContent.slice(0, 60));
+    });
+    assert.deepEqual(bad, [], id);
+  }
+});
+
+await browser.close();
+await site.close();
+console.log(`\n${passed} checks passed${failed ? `, ${failed} failed` : ''}`);
+process.exit(failed ? 1 : 0);
