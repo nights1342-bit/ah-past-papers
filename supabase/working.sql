@@ -64,8 +64,7 @@ end;
 $$;
 revoke all on function public.user_work_limits() from public, anon, authenticated;
 
-drop trigger if exists user_work_limits on public.user_work;
-create trigger user_work_limits
+create or replace trigger user_work_limits
   before insert or update on public.user_work
   for each row execute function public.user_work_limits();
 
