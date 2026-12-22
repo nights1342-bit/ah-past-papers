@@ -3451,6 +3451,7 @@ function startProgress() {
   if (ownerMarker) ownerMarker.subscribe(setOwnerFileAllowance); // the owner's bigger file allowance for Notes (the student copy has no marker, so never gets it)
   progress = makeProgressStore(acc);
   progress.subscribe(onProgress);
+  startWork(acc); // written working and the daily counts
   startNotes(acc); // the Notes tab's own store: it keeps notes apart from the marks
   if (!acc) return;
   // Logging in or out starts a new store, so marks never carry over from one person to the next.
@@ -3536,7 +3537,7 @@ function savingDetails() {
   if (DATA.accounts) {
     return h('details', { class: 'callout' },
       h('summary', {}, 'How saving works'),
-      h('p', {}, 'When you are logged in, your marks and failed questions are saved to your account and follow you to any device you log in on.'),
+      h('p', {}, 'When you are logged in, your marks, failed questions, and the working and notes you write under a question are saved to your account and follow you to any device you log in on.'),
       h('p', {}, 'When you are not logged in, they are saved in this browser on this device only. They are not tied to you, so on a shared computer the next person using this browser could see them. After you log in you can choose to add them to your account or discard them.'),
       h('p', {}, 'Sketch pad drawings are never saved. They are cleared when you close or reload the page.'));
   }
@@ -4147,7 +4148,7 @@ function mountAccountBar(acc) {
       return { title: 'Your account', nodes: [
         extra && extra.note ? h('p', { class: 'account-note', role: 'status' }, extra.note) : null,
         h('p', {}, 'Logged in as ', h('strong', {}, st.email || ''), '.'),
-        h('p', { class: 'small muted' }, 'Your tracker marks, failed questions and notes are saved to this account, and you will see them on any device you log in on. Sketch pad drawings are never saved.'),
+        h('p', { class: 'small muted' }, 'Your marks, failed questions, notes, written working and daily counts are saved to this account, and you will see them on any device you log in on. Sketch pad drawings are never saved.'),
         h('div', { class: 'formulae-actions' },
           h('button', { type: 'button', class: 'btn primary', onclick: async () => { closeDialog(); await acc.logOut(); } }, 'Log out'),
           h('button', { type: 'button', class: 'btn', onclick: () => show('deleteConfirm') }, 'Delete my account'),
@@ -4164,7 +4165,7 @@ function mountAccountBar(acc) {
         if (r.ok) closeDialog(); else error.textContent = r.error || '';
       });
       return { title: 'Delete your account?', nodes: [
-        h('p', {}, 'This permanently deletes your account and every tracker mark, failed question and note saved in it. It cannot be undone.'), error,
+        h('p', {}, 'This permanently deletes your account and every mark, failed question, note and piece of working saved in it. It cannot be undone.'), error,
         h('div', { class: 'formulae-actions' }, yes, h('button', { type: 'button', class: 'btn primary', onclick: () => show('account') }, 'Keep my account'))] };
     },
   };
@@ -8023,7 +8024,7 @@ function createPadBar({ label, on, extras = [], status = null }) {
     more: tool('sliders', 'More colours and sizes', () => { more.hidden = !more.hidden; buttons.more.setAttribute('aria-expanded', String(!more.hidden)); }, '', { action: 'more' }),
     undo: tool('undo', 'Undo', on.undo, '', { action: 'undo' }),
     redo: tool('redo', 'Redo', on.redo, '', { action: 'redo' }),
-    clear: tool('trash', 'Clear the page (Undo brings it back)', on.clear, '', { action: 'clear' }),
+    clear: tool('trash', 'Clear the writing (Undo brings it back)', on.clear, '', { action: 'clear' }),
     fingers: tool('hand', 'Draw with a finger', on.fingers, '', { action: 'fingers' }),
     paper: h('button', { type: 'button', class: 'ink-btn ink-paper', 'data-action': 'paper', onclick: () => on.paper(PAD_PAPERS[(PAD_PAPERS.findIndex(([v]) => v === paper) + 1) % PAD_PAPERS.length][0]) }),
     png: tool('download', 'Save as a picture (PNG)', on.png, '', { action: 'save-png' }),
@@ -9669,12 +9670,20 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
-    version: '1.24', date: '2026-12-22',
+    version: '1.25', date: '2026-12-22',
     changes: [
       'Every place to draw is now the same black pad: the question pages, the Sketch tab, and whiteboards in Notes. They have the same tools in the same order, and the pen you pick on one is the pen on the next.',
       'The question pages gain shapes, a ruler, more colours, full screen and saving your working as a picture.',
       'The Sketch tab and whiteboards gain a highlighter, and Clear can be undone everywhere.',
       'Drawings made on white paper are kept. Their dark ink is shown light so you can read it on black, and a saved picture is still dark ink on a white page, ready to print.',
+    ],
+  },
+  {
+    version: '1.24', date: '2026-12-22',
+    changes: [
+      'Log in, and the working and notes you write under a question follow you to your other devices. If you write on the same question on two devices, both lots of writing are kept.',
+      'Your daily counts, your streak and the place you left off follow your account too.',
+      'Working you did before logging in stays on the device until you choose to add it to your account.',
     ],
   },
   {
@@ -10285,11 +10294,352 @@ function extraGroups(subject) {
   return groups;
 }
 
+// ---- site/src/workSync.js
+/* Keeps the question page's working and notes, the day-by-day counts and the last set opened, and follows the account with them. No DOM in
+   the store, so tests/worksync.test.mjs runs it as it is.
+
+   Each question is one item, named by its key (questionDoneKey), whose content is a text: '' for nothing, or the JSON the question page
+   saves ({ v, height, note, paper, board }). The counts and the last set are one more item, HOME_ITEM.
+   - Not logged in: in this browser only. A question is a file named by its key in the file store 'ah-practice-v1'.
+   - Logged in: a copy in this browser (files named '<user id>/<key>', holding { body, rev, base }), and one row an item in the account's
+     table user_work (supabase/working.sql makes it). Until that table exists everything stays on the device.
+   - Two devices: a save names the revision it was made from (rev), and the account turns it down if there is a newer one. The two are then
+     joined against the text they both came from (base): strokes added on either are kept, strokes rubbed out on either go. */
+
+const HOME_ITEM = 'home';
+const ACTIVITY_KEY = 'ah-activity-v1';
+const LAST_SET_KEY = 'ah-last-set-v1';
+const WORK_DIRTY_KEY = 'ah-work-unsent-v1';
+const WORK_LEFT_KEY = 'ah-work-left-v1';
+
+const parseWork = (body) => {
+  let d = null;
+  try { d = body ? JSON.parse(body) : null; } catch { d = null; }
+  if (!d || typeof d !== 'object') d = {};
+  let board = null;
+  try { board = JSON.parse(d.board); } catch { board = null; }
+  return { height: Number(d.height) || 0, note: typeof d.note === 'string' ? d.note : '', paper: d.paper || 'lines', board, items: board && Array.isArray(board.items) ? board.items : [] };
+};
+
+// Joins two versions of one question's working that both came from `base`.
+function mergeWork(base, ours, theirs) {
+  if (ours === theirs || theirs === base) return ours;
+  if (ours === base) return theirs;
+  const [b, o, t] = [base, ours, theirs].map(parseWork);
+  const names = (x) => new Set(x.items.map((it) => JSON.stringify(it)));
+  const [inB, inO, inT] = [names(b), names(o), names(t)];
+  const items = [
+    ...t.items.filter((it) => { const s = JSON.stringify(it); return inO.has(s) || !inB.has(s); }),
+    ...o.items.filter((it) => { const s = JSON.stringify(it); return !inT.has(s) && !inB.has(s); }),
+  ];
+  const note = o.note === t.note || t.note === b.note ? o.note : o.note === b.note ? t.note
+    : o.note.includes(t.note) ? o.note : t.note.includes(o.note) ? t.note : `${t.note}\n${o.note}`;
+  if (!items.length && !note.trim()) return '';
+  return JSON.stringify({ v: 1, height: Math.max(o.height, t.height), note, paper: o.paper !== b.paper ? o.paper : t.paper, board: JSON.stringify({ ...(t.board || o.board), items }) });
+}
+
+const isDayKey = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+// The home item, checked piece by piece and written in one fixed order, so that equal contents are equal texts.
+function homeText(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const days = {};
+  for (const d of Object.keys(r.days && typeof r.days === 'object' ? r.days : {}).filter(isDayKey).sort().slice(-400)) {
+    const n = Math.floor(Number(r.days[d]));
+    if (n > 0) days[d] = Math.min(n, 100000);
+  }
+  const today = typeof r.today === 'string' && isDayKey(r.today) ? r.today : '';
+  const keys = today && Array.isArray(r.keys) ? [...new Set(r.keys.filter((k) => typeof k === 'string' && k.length <= 100))].sort() : [];
+  const l = r.last;
+  const last = l && typeof l === 'object' && typeof l.subject === 'string' && typeof l.id === 'string'
+    ? { subject: l.subject.slice(0, 20), id: l.id.slice(0, 100), i: Math.max(0, Math.floor(Number(l.i)) || 0), t: Number(l.t) > 0 ? Number(l.t) : 0 } : null;
+  if (!Object.keys(days).length && !last) return '';
+  return JSON.stringify({ days, today, keys, last });
+}
+const parseHome = (body) => { try { return JSON.parse(homeText(JSON.parse(body))) || {}; } catch { return {}; } };
+
+// The same answer whichever way round the two are given. A question marked on both devices today counts once.
+function mergeHome(one, two) {
+  const [a, b] = [parseHome(one), parseHome(two)];
+  const days = { ...(a.days || {}) };
+  for (const [d, n] of Object.entries(b.days || {})) days[d] = Math.max(days[d] || 0, n);
+  const today = (a.today || '') > (b.today || '') ? a.today : b.today || '';
+  const keys = [...new Set([...(a.today === today ? a.keys || [] : []), ...(b.today === today ? b.keys || [] : [])])];
+  if (today && keys.length) days[today] = Math.max(days[today] || 0, keys.length);
+  const newer = (x, y) => (!x ? y : !y ? x : x.t !== y.t ? (x.t > y.t ? x : y) : JSON.stringify(x) > JSON.stringify(y) ? x : y);
+  return homeText({ days, today, keys, last: newer(a.last, b.last) });
+}
+
+// The calls made on the account. rest is acc.rest from accounts.js.
+function createWorkRemote({ rest, userId }) {
+  const path = '/rest/v1/user_work';
+  const mine = (item) => ({ user_id: `eq.${userId}`, item: `eq.${item}` });
+  return {
+    // The row, or null when there is none (or, with `not`, when the account still has that revision).
+    async load(item, not = 0) {
+      const { data } = await rest('GET', path, { query: { select: 'body,rev', ...mine(item), ...(not ? { rev: `neq.${not}` } : {}) } });
+      const row = Array.isArray(data) ? data[0] : null;
+      return row && typeof row.body === 'string' && Number.isInteger(row.rev) ? { body: row.body, rev: row.rev } : null;
+    },
+    // Saves over revision `rev` (0: there is no row yet). false: the account has something newer.
+    async save(item, body, rev) {
+      const row = { body, rev: rev + 1, updated_at: new Date().toISOString() };
+      if (rev) {
+        const { data } = await rest('PATCH', path, { query: { ...mine(item), rev: `eq.${rev}`, select: 'rev' }, headers: { Prefer: 'return=representation' }, body: row });
+        return Array.isArray(data) && data.length > 0;
+      }
+      try {
+        await rest('POST', path, { headers: { Prefer: 'return=minimal' }, body: { user_id: userId, item, ...row } });
+        return true;
+      } catch (e) {
+        if (e && e.status === 409) return false;
+        throw e;
+      }
+    },
+  };
+}
+
+// status: 'device' (not logged in), 'saving', 'saved', 'offline', 'notSetUp', 'error' or 'signedOut'.
+function createWorkStore({
+  storage = null, files, userId = null, remote = null, now = Date.now, pushDelayMs = 3000,
+  timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) },
+} = {}) {
+  const account = Boolean(userId && remote);
+  const local = (key) => (account ? `${key}:${userId}` : key);
+  const fileName = (item) => (account ? `${userId}/${item}` : item);
+  const held = new Map(); // item -> { body, rev, base }: what this page has read or written, newer than the file until the file is written
+  const subs = new Set();
+  let closed = false;
+  let status = account ? 'saved' : 'device';
+  let timer = null;
+  let chain = Promise.resolve();
+  let onDevice = { questions: 0, counts: false }; // what was done here before logging in
+
+  const readJson = (key) => { try { return storage ? JSON.parse(storage.getItem(key)) : null; } catch { return null; } };
+  const writeJson = (key, value) => { try { if (storage) storage.setItem(key, JSON.stringify(value)); } catch { /* kept for this visit only */ } };
+  const unsent = new Set(account ? [].concat(readJson(local(WORK_DIRTY_KEY)) || []).filter((x) => typeof x === 'string') : []);
+  const keepUnsent = () => writeJson(local(WORK_DIRTY_KEY), [...unsent]);
+  const emit = (changed = null) => { if (!closed) for (const fn of [...subs]) fn({ status, changed }); };
+  const setStatus = (s) => { if (s !== status) { status = s; emit(); } };
+  const exclusive = (fn) => { const run = chain.then(fn, fn); chain = run.catch(() => {}); return run; };
+
+  const readFile = async (name) => { const blob = await files.get(name); return blob ? blob.text() : ''; };
+  const writeFile = (name, text) => (text ? files.put(name, new Blob([text], { type: 'application/json' })) : files.delete(name));
+
+  /* ---------- the counts and the last set, read straight from localStorage because the home page asks for them while it is drawn ---------- */
+
+  const homeBody = (key = local) => homeText({ ...(readJson(key(ACTIVITY_KEY)) || {}), last: readJson(key(LAST_SET_KEY)) });
+  function writeHome(body) {
+    const h = parseHome(body);
+    writeJson(local(ACTIVITY_KEY), { days: h.days || {}, today: h.today || '', keys: h.keys || [] });
+    if (h.last) writeJson(local(LAST_SET_KEY), h.last);
+  }
+
+  /* ---------- one item on this device ---------- */
+
+  async function record(item) {
+    if (held.has(item)) return held.get(item);
+    let rec = null;
+    try { rec = JSON.parse(await readFile(fileName(item))); } catch { rec = null; }
+    if (held.has(item)) return held.get(item); // written while the file was being read
+    const ok = rec && typeof rec.body === 'string' && typeof rec.base === 'string' && Number.isInteger(rec.rev);
+    held.set(item, ok ? rec : { body: '', rev: 0, base: '' });
+    return held.get(item);
+  }
+  function keep(item, rec) { held.set(item, rec); return writeFile(fileName(item), JSON.stringify(rec)); }
+  const quiet = (p) => { Promise.resolve(p).catch(() => {}); };
+  function mark(item) {
+    unsent.add(item);
+    keepUnsent();
+    if (closed) return;
+    if (status === 'saved') setStatus('saving');
+    if (timer !== null) timers.clear(timer);
+    timer = timers.set(() => { timer = null; quiet(sendAll()); }, pushDelayMs);
+  }
+
+  /* ---------- one item and the account ---------- */
+
+  const merge = (item, base, ours, theirs) => (item === HOME_ITEM ? mergeHome(ours, theirs) : mergeWork(base, ours, theirs));
+  async function current(item) {
+    const rec = await record(item);
+    return item === HOME_ITEM ? { ...rec, body: homeBody() } : rec; // the counts live in localStorage; only rev and base are in the file
+  }
+  // Joins a row from the account with what is here now.
+  async function take(item, row) {
+    const rec = await current(item);
+    const body = row ? merge(item, rec.base, rec.body, row.body) : rec.body;
+    if (item === HOME_ITEM && body !== rec.body) writeHome(body);
+    quiet(keep(item, row ? { body, rev: row.rev, base: row.body } : { body, rev: 0, base: '' }));
+    if (body !== rec.body) emit(item);
+  }
+  async function send(item) {
+    for (let tries = 0; tries < 5; tries++) {
+      const rec = await current(item);
+      if (rec.body === rec.base) { unsent.delete(item); keepUnsent(); return; }
+      if (await remote.save(item, rec.body, rec.rev)) {
+        const latest = await current(item); // it may have been written on while it was being sent
+        quiet(keep(item, { body: latest.body, rev: rec.rev + 1, base: rec.body }));
+        if (latest.body === rec.body) { unsent.delete(item); keepUnsent(); return; }
+      } else await take(item, await remote.load(item));
+    }
+    throw { code: 'failed' };
+  }
+  const attempt = (fn) => exclusive(async () => {
+    if (!account || closed) return;
+    try { await fn(); setStatus(unsent.size ? 'saving' : 'saved'); } catch (e) { setStatus(noteFailure(e)); }
+  });
+  // One item the account refuses does not hold up the others; a lost connection or login does.
+  async function sendEach() {
+    let refused = null;
+    for (const item of [...unsent]) {
+      try { await send(item); } catch (e) { if (noteFailure(e) !== 'error') throw e; refused = e; }
+    }
+    if (refused) throw refused;
+  }
+  const sendAll = () => attempt(sendEach);
+  async function pullOne(item) {
+    const rec = await record(item);
+    const row = await remote.load(item, rec.rev);
+    if (row) await take(item, row);
+    const after = await current(item);
+    if (after.body !== after.base) { unsent.add(item); keepUnsent(); }
+  }
+
+  /* ---------- what was done here before logging in ---------- */
+
+  const deviceItems = async () => (await files.keys()).filter((k) => !k.includes('/'));
+  const deviceDays = () => { const { days } = parseHome(homeBody((k) => k)); return days && Object.keys(days).length ? JSON.stringify(days) : ''; };
+  async function deviceHas() {
+    let questions = 0;
+    try { questions = (await deviceItems()).length; } catch { questions = 0; }
+    return { questions, home: deviceDays() };
+  }
+  async function countDevice() {
+    if (!account) return;
+    const has = await deviceHas();
+    const left = readJson(local(WORK_LEFT_KEY));
+    onDevice = left && has.questions <= left.questions && has.home === left.home ? { questions: 0, counts: false } : { questions: has.questions, counts: Boolean(has.home) };
+    emit();
+  }
+
+  if (account) { quiet(countDevice()); quiet(attempt(async () => { await pullOne(HOME_ITEM); await sendEach(); })); }
+
+  return {
+    account,
+    storageKey: local,
+    status: () => status,
+    subscribe(fn) { subs.add(fn); return () => { subs.delete(fn); }; },
+    // A question's text as this device has it.
+    async get(item) { return account ? (await record(item)).body : readFile(item); },
+    // Keeps a question's text on this device, and sends it a moment later. `from` is the text the page was showing before the student's
+    // change: if something newer has arrived since, the two are joined. Resolves with what was kept.
+    async put(item, body, from = '') {
+      if (!account) { await writeFile(item, body); return body; }
+      const rec = await record(item);
+      const next = merge(item, from, body, rec.body);
+      if (next !== rec.body) { const written = keep(item, { ...rec, body: next }); mark(item); await written; }
+      return next;
+    },
+    // Fetches a question from the account. Subscribers hear { changed: item } if that made a difference here.
+    pull: (item) => attempt(async () => { await pullOne(item); if (unsent.has(item)) await send(item); }),
+    homeChanged() { if (account) mark(HOME_ITEM); },
+    sync: () => attempt(async () => { await pullOne(HOME_ITEM); await sendEach(); }),
+    flush() { if (timer === null) return Promise.resolve(); timers.clear(timer); timer = null; return sendAll(); },
+    waiting: () => onDevice,
+    // The student says the working on this device is theirs: it joins the account's.
+    async adoptDevice() {
+      const items = await deviceItems();
+      for (const item of items) {
+        const body = await readFile(item);
+        const rec = await record(item);
+        await keep(item, { ...rec, body: mergeWork('', body, rec.body) });
+        mark(item);
+        await files.delete(item);
+        emit(item);
+      }
+      const home = mergeHome(homeBody((k) => k), homeBody());
+      writeHome(home);
+      mark(HOME_ITEM);
+      try { storage.removeItem(ACTIVITY_KEY); storage.removeItem(LAST_SET_KEY); } catch { /* nothing to remove */ }
+      onDevice = { questions: 0, counts: false };
+      emit(HOME_ITEM);
+    },
+    // Not theirs, or not now: it stays on the device, and is offered again only if there is more of it.
+    async leaveDevice() { writeJson(local(WORK_LEFT_KEY), await deviceHas()); onDevice = { questions: 0, counts: false }; emit(); },
+    close() { closed = true; if (timer !== null) timers.clear(timer); subs.clear(); },
+    // After logging out: the copy in this browser goes once the account has all of it, because the device may be shared.
+    async forgetIfSent() {
+      await chain;
+      if (!account || unsent.size) return false;
+      for (const k of await files.keys()) if (k.startsWith(`${userId}/`)) await files.delete(k);
+      for (const k of [ACTIVITY_KEY, LAST_SET_KEY, WORK_DIRTY_KEY]) { try { storage.removeItem(local(k)); } catch { /* nothing to remove */ } }
+      return true;
+    },
+  };
+}
+
+let workStore = null; // made by startWork()
+let workFiles = null;
+const homeKey = (key) => (workStore ? workStore.storageKey(key) : key);
+
+function makeWorkStore(acc) {
+  if (!workFiles) workFiles = createFileStore({ name: 'ah-practice-v1' });
+  const st = acc ? acc.getState() : null;
+  const userId = st && st.status === 'signedIn' ? st.userId : null;
+  const store = createWorkStore({ storage: deviceStorage(), files: workFiles, userId, remote: userId ? createWorkRemote({ rest: (...args) => acc.rest(...args), userId }) : null });
+  store.subscribe(({ changed }) => { if (changed === HOME_ITEM && progress) onProgress(progress.getState()); }); // the home page's counts are repainted with the marks
+  return store;
+}
+
+function startWork(acc) {
+  workStore = makeWorkStore(acc);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) workStore.flush(); else workStore.sync(); });
+  window.addEventListener('online', () => workStore.sync());
+  if (!acc) return;
+  // Logging in or out starts a new store, so working never carries over from one person to the next.
+  const who = (st) => (st.status === 'signedIn' ? st.userId : '');
+  let current = who(acc.getState());
+  acc.subscribe((st) => {
+    if (who(st) === current) return;
+    current = who(st);
+    const onQuestion = Boolean(practiceTeardown);
+    if (onQuestion) { practiceTeardown(); practiceTeardown = null; } // keeps what is on the page with the person who wrote it
+    const old = workStore;
+    old.close();
+    setTimeout(() => { old.forgetIfSent().catch(() => {}); }, 0); // after the page's last save has been noted
+    workStore = makeWorkStore(acc);
+    if (onQuestion || state.tab === 'home') renderPanel();
+  });
+}
+
+const WORK_STATUS = {
+  device: 'Saved on this device', saving: 'Saved here, sending\u2026', saved: 'Saved to your account', offline: 'Saved here, will send when online',
+  notSetUp: 'Saved on this device', error: 'Saved here, not in your account yet', signedOut: 'Saved on this device',
+};
+
+// Asks what to do with working from before the student logged in. Empty, and hidden, when there is none.
+function workChoice() {
+  const el = h('div', { class: 'callout pending-choice', hidden: true });
+  const store = workStore;
+  const paint = () => {
+    const { questions: n, counts } = store.waiting();
+    el.hidden = !n && !counts;
+    const what = [n ? `working or notes on ${countWords(n, 'question', 'questions')}` : '', counts ? 'daily counts' : ''].filter(Boolean).join(', and ');
+    el.replaceChildren(...(what ? [
+      h('p', {}, `This device has ${what} from before you logged in. If this is yours, add it to your account and it will follow you to your other devices.`),
+      h('div', { class: 'formulae-actions' },
+        h('button', { type: 'button', class: 'btn primary', 'data-work': 'adopt', onclick: () => { store.adoptDevice().catch(() => {}); } }, 'Add it to my account'),
+        h('button', { type: 'button', class: 'btn', 'data-work': 'leave', onclick: () => { store.leaveDevice().catch(() => {}); } }, 'Leave it here'))] : []));
+  };
+  const off = store.subscribe(() => { if (el.isConnected || !el.dataset.seen) { if (el.isConnected) el.dataset.seen = '1'; paint(); } else off(); });
+  paint();
+  return el;
+}
+
 // ---- site/src/library.js
 /* The library: the seven books on the home page's shelf, the sets of questions behind them (one paper, or one topic), what has been done in
    each, the search box in the top bar, and the page furniture the subject pages share (the top bar, the header card and the ring cards).
    Marks live in the same two lists as before (progress.js): Correct is a tick, Wrong is a tick plus the Failed list, and Revisit is the
-   Failed list alone. Only the day-by-day count is new, and it stays on this device. */
+   Failed list alone. The day-by-day count and the last set opened are kept by workSync.js. */
 
 // art/<name>.jpg is drawn by tools/build-art.mjs, on the paper colour. glow lights the page while the book is out; deep is the band under the picture.
 const BOOKS = [
@@ -10315,9 +10665,8 @@ function writeDevice(key, value) {
 }
 
 // How many different questions were marked on each day: { days: { '2026-12-22': 4 }, today: '2026-12-22', keys: [...] }.
-const ACTIVITY_KEY = 'ah-activity-v1';
 function logActivity(key) {
-  const a = readDevice(ACTIVITY_KEY, {});
+  const a = readDevice(homeKey(ACTIVITY_KEY), {});
   const day = localIsoDate(new Date());
   const days = a.days && typeof a.days === 'object' ? a.days : {};
   const keys = a.today === day && Array.isArray(a.keys) ? a.keys : [];
@@ -10325,10 +10674,11 @@ function logActivity(key) {
   keys.push(key);
   days[day] = keys.length;
   for (const old of Object.keys(days).sort().slice(0, -400)) delete days[old];
-  writeDevice(ACTIVITY_KEY, { days, today: day, keys });
+  writeDevice(homeKey(ACTIVITY_KEY), { days, today: day, keys });
+  if (workStore) workStore.homeChanged();
 }
 function lastDays(n) {
-  const { days = {} } = readDevice(ACTIVITY_KEY, {});
+  const { days = {} } = readDevice(homeKey(ACTIVITY_KEY), {});
   return Array.from({ length: n }, (_, i) => {
     const d = new Date();
     d.setHours(12, 0, 0, 0);
@@ -10344,9 +10694,8 @@ function dayStreak() {
   return gap < 0 ? list.length : gap;
 }
 
-const LAST_SET_KEY = 'ah-last-set-v1';
 function lastSet() {
-  const l = readDevice(LAST_SET_KEY, null);
+  const l = readDevice(homeKey(LAST_SET_KEY), null);
   const set = l && SUBJECTS[l.subject] ? questionSet(l.subject, l.id) : null;
   return set ? { set, index: Math.min(Math.max(0, Number(l.i) || 0), set.rows.length - 1) } : null;
 }
@@ -10623,7 +10972,7 @@ function homeView() {
         h('div', {}, h('strong', {}, next.days === 1 ? 'day to go' : 'days to go'), h('span', {}, `${next.label} exam`), h('span', {}, shortDate(next.date))),
         h('span', { class: 'dash-cd-num' }, String(next.days))) : null),
     h('div', { class: 'dash-under' }, filters, h('div', { id: 'home-quote-wrap', class: 'dash-quote-wrap' }, quoteNodes())),
-    shelf, info);
+    workChoice(), shelf, info);
 
   const today = () => {
     const last = lastSet();
@@ -10666,7 +11015,7 @@ function homeView() {
     const days = lastDays(14);
     const most = Math.max(5, ...days.map((d) => d.count));
     return h('section', { class: 'panel' },
-      h('div', { class: 'panel-head' }, h('h2', {}, 'Last 14 days'), h('span', { class: 'panel-note' }, 'questions marked per day, on this device')),
+      h('div', { class: 'panel-head' }, h('h2', {}, 'Last 14 days'), h('span', { class: 'panel-note' }, 'questions marked per day')),
       h('ol', { class: 'days' }, days.map((d, i) => h('li', { class: i === 13 ? 'is-today' : null, title: `${d.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}: ${countWords(d.count, 'question', 'questions')}` },
         h('span', { class: 'days-bar' }, h('i', { style: `height:${(d.count / most) * 100}%` })),
         h('span', { 'aria-hidden': 'true' }, d.date.toLocaleDateString('en-GB', { weekday: 'narrow' })),
@@ -10914,19 +11263,18 @@ function questionRow(set, i, tag, title, note) {
 
 // ---- site/src/practice.js
 /* The question page: one question of a set at a time, with its picture, somewhere to write, its marking instructions, and Correct, Wrong or
-   Revisit. Marks go to the same lists as the rest of the site. Working and notes are kept on this device only, one file for each question. */
+   Revisit. Marks go to the same lists as the rest of the site. Working and notes are kept by workSync.js, one item for each question. */
 
 const INK_START = 420; // CSS pixels of writing space to begin with
 const INK_STEP = 320;
 const INK_MAX = 4000;
-let inkFiles = null; // the file store, opened the first time a question page is
 let practiceTeardown = null;
 
 // The writing space and its tools. load(key) shows another question's working; what is on the page is saved first. picture() is the question's picture as a
 // canvas (or null) and fileName() a name for a saved picture; changed() runs when the working or the tools have changed, and marking is the Mark my working
 // card once there is one ({ isShown, reveal }).
 function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
-  if (!inkFiles) inkFiles = createFileStore({ name: 'ah-practice-v1' });
+  const work = workStore; // the same one until the pad closes, so the last save goes to the person who wrote it
   const canvas = h('canvas', { class: 'ink-canvas', role: 'img', 'aria-label': 'Writing space. Draw with a mouse, pen or finger.' });
   const ctx = canvas.getContext('2d');
   const pad = h('div', { class: 'ink-pad' }, canvas);
@@ -10934,6 +11282,7 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
   const note = h('textarea', { class: 'ink-note', 'aria-label': 'Note on this question', placeholder: 'A note to yourself about this question\u2026', maxlength: '4000' });
   note.hidden = true;
   let key = null;
+  let shown = ''; // the saved text that the page is showing, before any change made since
   let ready = false; // false while a question's working is being read, so nothing is drawn over it or saved in its place
   let board = createBoard();
   let undone = [];
@@ -10968,11 +11317,14 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
     if (!dirty || !key) return;
     dirty = false;
     const at = key;
-    const text = JSON.stringify({ v: 1, height, note: note.value, paper: pad.dataset.paper, board: serializeBoard(board) });
     const empty = !board.items.length && !note.value.trim();
-    (empty ? inkFiles.delete(at) : inkFiles.put(at, new Blob([text], { type: 'application/json' })))
-      .then(() => { if (key === at && !dirty) say('Saved', true); }, () => { if (key === at) say('Not saved: this browser is not keeping files', false); });
+    const text = empty ? '' : JSON.stringify({ v: 1, height, note: note.value, paper: pad.dataset.paper, board: serializeBoard(board) });
+    const from = shown;
+    shown = text;
+    work.put(at, text, from).then((kept) => { if (key !== at || dirty) return; if (kept !== shown) refresh(); sayStatus(); },
+      () => { if (key === at) say('Not saved: this browser is not keeping files', false); });
   }
+  const sayStatus = () => { if (!dirty) say(shown || work.status() === 'saving' ? WORK_STATUS[work.status()] : 'Saves as you write', true); };
   function changed() {
     dirty = true;
     say('Saving\u2026', true);
@@ -10995,21 +11347,39 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
     note.value = '';
     pad.dataset.paper = 'lines';
     size();
-    let data = null;
-    try { const blob = await inkFiles.get(next); if (blob) data = JSON.parse(await blob.text()); } catch (e) { data = null; }
+    let text = '';
+    try { text = await work.get(next); } catch (e) { text = ''; }
     if (key !== next) return;
-    if (data) {
-      board = parseBoard(data.board) || createBoard();
-      height = Math.min(INK_MAX, Math.max(INK_START, Number(data.height) || 0));
-      note.value = typeof data.note === 'string' ? data.note : '';
-      if (['lines', 'grid', 'plain'].includes(data.paper)) pad.dataset.paper = data.paper;
-    }
-    note.hidden = !note.value;
+    display(text);
     ready = true;
-    say(data ? 'Saved' : 'Saves as you write', true);
+    paintTools();
+    sayStatus();
+    work.pull(next); // what another device added since
+  }
+  // Puts a saved text on the page.
+  function display(text) {
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    shown = text;
+    board = (data && parseBoard(data.board)) || createBoard();
+    undone = [];
+    cleared = null;
+    height = data ? Math.min(INK_MAX, Math.max(INK_START, Number(data.height) || 0)) : INK_START;
+    if (full) height = Math.max(height, sheet.clientHeight);
+    const words = data && typeof data.note === 'string' ? data.note : '';
+    if (note.value !== words) note.value = words;
+    if (data && ['lines', 'grid', 'plain'].includes(data.paper)) pad.dataset.paper = data.paper;
+    if (note.value) note.hidden = false; else if (document.activeElement !== note) note.hidden = true;
     size();
     paintTools();
   }
+  // Shows what arrived from another device, unless the student is in the middle of something: then the next save joins the two.
+  async function refresh() {
+    const at = key;
+    const text = await work.get(at);
+    if (key === at && ready && !dirty && !stroke && text !== shown) display(text);
+  }
+  const unwatch = work.subscribe(({ changed: item }) => { if (!ready) return; if (item === key) refresh().catch(() => {}); sayStatus(); });
 
   const point = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width }; };
   let scrollFrom = null;
@@ -11159,7 +11529,7 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
   return {
     bar: bar.el, tip, note, saved, load, undo, redo, sheet, repaint: paintTools,
     key: () => (ready ? key : null), items: () => board.items,
-    close() { save(); document.removeEventListener('keydown', onEscape); if (full) document.documentElement.classList.remove('board-full'); if (watch) watch.disconnect(); window.removeEventListener('pagehide', save); },
+    close() { save(); unwatch(); document.removeEventListener('keydown', onEscape); if (full) document.documentElement.classList.remove('board-full'); if (watch) watch.disconnect(); window.removeEventListener('pagehide', save); },
   };
 }
 
@@ -11258,7 +11628,8 @@ function practiceView(subject, set) {
     at = i;
     state.question = i;
     const { p, q } = set.rows[i];
-    writeDevice(LAST_SET_KEY, { subject, id: set.id, i });
+    writeDevice(homeKey(LAST_SET_KEY), { subject, id: set.id, i, t: Date.now() });
+    workStore.homeChanged();
     try { window.history.replaceState(null, '', `${practiceHref(set)}/${i + 1}`); } catch (e) { /* the address is optional */ }
     eyebrow.textContent = [paperTitle(p), topicSet ? `Question ${q.n}` : null, marksText(q), isMathsElective(p, q) ? 'Maths elective' : null, p.status === 'modified' ? 'Modified paper' : null].filter(Boolean).join(' \u00b7 ');
     title.replaceChildren(`Question ${topicSet ? i + 1 : q.n} `, h('span', {}, `of ${set.rows.length}`));
@@ -11284,7 +11655,7 @@ function practiceView(subject, set) {
   const root = h('div', { class: 'practice', style: `--glow-c:${book.glow}` },
     h('div', { class: 'q-main' },
       h('div', { class: 'q-head' }, h('div', {}, eyebrow, title), mark),
-      strip, h('div', { class: 'q-work' }, ink.bar, ink.tip, question, ink.note, ink.sheet), marking ? marking.el : null, bar, answer),
+      strip, workChoice(), h('div', { class: 'q-work' }, ink.bar, ink.tip, question, ink.note, ink.sheet), marking ? marking.el : null, bar, answer),
     side);
 
   const onKey = (e) => {
