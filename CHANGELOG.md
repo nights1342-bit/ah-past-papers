@@ -20,6 +20,19 @@ What students see is also written, in plain words, in the site's **What's new** 
 - Pictures of questions and marking instructions are shown light on dark (a CSS filter; the enlarged view is as printed).
 - `tests/browser/library-ui.mjs` covers all of this.
 
+## 2026-12-22 (PR 47)
+
+### The marking scheme audit, finished
+Every marking scheme from 2001 to 2026 was read beside its question in all three subjects, and compared with the official PDF where one could be downloaded.
+- **Wrong solutions replaced.** Mechanics 2007 A4, A10 and A11 had wrong answers; they now come from the paper's linked worked solutions. Maths 2023 (both papers) showed an older draft of the marking instructions; it now shows the current one.
+- **Marking pictures recut** where something was missing: Physics 2001 and 2002 (all), 2003 Q1, 2004 Q7, 2013 (both), 2014 Q7, 2016 Q16; Maths 2002 A6 and 2011 Q10; Mechanics 2004 C1 to C9 and the 2015 specimen Q11 and Q12. Four pictures ran on into the next question (Physics 2012 Q9, 2015 Q9, Mechanics 2010 B4, 2013 B3).
+- **Garbled symbols** in Physics 2014 (both) and 2015 (Revised) marking are drawn properly (`tools/marking/fix_symbol_font.py`).
+- **Question pictures.** Mechanics 2014, 2015, 2018, 2019, 2021, 2023, 2024 and 2026 had lost the marks in the right margin; they are cut again. In 19 other papers the top of a formula, or the word Marks, sat at the foot of the question before.
+- **Misprints in the originals** are pointed out above the picture (`MARKING_NOTES`), and so are five lines cut off in our copy of Mechanics 2006.
+- **Marks** filled in for Physics 2013 and 2015 (Revised). **Ten question descriptions** corrected; Mechanics 2023 Q7 and 2024 Q6 moved to the differentiation topic. Notes on Mechanics 2005 to 2007 corrected.
+- **Not compared with an original**: Mechanics 2005 and 2006, whose SQA file is no longer online. They were read through instead.
+- `tools/pictures/recut.py` and `recut_spec.py` record every picture cut by hand. `OFFLINE_VERSION` is 3, so saved copies refresh.
+
 ## 2026-12-22 (PR 45)
 
 ### Fixes from a check of every page and every outside link

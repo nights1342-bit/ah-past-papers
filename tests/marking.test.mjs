@@ -133,9 +133,10 @@ const ctx = vm.createContext({});
 vm.runInContext([
   lines.find((l) => l.startsWith('const MARKING_PICTURES = ')),
   lines.find((l) => l.startsWith('const WORKED_MARKING = ')),
+  lines.find((l) => l.startsWith('const MARKING_NOTES = ')),
   grab('const stripFile = ', '\n\n'),
   grab('const MARKING_MAX_HEIGHT', 'function fetchStrip'),
-  'globalThis.api = { markingSpot, markingAddress, isWorkedSolution, MARKING_MAX_HEIGHT };',
+  'globalThis.api = { markingSpot, markingAddress, isWorkedSolution, markingCorrection, MARKING_MAX_HEIGHT };',
 ].join('\n'), ctx);
 const api = ctx.api;
 
@@ -158,6 +159,20 @@ test('isWorkedSolution is true for a worked paper, for the listed questions of a
   assert.equal(api.isWorkedSolution('maths-2026-p1', '1'), false);
   assert.equal(api.isWorkedSolution('__proto__', 'constructor'), false);
   assert.equal(api.isWorkedSolution('toString', '1'), false);
+});
+
+test('MARKING_NOTES names only questions that have a marking picture, and both places that show the picture show the note', () => {
+  const notes = take('const MARKING_NOTES = ');
+  for (const [id, questions] of Object.entries(notes)) {
+    for (const [n, text] of Object.entries(questions)) {
+      assert.ok(MARKING[id]?.q[n], `${id} ${n} has a note but no marking picture`);
+      assert.ok(typeof text === 'string' && text.length > 20 && text.length < 260, `${id} ${n}: the note is empty or too long`);
+      assert.equal(api.markingCorrection(id, n), text);
+    }
+  }
+  assert.equal(api.markingCorrection('maths-2026-p1', '1'), '');
+  assert.equal(api.markingCorrection('__proto__', 'constructor'), '');
+  assert.equal(html.split('markingCorrection(p.id, q.n)').length - 1, 2);
 });
 
 test('markingAddress is the strip file in m/ for the part, the same name the files on disk have', () => {
