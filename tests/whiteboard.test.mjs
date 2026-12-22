@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'DRAW_COLOURS', 'normaliseHex', 'shapePolyline', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE', 'PDF_BOARD', 'pdfBoardLayout', 'pdfPageAt', 'pdfBlankPage', 'pdfInsertPage', 'pdfRemovePage', 'pdfBoardFileName', 'pdfNoteIdFromFileName', 'findPdfBoard', 'listedNotes']);
+const api = runSections(['whiteboard'], ['BOARD_LIMITS', 'BOARD_MAX_UNITS', 'BOARD_SHAPES', 'DRAW_COLOURS', 'screenInk', 'printInk', 'normaliseHex', 'shapePolyline', 'createBoard', 'makeStroke', 'makeShape', 'boardAdd', 'boardUndo', 'boardRedo', 'boardClear', 'boardUsedHeight', 'boardHasInk', 'boardItemsInView', 'serializeBoard', 'parseBoard', 'snapAngle', 'squareTo', 'lineStats', 'lineStatsText', 'RULER_DEFAULT', 'rulerClamp', 'rulerLocal', 'rulerWorld', 'rulerContains', 'rulerHandle', 'rulerOnHandle', 'rulerEdgeNear', 'rulerSnapPoint', 'rulerTurnedTo', 'rulerTicks', 'paperLines', 'drawPaper', 'drawBoardItem', 'boardPenWidth', 'boardEraserWidth', 'BOARD_WIDTH_RANGE', 'PDF_BOARD', 'pdfBoardLayout', 'pdfPageAt', 'pdfBlankPage', 'pdfInsertPage', 'pdfRemovePage', 'pdfBoardFileName', 'pdfNoteIdFromFileName', 'findPdfBoard', 'listedNotes']);
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const same = (a, b, m) => assert.deepEqual(plain(a), plain(b), m);
 const near = (a, b, m, eps = 1e-9) => assert.ok(Math.abs(a - b) <= eps, `${m || ''} ${a} is not ${b}`);
@@ -252,7 +252,7 @@ await test('drawing: a pen stroke is a curve through its points; a highlighter i
   let ctx = recorder();
   api.drawBoardItem(ctx, pen, W, 0);
   assert.ok(names(ctx).includes('quadraticCurveTo') && names(ctx).includes('stroke'));
-  assert.equal(ctx.calls.find((c) => c[0] === 'set strokeStyle')[1], '#1d4ed8');
+  assert.equal(ctx.calls.find((c) => c[0] === 'set strokeStyle')[1], '#6689ea', 'a dark blue from the time the page was white is shown lighter on black');
   assert.equal(ctx.calls.find((c) => c[0] === 'set lineWidth')[1], 5);
   assert.equal(ctx.calls.find((c) => c[0] === 'set globalCompositeOperation')[1], 'source-over');
   assert.deepEqual(names(ctx).filter((n) => n === 'save' || n === 'restore'), ['save', 'restore']);
@@ -482,7 +482,16 @@ await test('the Notes list shows a PDF that has been written on as one note: the
   assert.deepEqual(api.listedNotes([null, undefined, 5, pdf('p1', 1)], true).notes.map((n) => n.id), ['p1'], 'entries that are not notes are dropped');
 });
 
-await test('the colour grid: 24 different colours, each a #rrggbb, the first five are the pen colours the keys 1 to 5 have always chosen', () => {
+await test('dark ink is shown light on the black page and light ink dark on a white one, so neither can vanish', () => {
+  const light = (hex) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)); return (r * 299 + g * 587 + b * 114) / 1000; };
+  for (const hex of ['#111111', '#000000', '#1d4ed8', '#c62828', '#15803d', '#1e3a8a', '#4c1d95']) assert.ok(light(api.screenInk(hex)) > 110, `${hex} becomes ${api.screenInk(hex)} on black`);
+  assert.ok(light(api.screenInk('#111111')) > 230, 'the old black pen is shown nearly white');
+  for (const [, hex] of plain(api.DRAW_COLOURS)) assert.ok(light(api.printInk(hex)) < 135, `${hex} becomes ${api.printInk(hex)} on white`);
+  assert.ok(light(api.printInk('#f5f5f7')) < 30, 'the white pen is saved nearly black');
+  assert.equal(api.screenInk('nonsense'), 'nonsense');
+});
+
+await test('the colour grid: 24 different colours, each a #rrggbb, all readable on the black page, the first five the ones on the toolbar and the keys 1 to 5', () => {
   const grid = plain(api.DRAW_COLOURS);
   assert.equal(grid.length, 24, 'three rows of eight');
   assert.equal(new Set(grid.map(([, hex]) => hex)).size, 24, 'no colour twice');
@@ -491,8 +500,8 @@ await test('the colour grid: 24 different colours, each a #rrggbb, the first fiv
     assert.ok(name && /^[A-Z][A-Za-z ]+$/.test(name), `${name} is a plain name`);
     assert.match(hex, /^#[0-9a-f]{6}$/, `${name} is written #rrggbb in lower case`);
   }
-  same(grid.slice(0, 5), [['Black', '#111111'], ['Blue', '#1d4ed8'], ['Red', '#c62828'], ['Green', '#15803d'], ['Orange', '#c2410c']]);
-  assert.ok(grid.some(([name, hex]) => name === 'Purple' && hex === '#7e22ce'), 'the whiteboard’s purple is still there');
+  same(grid.slice(0, 5), [['White', '#f5f5f7'], ['Blue', '#5fb0ff'], ['Red', '#ff5c7a'], ['Green', '#4ade80'], ['Yellow', '#ffd84d']]);
+  for (const [name, hex] of grid) assert.equal(api.screenInk(hex), hex, `${name} is shown as it is on black`);
   for (const [, hex] of grid) assert.equal(api.makeStroke({ colour: hex, points: [pt(0.1, 0.1)] }).c, hex, `a stroke keeps ${hex} as it is`);
 });
 

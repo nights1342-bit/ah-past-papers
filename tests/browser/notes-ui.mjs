@@ -145,16 +145,16 @@ try {
       await drag(page, [100, 250], [400, 260]);
       const two = await inkPixels(page);
       assert.ok(two > one, 'a second stroke adds ink');
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       await page.waitForTimeout(100);
       assert.equal(await inkPixels(page), one, 'undo takes the last stroke back');
-      await page.click('button:text-is("Redo")');
+      await page.click('[data-action="redo"]');
       await page.waitForTimeout(100);
       assert.equal(await inkPixels(page), two, 'redo puts it back');
       await tool(page, 'er');
       await drag(page, [250, 60], [250, 300], 20);
       assert.ok(await inkPixels(page) < two, 'the eraser removes ink');
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       await page.fill('.notes-fields input[placeholder="Title"]', 'Free body diagram');
       await waitSaved(page);
       const notes = await deviceNotes(page);
@@ -189,13 +189,11 @@ try {
       await page.mouse.up();
       const flat = await inkBounds(page);
       assert.ok(flat.maxY - flat.minY < 8 && flat.maxX - flat.minX > 190, 'a horizontal line');
-      await page.click('button:text-is("Clear")');
-      await page.click('[data-action="confirm-clear"]');
+      await page.click('[data-action="clear"]');
       assert.equal(await inkPixels(page), 0, 'clear empties the board');
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       assert.ok(await inkPixels(page) > 0, 'and undo brings it back');
-      await page.click('button:text-is("Clear")');
-      await page.click('[data-action="confirm-clear"]');
+      await page.click('[data-action="clear"]');
       await tool(page, 'ruler');
       assert.match(await page.locator('.board-hint').textContent(), /Ruler:/);
       const ruler = await rulerBox(page);
@@ -206,17 +204,17 @@ try {
       assert.ok(snapped.maxY - snapped.minY < 9, `drawn along the ruler it is straight (${snapped.maxY - snapped.minY}px tall)`);
       assert.ok(snapped.maxX - snapped.minX > ruler.maxX - ruler.minX - 260, 'and it runs the whole way');
       assert.match(await page.locator('.board-readout').textContent(), /Angle 0\.0°/);
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       await drag(page, [ruler.minX + 80, edge + 40], [ruler.maxX - 120, edge + 110]);
       const away = await inkBounds(page);
       assert.ok(away.maxY - away.minY > 40, 'a line that starts well away from the ruler is not pulled onto it');
-      await page.click('button:text-is("Undo")');
-      await page.click('button:text-is("Hide ruler")');
+      await page.click('[data-action="undo"]');
+      await page.click('[data-action="hide-ruler"]');
       assert.equal(await page.locator('.board-hint').textContent(), '');
       await drag(page, [ruler.minX + 80, edge + 2], [ruler.maxX - 120, edge + 70]);
       const free = await inkBounds(page);
       assert.ok(free.maxY - free.minY > 40, 'without the ruler the same drag is a slanted line');
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       // turn the ruler by its round end, then move it by its body
       await tool(page, 'ruler');
       const again = await rulerBox(page);
@@ -264,7 +262,7 @@ try {
       assert.ok(withPen > withFinger, 'the stylus draws');
       await run([['pointerdown', 5, 100, 200], ['pointermove', 5, 300, 200], ['pointerup', 5, 300, 200]]);
       assert.equal(await inkPixels(page), withPen, 'a finger draws nothing once a stylus has been seen');
-      await page.click('button:text-is("Fingers")');
+      await page.click('[data-action="fingers"]');
       await run([['pointerdown', 6, 100, 120], ['pointermove', 6, 300, 120], ['pointerup', 6, 300, 120]]);
       assert.ok(await inkPixels(page) > withPen, 'Fingers turns finger drawing back on');
       noErrors(s);
@@ -643,9 +641,9 @@ try {
       const before = (await state()).scrollY;
       assert.ok(before > 0, `the test page can scroll (${before})`);
       const button = page.locator('[data-action="fullscreen"]');
-      assert.equal(await button.textContent(), 'Full screen');
+      assert.equal(await button.getAttribute('aria-label'), 'Full screen');
       await button.evaluate((el) => el.click()); // not page.click: that scrolls the page to the button first
-      assert.equal(await button.textContent(), 'Exit full screen');
+      assert.equal(await button.getAttribute('aria-label'), 'Exit full screen');
       st = await state();
       assert.equal(st.full, true);
       assert.equal(st.pos, 'fixed');
@@ -662,7 +660,7 @@ try {
       st = await state();
       assert.equal(st.full, false, 'Escape leaves full screen');
       assert.notEqual(st.pos, 'fixed');
-      assert.equal(await button.textContent(), 'Full screen');
+      assert.equal(await button.getAttribute('aria-label'), 'Full screen');
       assert.equal(st.scrollY, before, 'the page is where it was');
       assert.ok(await inkPixels(page) > 0, 'and the drawing is still there');
       await button.click();
@@ -1033,6 +1031,8 @@ try {
     return file ? { row, data: JSON.parse(file.bytes.toString('utf8')) } : null;
   };
   const colourIs = (got, want) => Boolean(got) && got.every((v, i) => Math.abs(v - want[i]) <= 8);
+  // A PDF page is shown light on dark: its lightness is turned round, and it keeps its hue (its strongest colour stays the strongest).
+  const darkPageIs = (page, y, want, what) => until(async () => { const got = await paperAt(page, y); return Boolean(got) && !colourIs(got, want) && Math.max(...got) - Math.min(...got) > 15 && got.indexOf(Math.max(...got)) === want.indexOf(Math.max(...want)); }, what, 30000);
   const paperIs = (page, y, want, what) => until(async () => colourIs(await paperAt(page, y), want), what, 30000);
 
   await test('write on a PDF: the owner copy opens a PDF as the paper of a whiteboard, writing and adding pages work and are saved, and the same board comes back on another device', async () => {
@@ -1051,7 +1051,7 @@ try {
       await page.click('[data-action="write-on-pdf"]');
       await page.waitForSelector('.board-ink');
       await page.waitForSelector('[data-action="add-page"]');
-      await paperIs(page, 0.3, PAGE_COLOURS[0], 'page 1 of the PDF behind the pen');
+      await darkPageIs(page, 0.3, PAGE_COLOURS[0], 'page 1 of the PDF behind the pen');
       assert.match(await page.locator('.board-page').textContent(), /Page 1 of 3/);
       assert.equal(await page.locator('[data-action="save-png"]').isVisible(), false, 'no Save PNG: it would leave the PDF out');
       assert.equal(await page.locator('.notes-fields input[placeholder="Title"]').inputValue(), 'past paper', 'the note keeps the PDF\'s own title');
@@ -1073,7 +1073,7 @@ try {
       assert.ok(first.data.pdf.pages.every((p) => Math.abs(p.a - A4) < 0.001), 'the page shapes come from the PDF');
       assert.match(first.row.file_name, /^pdf-.+\.json$/, 'the link back to the PDF note is the file name');
       await scrollBoardTo(page, 1.4342 + 0.05);
-      await paperIs(page, 1.4342 + 0.3, PAGE_COLOURS[1], 'page 2 of the PDF');
+      await darkPageIs(page, 1.4342 + 0.3, PAGE_COLOURS[1], 'page 2 of the PDF');
       assert.match(await page.locator('.board-page').textContent(), /Page 2 of 3/);
       await drag(page, [0.25 * W, 0.45 * W], [0.8 * W, 0.6 * W]);
       await until(() => savedBoard(acct)?.data.items.length === 2, 'the second stroke saved', 30000);
@@ -1113,7 +1113,7 @@ try {
       });
       await until(async () => (await thumbShare()).gap < 3, 'the scroll bar thumb to match the five pages');
       await scrollBoardTo(page, 4 * (A4 + 0.02) + 0.3);
-      await paperIs(page, 4 * (A4 + 0.02) + 0.3, [255, 255, 255], 'the new last page is a white page');
+      await paperIs(page, 4 * (A4 + 0.02) + 0.3, [10, 10, 12], 'the new last page is a blank black page');
       await drag(page, [0.2 * W, 0.35 * W], [0.7 * W, 0.5 * W]);
       await until(() => savedBoard(acct)?.data.items.length === 3, 'writing on the new last page saved', 30000);
       assert.ok(savedBoard(acct).data.items[2].p[1] > 4 * (A4 + 0.02), 'it is on the fifth page');
@@ -1128,7 +1128,7 @@ try {
       await openFileNote(two.page, 'past paper');
       await two.page.waitForSelector('[data-action="add-page"]');
       assert.match(await two.page.locator('.board-page').textContent(), /Page 1 of 5/);
-      await paperIs(two.page, 0.3, PAGE_COLOURS[0], 'page 1 on the second device');
+      await darkPageIs(two.page, 0.3, PAGE_COLOURS[0], 'page 1 on the second device');
       await until(async () => (await inkAt(two.page, 0.52)) > 50, 'page 1 writing on the second device');
       assert.equal([...acct.db.rows.values()].filter((r) => r.kind === 'board').length, 1, 'no second board was made');
       noErrors(two);

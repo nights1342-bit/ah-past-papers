@@ -6,6 +6,16 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-22 (PR 51)
+
+### One sketch pad everywhere, with marking under it
+
+- **Every pad has the same toolbar, foot and black page** (new `padBar.js` section): the question page, the Sketch tab, whiteboards, and the owner's PDFs in Notes. Tools: pen, highlighter, eraser, shapes, ruler, hand, five colours with 24 more and a hex code behind the sliders button, sizes, undo, redo, clear, finger drawing, paper, save as a picture, full screen. The choices (`boardPrefs`) are shared, so the pen follows from pad to pad. Extra buttons a pad needs (solution, shortcuts, formulae, add page) sit on a second row.
+- **The question page gains** shapes, ruler, hand, more colours, full screen, Save as a picture and two-finger scrolling. **The Sketch tab and whiteboards gain** the highlighter (`hi`, key I) that was taken out before. New sheets start on lined paper.
+- **Clear is one press and Undo brings it back** on every pad. The two-press Clear and the whiteboard's question are gone.
+- **Old drawings are not changed.** Ink too dark for black is shown lighter (`screenInk`), and saved pictures and the pictures sent for marking are dark ink on white (`printInk`). PDF pages are shown light on dark.
+- **Owner copy: Mark my working is under every pad.** On a question page it knows the question and sends its picture. On a whiteboard the question is typed. On a PDF it marks the page on show and sends that page. In full screen, Go to marking leads out to it. The student copy still has no marker.
+
 ## 2026-12-22 (PR 50)
 
 ### Working, question notes and daily counts follow the account
