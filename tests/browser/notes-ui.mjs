@@ -145,16 +145,16 @@ try {
       await drag(page, [100, 250], [400, 260]);
       const two = await inkPixels(page);
       assert.ok(two > one, 'a second stroke adds ink');
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       await page.waitForTimeout(100);
       assert.equal(await inkPixels(page), one, 'undo takes the last stroke back');
-      await page.click('button:text-is("Redo")');
+      await page.click('[data-action="redo"]');
       await page.waitForTimeout(100);
       assert.equal(await inkPixels(page), two, 'redo puts it back');
       await tool(page, 'er');
       await drag(page, [250, 60], [250, 300], 20);
       assert.ok(await inkPixels(page) < two, 'the eraser removes ink');
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       await page.fill('.notes-fields input[placeholder="Title"]', 'Free body diagram');
       await waitSaved(page);
       const notes = await deviceNotes(page);
@@ -189,13 +189,11 @@ try {
       await page.mouse.up();
       const flat = await inkBounds(page);
       assert.ok(flat.maxY - flat.minY < 8 && flat.maxX - flat.minX > 190, 'a horizontal line');
-      await page.click('button:text-is("Clear")');
-      await page.click('[data-action="confirm-clear"]');
+      await page.click('[data-action="clear"]');
       assert.equal(await inkPixels(page), 0, 'clear empties the board');
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       assert.ok(await inkPixels(page) > 0, 'and undo brings it back');
-      await page.click('button:text-is("Clear")');
-      await page.click('[data-action="confirm-clear"]');
+      await page.click('[data-action="clear"]');
       await tool(page, 'ruler');
       assert.match(await page.locator('.board-hint').textContent(), /Ruler:/);
       const ruler = await rulerBox(page);
@@ -206,17 +204,17 @@ try {
       assert.ok(snapped.maxY - snapped.minY < 9, `drawn along the ruler it is straight (${snapped.maxY - snapped.minY}px tall)`);
       assert.ok(snapped.maxX - snapped.minX > ruler.maxX - ruler.minX - 260, 'and it runs the whole way');
       assert.match(await page.locator('.board-readout').textContent(), /Angle 0\.0°/);
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       await drag(page, [ruler.minX + 80, edge + 40], [ruler.maxX - 120, edge + 110]);
       const away = await inkBounds(page);
       assert.ok(away.maxY - away.minY > 40, 'a line that starts well away from the ruler is not pulled onto it');
-      await page.click('button:text-is("Undo")');
-      await page.click('button:text-is("Hide ruler")');
+      await page.click('[data-action="undo"]');
+      await page.click('[data-action="hide-ruler"]');
       assert.equal(await page.locator('.board-hint').textContent(), '');
       await drag(page, [ruler.minX + 80, edge + 2], [ruler.maxX - 120, edge + 70]);
       const free = await inkBounds(page);
       assert.ok(free.maxY - free.minY > 40, 'without the ruler the same drag is a slanted line');
-      await page.click('button:text-is("Undo")');
+      await page.click('[data-action="undo"]');
       // turn the ruler by its round end, then move it by its body
       await tool(page, 'ruler');
       const again = await rulerBox(page);
@@ -264,7 +262,7 @@ try {
       assert.ok(withPen > withFinger, 'the stylus draws');
       await run([['pointerdown', 5, 100, 200], ['pointermove', 5, 300, 200], ['pointerup', 5, 300, 200]]);
       assert.equal(await inkPixels(page), withPen, 'a finger draws nothing once a stylus has been seen');
-      await page.click('button:text-is("Fingers")');
+      await page.click('[data-action="fingers"]');
       await run([['pointerdown', 6, 100, 120], ['pointermove', 6, 300, 120], ['pointerup', 6, 300, 120]]);
       assert.ok(await inkPixels(page) > withPen, 'Fingers turns finger drawing back on');
       noErrors(s);
@@ -643,9 +641,9 @@ try {
       const before = (await state()).scrollY;
       assert.ok(before > 0, `the test page can scroll (${before})`);
       const button = page.locator('[data-action="fullscreen"]');
-      assert.equal(await button.textContent(), 'Full screen');
+      assert.equal(await button.getAttribute('aria-label'), 'Full screen');
       await button.evaluate((el) => el.click()); // not page.click: that scrolls the page to the button first
-      assert.equal(await button.textContent(), 'Exit full screen');
+      assert.equal(await button.getAttribute('aria-label'), 'Exit full screen');
       st = await state();
       assert.equal(st.full, true);
       assert.equal(st.pos, 'fixed');
@@ -662,7 +660,7 @@ try {
       st = await state();
       assert.equal(st.full, false, 'Escape leaves full screen');
       assert.notEqual(st.pos, 'fixed');
-      assert.equal(await button.textContent(), 'Full screen');
+      assert.equal(await button.getAttribute('aria-label'), 'Full screen');
       assert.equal(st.scrollY, before, 'the page is where it was');
       assert.ok(await inkPixels(page) > 0, 'and the drawing is still there');
       await button.click();

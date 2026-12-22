@@ -193,7 +193,7 @@ try {
       await page.evaluate(() => { document.querySelector('.pad-scroll').scrollTop = 0; });
       near(thumbOffset(await geo(page, ...SKETCH)), 0, 1.5, 'scrolled back to the top, the thumb is back at the top');
 
-      await page.click('button:text-is("Full screen")');
+      await page.click('[data-action="fullscreen"]');
       await page.waitForFunction(() => document.documentElement.classList.contains('pad-full'));
       const f = await geo(page, ...SKETCH);
       assert.ok(f.rail.x >= f.scroll.r - 0.5, 'in full screen it is still beside the pad');

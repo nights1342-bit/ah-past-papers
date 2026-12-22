@@ -36,17 +36,17 @@ test('every action has a unique id, and the starting shortcuts are all usable an
   for (const a of api.SKETCH_KEY_ACTIONS) assert.ok(a.label && a.group, `${a.id} needs a label and a group`);
 });
 
-test('the starting shortcuts are what the pad advertises: P E L R H for the tools, 1-5 for the first five colours, [ ] for size, Ctrl+Z and Ctrl+Y, S, F', () => {
+test('the starting shortcuts are what the pad advertises: P I E L R H for the tools, 1-5 for the first five colours, [ ] for size, Ctrl+Z and Ctrl+Y, S, F', () => {
   const d = plain(api.sketchDefaultKeys());
   assert.deepEqual(d, {
-    pen: 'P', eraser: 'E', shape: 'L', ruler: 'R', hand: 'H', colour0: '1', colour1: '2', colour2: '3', colour3: '4', colour4: '5',
+    pen: 'P', highlighter: 'I', eraser: 'E', shape: 'L', ruler: 'R', hand: 'H', colour0: '1', colour1: '2', colour2: '3', colour3: '4', colour4: '5',
     thinner: '[', thicker: ']', undo: 'Ctrl+Z', redo: 'Ctrl+Y', clear: '', save: '', solution: 'S', fullscreen: 'F', fingers: '',
   });
 });
 
 test('the colour shortcuts say which square of the colour grid they pick, and the tools and sheet actions are grouped as the toolbar is', () => {
   const by = Object.fromEntries(api.SKETCH_KEY_ACTIONS.map((a) => [a.id, a]));
-  assert.deepEqual(['colour0', 'colour1', 'colour2', 'colour3', 'colour4'].map((id) => by[id].label), ['Colour 1 (Black)', 'Colour 2 (Blue)', 'Colour 3 (Red)', 'Colour 4 (Green)', 'Colour 5 (Orange)']);
+  assert.deepEqual(['colour0', 'colour1', 'colour2', 'colour3', 'colour4'].map((id) => by[id].label), ['Colour 1 (White)', 'Colour 2 (Blue)', 'Colour 3 (Red)', 'Colour 4 (Green)', 'Colour 5 (Yellow)']);
   assert.equal(by.colour0.group, 'Colour');
   assert.deepEqual(['pen', 'eraser', 'shape', 'ruler', 'hand'].map((id) => by[id].group), Array(5).fill('Tools'));
   assert.equal(by.shape.label, 'Shapes');

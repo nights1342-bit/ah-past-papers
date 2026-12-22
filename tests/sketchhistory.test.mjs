@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { runSections, counter } from './_sections.mjs';
 
 const { test, done } = counter();
-const api = runSections(['sketchHistory'], ['createHistory', 'addStroke', 'undo', 'redo', 'canRedo', 'clear', 'usedHeight', 'strokesInView']);
+const api = runSections(['sketchHistory'], ['createHistory', 'addStroke', 'undo', 'redo', 'canUndo', 'canRedo', 'clear', 'usedHeight', 'strokesInView']);
 const plain = (x) => (x === undefined ? x : JSON.parse(JSON.stringify(x)));
 const pt = (x, y) => ({ x, y });
 const stroke = (y, extra = {}) => ({ colour: '#111111', width: 0.004, points: [pt(0.1, y), pt(0.2, y + 0.05)], ...extra });
@@ -78,6 +78,23 @@ await test('drawing something new after an undo ends the redo: the strokes that 
   api.undo(h);
   api.addStroke(h, { colour: '#111111', width: 0.004, points: [] });
   assert.equal(api.canRedo(h), true);
+});
+
+await test('Undo straight after Clear brings the whole sheet back, and drawing something new after Clear ends that', () => {
+  const h = api.createHistory();
+  const s = (y) => ({ colour: '#ffffff', width: 0.01, points: [{ x: 0.1, y }] });
+  api.addStroke(h, s(0.1));
+  api.addStroke(h, s(0.2));
+  api.clear(h);
+  assert.equal(api.canUndo(h), true);
+  assert.equal(api.undo(h), true);
+  assert.equal(h.strokes.length, 2);
+  api.clear(h);
+  api.addStroke(h, s(0.3));
+  assert.equal(api.undo(h), true);
+  assert.equal(h.strokes.length, 0);
+  assert.equal(api.canUndo(h), false);
+  assert.equal(api.undo(h), false);
 });
 
 await test('clearing the sheet empties it and its redo too; the sheet can be drawn on again afterwards', () => {
