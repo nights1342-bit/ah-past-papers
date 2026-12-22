@@ -22,7 +22,7 @@ try {
       const s = await openSite(browser, site, fake, options);
       const pages = ['#home', '#sketch', '#notes', '#tracker', '#failed', '#whatsnew'];
       for (const x of ['maths', 'physics', 'mechanics']) pages.push(`#${x}`, ...['papers', 'topics', 'daily', 'extra', 'worksheet', 'stats', 'formulae', 'info', 'about'].map((y) => `#${x}/${y}`));
-      pages.push('#maths/textbook', '#maths/topics/m-diff-rules');
+      pages.push('#maths/textbook', '#maths/topics/m-diff-rules', '#maths/papers/maths-2024-p1', '#maths/practice/maths-2024-p1/2', '#maths/practice/m-diff-rules/1');
       for (const hash of pages) {
         await go(s.page, hash);
         await s.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
@@ -40,7 +40,7 @@ try {
     await go(s.page, '#maths');
     const meta = await s.page.locator('a.hub-card[href="#maths/textbook"] .hub-meta').textContent();
     await go(s.page, '#maths/textbook');
-    assert.equal(meta, `${await s.page.locator('.chapter-list .topic-card').count()} chapters`);
+    assert.equal(meta, `${await s.page.locator('.topic-grid .topic-card').count()} chapters`);
     await go(s.page, '#physics/textbook');
     await s.page.waitForSelector('.hub-grid');
     await s.close();
@@ -48,9 +48,9 @@ try {
 
   await test('after a link is pressed the focus is on the new page, not lost; Up and Down move along the sidebar', async () => {
     const s = await openSite(browser, site, fake, OPEN);
-    await s.page.locator('.course-card').first().focus();
+    await s.page.locator('.lib-card').first().focus();
     await s.page.keyboard.press('Enter');
-    await s.page.waitForSelector('.hub-grid');
+    await s.page.waitForSelector('.ring-card');
     assert.equal(await focused(s.page), 'main');
     await s.page.locator('#tab-maths').focus();
     await s.page.keyboard.press('ArrowDown');
@@ -64,8 +64,8 @@ try {
   await test('a paper offers its second copy and goes back to the first; Back closes the paper with the page', async () => {
     const s = await openSite(browser, site, fake, OPEN);
     await go(s.page, '#physics');
-    await go(s.page, '#physics/papers');
-    await s.page.locator('.book[data-paper-id="physics-2024"]').click();
+    await go(s.page, '#physics/papers/physics-2024');
+    await s.page.locator('.paper-detail button', { hasText: 'Question paper' }).first().click();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
     const copy = dlg.locator('.reader-copy');
     const where = async () => [await dlg.locator('iframe.reader-frame').getAttribute('src'), await dlg.locator('[data-newtab]').last().getAttribute('href')].map((u) => new URL(u).hostname);
@@ -84,8 +84,8 @@ try {
 
   await test('a paper with no second copy has no such button', async () => {
     const s = await openSite(browser, site, fake, OPEN);
-    await go(s.page, '#mechanics/papers');
-    await s.page.locator('.book[data-paper-id="mechanics-2009"]').click();
+    await go(s.page, '#mechanics/papers/mechanics-2009');
+    await s.page.locator('.paper-detail button', { hasText: 'Question paper' }).first().click();
     await s.page.waitForSelector('dialog.reader-dialog[open]');
     assert.equal(await s.page.locator('.reader-copy').isVisible(), false);
     await s.close();

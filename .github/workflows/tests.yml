@@ -46,7 +46,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [site, draw, extra, notes, sidescroll, whatsnew]
+        suite: [site, library, draw, extra, notes, sidescroll, whatsnew]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
