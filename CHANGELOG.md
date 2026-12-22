@@ -6,6 +6,18 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-22 (PR 44)
+
+### A sidebar-and-dashboard redesign to match the reference app
+
+This is the full redesign PR 41 and PR 43 said was still out of scope: the site now follows the layout of the reference revision app in the request (a persistent left sidebar and a dashboard home), while staying the same single-file vanilla-JS app.
+
+- **A dashboard home page.** `homeView()` was rebuilt from the old hero-and-subjects page into a dashboard: a greeting that reads the time of day and, when signed in, the student's first name out of their email local part (`greetName`, e.g. `andrew.science@…` → "Andrew", `nights1342@…` → "Nights"), a countdown chip to the nearest upcoming exam, the three subjects as library cards, a "Jump back in" row of quick links (sketch pad, notes, tracker, worksheet maker) and a "Key dates" list of every exam date. The greeting is live: sign-in can resolve after the home first paints, so it follows a new module-level `accountStateHub` (fed from the account bar's `onAccount`) and repaints until the home leaves the page, then unsubscribes.
+- **A left sidebar on a computer.** A new `@media (min-width: 861px)` block turns the top bar into a fixed sidebar down the left (`body` gains a left padding; `.site-header` becomes a fixed full-height column; the tabs stack as pills with the open one filled in; the account bar pins to the bottom; the exam timer chip shifts right to clear it). Below 861px nothing changes — phones and tablets keep the horizontal top bar exactly as before, so the mobile layout is untouched. The old `@media (min-width: 721px)` top-bar rules are now scoped to `721–860px` so they do not fight the sidebar.
+- **Each subject keeps its existing overview**, now sitting beside the sidebar with its breadcrumb and the Timer/Formulae chips.
+- **The whiteboard keeps enough width.** The sidebar narrows the content column, which narrowed the in-page board. The drawing checks are calibrated to the old width, and the ruler's start-snap (`RULER_SNAP`, a fraction of the board's width) began catching a stroke that was meant to start clear of it, because a fixed pixel offset is a larger fraction of a narrower board. The notes list pane was trimmed from `21rem` to `18rem` max so the board stays above ~620px wide, and both canvas `resize()` functions now floor the backing-resolution multiplier at 1.75 so a narrower board still draws crisp, opaque strokes. In full screen the board and sketch roots now hide the fixed sidebar (`html.board-full .site-header`, `html.pad-full .site-header`) so it cannot sit over the drawing surface and swallow the pen.
+- **What's new 1.20** says so, in plain words, for students.
+
 ## 2026-12-22 (PR 43)
 
 ### Fixes to the past-paper shelf and the Maths textbook, and a wider dark theme
