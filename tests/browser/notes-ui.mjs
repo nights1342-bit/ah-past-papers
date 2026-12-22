@@ -1031,6 +1031,8 @@ try {
     return file ? { row, data: JSON.parse(file.bytes.toString('utf8')) } : null;
   };
   const colourIs = (got, want) => Boolean(got) && got.every((v, i) => Math.abs(v - want[i]) <= 8);
+  // A PDF page is shown light on dark: its lightness is turned round, and it keeps its hue (its strongest colour stays the strongest).
+  const darkPageIs = (page, y, want, what) => until(async () => { const got = await paperAt(page, y); return Boolean(got) && !colourIs(got, want) && Math.max(...got) - Math.min(...got) > 15 && got.indexOf(Math.max(...got)) === want.indexOf(Math.max(...want)); }, what, 30000);
   const paperIs = (page, y, want, what) => until(async () => colourIs(await paperAt(page, y), want), what, 30000);
 
   await test('write on a PDF: the owner copy opens a PDF as the paper of a whiteboard, writing and adding pages work and are saved, and the same board comes back on another device', async () => {
@@ -1049,7 +1051,7 @@ try {
       await page.click('[data-action="write-on-pdf"]');
       await page.waitForSelector('.board-ink');
       await page.waitForSelector('[data-action="add-page"]');
-      await paperIs(page, 0.3, PAGE_COLOURS[0], 'page 1 of the PDF behind the pen');
+      await darkPageIs(page, 0.3, PAGE_COLOURS[0], 'page 1 of the PDF behind the pen');
       assert.match(await page.locator('.board-page').textContent(), /Page 1 of 3/);
       assert.equal(await page.locator('[data-action="save-png"]').isVisible(), false, 'no Save PNG: it would leave the PDF out');
       assert.equal(await page.locator('.notes-fields input[placeholder="Title"]').inputValue(), 'past paper', 'the note keeps the PDF\'s own title');
@@ -1071,7 +1073,7 @@ try {
       assert.ok(first.data.pdf.pages.every((p) => Math.abs(p.a - A4) < 0.001), 'the page shapes come from the PDF');
       assert.match(first.row.file_name, /^pdf-.+\.json$/, 'the link back to the PDF note is the file name');
       await scrollBoardTo(page, 1.4342 + 0.05);
-      await paperIs(page, 1.4342 + 0.3, PAGE_COLOURS[1], 'page 2 of the PDF');
+      await darkPageIs(page, 1.4342 + 0.3, PAGE_COLOURS[1], 'page 2 of the PDF');
       assert.match(await page.locator('.board-page').textContent(), /Page 2 of 3/);
       await drag(page, [0.25 * W, 0.45 * W], [0.8 * W, 0.6 * W]);
       await until(() => savedBoard(acct)?.data.items.length === 2, 'the second stroke saved', 30000);
@@ -1111,7 +1113,7 @@ try {
       });
       await until(async () => (await thumbShare()).gap < 3, 'the scroll bar thumb to match the five pages');
       await scrollBoardTo(page, 4 * (A4 + 0.02) + 0.3);
-      await paperIs(page, 4 * (A4 + 0.02) + 0.3, [255, 255, 255], 'the new last page is a white page');
+      await paperIs(page, 4 * (A4 + 0.02) + 0.3, [10, 10, 12], 'the new last page is a blank black page');
       await drag(page, [0.2 * W, 0.35 * W], [0.7 * W, 0.5 * W]);
       await until(() => savedBoard(acct)?.data.items.length === 3, 'writing on the new last page saved', 30000);
       assert.ok(savedBoard(acct).data.items[2].p[1] > 4 * (A4 + 0.02), 'it is on the fifth page');
@@ -1126,7 +1128,7 @@ try {
       await openFileNote(two.page, 'past paper');
       await two.page.waitForSelector('[data-action="add-page"]');
       assert.match(await two.page.locator('.board-page').textContent(), /Page 1 of 5/);
-      await paperIs(two.page, 0.3, PAGE_COLOURS[0], 'page 1 on the second device');
+      await darkPageIs(two.page, 0.3, PAGE_COLOURS[0], 'page 1 on the second device');
       await until(async () => (await inkAt(two.page, 0.52)) > 50, 'page 1 writing on the second device');
       assert.equal([...acct.db.rows.values()].filter((r) => r.kind === 'board').length, 1, 'no second board was made');
       noErrors(two);
