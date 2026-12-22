@@ -68,20 +68,7 @@ Until this is done, the Notes tab still works: students' notes are saved on thei
 
 Whiteboards, imported pictures and PDFs, and units and categories need a second file, `supabase/notes-v2.sql`, run the same way after `notes.sql`. It is described, with the limits and the checks to do, in `docs/notes-setup.md`.
 
-## 3. The flashcards table
-
-Flashcard progress, and cards a student writes, live in one more small table.
-
-1. Supabase dashboard → **SQL Editor → New query**.
-2. Paste the whole of `supabase/flashcards.sql` and press **Run**. It is safe to run again, and it does not touch the notes or the tracker.
-
-What it sets up: one row per student, row rules so that each student can only reach their own row, and a size limit. The row goes when the login is deleted.
-
-Until this is done, flashcards still work: progress and own cards are saved on the device, and the page says so in words. Whatever is on the device is sent to the account the first time the page is opened after the table exists.
-
-To check it: log in, study a few cards, wait three seconds, and look in **Table Editor → user_cards** for one row with your user id. Open Flashcards on a second device with the same login; the same cards should count as known.
-
-## 4. Check that it works
+## 3. Check that it works
 
 These are the checks I could not run for you. Do them once, in a private browser window so nothing is left over from your own login.
 
