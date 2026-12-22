@@ -166,6 +166,7 @@ select, input[type="search"], input[type="text"] {
 .badge.exemplar { background: var(--exemplar-bg); color: var(--exemplar-fg); }
 .badge.untagged { background: transparent; border: 1px dashed var(--muted); color: var(--muted); }
 .badge.warn { background: var(--warn-bg); color: var(--warn-fg); }
+.badge.maths-elective { background: var(--archive-bg); color: var(--archive-fg); }
 .badge.diff-3 { background: var(--warn-bg); color: var(--warn-fg); }
 .badge.diff-2 { background: var(--modified-bg); color: var(--modified-fg); }
 .badge.diff-1 { background: var(--archive-bg); color: var(--archive-fg); }
@@ -10229,12 +10230,20 @@ function padControls(p, q, withFailed = true) {
   return h('div', { class: 'pad-actions' }, padBtn, padMsg, withFailed ? doneButton(p, q) : null, withFailed ? failedButton(p, q) : null);
 }
 
+// Some old Mechanics papers bundle a pure-maths elective ("Section B", or "Section D" in 2004) in with the
+// compulsory mechanics section ("Section A", or "Section C" in 2004). Those questions have no mechanics content
+// at all, so they're labelled here rather than left looking like a mechanics question with the wrong scheme.
+function isMathsElective(p, q) {
+  return p.subject === 'mechanics' && (q.n[0] === 'B' || q.n[0] === 'D');
+}
+
 function questionHead(p, q) {
   return h('div', { class: 'top' },
     h('span', { class: 'qn' }, `Question ${q.n}`),
     h('span', { class: 'where' }, `${p.year} ${p.paperLabel}`),
     q.marks === null || q.marks === undefined ? null : h('span', { class: 'where' }, marksText(q)),
-    p.status === 'modified' ? badge('Modified paper', 'modified') : null);
+    p.status === 'modified' ? badge('Modified paper', 'modified') : null,
+    isMathsElective(p, q) ? badge('Maths elective', 'maths-elective') : null);
 }
 
 function resultRow(r) {
