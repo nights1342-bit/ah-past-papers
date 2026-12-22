@@ -64,7 +64,7 @@ function multipartParts(buffer, contentType) {
 // (supabase/notes.sql and notes-v2.sql), so a page bug that would be refused there is refused here too.
 export function fakeAccounts({ ready = true } = {}) {
   const base = accountUrl();
-  const db = { rows: new Map(), files: new Map(), log: [], refused: [], ready, legacyTable: false, failNext: null, offline: false, owners: new Set() }; // owners: user ids listed in the note_owners table
+  const db = { rows: new Map(), files: new Map(), log: [], refused: [], ready, legacyTable: false, work: new Map(), workReady: true, failNext: null, offline: false, owners: new Set() }; // owners: user ids listed in the note_owners table
   const userOf = (req) => { const m = /^Bearer token-(.+)$/.exec(req.headers().authorization || ''); return m ? m[1] : null; };
   const json = (status, body) => ({ status, contentType: 'application/json', body: JSON.stringify(body ?? null) });
   const refuse = (what) => { db.refused.push(what); };
@@ -131,6 +131,25 @@ export function fakeAccounts({ ready = true } = {}) {
         return;
       }
     }
+    if (p === '/rest/v1/user_work') { // supabase/working.sql: a save only goes over the revision it names
+      if (!db.workReady) { await reply(json(404, { code: 'PGRST205', message: 'no table' })); return; }
+      const eq = (name) => (url.searchParams.get(name) || '').replace(/^(eq|neq)\./, '');
+      const body = req.method() === 'GET' ? null : JSON.parse(req.postData());
+      const id = `${user}/${body && body.item ? body.item : eq('item')}`;
+      const row = db.work.get(id);
+      if ((body && body.user_id && body.user_id !== user) || (url.searchParams.has('user_id') && eq('user_id') !== user)) { refuse('working of another user'); await reply(json(403, { code: '42501' })); return; }
+      if (req.method() === 'GET') { await reply(json(200, row && !(url.searchParams.has('rev') && String(row.rev) === eq('rev')) ? [row] : [])); return; }
+      if (req.method() === 'POST') {
+        if (row) { await reply(json(409, { code: '23505' })); return; }
+        db.work.set(id, { body: body.body, rev: body.rev });
+        await reply({ status: 201, body: '' });
+        return;
+      }
+      const hit = row && String(row.rev) === eq('rev');
+      if (hit) db.work.set(id, { body: body.body, rev: body.rev });
+      await reply(json(200, hit ? [{ rev: body.rev }] : []));
+      return;
+    }
     if (p === '/rest/v1/user_docs') { await reply(req.method() === 'GET' ? json(200, []) : { status: 204, body: '' }); return; }
     const storage = /^\/storage\/v1\/object\/(authenticated\/)?note-files\/(.+)$/.exec(p);
     if (storage) {
@@ -196,6 +215,7 @@ export async function openSite(browser, site, fake, { path: sitePath = '/index.h
 
 // The page starts on Home whatever the address says; the Notes tab is opened the way a student does it, through the address bar's hash.
 export async function openNotes(page) {
+  await page.waitForSelector('#main-panel'); // after a reload the site opens Home a moment later, which would undo an address set before it
   await page.evaluate(() => { window.location.hash = '#notes'; });
   await page.waitForSelector('#notes-root');
 }

@@ -6,6 +6,16 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-22 (PR 50)
+
+### Working, question notes and daily counts follow the account
+- **What syncs now**: the writing and the note under each question, the questions-per-day counts (and so the streak), and the last set opened. Marks, failed questions and the Notes tab already did.
+- **Two devices**: a save names the revision it was made from, and a newer one on the account is joined with it stroke by stroke, so writing on both keeps both (`mergeWork` in the new `workSync.js` section).
+- **Offline**: everything is kept in the browser first and sent when there is a connection. After logging out, the browser's copy goes once the account has it.
+- **Working from before logging in** stays on the device. The home page and the question page ask whether to add it to the account.
+- **Needs `supabase/working.sql` run once** (see `docs/accounts-setup.md`). Until then working stays on the device and the page says so.
+- `tests/worksync.test.mjs`, `tests/browser/sync-ui.mjs` and `tests/sql/check-working-sql.sh` cover it.
+
 ## 2026-12-22 (PR 46)
 
 ### The site rebuilt to look like the owner's reference video
