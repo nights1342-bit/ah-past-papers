@@ -250,7 +250,6 @@ try {
     const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false, hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } });
     const asked = [];
     s.page.on('request', (r) => asked.push(r.url()));
-    await s.context.route(/^https:\/\/docs\.google\.com\//, (route) => route.fulfill({ contentType: 'text/html', body: '<p>the viewer</p>' })); // the formula sheet's own viewer on a touch screen, stood in for
     await go(s.page, '#maths/extra/differentiation');
     await s.page.locator('.extra-file button[data-url]').first().tap();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
@@ -266,7 +265,8 @@ try {
     assert.ok(!asked.some((u) => /google/.test(u)), 'nothing was asked of Google for the PDF');
     await dlg.locator('button.formulae-open').tap();
     await dlg.locator('section.formula-view:not([hidden])').waitFor();
-    assert.ok(!asked.some((u) => /google/.test(u) && /\/extra\//.test(decodeURIComponent(u))), 'the formula sheet may use the viewer it always used, but the extra question never does');
+    await until(() => dlg.locator('.formula-view .pdf-page canvas').count().then((n) => n >= 1), 'the formula sheet to be drawn page by page as well');
+    assert.ok(!asked.some((u) => /google/.test(u)), 'nothing was asked of Google for the formula sheet either');
     assert.deepEqual(s.errors, []);
     await s.close();
   });

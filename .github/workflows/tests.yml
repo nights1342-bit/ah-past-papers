@@ -1,0 +1,56 @@
+# Runs every check on each pull request and on main. The site itself is published by GitHub Pages and does not wait for this.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  plain:
+    name: Plain checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          failed=0
+          for t in tests/*.test.mjs; do
+            echo "::group::$t"
+            node "$t" || { failed=1; echo "::error::$t failed"; }
+            echo "::endgroup::"
+          done
+          exit $failed
+  worker:
+    name: Worker checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run: { working-directory: worker }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm test
+      - run: npx wrangler deploy --dry-run
+  browser:
+    name: Browser checks (${{ matrix.suite }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [site, library, draw, extra, notes, sidescroll, whatsnew]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright@1
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/browser/${{ matrix.suite }}-ui.mjs

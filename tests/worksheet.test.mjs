@@ -7,6 +7,7 @@ import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { readSiteData } from '../tools/site-data.mjs';
 import { execFileSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
@@ -20,8 +21,7 @@ function section(name) {
   if (end < 0) end = lines.length;
   return lines.slice(start, end).join('\n');
 }
-const dataLine = lines.find((l) => l.startsWith('const DATA = '));
-const DATA = JSON.parse(dataLine.replace(/^const DATA = /, '').replace(/;\s*$/, ''));
+const DATA = readSiteData(html);
 
 const ctx = vm.createContext({ console });
 vm.runInContext(`${section('filter')}\n${section('worksheet')}\nglobalThis.api = { worksheetMatches, randomPick, findCut, blankRowsFromPixels, wrapLines, planWorksheet, buildPdf, winAnsiBytes, paperKind, PDF_PAGE, WS_CAPTION, WS_MORE, WS_GAP, worksheetKey };`, ctx);

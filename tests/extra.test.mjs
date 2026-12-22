@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { root, html, runSections, counter } from './_sections.mjs';
 import { checkExtra, renderExtraBlock, embedExtraBlock, readManifests, EXTRA_SUBJECTS } from '../tools/build-extra.mjs';
+import { readSiteData } from '../tools/site-data.mjs';
 
 const { test, done } = counter();
 const api = runSections(['extraQuestions'], ['EXTRA_QUESTIONS', 'EXTRA_KINDS', 'extraCategories', 'extraCategory', 'extraGroups', 'extraFileCount', 'extraKindLabel', 'extraPagesText']);
@@ -38,8 +39,7 @@ await test('the Maths PDFs are sorted into sixteen categories under four heading
   ]);
   assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [31, 42, 22, 22]);
   // The three headings over the topics are the course units the site already uses for its topics.
-  const data = /const DATA = (\{.*\});/.exec(html)[1];
-  const units = new Set(JSON.parse(data).topics.maths.map((t) => t.unit));
+  const units = new Set(readSiteData(html).topics.maths.map((t) => t.unit));
   for (const g of groups.slice(0, 3)) assert.ok(units.has(g.unit), `${g.unit} is one of the units of the topic list`);
 });
 
@@ -126,8 +126,7 @@ await test('the mechanics PDFs: topics under the course units, the question bank
   ]);
   assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [6, 20, 2, 13]);
   // the first three headings are the course units the site's own topic list uses
-  const data = /const DATA = (\{.*\});/.exec(html)[1];
-  const units = new Set(JSON.parse(data).topics.mechanics.map((t) => t.unit));
+  const units = new Set(readSiteData(html).topics.mechanics.map((t) => t.unit));
   for (const g of groups.slice(0, 3)) assert.ok(units.has(g.unit), `${g.unit} is one of the units of the topic list`);
   const byKind = {};
   for (const f of files.filter((x) => x.subject === 'mechanics')) byKind[f.kind] = (byKind[f.kind] || 0) + 1;

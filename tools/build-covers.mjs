@@ -14,6 +14,7 @@ import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readSiteData, withSiteData } from './site-data.mjs';
 
 const run = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -74,23 +75,15 @@ async function renderCover(tmpPdf, outFile) {
   }
 }
 
-function readData(html) {
-  const m = html.match(/const DATA = (\{.*?\});\s*\n/s);
-  if (!m) throw new Error('index.html has no const DATA literal');
-  return { data: JSON.parse(m[1]), match: m[0], literal: m[1] };
-}
-
-function writeData(html, match, data) {
-  const next = JSON.stringify(data);
-  JSON.parse(next); // fails loudly here rather than writing broken JSON into index.html
-  return html.replace(match, `const DATA = ${next};\n`);
-}
+// The addresses to try for one paper: the one its cover opens, then the second copies the data lists, so a host that is down does not
+// leave the paper without its cover.
+const coverSources = (p) => [p.paperUrl, ...(p.extraLinks || []).filter((e) => /^Papers? (1 )?copy$/.test(e.label)).map((e) => e.url)];
 
 async function main() {
   const force = process.argv.includes('--force');
   fs.mkdirSync(COVERS_DIR, { recursive: true });
   const html = fs.readFileSync(INDEX, 'utf8');
-  const { data, match } = readData(html);
+  const data = readSiteData(html);
 
   let rendered = 0;
   let cached = 0;
@@ -105,7 +98,11 @@ async function main() {
     }
     try {
       const tmpPdf = `${outFile}.src.pdf`;
-      await fetchPdf(downloadUrl(p.paperUrl), tmpPdf);
+      let problem = null;
+      for (const url of coverSources(p)) {
+        try { await fetchPdf(downloadUrl(url), tmpPdf); problem = null; break; } catch (err) { problem = problem || err; }
+      }
+      if (problem) throw problem;
       await renderCover(tmpPdf, outFile);
       p.coverPath = coverPath;
       rendered++;
@@ -117,8 +114,8 @@ async function main() {
     }
   }
 
-  fs.writeFileSync(INDEX, writeData(html, match, data));
-  console.log(`\n${rendered} rendered, ${cached} already cached, ${failed.length} skipped.`);
+  fs.writeFileSync(INDEX, withSiteData(html, data));
+  console.log(`\n${rendered} rendered, ${cached} already cached, ${failed.length} skipped. Now run node tools/build-owner.mjs.`);
   if (failed.length) {
     console.log('Skipped (still show the plain subject-coloured cover; re-run this script later to retry):');
     for (const f of failed) console.log(`  ${f.id}: ${f.reason}`);

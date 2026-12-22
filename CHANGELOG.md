@@ -20,6 +20,24 @@ What students see is also written, in plain words, in the site's **What's new** 
 - Pictures of questions and marking instructions are shown light on dark (a CSS filter; the enlarged view is as printed).
 - `tests/browser/library-ui.mjs` covers all of this.
 
+## 2026-12-22 (PR 45)
+
+### Fixes from a check of every page and every outside link
+- **A second copy when a paper's site is down.** `blogs.glowscotland.org.uk`, which holds 22 Physics papers and Maths 2017 to 2019, was down for maintenance, so none of them opened. The data already listed copies on other sites (`paper.extraLinks`) that nothing showed. The reader now has a "Try the copy on ..." button (`otherCopy`, `useOtherCopy`) wherever there is one. Copies for Physics 2013 to 2015 were added from jabchem.org.uk, so every paper on the Glow site now has one.
+- **The last 26 covers.** `tools/build-covers.mjs` falls back to the same copies, so all 91 papers now show their own front page.
+- **Two dead course report links removed**: Maths 2023 and Physics 2023 now answer 404 on sqa.org.uk.
+- **Formula sheets on phones and tablets** are drawn by the site's own page-by-page reader instead of Google's viewer, so they scroll, and work offline once opened. The Formula List page does the same.
+- **Back closes an open paper** (and any other window) instead of changing the page underneath it.
+- **Keyboard and screen readers.** After changing page the focus goes to the new page instead of being lost. Up and Down move along the sidebar. Sketch, Notes, Tracker, Failed and What's new have a main heading (`h1`) like the other pages.
+- **The Maths page's Textbook card** says 26 chapters in a new tab; it said 21, opened on this site. `#physics/textbook` and `#mechanics/textbook` go to the subject's page instead of showing past papers under the name Textbook.
+- **A page left open overnight** draws its countdowns and Daily Question again the next day.
+- **Covers are kept for offline use** once they have been seen (`sw.js`).
+
+### Workflow
+- **Tests run on every pull request** (`.github/workflows/tests.yml`): the plain checks, the Worker's checks and the browser checks. Until now they ran only when someone remembered to.
+- **DATA in `index.html` is one line for each paper** instead of one line of 338 KB, so changes to different papers no longer conflict and a diff can be read. `tools/site-data.mjs` reads and writes it; the tools and tests use it.
+- New checks: `tests/data.test.mjs` and `tests/browser/site-ui.mjs`.
+
 ## 2026-12-22 (PR 44)
 
 ### A sidebar-and-dashboard redesign to match the reference app
