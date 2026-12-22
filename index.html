@@ -715,6 +715,48 @@ html:has(.reader-dialog[open]) { overflow: hidden; }
 .course-card[data-subject="physics"]:hover, .course-card[data-subject="physics"]:focus-visible { border-color: var(--physics); }
 .course-card[data-subject="mechanics"]:hover, .course-card[data-subject="mechanics"]:focus-visible { border-color: var(--mechanics); }
 
+/* the dashboard home: greeting + countdown, then the subject cards, quick links and exam dates */
+.dash { max-width: 72rem; margin: 0 auto; padding: 1.5rem 1.25rem 3rem; animation: page-in 0.3s linear; }
+.dash-section { margin-top: 2rem; }
+.dash-h2 { font-size: clamp(1.15rem, 2.4vw, 1.4rem); font-weight: 800; margin: 0 0 1rem; }
+.dash-greet { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1.25rem;
+  padding: 1.5rem 1.6rem; border: 1px solid var(--line); border-radius: 16px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--surface)), var(--surface) 70%); }
+.dash-greet-copy { flex: 1 1 20rem; min-width: 0; }
+.dash-hello { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 800; letter-spacing: -0.01em; margin: 0 0 0.4rem; }
+.dash-sub { margin: 0; color: var(--muted); max-width: 42rem; }
+.dash-countdown { flex: 0 0 auto; display: grid; justify-items: center; align-content: center; gap: 0.1rem; min-width: 8.5rem;
+  padding: 1rem 1.3rem; border-radius: 14px; text-align: center; color: #fff;
+  background: linear-gradient(150deg, var(--card-a, var(--accent)), var(--card-b, var(--accent)));
+  box-shadow: 0 14px 30px -14px var(--accent); }
+.dash-countdown[data-subject="maths"] { --card-a: #1e40af; --card-b: #2563eb; }
+.dash-countdown[data-subject="physics"] { --card-a: #991b1b; --card-b: #dc2626; }
+.dash-countdown[data-subject="mechanics"] { --card-a: #9a3412; --card-b: #c2410c; }
+.dash-cd-num { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+.dash-cd-lbl { font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; opacity: 0.92; }
+.dash-cd-exam { margin-top: 0.4rem; font-size: 0.78rem; opacity: 0.88; }
+.quick-grid { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.quick-card { display: flex; align-items: center; gap: 0.85rem; width: 100%; padding: 0.9rem 1rem; font: inherit; text-align: left; cursor: pointer;
+  color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  transition: border-color 0.18s ease, transform 0.18s var(--ease-out), box-shadow 0.18s ease; }
+.quick-card:hover, .quick-card:focus-visible { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); transform: translateY(-2px); box-shadow: 0 14px 26px -16px rgba(0, 0, 0, 0.6); }
+.quick-card > svg:last-child { margin-left: auto; color: var(--muted); flex: 0 0 auto; }
+.quick-ic { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; flex: 0 0 auto; border-radius: 10px; color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.quick-text { display: grid; gap: 0.1rem; min-width: 0; }
+.quick-title { font-weight: 700; }
+.quick-sub { font-size: 0.85rem; color: var(--muted); }
+.dates-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.date-row { display: flex; align-items: center; gap: 0.75rem; padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.date-dot { width: 0.7rem; height: 0.7rem; flex: 0 0 auto; border-radius: 50%; background: var(--accent); }
+.date-row[data-subject="maths"] { --accent: var(--maths); }
+.date-row[data-subject="physics"] { --accent: var(--physics); }
+.date-row[data-subject="mechanics"] { --accent: var(--mechanics); }
+.date-name { font-weight: 700; }
+.date-when { margin-left: auto; color: var(--muted); font-size: 0.9rem; }
+.date-days { flex: 0 0 auto; min-width: 4.5rem; text-align: right; font-family: var(--font-mono); font-weight: 700; font-size: 0.85rem; }
+@media (max-width: 560px) { .date-when { display: none; } }
+
 /* use it on a phone */
 .home-phone { background: var(--bg); border-top: 1px solid var(--line); padding: 2.5rem 0 3rem; }
 .home-phone .wrap { max-width: 72rem; }
@@ -899,11 +941,29 @@ html:has(.whatsnew-dialog[open]) { overflow: hidden; }
 .brand-icon, .gate-icon { display: block; width: 28px; height: 28px; border-radius: 7px; }
 /* With a name set, the header has two rows on a wide screen (name and account, then the tabs) and three on a phone (name, tabs, account). */
 @media (max-width: 720px) { .brand { flex: 0 0 100%; margin-right: 0; padding-top: 0.5rem; } }
-@media (min-width: 721px) {
+@media (min-width: 721px) and (max-width: 860px) {
   .topbar.has-brand { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "brand account" "tabs tabs"; align-items: center; }
   .topbar.has-brand .brand { grid-area: brand; justify-self: start; }
   .topbar.has-brand .account-bar { grid-area: account; }
   .topbar.has-brand .tabs-wrap { grid-area: tabs; }
+}
+/* Wide screens: the header becomes a fixed left sidebar, like the reference app — brand at the top, the nav stacked below it,
+   the account controls pinned to the bottom — and the page scrolls in the column to its right. Phones and tablets keep the top bar. */
+@media (min-width: 861px) {
+  :root { --sidebar-w: 15.5rem; }
+  body { padding-left: var(--sidebar-w); }
+  body.locked { padding-left: 0; }
+  .site-header { position: fixed; top: 0; left: 0; bottom: 0; width: var(--sidebar-w); border-right: 1px solid var(--line); border-bottom: 0; z-index: 40; }
+  .topbar, .topbar.has-brand { display: flex; flex-direction: column; align-items: stretch; flex-wrap: nowrap; gap: 0.55rem; height: 100%; max-width: none; margin: 0; padding: 1.1rem 0.7rem 0.9rem; overflow-y: auto; }
+  .brand, .topbar.has-brand .brand { flex: 0 0 auto; margin: 0 0 0.35rem; padding: 0.2rem 0.4rem; font-size: 1.2rem; }
+  .tabs-wrap, .topbar.has-brand .tabs-wrap { flex: 1 1 auto; width: 100%; min-width: 0; }
+  .tabs { flex-direction: column; gap: 0.2rem; overflow: visible; }
+  .tab { display: flex; align-items: center; width: 100%; min-height: 40px; padding: 0.5rem 0.7rem; border-bottom: 0; border-radius: 9px; text-align: left; transition: background 0.15s ease, color 0.15s ease; }
+  .tab:hover { background: rgba(255, 255, 255, 0.05); }
+  .tab[aria-selected="true"] { border-bottom: 0; color: var(--text); background: color-mix(in srgb, var(--tab-accent, var(--accent)) 22%, transparent); }
+  .site-header .account-bar, .topbar.has-brand .account-bar { margin-top: auto; padding: 0.6rem 0 0; border-top: 1px solid var(--line); }
+  .site-header .account-main .btn { width: 100%; }
+  .timer-chip { left: calc(var(--sidebar-w) + 0.75rem); }
 }
 .hero-quote .hl { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 
@@ -928,7 +988,7 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .notes-banner .btn[hidden] { display: none; }
 .notes-message:empty { display: none; }
 .notes-message { margin: 0 0 0.75rem; }
-.notes-layout { display: grid; grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
+.notes-layout { display: grid; grid-template-columns: minmax(14rem, 18rem) minmax(0, 1fr); gap: 1rem; align-items: start; }
 .notes-list-pane, .notes-editor-pane { padding: 0.75rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
 .notes-tools { display: grid; gap: 0.5rem; margin-bottom: 0.75rem; }
 .notes-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; max-height: 70vh; overflow-y: auto; }
@@ -1023,6 +1083,8 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .board-readout:empty, .board-hint:empty { display: none; }
 .board-confirm[hidden] { display: none; }
 html.board-full, html.board-full body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+/* In full screen the board/sketch root covers the window; the fixed desktop sidebar must get out of its way. */
+html.board-full .site-header, html.pad-full .site-header { display: none; }
 .board-editor.is-full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem; overflow: hidden; background: var(--bg); touch-action: pan-x pan-y; }
 .board-editor.is-full .board-hint { display: none; }
 .board-editor.is-full .board-bar { flex: 0 0 auto; margin: 0; padding: 0.4rem 0.5rem; max-height: 45vh; overflow: auto; overscroll-behavior: contain; }
@@ -2950,6 +3012,16 @@ const KIND_LABEL = { official: 'Official boundaries', estimate: 'Estimate', indi
 
 let progress = null; // the store, made by startProgress()
 let ownerMarker = null; // null unless marking is switched on and this build has accounts; made by startProgress()
+// The signed-in state, lifted out of the account bar so other views (the home greeting) can read it and follow changes.
+// Builds without an account service never feed it, so it stays null and those views just show the signed-out wording.
+const accountStateHub = (() => {
+  let current = null; const subs = new Set();
+  return {
+    set(st) { current = st; subs.forEach((f) => { try { f(st); } catch (e) { /* a listener threw; keep the rest */ } }); },
+    get() { return current; },
+    on(fn) { subs.add(fn); if (current) fn(current); return () => subs.delete(fn); },
+  };
+})();
 let paintPanel = null; // repaints the Tracker or Failed tab while one is open
 const painters = new Set(); // repaint functions for buttons that show whether a question is saved
 
@@ -3736,6 +3808,7 @@ function mountAccountBar(acc) {
 
   function onAccount(st) {
     paint(st);
+    accountStateHub.set(st);
     if (st.status === 'signedIn' && st.recovery && screen !== 'newPassword') { openScreen('newPassword', main.querySelector('button')); return; }
     if (isOpen() && st.status === 'signedIn' && !st.recovery && OUT_SCREENS.includes(screen)) closeDialog();
     else if (isOpen() && st.status === 'signedOut' && IN_SCREENS.includes(screen)) closeDialog();
@@ -7784,7 +7857,9 @@ function mountBoard({ note, store, say }) {
     const topUnits = cssW ? scroller.scrollTop / cssW : 0;
     cssW = w;
     cssH = hv;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(8e6 / (w * hv)));
+    // A floor of 1.75 so strokes stay crisp even when the board is narrow (a low-DPI screen, or a slim column beside the sidebar);
+    // the pixel-budget term still caps a large board so memory stays bounded.
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.75), 3, Math.sqrt(8e6 / (w * hv)));
     for (const [c, ctx] of [[paperCanvas, paperCtx], [inkCanvas, inkCtx], [overCanvas, overCtx]]) {
       c.width = Math.round(w * dpr);
       c.height = Math.round(hv * dpr);
@@ -8964,6 +9039,15 @@ function startNotes(acc) {
    The newest release is also shown once in a window when someone opens the site, until they close it (see announceNewRelease), so a new
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
+  {
+    version: '1.20', date: '2026-12-22',
+    changes: [
+      'A brand-new home page: it greets you by name, counts down to your next exam, and gathers your subjects, your tools and your key dates on one screen.',
+      'On a computer the tabs now run down a sidebar on the left, so every part of the site is one press away; on a phone they stay along the top as before.',
+      'Each subject opens on its own overview, with its past papers, textbook, questions by topic and daily question laid out as cards.',
+      'Opening a whiteboard note now gives the drawing a little more room.',
+    ],
+  },
   {
     version: '1.19', date: '2026-12-22',
     changes: [
@@ -10787,29 +10871,40 @@ function examDateText(isoDate) {
 
 /* ---------- home ---------- */
 
+// The home page is a dashboard, like the reference app: a greeting with the nearest exam countdown, the three subjects as
+// library cards, a row of quick links back into the tools, and the exam dates. Signed-in students are greeted by the name in
+// their email; everyone else just by the time of day.
 function homeView() {
-  const pictures = Object.values(QUESTION_PICTURES).reduce((n, e) => n + Object.keys(e.q).length, 0);
-  const allYears = PAPERS.map((p) => p.year);
-  const chooseBtn = h('button', {
-    type: 'button', class: 'btn primary cta',
-    onclick: () => {
-      const target = document.getElementById('subjects');
-      const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (target) target.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
-    },
-  }, 'Choose your subject');
-  const hero = h('section', { class: 'home-hero', 'aria-labelledby': 'home-quote' },
-    h('div', { class: 'hero-grid' },
-      h('div', { class: 'hero-copy' },
-        h('p', { class: 'eyebrow' }, 'Scottish Advanced Higher · Maths, Physics, Mechanics'),
-        h('div', { class: 'hero-quote-wrap', id: 'home-quote-wrap' }, quoteNodes()),
-        h('p', { class: 'hero-lede' }, 'Past papers and marking instructions, every question sorted by topic, and a worksheet builder that makes a PDF of the questions you choose.'),
-        h('div', { class: 'hero-actions' },
-          chooseBtn,
-          h('button', { type: 'button', class: 'btn outline cta', onclick: () => selectTab('sketch') }, icon('sketch', 20), 'Open the sketch pad')),
-        h('p', { class: 'hero-stats' }, `${formatCount(PAPERS.length)} past papers · ${formatCount(pictures)} questions with pictures · ${Math.min(...allYears)} to ${Math.max(...allYears)}`)),
-      h('div', { class: 'hero-art', 'aria-hidden': 'true' },
-        h('span', { class: 'art-grid' }), h('span', { class: 'art-disc' }), h('span', { class: 'art-wedge' }), h('span', { class: 'art-frame' }))));
+  const now = new Date();
+  const hour = now.getHours();
+  const greet = hour < 12 ? 'Good morning' : hour < 18 ? 'Good afternoon' : 'Good evening';
+  // The first name out of a signed-in email's local part: "andrew.science@..." -> "Andrew", "nights1342@..." -> "Nights".
+  // Empty when signed out, or when the local part is too short to read as a name.
+  const greetName = (state) => {
+    if (!(state && state.status === 'signedIn' && state.email)) return '';
+    const raw = state.email.split('@')[0].split(/[._+-]+/)[0].replace(/[0-9]+$/, '');
+    return raw.length < 2 ? '' : raw.charAt(0).toUpperCase() + raw.slice(1).toLowerCase();
+  };
+  const upcoming = Object.keys(SUBJECTS)
+    .map((s) => ({ s, label: SUBJECTS[s].label, days: daysUntil(REVISION[s].examDate, now), date: REVISION[s].examDate }))
+    .filter((e) => e.days !== null && e.days >= 0)
+    .sort((a, b) => a.days - b.days);
+  const next = upcoming[0] || null;
+
+  const hello = h('h1', { class: 'dash-hello' });
+  const paintHello = (state) => { const nm = greetName(state); hello.textContent = nm ? `${greet}, ${nm}` : greet; };
+  paintHello(accountStateHub.get());
+  // Sign-in can resolve after the home paints, so keep the greeting in step until the home leaves the page.
+  { let seen = false; const off = accountStateHub.on((st) => { if (hello.isConnected) { seen = true; paintHello(st); } else if (seen) off(); }); }
+  const greeting = h('section', { class: 'dash-greet' },
+    h('div', { class: 'dash-greet-copy' },
+      h('p', { class: 'eyebrow' }, 'Scottish Advanced Higher'),
+      hello,
+      h('p', { class: 'dash-sub' }, 'Past papers, every question by topic, your notes and a worksheet builder — pick up where you left off.')),
+    next ? h('div', { class: 'dash-countdown', 'data-subject': next.s },
+      h('span', { class: 'dash-cd-num' }, String(next.days)),
+      h('span', { class: 'dash-cd-lbl' }, next.days === 1 ? 'day to go' : 'days to go'),
+      h('span', { class: 'dash-cd-exam' }, `${next.label} · ${examDateText(next.date)}`)) : null);
 
   const cards = Object.keys(SUBJECTS).map((subject) => {
     const meta = SUBJECTS[subject];
@@ -10823,15 +10918,40 @@ function homeView() {
           h('ul', { class: 'course-list' }, [
             `Past papers ${yearSpan(f)}`,
             `${formatCount(f.questions)} questions in ${f.topics} topics`,
-            'Worksheet builder with PDF',
-            'Topic stats and a daily question',
-            'Sketch pad for your working',
+            subject === 'maths' ? 'Textbook, worksheet builder and topic stats' : 'Worksheet builder and topic stats',
           ].map((t) => h('li', {}, t)))),
         h('div', { class: 'course-foot' }, h('span', {}, 'Open ', h('strong', {}, meta.label)), icon('arrow', 18))));
   });
-  const subjects = h('section', { class: 'home-subjects', id: 'subjects', 'aria-labelledby': 'subjects-title' },
-    h('div', { class: 'wrap' }, h('h2', { id: 'subjects-title' }, 'Choose your subject'), h('ul', { class: 'course-grid' }, cards)));
-  return h('div', { class: 'home' }, hero, subjects, phoneSection());
+  const subjects = h('section', { class: 'dash-section', 'aria-labelledby': 'dash-subjects-title' },
+    h('h2', { id: 'dash-subjects-title', class: 'dash-h2' }, 'Your subjects'),
+    h('ul', { class: 'course-grid' }, cards));
+
+  const quick = [
+    ['sketch', 'Sketch pad', 'Rough working space', () => selectTab('sketch')],
+    ['book', 'Notes', 'Your own saved notes', () => selectTab('notes')],
+    ['stats', 'Tracker', 'Your revision tracker', () => selectTab('tracker')],
+    ['worksheet', 'Worksheet maker', 'Build a PDF of questions', () => showSub('maths', 'worksheet')],
+  ];
+  const jump = h('section', { class: 'dash-section', 'aria-labelledby': 'dash-jump-title' },
+    h('h2', { id: 'dash-jump-title', class: 'dash-h2' }, 'Jump back in'),
+    h('ul', { class: 'quick-grid' }, quick.map(([ic, title, sub, go]) =>
+      h('li', {}, h('button', { type: 'button', class: 'quick-card', onclick: go },
+        h('span', { class: 'quick-ic', 'aria-hidden': 'true' }, icon(ic, 22)),
+        h('span', { class: 'quick-text' }, h('span', { class: 'quick-title' }, title), h('span', { class: 'quick-sub' }, sub)),
+        icon('arrow', 18))))));
+
+  const dates = h('section', { class: 'dash-section', 'aria-labelledby': 'dash-dates-title' },
+    h('h2', { id: 'dash-dates-title', class: 'dash-h2' }, 'Key dates'),
+    h('ul', { class: 'dates-list' }, Object.keys(SUBJECTS).map((s) => {
+      const days = daysUntil(REVISION[s].examDate, now);
+      return h('li', { class: 'date-row', 'data-subject': s },
+        h('span', { class: 'date-dot', 'aria-hidden': 'true' }),
+        h('span', { class: 'date-name' }, `${SUBJECTS[s].label} exam`),
+        h('span', { class: 'date-when' }, examDateText(REVISION[s].examDate)),
+        h('span', { class: 'date-days' }, days === null ? '' : days === 0 ? 'Today' : `${days} days`));
+    })));
+
+  return h('div', { class: 'dash' }, greeting, subjects, jump, dates, phoneSection());
 }
 
 /* ---------- a subject's page: the grid of its sections ---------- */
@@ -12565,7 +12685,9 @@ function mountSketch(root) {
     const topUnits = at !== undefined ? at : cssW ? scroller.scrollTop / cssW : cur().scrollUnits; // keep the same place on the sheet unless told where to go
     cssW = w;
     cssH = hv;
-    const dpr = Math.min(window.devicePixelRatio || 1, 3, Math.sqrt(8e6 / (w * hv))); // stay under about 8 million pixels
+    // A floor of 1.75 keeps strokes crisp on a narrow sheet (low-DPI screen, or the slim column beside the sidebar); the
+    // pixel-budget term still caps a large sheet to stay under about 8 million pixels.
+    const dpr = Math.min(Math.max(window.devicePixelRatio || 1, 1.75), 3, Math.sqrt(8e6 / (w * hv)));
     for (const [c, cx] of [[paperCanvas, paperCtx], [canvas, ctx], [overCanvas, overCtx]]) {
       c.width = Math.round(w * dpr);
       c.height = Math.round(hv * dpr);
