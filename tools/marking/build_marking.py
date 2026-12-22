@@ -25,9 +25,9 @@ from spec import SPEC, MANUAL
 
 def site_papers(index_html):
     text = open(index_html, encoding='utf-8').read()
-    m = re.search(r'^const DATA = (\{.*\});$', text, re.M)
+    m = re.search(r'^const DATA = (\{.+\}|\{\n[\s\S]*?\n\});$', text, re.M)
     if not m:
-        sys.exit('no DATA line in index.html')
+        sys.exit('no DATA block in index.html')
     return {p['id']: p for p in json.loads(m.group(1))['papers']}
 
 

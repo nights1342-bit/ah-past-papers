@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import assert from 'node:assert/strict';
+import { readSiteData } from '../tools/site-data.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
@@ -18,7 +19,7 @@ const take = (prefix) => {
   assert.ok(line, `${prefix} not found`);
   return JSON.parse(line.slice(prefix.length).replace(/;\s*$/, ''));
 };
-const DATA = take('const DATA = ');
+const DATA = readSiteData(html);
 const MARKING = take('const MARKING_PICTURES = ');
 const WORKED = take('const WORKED_MARKING = ');
 const PICTURE_WIDTH = 1000;

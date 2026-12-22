@@ -35,7 +35,7 @@ try {
       assert.equal(await page.evaluate(() => window.location.hash), '#whatsnew');
       assert.equal(await page.locator('#tab-whatsnew').getAttribute('aria-selected'), 'true');
       assert.match(await page.title(), /What's new/);
-      assert.equal(await page.locator('.whatsnew h2').textContent(), 'What\'s new');
+      assert.equal(await page.locator('.whatsnew h1').textContent(), 'What\'s new');
       studentReleases = await readReleases(page);
       assert.ok(studentReleases.length >= 9, `${studentReleases.length} releases`);
       const minors = studentReleases.map((r) => Number(/^1\.(\d+)$/.exec(r.version)[1]));
