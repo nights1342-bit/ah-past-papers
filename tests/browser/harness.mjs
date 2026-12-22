@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.pdf': 'application/pdf', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.pfb': 'application/octet-stream', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.pdf': 'application/pdf', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.pfb': 'application/octet-stream', '.ttf': 'font/ttf' };
 
 export function playwright() {
   try { return createRequire(import.meta.url)('playwright'); } catch { return null; }
@@ -64,7 +64,7 @@ function multipartParts(buffer, contentType) {
 // (supabase/notes.sql and notes-v2.sql), so a page bug that would be refused there is refused here too.
 export function fakeAccounts({ ready = true } = {}) {
   const base = accountUrl();
-  const db = { rows: new Map(), files: new Map(), cards: new Map(), cardsReady: true, log: [], refused: [], ready, legacyTable: false, failNext: null, offline: false, owners: new Set() }; // owners: user ids listed in the note_owners table
+  const db = { rows: new Map(), files: new Map(), log: [], refused: [], ready, legacyTable: false, failNext: null, offline: false, owners: new Set() }; // owners: user ids listed in the note_owners table
   const userOf = (req) => { const m = /^Bearer token-(.+)$/.exec(req.headers().authorization || ''); return m ? m[1] : null; };
   const json = (status, body) => ({ status, contentType: 'application/json', body: JSON.stringify(body ?? null) });
   const refuse = (what) => { db.refused.push(what); };
@@ -130,15 +130,6 @@ export function fakeAccounts({ ready = true } = {}) {
         await reply({ status: 204, body: '' });
         return;
       }
-    }
-    if (p === '/rest/v1/user_cards') { // supabase/flashcards.sql: one row per student
-      if (!db.cardsReady) { await reply(json(404, { code: 'PGRST205', message: 'no table' })); return; }
-      if (req.method() === 'GET') { await reply(json(200, db.cards.has(user) ? [{ data: db.cards.get(user) }] : [])); return; }
-      const row = JSON.parse(req.postData());
-      if (row.user_id !== user) { refuse('cards for another user'); await reply(json(403, { code: '42501' })); return; }
-      db.cards.set(user, row.data);
-      await reply({ status: 201, body: '' });
-      return;
     }
     if (p === '/rest/v1/user_docs') { await reply(req.method() === 'GET' ? json(200, []) : { status: 204, body: '' }); return; }
     const storage = /^\/storage\/v1\/object\/(authenticated\/)?note-files\/(.+)$/.exec(p);
