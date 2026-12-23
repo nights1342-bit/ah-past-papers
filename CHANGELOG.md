@@ -6,6 +6,19 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-23 (PR 56)
+
+### Questions are no longer cut off on phones
+
+- **The question picture fits the width of the card** on screens up to 40rem wide. It used to be 37rem wide and slide sideways inside the card, which hid both ends of every line. The line saying that pressing the picture enlarges it is shown there too.
+- **The question card no longer clips its picture.** Safari on iPhone drew the rounded clip in the wrong place after the card had been slid, which left a black strip beside the question. The canvas has the rounded corners itself.
+
+### Every question picture checked
+
+- All 1,297 were looked at. **13 Physics pictures had a line of print sliced by the edge**, mostly the total marks: 2002 Q4, 2003 Q4 and Q5, 2004 Q12, 2005 Q1, 2008 Q7, 2010 Q4 and Q5, 2011 Q5, 2013 Q4 and Q13, 2014 (traditional) Q10, 2015 Q12. The missing print was put back from the papers (`EDGES` in `tools/pictures/recut_spec.py`).
+- Two Mechanics pictures showed a sliver of what comes next (2009 A11, 2011 B1). It is trimmed off.
+- `OFFLINE_VERSION` is 4: people who saved the site for offline use are asked to save it again.
+
 ## 2026-12-23 (PR 55)
 
 ### An N5/Higher deck of flashcards, on the owner copy only
