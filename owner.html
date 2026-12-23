@@ -13249,9 +13249,6 @@ $z^2=16(\cos300\degree+i\sin300\degree)=16(\cos60\degree-i\sin60\degree)$
 = **Wrong.** The right side is $\cos4\theta+i\sin4\theta$. $\cos4\theta$ is only its **real part**.
 
 # p-kinematics
-? defs given | Define velocity and acceleration using calculus
-= Velocity is the rate of change of displacement with time. Acceleration is the rate of change of velocity with time.
-$$v=\frac{ds}{dt}\qquad a=\frac{dv}{dt}=\frac{d^2s}{dt^2}$$
 ? derive-v | Derive $v=u+at$ for constant acceleration
 = $$\frac{dv}{dt}=a\;\Rightarrow\;\int_u^v dv=\int_0^t a\,dt$$
 $$v-u=at\;\Rightarrow\;v=u+at$$
@@ -13278,18 +13275,8 @@ $$s=ut+\tfrac12at^2$$
 ? radian | Convert between degrees and radians
 = $$360\degree=2\pi\text{ rad}$$
 Degrees to radians: multiply by $\dfrac{\pi}{180}$.
-? defs given | Angular velocity and angular acceleration using calculus
-= $$\omega=\frac{d\theta}{dt}\qquad\alpha=\frac{d\omega}{dt}=\frac{d^2\theta}{dt^2}$$
-$\omega$ is in $\text{rad s}^{-1}$ and $\alpha$ is in $\text{rad s}^{-2}$.
-? links given | How do you change from angular to tangential quantities?
-= Multiply by the radius.
-$$s=r\theta\qquad v=r\omega\qquad a_t=r\alpha$$
-? period given | Angular velocity in terms of period and frequency
-= $$\omega=\frac{2\pi}{T}=2\pi f$$
 ? rpm | Convert revolutions per minute to $\text{rad s}^{-1}$
 = Multiply by $2\pi$ and divide by 60.
-? centripetal given | Centripetal (radial) acceleration and force
-= $$a_r=\frac{v^2}{r}=r\omega^2\qquad F=\frac{mv^2}{r}=mr\omega^2$$
 ? why | An object moves in a circle at constant speed. Why is it accelerating?
 = Its direction is always changing, so its velocity is changing. The acceleration points towards the centre of the circle.
 ? difference | The difference between tangential and radial acceleration
@@ -13314,27 +13301,48 @@ Radial acceleration changes the direction and acts towards the centre.
 **Where marks go:** do not add a "centripetal force" arrow. The horizontal component of the tension is the centripetal force.
 ? conical-slows explain !2024_Q2c | An object on a string moves in a horizontal circle, and its speed falls. What happens to the angle between the string and the vertical?
 = It decreases. A smaller centripetal force is needed, so the horizontal component of the tension is smaller, while the vertical component must still balance the weight.
+? avg-angular | Angular displacement from the initial and final angular velocities
+= $$\theta=\frac{(\omega_0+\omega)}{2}t$$
+Only when the angular acceleration is constant. It matches $s=\tfrac12(u+v)t$.
+? bank-v | The speed at which a car can go round a track banked at angle $\theta$ with no friction, and an object can move as a conical pendulum
+= $$v=\sqrt{rg\tan\theta}$$
+? bank-derive | Derive $v=\sqrt{rg\tan\theta}$ for a banked track or a conical pendulum
+= Vertical, balanced: $R\cos\theta=mg$
+Horizontal, centripetal: $R\sin\theta=\dfrac{mv^2}{r}$
+Divide:
+$$\tan\theta=\frac{v^2}{rg}$$
+For the pendulum, use the tension $T$ in place of $R$.
+? banked-faster explain @2003_Q1c | Why can a car go round a banked track much faster than a flat one without skidding?
+= On a bank, the reaction force has a horizontal component towards the centre. This adds to the friction, so the central force available is greater.
+? skid explain @2012_Q2c | A skater goes round a bend faster and slides off the track. Explain why, in terms of forces
+= The centripetal force needed is greater, because $F=\dfrac{mv^2}{r}$. Friction is no longer large enough to supply it.
+**Where marks go:** any mention of an outward or "centrifugal" force scores 0.
+? second-pea explain @2023_Q2c | Two peas sit on a turntable that is speeding up, one further out than the other. Which slides off first?
+= The outer one. Both have the same $\omega$ and $F=mr\omega^2$, so the greater radius needs the greater centripetal force. Friction becomes too small for it first.
+? vertical-tension explain | A mass on a string moves in a vertical circle at constant speed. Where is the string most likely to break?
+= At the bottom. There $T-mg=\dfrac{mv^2}{r}$, so $T=\dfrac{mv^2}{r}+mg$, the greatest tension.
+At the top, $T+mg=\dfrac{mv^2}{r}$, so the tension is least.
+? top-of-loop explain @2026_Q2a | A bucket of water is swung in a vertical circle. What is true at the top when it is only just moving fast enough?
+= The tension is zero, so the weight alone supplies the centripetal force:
+$$mg=mr\omega^2$$
+? loop-speed | The least speed at the bottom of a vertical circle of radius $r$ for a mass on a string to complete the circle
+= $$v_0=\sqrt{5rg}$$
+At the top $v^2=rg$. Then use conservation of energy: $\tfrac12mv_0^2=\tfrac12mv^2+mg(2r)$.
+? bump explain @2018_Q2b | A car just stays on the road at the top of a hump. A lighter car crosses at the same speed. Does it lose contact?
+= No. The centripetal force needed is smaller, but so is its weight. The mass cancels:
+$$mg=\frac{mv^2}{r}\;\Rightarrow\;v=\sqrt{gr}$$
+? centrifugal explain @2013_Q3 | "You get thrown outwards by centrifugal force on a fairground spinner." How would you correct this?
+= There is no outward force. The wall pushes the person **inwards**, and this supplies the centripetal force. Without it the person would carry on in a straight line, which is why they feel pressed into the wall.
 
 # p-rotational-dynamics
-? torque given | Torque in terms of force
-= $$\tau=Fr$$
-$F$ is the force perpendicular to the radius and $r$ is its distance from the axis. The unit is N m.
 ? inertia | Define the moment of inertia of an object
 = A measure of its resistance to angular acceleration about a given axis.
 ? depends | What does moment of inertia depend on?
 = The mass, and how that mass is distributed about the axis of rotation. Mass further from the axis counts for more.
-? newton2 given | The relationship between unbalanced torque and angular acceleration
-= $$\tau=I\alpha$$
-? angmom given | Angular momentum of a point mass, and of a rigid object
-= $$L=mvr=mr^2\omega\qquad L=I\omega$$
-The unit is $\text{kg m}^2\,\text{s}^{-1}$.
 ? conserve | State the principle of conservation of angular momentum
 = In the absence of external torques, the total angular momentum before an interaction equals the total angular momentum after it.
 ? skater | A spinning skater pulls their arms in. Explain what happens
 = Mass moves closer to the axis, so $I$ decreases. There is no external torque, so $I\omega$ is constant and $\omega$ increases.
-? rolling given | Energy of an object rolling down a slope without slipping
-= $$E_P=E_{k\,(translational)}+E_{k\,(rotational)}$$
-$$mgh=\tfrac12mv^2+\tfrac12I\omega^2,\quad\omega=\frac vr$$
 ? race | A solid cylinder and a hollow cylinder of equal mass and radius roll down the same slope. Which wins, and why?
 = The solid one. Its moment of inertia is smaller, so less of the potential energy becomes rotational kinetic energy and more becomes translational.
 ? conserve-words explain !2025_Q3c | "Total angular momentum before equals total angular momentum after." What is missing from this statement?
@@ -13346,13 +13354,27 @@ $$mgh=\tfrac12mv^2+\tfrac12I\omega^2,\quad\omega=\frac vr$$
 = The mass of the ice is tiny compared with the rotor, so the change in the moment of inertia is negligible.
 ? collapse explain @2025_Q3c | The core of a star collapses to a much smaller radius. Why does it spin faster?
 = Its moment of inertia decreases, because the mass is closer to the axis. There is no external torque, so $I\omega$ is constant and $\omega$ increases.
+? torque-angle | A force $F$ acts at an angle $\theta$ to the radius $r$. What is the torque?
+= $$\tau=Fr\sin\theta$$
+Only the component of the force perpendicular to the radius has a turning effect.
+? door explain @2013_Q2b | The same force is applied to a door at the same distance from the hinge, but no longer at right angles to it. What happens to the angular acceleration?
+= It is smaller. The component of the force perpendicular to the door is smaller, so the applied torque is smaller.
+? moment-of | What is angular momentum the moment of?
+= Linear momentum. $L=pr=mvr=mr^2\omega$
+? rim explain @2002_Q2 | Two flywheels have the same mass and radius, but one has most of its mass near the rim. The same braking torque acts on both. Which takes longer to stop?
+= The one with its mass near the rim. It has the greater moment of inertia, so $\alpha=\dfrac{\tau}{I}$ is smaller.
+? dropped explain @2006_Q2c | A ring is gently dropped onto a spinning disc. What happens to the angular velocity?
+= It decreases. The moment of inertia of the system increases, and angular momentum is conserved, so $\omega$ must fall.
+**Where marks go:** say "moment of inertia", not just "mass".
+? drop-heat explain @2023_Q3b | A ring is dropped onto a spinning turntable. Angular momentum is conserved but rotational kinetic energy is lost. Where does it go?
+= Work is done against friction **between the ring and the turntable**, which gives heat.
+**Where marks go:** "friction" on its own scores 0.
+? tubes-out explain @2008_Q1c | The test tubes in a centrifuge swing outwards as it speeds up. What happens to its moment of inertia?
+= It increases, because the mass moves further from the axis of rotation.
 
 # p-gravitation
 ? field | Define gravitational field strength
 = The gravitational force acting on a unit mass.
-? force given | The gravitational force between two masses
-= $$F=\frac{GMm}{r^2}$$
-$r$ is the distance between their centres, so add the radius of the planet to any height above it.
 ? satellite given | What provides the centripetal force on a satellite in a circular orbit?
 = The gravitational force.
 $$\frac{GMm}{r^2}=\frac{mv^2}{r}=mr\omega^2=mr\left(\frac{2\pi}{T}\right)^2$$
@@ -13363,11 +13385,6 @@ The mass of the satellite cancels. A higher orbit is slower.
 = $$\frac{GMm}{r^2}=mr\frac{4\pi^2}{T^2}\;\Rightarrow\;T^2=\frac{4\pi^2r^3}{GM}$$
 ? potential | Define the gravitational potential at a point
 = The work done in moving unit mass from infinity to that point.
-? potentialeq given | Gravitational potential and gravitational potential energy
-= $$V=-\frac{GM}{r}\qquad E_P=Vm=-\frac{GMm}{r}$$
-$V$ is in $\text{J kg}^{-1}$.
-? negative | Why is gravitational potential negative?
-= It is zero at infinity, and gravity attracts, so the field itself does work as a mass is brought in. The potential falls below zero.
 ? path | How does the energy needed to move a mass between two points in a gravitational field depend on the path?
 = It does not. It depends only on the two points.
 ? escape | Define escape velocity
@@ -13391,6 +13408,17 @@ $$E=\tfrac12mv^2+\left(-\frac{GMm}{r}\right)$$
 ? exceed explain !2025_Q4a | Why must a spacecraft's speed exceed the escape velocity if it is to travel on to another planet?
 = So that it leaves the Earth's gravitational field and still has kinetic energy left to keep moving. At exactly the escape velocity it would have none left at infinity.
 **Where marks go:** saying it must escape the Earth's "orbit".
+? centre explain | A satellite is at a height $h$ above a planet of radius $R$. What is $r$ in $F=\dfrac{GMm}{r^2}$?
+= $r=R+h$, the distance between the **centres** of the two masses.
+? negative-words explain | Use the definition of gravitational potential to explain why it is always negative
+= Potential is zero at infinity. The field does the work in bringing a mass in from infinity, so the work done by an external force is negative.
+**Where marks go:** you need both the zero at infinity and the reason for the sign.
+? dock explain @2023_Q4c | Why does a spacecraft not need to reach the escape velocity to dock with another craft in orbit?
+= Escape velocity is what is needed to reach **infinity**. The orbit is not at infinity: it is still inside the planet's gravitational field.
+? lander-height explain @2016_Q3b | You use $v^2=u^2+2as$ with $g$ at the surface to find how high a lander bounces from a comet. Is the real height greater or smaller?
+= Greater. $g$ decreases with height, so the real deceleration is less than the constant value used.
+? rocket-escape explain @2017_Q5 | "A rocket has to reach the escape velocity to leave the Earth." What is wrong with this?
+= Escape velocity is for an object with no more energy supplied after launch. A rocket with its engines running can leave at a lower speed.
 
 # p-general-relativity
 ? frames | What does special relativity deal with, and what does general relativity deal with?
@@ -13400,8 +13428,6 @@ General relativity: motion in non-inertial (accelerating) frames of reference.
 = It is not possible to distinguish between the effects on an observer of a uniform gravitational field and of a constant acceleration.
 ? clocks | How does gravity affect clocks?
 = Time passes more slowly in a stronger gravitational field. A clock at sea level runs slower than one at the top of a mountain.
-? accel-clock | A spacecraft is accelerating. Which clock runs slower, the one at the front or the one at the back?
-= The one at the back. By the equivalence principle it is like the clock at the bottom of a gravitational field.
 ? spacetime | What is spacetime?
 = A unified representation of three dimensions of space and one dimension of time.
 ? curves | How does general relativity explain gravity?
@@ -13414,8 +13440,6 @@ Constant velocity: a sloping straight line.
 Accelerating: a curve.
 ? schwarz | What is the Schwarzschild radius of a black hole?
 = The distance from its centre (singularity) to its event horizon.
-? schwarzeq given | The equation for the Schwarzschild radius
-= $$r_{Schwarzschild}=\frac{2GM}{c^2}$$
 ? horizon | What is special about the event horizon of a black hole?
 = The escape velocity there is equal to the speed of light. To a distant observer, time appears to be frozen there.
 ? gps explain !2024_Q5b | A clock on a GPS satellite is compared with one on the ground, thinking only about general relativity. Which runs faster, and what correction does the satellite's clock need?
@@ -13428,17 +13452,20 @@ Accelerating: a curve.
 = The one at the rim. It has the greater (centripetal) acceleration, which is equivalent to a stronger gravitational field, and time passes more slowly in a stronger field.
 ? light-hole explain | Why can light not escape from inside the event horizon of a black hole?
 = Inside the event horizon the escape velocity is greater than the speed of light.
+? which-world explain @2013_Q4a | Three world lines are drawn: a vertical line, a sloping straight line and a curve. Which needs general relativity?
+= The curve. The object is accelerating, so it is in a non-inertial frame of reference.
+? rocket-clocks explain @2026_Q5b | An astronaut sits beside clock P at the front of an accelerating spacecraft and watches clock Q at the back. Which clock runs more slowly?
+= Clock Q. By the equivalence principle, the acceleration is the same as a gravitational field pointing towards the back. The back is lower in this field, so time passes more slowly there.
+**Where marks go:** do not say the clocks have different accelerations.
+? moon-gr explain @2015_Q2a | Use general relativity to explain why the Moon orbits the Earth
+= The mass of the Earth curves spacetime. The Moon follows a geodesic through this curved spacetime.
+**Where marks go:** talking about a gravitational force scores 0 here.
+? tall-building explain @2015_Q2c | One person is at the top of a very tall building and another is at the bottom. For whom does time pass more slowly?
+= The person at the bottom. The gravitational field is stronger at lower altitude, and time passes more slowly in a stronger field.
+? weightless explain @2013_Q4c | Use the equivalence principle to explain "weightlessness" in an aircraft that is falling freely
+= The aircraft and the people in it have the same downward acceleration. This acceleration has exactly the opposite effect to the gravitational field, so nobody inside can tell that there is a field.
 
 # p-stellar
-? brightness given | Apparent brightness in terms of luminosity
-= $$b=\frac{L}{4\pi d^2}$$
-$b$ is in $\text{W m}^{-2}$ and $d$ is the distance from the star to the observer.
-? power given | Power per unit area radiated by a star
-= $$\frac PA=\sigma T^4$$
-This assumes the star behaves as a black body. $T$ is in kelvin.
-? lum given | The luminosity of a star in terms of its radius and surface temperature
-= $$L=4\pi r^2\sigma T^4$$
-Here $r$ is the radius of the star, not the distance to it.
 ? formation | How do stars form?
 = In interstellar clouds, when gravitational forces overcome thermal pressure and make a molecular cloud contract, until the core is hot enough to sustain nuclear fusion.
 ? balance | What keeps a main sequence star stable?
@@ -13453,8 +13480,6 @@ $$\,{}^3_2\text{He}+{}^3_2\text{He}\to{}^4_2\text{He}+2\,{}^1_1\text{H}$$
 = Giants: above the main sequence, on the right (bright and cool).
 Supergiants: across the top (very bright).
 White dwarfs: below the main sequence, on the left (dim and hot).
-? leaves | Why does a star like the Sun become a giant?
-= Hydrogen in the core runs out and fusion there stops. Gravity shrinks the core and the shell around it, until the shell is hot enough to fuse hydrogen. The extra pressure pushes the surface outwards and it cools.
 ? lifetime | How does mass affect the lifetime of a star?
 = The more massive the star, the shorter its life, because it uses up its hydrogen much faster.
 ? fate | The three possible ends of a star
@@ -13473,28 +13498,30 @@ White dwarfs: below the main sequence, on the left (dim and hot).
 = That it is spherical and behaves as a black body.
 ? twostars explain @2025_Q5b | Two stars have about the same luminosity, but one has a much lower surface temperature. Which has the greater radius?
 = The cooler one. $L=4\pi r^2\sigma T^4$, so with the same $L$ a smaller $T$ needs a greater $r$.
+? lum-bright | What is the difference between luminosity and apparent brightness?
+= Luminosity is the total power radiated by the star, in W.
+Apparent brightness is the power per unit area received at the Earth, in $\text{W m}^{-2}$. It depends on the distance as well.
+? which-r | $L=4\pi r^2\sigma T^4$ and $b=\dfrac{L}{4\pi d^2}$. What are $r$ and $d$?
+= $r$ is the radius of the star. $d$ is the distance from the star to the observer.
+? same-size explain @2018_Q6 | Two stars are about the same size but have different apparent brightness. Give two possible reasons
+= 1. They have different surface temperatures, so different luminosities ($L=4\pi r^2\sigma T^4$).
+2. They are at different distances, and $b=\dfrac{L}{4\pi d^2}$.
+? sun-life explain @2013_Q5d | Describe what will happen to the Sun, from now to the end of its life
+= 1. On the main sequence, hydrogen fuses in the core and thermal pressure balances gravity.
+2. The hydrogen in the core runs out, and the star expands into a red giant.
+3. It loses its outer layers, and the core cools as a white dwarf, because its mass is too small for anything else.
+? hr-compare explain @2014_Q4b | On an H-R diagram, star X is above and to the right of star Y. What does this tell you?
+= X is more luminous and has a lower surface temperature. So X must be larger and redder.
+? stardust explain @2015_Q4 | "We are stardust." What physics would you use to comment on this?
+= Stars turn hydrogen into helium and then into heavier elements such as carbon by nuclear fusion. When stars die, this material is thrown out into space and becomes part of new stars, planets and us.
 
 # p-quantum
 ? classical | Name three observations that classical physics cannot explain but quantum theory can
 = Black-body radiation curves (the ultraviolet catastrophe), the formation of emission and absorption spectra, and the photoelectric effect.
 ? uv | What was the ultraviolet catastrophe?
 = Classical theory predicted that the energy radiated by a black body would keep rising towards infinity at short wavelengths. Experiments show that it peaks and falls to zero.
-? photon given | The energy of a photon
-= $$E=hf$$
 ? bohr | Describe the Bohr model of the atom
 = Electrons can only orbit in certain energy states, in which their angular momentum is quantised. They do not radiate in these states. A photon is emitted or absorbed when an electron moves between them.
-? bohreq given | The quantisation of angular momentum
-= $$mvr=\frac{nh}{2\pi}$$
-$n$ is the principal quantum number: 1, 2, 3 and so on.
-? debroglie given | The de Broglie wavelength of a particle
-= $$\lambda=\frac hp$$
-where $p=mv$ is its momentum.
-? hup-x given | The uncertainty principle for position and momentum
-= $$\Delta x\,\Delta p_x\ge\frac{h}{4\pi}$$
-It is not possible to know the position and the momentum of a quantum particle simultaneously.
-? hup-e given | The uncertainty principle for energy and time
-= $$\Delta E\,\Delta t\ge\frac{h}{4\pi}$$
-The lifetime of a particle can be taken as $\Delta t$.
 ? tunnel | What is quantum tunnelling?
 = A quantum particle can exist in a position that, according to classical physics, it has insufficient energy to occupy, so it can pass through a barrier.
 ? name-uv explain !2025_Q6a | On a graph of intensity against wavelength for a black body, how does the line predicted by classical theory differ from the real one, and what is this called?
@@ -13520,6 +13547,18 @@ The lifetime of a particle can be taken as $\Delta t$.
 = Its de Broglie wavelength is far smaller than the gap, so the diffraction is too small to notice.
 ? neutron explain !2022_Q8a | Electrons with a certain speed can image an atom. Why would neutrons a thousand times slower also be suitable?
 = The mass of a neutron is more than a thousand times that of an electron. $\lambda=\dfrac{h}{mv}$, so its de Broglie wavelength is still smaller than the diameter of the atom.
+? hot-filament explain @2016_Q7 | A filament lamp gets hotter. Name two ways its curve of intensity against wavelength changes
+= The peak moves to a shorter wavelength, and the peak is higher.
+? xray-position explain @2015_Q7a | An electron's position is measured with X-rays instead of visible light. What happens to the uncertainty in its position and in its momentum?
+= The X-rays have a shorter wavelength, so $\Delta x$ is smaller. $\Delta x\,\Delta p_x\ge\dfrac{h}{4\pi}$, so $\Delta p_x$ is larger.
+? double-slit explain @2016_Q8b | Electrons are fired one at a time at a double slit, and a pattern of fringes builds up. What does this show?
+= Each electron behaves like a wave: it passes through both slits and interferes with itself. Its uncertainty in position is greater than the slit separation.
+? lifetime explain @2017_Q7a | One laser gives photons with a wider range of energies than another. What does that tell you about its excited atoms?
+= Their lifetime $\Delta t$ in the excited state is shorter. $\Delta E\,\Delta t\ge\dfrac{h}{4\pi}$, so a larger $\Delta E$ goes with a smaller $\Delta t$.
+? outer-speed explain @2023_Q8b | In the Bohr model an electron moves from $n=1$ to $n=2$. What happens to its speed?
+= It decreases. The electrostatic force is the centripetal force, so $v^2=\dfrac{Q^2}{4\pi\varepsilon_omr}$. The radius is larger, so $v$ is smaller.
+? bohr-limits explain @2013_Q10c | How does quantum mechanics describe an electron in an atom differently from the Bohr model?
+= The electron is not in a fixed orbit. Quantum mechanics only gives the **probability** of finding it at each place.
 
 # p-particles-space
 ? cosmic | What are cosmic rays made of?
@@ -13530,8 +13569,6 @@ The lifetime of a particle can be taken as $\Delta t$.
 = They collide with nuclei of the gases in the air and produce showers of secondary particles, such as pions, muons, electrons and neutrinos.
 ? solarwind | What is the solar wind?
 = A stream of charged particles in the form of plasma, mainly protons and electrons, flowing out from the Sun.
-? force given | The magnetic force on a charge moving at right angles to a field
-= $$F=qvB$$
 ? radius | Derive the radius of the circular path of a charged particle in a magnetic field
 = The magnetic force provides the centripetal force:
 $$qvB=\frac{mv^2}{r}\;\Rightarrow\;r=\frac{mv}{qB}$$
@@ -13550,10 +13587,32 @@ Distance between turns: the parallel component, $v\cos\theta$.
 ? electron-path explain !2023_Q9a | In the same field, an electron is knocked out and curves the other way with a larger radius than the positron. Explain both differences
 = It curves the other way because it has the opposite charge. The radius is larger because it is moving faster, and $r=\dfrac{mv}{qB}$.
 **Where marks go:** most people listed the differences without explaining them.
+? r-formula | The radius of the circle made by a charge moving at right angles to a magnetic field
+= $$r=\frac{mv}{qB}$$
+From $qvB=\dfrac{mv^2}{r}$. At an angle $\theta$ to the field, use $v\sin\theta$.
+? t-formula | The period and frequency of a charge moving in a circle in a magnetic field
+= $$T=\frac{2\pi m}{qB}\qquad f=\frac{qB}{2\pi m}$$
+? pitch | The pitch of a helix in a magnetic field
+= $$p=v\cos\theta\times T$$
+$v\cos\theta$ is the component parallel to the field and $T$ is the time for one turn.
+? twice-speed explain @2012_Q6a | A charged particle enters a magnetic field at twice the speed and leaves after a semicircle. How long does it spend in the field compared with before?
+= The same time. $v$ doubles and $r=\dfrac{mv}{qB}$ doubles, so it goes twice as far at twice the speed.
+? proton-electron explain @2007_Q8c | A proton and an electron enter a magnetic field with the same velocity, at an angle to the field. Give two differences in their paths
+= The proton's helix turns the opposite way, because its charge is opposite.
+It has a much larger radius (and pitch), because its mass is much greater.
+? swap-beam explain @2010_Q7e | A beam of protons is replaced by electrons at the same speed. What two changes to the magnetic field keep them on the same circle?
+= Reverse its direction, because the charge is opposite.
+Make it weaker, because the mass of an electron is much smaller and $B=\dfrac{mv}{qr}$.
+? smaller-angle explain @2011_Q8c | An electron enters a magnetic field at a smaller angle to the field lines, at the same speed. How does its path change?
+= The radius is smaller, because $v\sin\theta$ is smaller. The pitch is larger, because $v\cos\theta$ is larger.
+? aurora-poles explain @2005_Q7c | Why are aurorae not seen above the Equator?
+= The charged particles spiral along the magnetic field lines towards the poles. They never reach the atmosphere above the Equator.
+? cyclotron-ac explain @2021_Q14c | Why does a cyclotron need an alternating voltage between the dees?
+= The proton crosses the gap in the opposite direction each time. The electric force must reverse so that it always speeds the proton up.
+? cyclotron-max | The greatest speed and kinetic energy from a cyclotron with dees of radius $R$
+= $$v_{max}=\frac{qBR}{m}\qquad E_k=\frac{q^2B^2R^2}{2m}$$
 
 # p-shm
-? acc given | The acceleration of an object in SHM
-= $$a=\frac{d^2y}{dt^2}=-\omega^2y$$
 ? which given | When do you use $y=A\sin\omega t$, and when $y=A\cos\omega t$?
 = $\sin$ when $y=0$ at $t=0$ (starts at the rest position).
 $\cos$ when $y=A$ at $t=0$ (starts at maximum displacement).
@@ -13561,8 +13620,6 @@ $\cos$ when $y=A$ at $t=0$ (starts at maximum displacement).
 = $$\frac{dy}{dt}=A\omega\cos\omega t$$
 $$\frac{d^2y}{dt^2}=-A\omega^2\sin\omega t=-\omega^2y$$
 The acceleration is proportional to $-y$, so it is SHM.
-? velocity given | The velocity of an object in SHM at displacement $y$
-= $$v=\pm\omega\sqrt{A^2-y^2}$$
 ? derive-v | Derive $v=\pm\omega\sqrt{A^2-y^2}$
 = Let $y=A\sin\omega t$, so $v=A\omega\cos\omega t$.
 $$v^2=A^2\omega^2(1-\sin^2\omega t)=\omega^2(A^2-y^2)$$
@@ -13570,9 +13627,6 @@ $$v=\pm\omega\sqrt{A^2-y^2}$$
 ? max | The maximum speed and maximum acceleration in SHM, and where they happen
 = $v_{max}=\omega A$, at the rest position.
 $a_{max}=\omega^2A$ in size, at maximum displacement.
-? energy given | The kinetic and potential energy of an object in SHM
-= $$E_k=\tfrac12m\omega^2(A^2-y^2)\qquad E_P=\tfrac12m\omega^2y^2$$
-The total is constant: $\tfrac12m\omega^2A^2$.
 ? spring | Find $\omega$ for a mass $m$ on a spring of constant $k$
 = $$ma=-ky\;\Rightarrow\;a=-\frac km y$$
 Compare with $a=-\omega^2y$:
@@ -13599,25 +13653,22 @@ Overdamped: it returns to rest without oscillating, but takes longer.
 **Where marks go:** candidates invented many others.
 ? critical-sketch explain !2023_Q10f | Sketch displacement against time for a critically damped system released from its maximum displacement
 = A curve that starts at the maximum and falls smoothly to zero in the shortest time. It does not cross the time axis.
+? not-shm-table explain @2001_Q4b | An object goes back and forth between A and B, moving at constant speed for part of the way. Why is this not SHM?
+= At constant speed there is no unbalanced force. In SHM the force is always proportional to the displacement, so it can only be zero at the rest position.
+? loses-contact explain @2005_Q4c | A bead sits on a platform that vibrates up and down with SHM. The frequency is increased. When does the bead just lose contact?
+= When the greatest downward acceleration of the platform reaches $9.8\text{ m s}^{-2}$. This happens at the top of the motion, where $\omega^2A=g$.
+? shorter-cord explain @2021_Q9e | A mass on a spring is given a smaller amplitude. The spring constant is the same. What happens to $\omega$?
+= Nothing. $\omega=\sqrt{\dfrac km}$ depends only on the spring constant and the mass, and neither has changed.
 
 # p-waves
-? energy given | How does the energy of a wave depend on its amplitude?
-= $$E=kA^2$$
-Double the amplitude and the energy is four times as big.
 ? ratio | The amplitude of a wave falls. How do you find its new energy?
 = $$\frac{E_1}{A_1^2}=\frac{E_2}{A_2^2}$$
-? travelling given | The equation of a travelling wave
-= $$y=A\sin2\pi\left(ft-\frac x\lambda\right)$$
-With a minus sign it travels in the positive $x$ direction.
 ? opposite | How do you write the equation of a wave travelling in the opposite direction?
 = Change the sign between the two terms:
 $$y=A\sin2\pi\left(ft+\frac x\lambda\right)$$
 ? read | A wave is $y=A\sin(at-bx)$. How do you find $f$ and $\lambda$?
 = Compare with $y=A\sin\left(2\pi ft-\dfrac{2\pi}{\lambda}x\right)$.
 $$f=\frac{a}{2\pi}\qquad\lambda=\frac{2\pi}{b}$$
-? phase given | The phase difference between two points a distance $x$ apart on a wave
-= $$\phi=\frac{2\pi x}{\lambda}$$
-The answer is in radians.
 ? inphase | What phase differences mean in phase, and exactly out of phase?
 = In phase: $0$, $2\pi$, $4\pi$ and so on.
 Exactly out of phase: $\pi$, $3\pi$, $5\pi$ and so on.
@@ -13631,6 +13682,8 @@ Exactly out of phase: $\pi$, $3\pi$, $5\pi$ and so on.
 **Where marks go:** "rads" was not accepted.
 ? detect explain @2024_Q10a | Why is there a greatest distance at which an animal can detect vibrations travelling through sand?
 = The wave loses energy as it travels, so its amplitude falls. Beyond that distance the amplitude is too small to detect.
+? speed-from | A wave is $y=A\sin(at-bx)$. How do you find its speed?
+= $$v=f\lambda=\frac{a}{2\pi}\times\frac{2\pi}{b}=\frac ab$$
 
 # p-interference
 ? stationary | How is a stationary wave formed?
@@ -13641,9 +13694,6 @@ Antinode: a point of maximum amplitude.
 Neighbouring nodes are $\dfrac\lambda2$ apart.
 ? coherent | What does it mean for two waves to be coherent?
 = They have a constant phase relationship.
-? opd given | Optical path difference
-= $$opd=n\times gpd$$
-$n$ is the refractive index and $gpd$ is the geometrical path difference.
 ? phasechange | When does a wave change phase by $\pi$ on reflection?
 = When it is travelling in a less dense medium and reflects from a more dense medium. Going the other way there is no phase change.
 ? division | The difference between interference by division of amplitude and by division of wavefront
@@ -13653,12 +13703,6 @@ Wavefront: different parts of the same wavefront are used, as in Young's slits.
 = Both reflections have a phase change of $\pi$, so these cancel out. For destructive interference
 $$opd=\frac\lambda2\qquad\text{and}\qquad opd=n\times2d$$
 $$2nd=\frac\lambda2\;\Rightarrow\;d=\frac{\lambda}{4n}$$
-? wedge given | The fringe separation for a thin wedge
-= $$\Delta x=\frac{\lambda l}{2d}$$
-$l$ is the length of the wedge and $d$ is the thickness at its open end.
-? young given | The fringe separation for Young's slits
-= $$\Delta x=\frac{\lambda D}{d}$$
-$D$ is the distance from the slits to the screen and $d$ is the separation of the slits.
 ? wedgedark | Why is there a dark fringe where the two plates of an air wedge touch?
 = The path difference there is zero, but only one of the two reflections has a phase change of $\pi$. The waves are exactly out of phase and cancel.
 ? two-conditions explain !2025_Q11a | State the two conditions for two waves to produce a point of constructive interference
@@ -13682,6 +13726,22 @@ Disadvantage: the fringes are dimmer (or fewer fit on the screen).
 **Where marks go:** say which way the measurement was wrong, not just "measured incorrectly".
 ? hot-wire explain | A wire holds the end of an air wedge open. The wire is heated and expands. What happens to the fringes?
 = $d$ increases while $\lambda$ and $l$ stay the same. $\Delta x=\dfrac{\lambda l}{2d}$, so the fringes get closer together.
+? reflected-node explain @2006_Q10c | Sound reflects from a board and makes a stationary wave. Why is the sound at a minimum not quite zero, and why is it louder further from the board?
+= The reflected wave has lost energy, so its amplitude is smaller and it does not fully cancel the incident wave. Further away it is weaker still, so it cancels less.
+? beads explain @2009_Q10c | Fine beads lie in a tube with a stationary sound wave. Where do they collect?
+= At the nodes. The air vibrates most at the antinodes and pushes the beads away. At the nodes there is no vibration.
+? single-source explain @2015_Q8a | Why does Young's double slit experiment use a single source of light?
+= The light from both slits comes from the same source, so it is coherent: there is a constant phase relationship.
+? oil explain @2014_Q10a | White light falls on a thin film of oil. Explain the coloured fringes
+= Light reflected from the top and bottom surfaces of the film interferes.
+The optical path difference changes with the thickness and the angle, so different wavelengths interfere constructively at different places.
+? coating-words explain @2013_Q8c | Explain fully how a thin coating stops a lens reflecting one wavelength
+= Light reflects from the top and bottom of the coating, with a phase change of $\pi$ at both.
+The coating is a quarter of a wavelength thick, so the optical path difference is $\dfrac\lambda2$ and the two reflected waves interfere destructively.
+? coating-wet explain @2006_Q11b | A liquid with a higher refractive index than the coating covers a non-reflecting lens. Why does the coating stop working?
+= There is no phase change now at the liquid-coating surface. The two reflected waves are no longer exactly out of phase, so they do not cancel.
+? cross-grid explain @2011_Q9 | A laser shines through fine cloth and gives a grid of bright spots. Why, and what happens if the cloth is stretched?
+= The gaps between threads act as slits at right angles to each other, so there is interference in two directions. Stretching makes the gaps wider in that direction, so the spots get closer together in that direction.
 
 # p-polarisation
 ? unpolarised | What is unpolarised light?
@@ -13692,8 +13752,6 @@ Disadvantage: the fringes are dimmer (or fewer fit on the screen).
 = When unpolarised light meets the surface of an insulator at Brewster's angle, the reflected ray is plane-polarised.
 ? angle | At Brewster's angle, what is the angle between the reflected ray and the refracted ray?
 = $90\degree$.
-? eq given | The relationship between refractive index and Brewster's angle
-= $$n=\tan i_p$$
 ? derive | Derive $n=\tan i_p$
 = The reflected and refracted rays are at $90\degree$, so $r=90\degree-i_p$.
 $$n=\frac{\sin i_p}{\sin r}=\frac{\sin i_p}{\sin(90\degree-i_p)}$$
@@ -13713,20 +13771,23 @@ $$=\frac{\sin i_p}{\cos i_p}=\tan i_p$$
 = The light from the rainbow is polarised. The brightness changes as the transmission axis lines up with, or crosses, the plane of polarisation.
 ? notzero explain @2025_Q12b | Light reflected at Brewster's angle is viewed through a filter with its axis at $90\degree$ to the polarised light. Why might the light meter not read zero?
 = Background light reaches the meter.
+? unpol-turn explain @2018_Q12a | Unpolarised light passes through **one** filter, which is rotated. What happens to the brightness?
+= Nothing. It stays constant, because unpolarised light vibrates in all planes.
+? threed explain @2016_Q12b | 3D cinema glasses have a different polarising filter for each eye. How does each eye see a different picture?
+= The two pictures are projected with light polarised at $90\degree$ to each other. Each filter lets through the light from one projector and blocks the other.
+? sunglasses-test explain @2026_Q12a | You have two pairs of sunglasses. How can you find out which pair is polarising?
+= Look through each pair at light reflected from water (or through a polarising filter) and rotate it. If the brightness changes, that pair is polarising.
+? hundred explain @2026_Q12b | How can you tell whether light reflected from a surface is completely plane-polarised?
+= Calculate Brewster's angle from $n=\tan i_p$. It is completely polarised only if the angle of incidence equals $i_p$ (the reflected and refracted rays are then at $90\degree$).
 
 # p-fields
 ? electric | What is an electric field?
 = The region that surrounds electrically charged particles, in which a force is exerted on other electrically charged particles.
 ? potential | Define the electrical potential at a point
 = The work done in moving unit positive charge from infinity to that point.
-? point given | The force between two point charges, and the field strength and potential around one
-= $$F=\frac{Q_1Q_2}{4\pi\varepsilon_or^2}\qquad E=\frac{Q}{4\pi\varepsilon_or^2}\qquad V=\frac{Q}{4\pi\varepsilon_or}$$
-Only potential has $r$ rather than $r^2$.
 ? combine | Several charges act at one point. How do you combine their field strengths and their potentials?
 = Field strength is a vector: add with directions.
 Potential is a scalar: add the numbers, keeping the signs of the charges.
-? uniform given | Force, potential difference and work done in a uniform electric field
-= $$F=QE\qquad V=Ed\qquad W=QV$$
 ? millikan | How did Millikan find the charge on an electron?
 = He held a charged oil drop stationary between charged plates, so that the electric force balanced its weight: $QE=mg$. The charges he found were always whole number multiples of $1.60\times10^{-19}$ C.
 ? ev | What is an electronvolt?
@@ -13734,11 +13795,6 @@ Potential is a scalar: add the numbers, keeping the signs of the charges.
 $$1\text{ eV}=1.60\times10^{-19}\text{ J}$$
 ? ferro | What is ferromagnetism?
 = A magnetic effect shown by, for example, iron, nickel, cobalt and some rare earths, in which magnetic dipoles can be made to align, so the material becomes magnetised.
-? wire given | The magnetic induction around a long straight wire carrying a current
-= $$B=\frac{\mu_oI}{2\pi r}$$
-? wireforce given | The force on a wire carrying a current in a magnetic field
-= $$F=IlB\sin\theta$$
-$\theta$ is the angle between the wire and the field.
 ? compare | Put the four forces in order of relative strength, and give their ranges
 = Strong nuclear, electromagnetic, weak nuclear, gravitational (strongest first).
 The nuclear forces only act over distances about the size of a nucleus or less. The other two have infinite range.
@@ -13766,22 +13822,50 @@ $E$ and $B$ are the same for all of them, and neither $m$ nor $q$ appears.
 = The size of each force stays the same, but the component of the force perpendicular to the radius gets smaller.
 ? permittivity explain !2022_Q15b | What is the unit of relative permittivity?
 = It has no unit. It is a ratio.
+? r-power | Which of the force, the field strength and the potential of a point charge depend on $\dfrac1r$ and which on $\dfrac{1}{r^2}$?
+= Force and field strength: $\dfrac{1}{r^2}$. Potential: $\dfrac1r$.
+? millikan-q | The charge on an oil drop held still between two plates
+= $$Q=\frac{mgd}{V}$$
+Balanced forces: $QE=mg$, with $E=\dfrac Vd$.
+? select-v | The speed of a charge that passes straight through crossed electric and magnetic fields
+= $$v=\frac EB$$
+? charge-mass | How is the charge to mass ratio of an electron found?
+= Balance the electric and magnetic forces to find the speed: $v=\dfrac EB$.
+Then use only the magnetic field and measure the radius:
+$$\frac qm=\frac{v}{rB}$$
+? grip | How do you find the direction of the magnetic field round a wire?
+= Left-hand grip rule for **electron flow**: thumb along the electron flow, and the fingers curl in the direction of the field.
+? hand-rule | Which hand do you use for the force on a moving charge?
+= Right hand for a negative charge, left hand for a positive charge.
+First finger: field. Second finger: motion. Thumb: force.
+? shield | Can you shield something from a gravitational, an electric and a magnetic field?
+= Gravitational: no.
+Electric: yes, with a conductor round it.
+Magnetic: yes, with a ferromagnetic material such as iron.
+? suspect explain @2001_Q5b | Three oil drops are measured with charges $-4.8$, $-8.0$ and $-4.5\times10^{-19}\text{ C}$. Which is suspect?
+= $-4.5\times10^{-19}\text{ C}$. It is not a whole number of electron charges ($-1.6\times10^{-19}\text{ C}$ each).
+? between explain @2009_Q4a | There is a positive charge and a negative charge. Why can the electric field strength not be zero anywhere between them?
+= The two fields point in the same direction there, from the positive charge to the negative one, so they add.
+? induced explain @2012_Q5a | Why is an uncharged metal sphere attracted to a positively charged plate?
+= Electrons in the sphere move to the side nearest the plate. That side is closer, so the attraction is greater than the repulsion of the far side.
+? wider-plates explain @2015_Q10b | A charged particle crosses between two plates. The plates are moved further apart with the same voltage. What happens to its deflection?
+= It is smaller. $E=\dfrac Vd$ is smaller, so the force and acceleration are smaller, and the time between the plates is the same.
+? faster-beam explain @2010_Q8d | Electrons enter the field between two plates at a higher speed. What happens to their deflection?
+= It is smaller. They spend less time between the plates, and their vertical acceleration is unchanged.
+? parallel-wires explain @2012_Q8b | Two parallel wires carry currents in opposite directions. Why do they repel?
+= Each wire is in the magnetic field of the other. Between the wires the two fields are in the same direction, so the field there is stronger and pushes the wires apart.
+? zero-between explain | At a point between two parallel wires the magnetic induction is zero. Why?
+= The fields from the two wires are equal in size and opposite in direction there.
+? ac-demag explain @2014_Q12b | A magnetised iron rod is put in a coil carrying an alternating current. What happens to the rod?
+= Its magnetism gets weaker. The changing magnetic field makes the domains point in random directions.
 
 # p-circuits
 ? timeconst | Define the time constant of an RC circuit
 = The time to increase the charge stored by 63% of the difference between initial charge and full charge, or the time taken to discharge the capacitor to 37% of initial charge.
-? rc given | The time constant of an RC circuit
-= $$\tau=RC$$
 ? five | How long does a capacitor take to be considered fully charged or fully discharged?
 = Approximately $5\tau$, which is $5RC$.
 ? charging | A capacitor charges through a resistor. How do the current and the voltage across the capacitor change?
 = The current starts at its maximum and falls to zero. The voltage across the capacitor starts at zero and rises to the supply voltage. Both change quickly at first, then more slowly.
-? xc given | Capacitive reactance
-= $$X_C=\frac VI=\frac{1}{2\pi fC}$$
-It is the opposition of a capacitor to changing current, in ohms.
-? xl given | Inductive reactance
-= $$X_L=\frac VI=2\pi fL$$
-It is the opposition of an inductor to changing current, in ohms.
 ? freq | The frequency of an a.c. supply is increased at constant voltage. What happens to the current through a capacitor, and through an inductor?
 = Capacitor: the current increases, because $X_C$ decreases.
 Inductor: the current decreases, because $X_L$ increases.
@@ -13791,13 +13875,6 @@ Inductor: the current decreases, because $X_L$ increases.
 = A changing current in a coil makes a changing magnetic field, which induces an EMF across the coil itself. This is a back EMF, because it opposes the change in current.
 ? henry | The inductance of a coil is 1 henry. What does that mean?
 = An EMF of 1 volt is induced when the current changes at a rate of 1 ampere per second.
-? emf given | The EMF induced across an inductor
-= $$\varepsilon=-L\frac{dI}{dt}$$
-The minus sign shows that it opposes the change in current.
-? growth | Why does the current in a d.c. circuit with an inductor not reach its maximum at once?
-= The growing current makes a changing magnetic field, which induces a back EMF that opposes the growth.
-? energyl given | The energy stored in the magnetic field of an inductor
-= $$E=\tfrac12LI^2$$
 ? backemf explain !2023_Q15a | Explain how a back EMF is induced in an inductor
 = A **changing current** in the coil produces a **changing magnetic field**. This induces an EMF across the coil, which opposes the change in current.
 **Where marks go:** missing out the changing magnetic field.
@@ -13817,12 +13894,18 @@ The minus sign shows that it opposes the change in current.
 Woofer: inductor, because its reactance is low at low frequencies.
 ? supply explain | The supply voltage in an RC circuit is doubled. Does the capacitor take longer to charge fully?
 = No. The time constant is $RC$, which does not depend on the supply voltage.
+? zero-start explain @2015_Q12a | Why is the back EMF greatest at the instant the switch is closed?
+= The current is changing most rapidly then, and $\varepsilon=-L\dfrac{dI}{dt}$.
+? dc-ac explain @2019_Q16b | An inductor is connected to a 9 V d.c. supply and then to a 9 V r.m.s. a.c. supply. Which gives the larger current?
+= The d.c. supply. An alternating current is always changing, so the inductor also has reactance.
+? resistor-not explain @2018_Q15b | A defibrillator uses an inductor, not a resistor, to slow the discharge of its capacitor. Why is that better?
+= A resistor turns energy into heat. An inductor stores the energy in its magnetic field and then releases it, so more energy reaches the patient.
+? same-max explain @2008_Q7b | The iron core is taken out of an inductor in a d.c. circuit. What happens to the maximum current and to the energy stored?
+= The maximum current is the same, because the resistance has not changed. The energy stored is smaller, because $E=\tfrac12LI^2$ and $L$ is smaller.
 
 # p-em-radiation
 ? what | Describe electromagnetic radiation as a wave
 = Electric and magnetic fields that oscillate in phase, perpendicular to each other and to the direction in which the energy travels.
-? c given | The speed of light in terms of the permittivity and permeability of free space
-= $$c=\frac{1}{\sqrt{\varepsilon_o\mu_o}}$$
 ? unify | What does $c=\dfrac{1}{\sqrt{\varepsilon_o\mu_o}}$ show about electricity and magnetism?
 = That they are unified. A constant from electricity and a constant from magnetism together give the speed of light, so light is an electromagnetic wave.
 ? constants | What do $\varepsilon_o$ and $\mu_o$ stand for?
@@ -13884,8 +13967,6 @@ Analogue: $\pm$ half of the smallest division.
 Digital: $\pm1$ in the last digit.
 ? random | What is a random uncertainty, and how can you reduce it?
 = It arises when measurements are repeated and slight variations occur. Reduce it by increasing the number of repeated measurements.
-? randomeq given | The random uncertainty in a mean value
-= $$\frac{\text{max. value}-\text{min. value}}{\text{number of values}}$$
 ? calibration | What is a calibration uncertainty?
 = The difference between a manufacturer's claim for the accuracy of an instrument and an approved standard.
 ? percentage | Turn an absolute uncertainty into a percentage uncertainty
@@ -13900,15 +13981,6 @@ Digital: $\pm1$ in the last digit.
 = Precise. It is not accurate.
 
 # p-data-analysis
-? single given | Combine the scale reading, random and calibration uncertainties in one measurement
-= $$\Delta W=\sqrt{\Delta X^2+\Delta Y^2+\Delta Z^2}$$
-Use absolute uncertainties.
-? product given | The uncertainty in a value calculated by multiplying or dividing measurements
-= $$\frac{\Delta W}{W}=\sqrt{\left(\frac{\Delta X}{X}\right)^2+\left(\frac{\Delta Y}{Y}\right)^2+\left(\frac{\Delta Z}{Z}\right)^2}$$
-Use fractional or percentage uncertainties.
-? power given | The uncertainty in a value raised to a power
-= $$\left(\frac{\Delta W^n}{W^n}\right)=n\left(\frac{\Delta W}{W}\right)$$
-Squaring a value doubles its percentage uncertainty.
 ? third | When can an uncertainty be ignored in a combination?
 = When it is less than one third of one of the others.
 ? addsub | Two measurements are added or subtracted. Which uncertainties do you combine?
@@ -13931,6 +14003,8 @@ $$\Delta W=\sqrt{\Delta X^2+\Delta Y^2}$$
 = Only if the points put it there. Draw the best straight line through the points with a ruler. If it misses the origin, that tells you something.
 ? one-point explain !2025_Q16a | A straight-line graph does not pass through the origin. Why can you not use one point on it to calculate your answer?
 = The relationship you want is in the gradient. One point gives $\dfrac yx$, which is not the gradient when there is an intercept.
+? graph-better explain @2018_Q14d | Why does a graph usually give a more reliable value than the mean of several calculated values?
+= The line of best fit uses all the results, shows up any that do not fit, and a constant systematic uncertainty does not change the gradient.
 
 # p-evaluation
 ? accuracy | What does the accuracy of a measurement tell you?
@@ -13959,6 +14033,8 @@ Precision: use a meter with a smaller scale division, or repeat the readings.
 = Time it over a greater distance, which makes the percentage uncertainty in both the distance and the time smaller.
 ? human-error explain !2026_project | Your project evaluation says "human error contributed to the uncertainty". Why does this get no marks, and what should you write?
 = It is too general. Name the dominant source of uncertainty and say exactly how you would reduce it.
+? compare-two explain @2019_Q12c | A graph gives $341\text{ m s}^{-1}$ and one calculation gives $330\text{ m s}^{-1}$, both with an uncertainty of $\pm3\text{ m s}^{-1}$. The accepted value is $343\text{ m s}^{-1}$. Compare them
+= They are equally precise, because the uncertainties are the same. The graph is more accurate, because it is closer to the accepted value.
 
 # k-momentum
 ? mom-or-energy method | A collision or an explosion. Momentum or energy?
