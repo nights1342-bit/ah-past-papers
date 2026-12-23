@@ -81,7 +81,7 @@ Flashcard progress, and cards a student writes, live in one more small table. Fo
 
 What it sets up: one row per student, row rules so that each student can only reach their own row, and a size limit. The row goes when the login is deleted.
 
-Until this is done, flashcards still work: progress and own cards are saved on the device, and the page says so in words. Whatever is on the device is sent to the account the first time the page is opened after the table exists.
+Until this is done, flashcards still work: progress, own cards and changes to the other cards are saved on the device, and the page says so in words. Whatever is on the device is sent to the account the first time the page is opened after the table exists.
 
 To check it: log in, study a few cards, wait three seconds, and look in **Table Editor → user_cards** for one row with your user id. Open Flashcards on a second device with the same login; the same cards should count as known.
 

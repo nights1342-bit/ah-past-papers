@@ -1477,6 +1477,12 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
 .deck-how h3 { margin: 0 0 0.35rem; font-size: 0.92rem; }
 .deck-tools { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .deck-tools .btn { min-height: 40px; }
+.deck-gone { margin-top: 1rem; color: var(--muted); }
+.deck-gone summary { padding: 0.5rem 0; font-size: 0.86rem; cursor: pointer; }
+.deck-gone ul { display: grid; gap: 0.5rem; margin: 0.4rem 0 0; padding: 0; list-style: none; }
+.deck-gone li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; padding: 0.6rem 1.1rem; border: 1px dashed var(--line); border-radius: 13px; }
+.deck-gone .card-text { min-width: 0; }
+.deck-gone .btn { flex: none; }
 .deck-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
 .deck-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.8rem 1.4rem; padding: 0.95rem 1.1rem; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); border-radius: 13px; }
 .deck-row-main { flex: 1 1 auto; min-width: 0; }
@@ -15027,8 +15033,10 @@ First finger: field. Second finger: motion. Thumb: force.
 /* Flashcards: reading the card list, deciding when a card comes back, and keeping what the student has done. No DOM here, so
    tests/flashcards.test.mjs runs it as it is.
 
-   What is kept is one small document: { v: 1, cards: { <card id>: entry }, own: { <card id>: the student's own card } }.
+   What is kept is one small document: { v: 1, cards: { <card id>: entry }, own: { <card id>: the student's own card }, edits: { <card id>: change } }.
    - entry: { i: days until the next look, d: the date it is due, e: ease, n: times seen, k: the last answer (1 to 4), t: when it was given }.
+   - change: what was done to one of the site's own cards. { x: { <example key>: { front, back } or { gone: true } }, gone: true if the card was deleted, t }.
+     The key comes from the example's own question, so if the site rewrites that question the change to it lapses instead of landing on another one.
    - Not logged in: in this browser only (key CARDS_KEY). Logged in: a copy in this browser (key CARDS_KEY:<user id>), and one row in the
      account's table user_cards (supabase/flashcards.sql makes it). Until that table exists the page says so and the cards stay on the device.
    - Two devices: the documents are joined card by card and the newer answer wins, so nothing is lost by studying on both. A card that was
@@ -15114,8 +15122,33 @@ function parseFlashcards(text) {
 const cardExamples = (card) => [card, ...(card.others || [])];
 const exampleNumber = (card, entry) => ((entry && entry.n) || 0) % cardExamples(card).length;
 function cardShown(card, number) {
-  const { front, back, source, lost } = cardExamples(card)[number];
-  return { ...card, front, back, source, lost };
+  const { front, back, source, lost, key } = cardExamples(card)[number];
+  return { ...card, front, back, source, lost, key };
+}
+
+/* ---------- changes to the site's own cards ---------- */
+
+// A short name for an example, made from its question.
+function exampleKey(front) {
+  let n = 2166136261;
+  for (let i = 0; i < front.length; i++) n = Math.imul(n ^ front.charCodeAt(i), 16777619);
+  return (n >>> 0).toString(36);
+}
+// The cards as the student has them. edits: the document's edits. A card without an example left counts as deleted.
+function applyCardEdits(cards, edits) {
+  return cards.flatMap((card) => {
+    const change = edits[card.id];
+    if (!change) return [card];
+    if (change.gone) return [];
+    let edited = false;
+    const left = cardExamples(card).flatMap(({ front, back, source, lost }) => {
+      const key = exampleKey(front);
+      const own = change.x[key];
+      if (own) edited = true;
+      return !own ? [{ front, back, source, lost, key }] : own.gone ? [] : [{ front: own.front, back: own.back, source, lost, key }];
+    });
+    return !edited ? [card] : left.length ? [{ ...card, ...left[0], others: left.slice(1), edited }] : [];
+  });
 }
 
 // Splits one line of a card into words, bold words and maths: **...** is bold, $...$ is maths in the line, $$...$$ is maths on a line of its own.
@@ -15191,7 +15224,8 @@ const waitText = (days) => (days < 1 ? 'soon' : days === 1 ? '1 day' : days < 14
 
 /* ---------- the saved document ---------- */
 
-const emptyCardDoc = () => ({ v: 1, cards: {}, own: {} });
+const emptyCardDoc = () => ({ v: 1, cards: {}, own: {}, edits: {} });
+const CARD_PARTS = ['cards', 'own', 'edits'];
 const isDay = (d) => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d) && !Number.isNaN(Date.parse(`${d}T00:00:00Z`));
 const CARD_ID = /^[a-z0-9-]{1,60}\/[a-z0-9-]{1,60}$/;
 
@@ -15213,12 +15247,22 @@ function cleanCardDoc(raw) {
     if (typeof x.topic !== 'string' || typeof x.front !== 'string' || typeof x.back !== 'string' || !x.front.trim() || !x.back.trim()) continue;
     out.own[id] = { topic: x.topic.slice(0, 60), front: x.front.slice(0, CARD_LIMITS.front), back: x.back.slice(0, CARD_LIMITS.back), t: time(x.t) };
   }
+  for (const [id, e] of Object.entries(raw.edits && typeof raw.edits === 'object' ? raw.edits : {})) {
+    if (!CARD_ID.test(id) || !e || typeof e !== 'object') continue;
+    const x = {};
+    for (const [key, c] of Object.entries(e.x && typeof e.x === 'object' ? e.x : {})) {
+      if (!/^[a-z0-9]{1,8}$/.test(key) || !c || typeof c !== 'object') continue;
+      if (c.gone === true) x[key] = { gone: true };
+      else if (typeof c.front === 'string' && typeof c.back === 'string' && c.front.trim() && c.back.trim()) x[key] = { front: c.front.slice(0, CARD_LIMITS.front), back: c.back.slice(0, CARD_LIMITS.back) };
+    }
+    out.edits[id] = { x, ...(e.gone === true ? { gone: true } : {}), t: time(e.t) };
+  }
   return out;
 }
 
 function mergeCardDocs(a, b) {
   const out = emptyCardDoc();
-  for (const part of ['cards', 'own']) {
+  for (const part of CARD_PARTS) {
     for (const id of new Set([...Object.keys(a[part]), ...Object.keys(b[part])])) {
       const [x, y] = [a[part][id], b[part][id]];
       out[part][id] = !x ? y : !y ? x : y.t > x.t ? y : x;
@@ -15227,8 +15271,9 @@ function mergeCardDocs(a, b) {
   return out;
 }
 // The same document whatever order its parts were added in, for telling whether two are equal.
-const cardDocText = (doc) => JSON.stringify(['cards', 'own'].map((p) => Object.keys(doc[p]).sort().map((id) => [id, Object.entries(doc[p][id]).sort(([x], [y]) => (x < y ? -1 : 1))])));
-const answeredCount = (doc) => Object.values(doc.cards).filter((e) => e.n > 0).length + Object.values(doc.own).filter((c) => !c.gone).length;
+const sortedKeys = (_, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([x], [y]) => (x < y ? -1 : 1))) : v);
+const cardDocText = (doc) => JSON.stringify(CARD_PARTS.map((p) => doc[p]), sortedKeys);
+const answeredCount = (doc) => Object.values(doc.cards).filter((e) => e.n > 0).length + Object.values(doc.own).filter((c) => !c.gone).length + Object.values(doc.edits).filter((c) => c.gone || Object.keys(c.x).length).length;
 
 // The two calls made on the account, in one small object so tests can fake it. rest is acc.rest from accounts.js.
 function createCardRemote({ rest, userId }) {
@@ -15309,6 +15354,7 @@ function createCardStore({
   return {
     key,
     entries: () => doc.cards,
+    edits: () => doc.edits, // a new object after every change
     ownCards: () => Object.entries(doc.own).filter(([, c]) => !c.gone).map(([id, c]) => ({ id, topic: c.topic, front: c.front, back: c.back, given: false, own: true })),
     where: () => where,
     waiting: () => answeredCount(onDevice),
@@ -15338,6 +15384,26 @@ function createCardStore({
       if (doc.cards[id]) doc.cards[id] = { n: 0, t: stamp(doc.cards[id]) };
       changed();
     },
+    // Changes one example of one of the site's own cards. sides null: the example is deleted.
+    saveEdit(id, key, sides) {
+      const f = sides && String(sides.front || '').trim().slice(0, CARD_LIMITS.front);
+      const b = sides && String(sides.back || '').trim().slice(0, CARD_LIMITS.back);
+      if (sides && (!f || !b)) return false;
+      const old = doc.edits[id];
+      doc.edits[id] = { x: { ...(old && old.x), [key]: sides ? { front: f, back: b } : { gone: true } }, t: stamp(old) };
+      changed();
+      return true;
+    },
+    removeCard(id) { const old = doc.edits[id]; doc.edits[id] = { x: { ...(old && old.x) }, gone: true, t: stamp(old) }; changed(); },
+    // Puts a deleted card back, with the examples that were deleted from it and without losing what was rewritten.
+    putBack(id) {
+      const old = doc.edits[id];
+      if (!old) return;
+      doc.edits[id] = { x: Object.fromEntries(Object.entries(old.x).filter(([, c]) => !c.gone)), t: stamp(old) };
+      changed();
+    },
+    // Every change to a card is undone. The empty change stays, so that the account and other devices learn about it.
+    originalCard(id) { if (doc.edits[id]) { doc.edits[id] = { x: {}, t: stamp(doc.edits[id]) }; changed(); } },
     adoptDevice() {
       doc = mergeCardDocs(doc, onDevice);
       onDevice = emptyCardDoc();
@@ -15704,10 +15770,21 @@ function cardText(text, cls = '') {
 const cardToday = () => localIsoDate(new Date());
 const deckSubject = (deck) => (isWholeDeck(deck) ? deck : TOPIC_BY_ID.has(deck) ? TOPIC_BY_ID.get(deck).subject : null);
 const isDeck = (deck) => Boolean(deckSubject(deck));
+// The site's own cards with the student's changes in them, worked out again only when there is a new change.
+let siteCards = { edits: null, cards: FLASHCARDS };
+function currentCards() {
+  const edits = cardStore ? cardStore.edits() : null;
+  if (edits !== siteCards.edits) siteCards = { edits, cards: edits ? applyCardEdits(FLASHCARDS, edits) : FLASHCARDS };
+  return siteCards.cards;
+}
+function deletedCards(topicId) {
+  const kept = new Set(currentCards().map((c) => c.id));
+  return FLASHCARDS.filter((c) => c.topic === topicId && !kept.has(c.id));
+}
 // deck: null (everything), a subject, or a topic.
 function deckCards(deck) {
   const own = cardStore ? cardStore.ownCards().filter((c) => TOPIC_BY_ID.has(c.topic)) : [];
-  const all = [...FLASHCARDS, ...own];
+  const all = [...currentCards(), ...own];
   if (!deck) return all.filter((c) => !c.alsoIn); // a card that two subjects share counts once
   return isWholeDeck(deck) ? all.filter((c) => TOPIC_BY_ID.get(c.topic).subject === deck) : all.filter((c) => c.topic === deck);
 }
@@ -15793,7 +15870,7 @@ function allDecksView() {
     h('ul', { class: 'deck-how' }, [
       ['Given or memorise', 'Every card says whether the formula is on the sheet you get in the exam, or whether you have to know it.'],
       ['Back at the right time', 'A card you know waits longer each time. One you miss comes back in the same session. Every card returns before your exam.'],
-      ['Your own cards', 'Open a topic and add your own. They are studied along with the others.'],
+      ['Make them yours', 'Open a topic to add your own cards, or to change or delete any of the others. What you delete can be put back.'],
     ].map(([title, text]) => h('li', { class: 'panel' }, h('h3', {}, title), h('p', { class: 'panel-text' }, text)))));
 }
 
@@ -15831,10 +15908,11 @@ function topicDeckView(topicId) {
   const set = subject === BASICS ? null : questionSet(subject, topicId);
   const open = new Set(); // the cards whose answers are showing, kept when the list is drawn again
   const looked = new Map(); // card id -> the example chosen in the list
+  let goneOpen = false; // whether the deleted cards are showing
   const row = (base) => {
     const entry = cardStore.entries()[base.id];
     const count = cardExamples(base).length;
-    const number = looked.get(base.id) ?? exampleNumber(base, entry);
+    const number = (looked.get(base.id) ?? exampleNumber(base, entry)) % count;
     const card = cardShown(base, number);
     const more = count > 1 ? h('button', { type: 'button', class: 'btn small', 'aria-label': `Another example, showing ${number + 1} of ${count}`, onclick: () => {
       looked.set(base.id, (number + 1) % count);
@@ -15859,9 +15937,9 @@ function topicDeckView(topicId) {
     const item = h('li', { class: 'deck-row' },
       h('div', { class: 'deck-row-main' }, cardText(card.front), answer),
       h('div', { class: 'deck-row-side' },
-        h('span', { class: 'deck-pills' }, givenPill(card), h('span', { class: `pill ${cls}`, title: next || null }, next ? `${word}, ${next}` : word)),
-        h('span', { class: 'deck-pills' }, card.own ? [h('button', { type: 'button', class: 'btn small', onclick: () => openCardEditor(topicId, card) }, 'Edit'),
-          h('button', { type: 'button', class: 'btn small', 'aria-label': 'Delete this card', onclick: (e) => confirmPress(e.currentTarget, 'Press again to delete', () => cardStore.removeOwn(card.id)) }, icon('trash', 14))] : null, more, toggle)));
+        h('span', { class: 'deck-pills' }, givenPill(card), card.edited ? h('span', { class: 'pill' }, 'Changed') : null, h('span', { class: `pill ${cls}`, title: next || null }, next ? `${word}, ${next}` : word)),
+        h('span', { class: 'deck-pills' }, h('button', { type: 'button', class: 'btn small', onclick: () => openCardEditor(topicId, card) }, 'Edit'),
+          h('button', { type: 'button', class: 'btn small', 'aria-label': 'Delete this card', onclick: (e) => confirmPress(e.currentTarget, count > 1 ? `Press again to delete all ${count} examples` : 'Press again to delete', () => deleteCard(card)) }, icon('trash', 14)), more, toggle)));
     return item;
   };
   return h('div', { class: 'page' }, cardsTop([['Flashcards', '#flashcards'], [deckLabel(subject), deckHref(subject)], [topic.name]]),
@@ -15875,8 +15953,15 @@ function topicDeckView(topicId) {
       set ? h('a', { class: 'btn', href: `#${subject}/topics/${topicId}` }, icon('papers', 15), 'Past paper questions') : null,
       liveCards(() => { const t = deckTally(topicId); return t.known + t.learning ? h('button', { type: 'button', class: 'btn', onclick: (e) => confirmPress(e.currentTarget, 'Press again to start over', () => cardStore.reset(deckCards(topicId).map((c) => c.id))) }, 'Start this topic over') : null; })),
     h('h2', { class: 'label' }, 'Cards in this topic'),
-    liveCards(() => h('ul', { class: 'deck-list' }, deckCards(topicId).map(row))));
+    liveCards(() => h('ul', { class: 'deck-list' }, deckCards(topicId).map(row))),
+    liveCards(() => {
+      const gone = deletedCards(topicId);
+      return gone.length ? h('details', { class: 'deck-gone', open: goneOpen, ontoggle: (e) => { goneOpen = e.currentTarget.open; } }, h('summary', {}, `Deleted cards (${gone.length})`),
+        h('ul', {}, gone.map((card) => h('li', {}, cardText(card.front), h('button', { type: 'button', class: 'btn small', onclick: () => cardStore.putBack(card.id) }, icon('undo', 14), 'Put back'))))) : null;
+    }));
 }
+
+const deleteCard = (card) => (card.own ? cardStore.removeOwn(card.id) : cardStore.removeCard(card.id));
 
 // A button that needs a second press within four seconds, for things that cannot be undone.
 function confirmPress(btn, question, act) {
@@ -15897,12 +15982,17 @@ const CARD_SYMBOLS = [
   ['Vector', '\\mathbf{a}', '\\mathbf{', 'a', '}'], ['Times', '\\times', '', '\\times ', ''], ['Plus or minus', '\\pm', '', '\\pm ', ''],
 ];
 
-function openCardEditor(topicId, card = null) {
+// card: null for a new one, or a card as cardShown gives it: for one of the site's own, the example that is showing is the one that is edited.
+// after: called when something was saved or deleted.
+function openCardEditor(topicId, card = null, after = () => {}) {
+  const site = Boolean(card) && !card.own;
+  const count = card ? cardExamples(card).length : 1;
+  const key = site ? card.key || exampleKey(card.front) : '';
   const titleId = uid('card-title');
   const subject = TOPIC_BY_ID.get(topicId).subject;
   const box = (name, value, rows, max) => h('textarea', { class: 'card-input', name, rows: String(rows), maxlength: String(max), placeholder: name === 'front' ? 'What does the equation $F=ma$ need?' : 'The resultant force, in newtons.' }, value);
   const front = box('front', card ? card.front : '', 3, CARD_LIMITS.front);
-  const back = box('back', card ? card.back : '', 4, CARD_LIMITS.back);
+  const back = box('back', card ? card.back : '', card ? Math.min(9, card.back.split('\n').length + 3) : 4, CARD_LIMITS.back);
   let topic = card ? card.topic : topicId;
   let last = front; // the symbol buttons write in the box used last
   const preview = h('div', { class: 'card-previews', 'aria-hidden': 'true' });
@@ -15922,11 +16012,18 @@ function openCardEditor(topicId, card = null) {
   };
   const symbols = h('div', { class: 'card-symbols', role: 'group', 'aria-label': 'Maths symbols' }, CARD_SYMBOLS.map((s) => h('button', { type: 'button', class: 'btn small', 'aria-label': s[0], title: s[0], onmousedown: (e) => e.preventDefault(), onclick: () => insert(s) }, cardText(`$${s[1]}$`))));
   const close = () => dlg.close();
+  const leave = () => { close(); after(); };
+  const remove = (label, act) => h('button', { type: 'button', class: 'btn', onclick: (e) => confirmPress(e.currentTarget, 'Press again to delete', () => { act(); leave(); }) }, icon('trash', 14), label);
   const form = h('form', { class: 'formulae-body card-form', novalidate: true, onsubmit: (e) => {
     e.preventDefault();
     if (!front.value.trim() || !back.value.trim()) { error.textContent = 'Write something on both sides.'; (front.value.trim() ? back : front).focus(); return; }
+    if (site) {
+      if (front.value.trim() !== card.front || back.value.trim() !== card.back) cardStore.saveEdit(card.id, key, { front: front.value, back: back.value });
+      leave();
+      return;
+    }
     if (!cardStore.saveOwn({ id: card ? card.id : '', topic, front: front.value, back: back.value })) { error.textContent = `You have reached ${formatCount(CARD_LIMITS.own)} cards of your own. Delete some to add more.`; return; }
-    if (card || e.submitter === done) { close(); return; }
+    if (card || e.submitter === done) { leave(); return; }
     front.value = ''; back.value = ''; paint(); front.focus();
     error.textContent = '';
     said.textContent = 'Card added. Write the next one.';
@@ -15934,10 +16031,13 @@ function openCardEditor(topicId, card = null) {
   const said = h('p', { class: 'tab-hint', role: 'status' });
   const done = h('button', { type: 'submit', class: 'btn primary' }, card ? 'Save' : 'Add card');
   form.append(h('h2', { id: titleId }, card ? 'Edit card' : 'New card'),
-    field('Topic', select(CARD_TOPICS[subject].map((t) => [t.id, t.name]), topic, (v) => { topic = v; })),
+    site ? h('p', { class: 'tab-hint' }, [count > 1 ? `This card has ${count} examples. You are changing the one below.` : '', card.alsoIn ? `It is also a ${card.alsoIn} card, so it changes there too.` : '', /^@@/m.test(`${card.front}\n${card.back}`) ? 'The line that starts with @@ is the sketch. Leave it in to keep the sketch.' : ''].filter(Boolean).join(' ')) : field('Topic', select(CARD_TOPICS[subject].map((t) => [t.id, t.name]), topic, (v) => { topic = v; })),
     field('Front', front), field('Back', back), symbols,
     h('p', { class: 'tab-hint' }, 'Maths goes between dollar signs, like $x^2$. The buttons put them in for you.'),
     preview, error, said,
+    card ? h('div', { class: 'formulae-actions' }, site && count > 1 ? remove('Delete this example', () => cardStore.saveEdit(card.id, key, null)) : null,
+      remove(count > 1 ? `Delete all ${count} examples` : 'Delete card', () => deleteCard(card)),
+      card.edited ? h('button', { type: 'button', class: 'btn', onclick: (e) => confirmPress(e.currentTarget, 'Press again to undo your changes', () => { cardStore.originalCard(card.id); leave(); }) }, icon('undo', 14), 'Put back the original') : null) : null,
     h('div', { class: 'formulae-actions' }, done, card ? null : h('button', { type: 'submit', class: 'btn' }, 'Add and write another'), h('button', { type: 'button', class: 'btn', onclick: close }, 'Cancel')));
   const dlg = h('dialog', { class: 'formulae-dialog card-dialog', 'aria-labelledby': titleId }, form);
   dlg.addEventListener('close', () => dlg.remove());
@@ -15958,7 +16058,7 @@ function studyView(deck, mode) {
   trail.push([mode === 'all' ? 'All cards' : 'Study']);
 
   let queue = sessionCards(deckCards(deck), cardStore.entries(), { mode, today: cardToday() });
-  const total = queue.length;
+  let total = queue.length;
   const results = new Map(); // card id -> the first answer given in this session
   const past = []; // for Undo
   let finished = 0;
@@ -15968,11 +16068,12 @@ function studyView(deck, mode) {
   const bar = h('span', { class: 'study-bar' }, h('i'));
   const count = h('span', { class: 'study-count', role: 'status' });
   const undo = h('button', { type: 'button', class: 'q-mark', onclick: () => stepBack() }, icon('undo', 15), 'Undo', h('kbd', { 'aria-hidden': 'true' }, 'U'));
+  const edit = h('button', { type: 'button', class: 'q-mark', onclick: () => { if (!busy && queue.length) openCardEditor(queue[0].topic, shownCard(), afterEdit); } }, 'Edit');
   const stage = h('div', { class: 'study-stage' });
   const controls = h('div', { class: 'study-controls' });
   const root = h('div', { class: 'study' },
     h('h1', { class: 'visually-hidden' }, `Studying ${deckName(deck)}`),
-    h('div', { class: 'study-head' }, bar, count, undo), stage, controls);
+    h('div', { class: 'study-head' }, bar, count, edit, undo), stage, controls);
   let flip = null;
   let answerFace = null;
   let frontFace = null;
@@ -15983,6 +16084,7 @@ function studyView(deck, mode) {
     bar.firstChild.style.width = `${total ? (finished / total) * 100 : 100}%`;
     count.textContent = queue.length ? `${finished} of ${total} done` : '';
     undo.disabled = !past.length;
+    edit.hidden = !queue.length;
   }
   function face(card, side) {
     const t = TOPIC_BY_ID.get(card.topic);
@@ -16038,10 +16140,24 @@ function studyView(deck, mode) {
     const away = flip.animate([{ opacity: 1, translate: '0 0', rotate: '0deg' }, { opacity: 0, translate: g === 1 ? '-45% 4%' : '45% 4%', rotate: g === 1 ? '-7deg' : '7deg' }], { duration: 260, easing: 'cubic-bezier(0.5, 0, 0.9, 0.5)', fill: 'forwards' });
     away.onfinish = go;
   }
+  // The cards of a list as they are now: one that was changed is swapped for its new version, and one that was deleted is left out.
+  function fresh(list) {
+    const now = new Map(deckCards(deck).map((c) => [c.id, c]));
+    return list.map((c) => now.get(c.id)).filter(Boolean);
+  }
+  function afterEdit() {
+    const [{ id }, wasTurned] = [queue[0], turned];
+    queue = fresh(queue);
+    total = finished + queue.length;
+    show();
+    if (wasTurned && queue.length && queue[0].id === id) turn();
+  }
   function stepBack() {
     if (!past.length || busy) return;
     const p = past.pop();
-    ({ queue, finished } = p);
+    finished = p.finished;
+    queue = fresh(p.queue);
+    total = finished + queue.length;
     if (p.first) results.delete(p.card.id);
     cardStore.restore(p.card.id, p.before);
     show();
