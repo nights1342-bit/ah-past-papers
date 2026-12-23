@@ -4,6 +4,9 @@ RECUT:       {(kind, paper): {'side': (left, right), 'look': (black, white), 'cu
 TRIM:        {(kind, paper): {question: rows to keep}}, for a picture that ran on into the next question's marking
 MOVED_EDGES: {(kind, paper): {(question, next question): row of the strip where the next question starts}}, for a formula whose
              top was left at the foot of the question before it
+EDGES:       {(kind, paper): {question: (edge, rows, place)}}, for a line of print sliced by the first ('top') or last ('bottom') row of
+             a picture: that many rows are taken off that edge and the place from the page is put there instead. A fourth number is a
+             column of the picture: the place is left white before it, where the page's footer stands beside the total
 kind is q (question picture) or m (marking picture). Rows and columns are pixels of a page drawn 1000 px wide.
 """
 
@@ -262,6 +265,8 @@ TRIM = {
     ('m', 'physics-2015-old'): {'9': 777},
     ('m', 'mechanics-2010'): {'B4': 318},
     ('m', 'mechanics-2013'): {'B3': 1052},
+    ('q', 'mechanics-2009'): {'A11': 752},   # half of the line "END OF SECTION A"
+    ('q', 'mechanics-2011'): {'B1': 175},    # the top of the matrix in B2, which is not listed
 }
 
 MOVED_EDGES = {
@@ -284,4 +289,18 @@ MOVED_EDGES = {
     ('q', 'maths-2004'): {('11', '12'): 1327},
     ('q', 'mechanics-specimen'): {('7', '8'): 2460, ('12', '13'): 4463},
     ('q', 'physics-2010'): {('4', '5'): 2545},
+}
+
+# mostly the question's total, such as (13), which stands alone on the last line. Measured on the copies at jabchem.org.uk.
+EDGES = {
+    ('q', 'physics-2002'): {'4': ('bottom', 22, (6, 1303.1, 1328.9, 56.3, 978.3))},
+    ('q', 'physics-2003'): {'4': ('bottom', 22, (8, 1300.5, 1326.7, 46.9, 983.9)), '5': ('bottom', 24, (9, 1286.6, 1314.7, 46.9, 983.9))},
+    ('q', 'physics-2004'): {'12': ('bottom', 22, (17, 1308.1, 1334.2, 51, 984))},
+    ('q', 'physics-2005'): {'1': ('top', 28, (3, 98.7, 130.0, 61.4, 981.4))},
+    ('q', 'physics-2008'): {'7': ('bottom', 22, (12, 1325.8, 1349.8, 71.2, 932.2))},
+    ('q', 'physics-2010'): {'4': ('bottom', 22, (9, 1338.1, 1363.9, 40.3, 962.3), 875), '5': ('top', 26, (10, 110.6, 140.2, 40.3, 962.3))},
+    ('q', 'physics-2011'): {'5': ('bottom', 22, (9, 1335.5, 1359.6, 71.3, 929.3))},
+    ('q', 'physics-2013'): {'4': ('bottom', 22, (7, 1336.1, 1361.6, 60.7, 970.7)), '13': ('bottom', 24, (20, 1334.3, 1361.6, 60.7, 970.7))},
+    ('q', 'physics-2014-old'): {'10': ('bottom', 22, (16, 1337.1, 1361.9, 72.4, 959.4))},
+    ('q', 'physics-2015'): {'12': ('bottom', 22, (21, 1297.0, 1327.0, 73.1, 970.1), 875)},
 }

@@ -64,6 +64,30 @@ await test('shelf on a phone: the first press takes a book out, the second opens
   }
 });
 
+await test('question page on a phone: the whole question fits its card in every subject, also in full screen, and pressing it opens a bigger copy', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async (page) => {
+  const fits = () => page.evaluate(() => {
+    const card = document.querySelector('.q-card');
+    const [c, p] = [card, card.querySelector('.q-canvas')].map((el) => el.getBoundingClientRect());
+    return card.scrollWidth <= card.clientWidth && p.left >= c.left && p.right <= c.right && p.width > c.width * 0.9;
+  });
+  for (const width of [320, 390, 640]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const h of ['#mechanics/practice/mechanics-2026/5', '#mechanics/practice/mechanics-2026/13', '#maths/practice/maths-2025-p2/3', '#physics/practice/physics-2025/3']) {
+      await go(page, h);
+      await page.waitForSelector('.q-card .q-canvas');
+      assert.ok(await fits(), `${h} fits at ${width}px`);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.tap('.q-card .q-picture-btn');
+  const small = (await page.locator('.q-card .q-canvas').boundingBox()).width;
+  assert.ok((await page.locator('.q-zoom-canvas').boundingBox()).width > small * 1.5, 'the enlarged copy is bigger');
+  await page.locator('.q-zoom-head button').tap();
+  await page.locator('.ink-bar [data-action="fullscreen"]').tap();
+  await page.waitForSelector('.q-work.is-full');
+  assert.ok(await fits(), 'fits in full screen');
+});
+
 await test('search: finds topics, papers and questions, and Enter opens the chosen one', {}, async (page) => {
   await page.fill('.top-search-input', 'partial fractions');
   assert.match(await page.locator('.top-hit').first().textContent(), /Topic.*Partial fractions/);

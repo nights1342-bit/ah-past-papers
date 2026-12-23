@@ -13,6 +13,19 @@ What students see is also written, in plain words, in the site's **What's new** 
 - **The N5/Higher deck goes from 18 cards to 34**, with the National 5 and Higher maths that Advanced Higher questions use without teaching it: the sine and cosine rules, completing the square, dividing polynomials, the discriminant, surds, perpendicular gradients, trig identities and equations, equations with e and ln, graphs of e^x, ln x and tan x, powers of x, and nature tables. Four of them have a sketch.
 - There is a new topic, "Algebra and straight lines", and "Indices, solids and graphs" is now "Indices, shapes and graphs".
 
+## 2026-12-23 (PR 56)
+
+### Questions are no longer cut off on phones
+
+- **The question picture fits the width of the card** on screens up to 40rem wide. It used to be 37rem wide and slide sideways inside the card, which hid both ends of every line. The line saying that pressing the picture enlarges it is shown there too.
+- **The question card no longer clips its picture.** Safari on iPhone drew the rounded clip in the wrong place after the card had been slid, which left a black strip beside the question. The canvas has the rounded corners itself.
+
+### Every question picture checked
+
+- All 1,297 were looked at. **13 Physics pictures had a line of print sliced by the edge**, mostly the total marks: 2002 Q4, 2003 Q4 and Q5, 2004 Q12, 2005 Q1, 2008 Q7, 2010 Q4 and Q5, 2011 Q5, 2013 Q4 and Q13, 2014 (traditional) Q10, 2015 Q12. The missing print was put back from the papers (`EDGES` in `tools/pictures/recut_spec.py`).
+- Two Mechanics pictures showed a sliver of what comes next (2009 A11, 2011 B1). It is trimmed off.
+- `OFFLINE_VERSION` is 4: people who saved the site for offline use are asked to save it again.
+
 ## 2026-12-23 (PR 55)
 
 ### An N5/Higher deck of flashcards, on the owner copy only

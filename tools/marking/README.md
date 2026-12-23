@@ -112,10 +112,10 @@ python3 tools/pictures/recut.py --pdfs <folder with q/<paper-id>.pdf and m/<pape
   lower than the site's marks; each flag in this version was looked at by eye. Marks that add up to *more* than the site's marks are
   normal where a scheme gives an alternative method as well.
 - A full rebuild is deterministic: the pictures that were not meant to change are byte-identical afterwards (about 6 minutes).
-- If any file in `m/` changes, also change `OFFLINE_APPROX_BYTES` in `index.html` (it is the exact total size of `q/`, `m/` and
-  `formulae/`; this version has 111811618) and, for files that already existed, `OFFLINE_VERSION` together with `MEDIA_CACHE` in
+- If any file in `q/` or `m/` changes, also change `OFFLINE_APPROX_BYTES` in `index.html` (it is the exact total size of `q/`, `m/` and
+  `formulae/`; this version has 112157542) and, for files that already existed, `OFFLINE_VERSION` together with `MEDIA_CACHE` in
   `sw.js`. The last change to
-  existing pictures made `OFFLINE_VERSION` 3 and `MEDIA_CACHE` `ah-media-v3`: people who saved the site for offline use are asked to save it again.
+  existing pictures made `OFFLINE_VERSION` 4 and `MEDIA_CACHE` `ah-media-v4`: people who saved the site for offline use are asked to save it again.
 
 ## Checks
 
