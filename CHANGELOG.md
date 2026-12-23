@@ -6,6 +6,13 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-23 (PR 55)
+
+### An N5/Higher deck of flashcards, on the owner copy only
+
+- **A fourth deck, N5/Higher** (`#flashcards/n5-higher`), holds the 18 cards that are in none of the three Advanced Higher course specifications: 17 from Maths and one from Physics. They have left the Maths, Physics and Mechanics decks. The moved cards keep their ids, so progress on them is kept.
+- Its topics are `BASICS_TOPICS` in the `flashcardsView.js` section. They have no papers or questions, so they are not in `DATA.topics`.
+
 ## 2026-12-23 (PR 52)
 
 ### Flashcards, on the owner copy only
