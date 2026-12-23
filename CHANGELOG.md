@@ -6,6 +6,19 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-22 (PR 48)
+
+### Flashcards
+
+- **567 ready-made cards** covering all 60 topics (Maths 208, Physics 187, Mechanics 172), written from the SQA course specifications. Each says whether the formula is **given in the exam** or has to be **memorised**.
+- **A Flashcards tab** (`#flashcards`): the three subjects, their topics, and every card of a topic. Studying shows one card at a time; it flips over and is marked Again, Hard, Good or Easy (keys: Space, 1 to 4, U to undo).
+- **Cards come back when they are due.** The wait grows each time a card is known, and is never more than half the days left before that subject's exam. A missed card returns in the same session.
+- **Students can write their own cards** in any topic, with buttons for maths and a preview.
+- Also reached from the home page (with how many are due), each subject page, each topic page and search. "Save for offline use" includes the maths fonts.
+- Progress is kept in the browser. **To keep it in accounts, run `supabase/flashcards.sql` once** (`docs/accounts-setup.md`, section 3); until then the page says the cards are on this device only.
+- Maths on the cards is drawn by KaTeX 0.16.47, copied into `vendor/`.
+- New checks: `tests/flashcards.test.mjs`, `tests/browser/flashcards-ui.mjs`, `tests/sql/check-flashcards-sql.sh`.
+
 ## 2026-12-22 (PR 46)
 
 ### The site rebuilt to look like the owner's reference video
