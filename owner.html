@@ -1543,14 +1543,13 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
 .study-pad .label { margin: 0 0 0.6rem; }
 .study-turn { width: 100%; min-height: 54px; font-size: 1rem; border-radius: 14px; }
 .study-turn kbd { color: inherit; background: rgba(0, 0, 0, 0.14); }
-.study-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.study-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .study-grade { --g: #5eeaa0; position: relative; display: grid; justify-items: center; gap: 0.1rem; min-height: 60px; padding: 0.55rem 0.3rem; font: inherit; color: var(--g); background: color-mix(in srgb, var(--g) 11%, transparent); border: 1px solid color-mix(in srgb, var(--g) 34%, transparent); border-radius: 14px; cursor: pointer; transition: background-color 0.2s ease, transform 0.2s var(--ease-out); }
 .study-grade:hover { background: color-mix(in srgb, var(--g) 22%, transparent); transform: translateY(-2px); }
 .study-grade span { font-size: 0.75rem; color: var(--muted); }
 .study-grade kbd { position: absolute; right: 0.45rem; top: 0.45rem; }
 .study-grade.is-w { --g: #ff8496; }
-.study-grade.is-r { --g: #ffdc7a; }
-.study-grade.is-e { --g: #7dd3fc; }
+.study-grade.is-s { --g: #c9cbd6; }
 .study-end { display: grid; justify-items: center; gap: 0.7rem; padding: 2.6rem 1.4rem; text-align: center; animation: card-in 0.4s var(--ease-out); }
 .study-end h2 { font-size: 1.5rem; }
 .study-end h2:focus { outline: none; }
@@ -15276,7 +15275,9 @@ First finger: field. Second finger: motion. Thumb: force.
 const CARDS_KEY = 'ah-cards-v1';
 const CARD_LIMITS = { front: 600, back: 2000, own: 1000, newPerSession: 20 };
 const CARD_EASE = { start: 2.3, min: 1.3, max: 3 };
-const CARD_GRADES = [[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']];
+// The buttons under a turned card, in order: the grade each one gives, its words, and its colour. Skip gives no grade.
+const CARD_SKIP = 0;
+const CARD_ANSWERS = [[3, 'Know', 'c'], [CARD_SKIP, 'Skip', 's'], [1, 'Don\u2019t know', 'w']];
 const CARD_MAX_DAYS = 180;
 
 /* ---------- the card list ---------- */
@@ -15410,7 +15411,7 @@ function longestWait(daysToExam) {
   return Math.min(CARD_MAX_DAYS, Math.max(1, Math.ceil(daysToExam / 2)));
 }
 
-// The entry after an answer. grade: 1 again, 2 hard, 3 good, 4 easy. A wait of 0 days means "again in this session".
+// The entry after an answer. grade: 1 don't know, 3 know. Cards answered when there were four buttons can also hold 2 (hard) and 4 (easy). A wait of 0 days means "again in this session".
 function scheduleCard(entry, grade, { today, daysToExam = null, now = 0 }) {
   const was = entry && entry.n > 0 ? entry : null;
   const base = { e: was ? was.e : CARD_EASE.start, n: (was ? was.n : 0) + 1, k: grade, t: now };
@@ -15429,7 +15430,7 @@ function scheduleCard(entry, grade, { today, daysToExam = null, now = 0 }) {
   return { ...base, i, d: addDays(today, i) };
 }
 
-// 'new' never answered, 'learning' last answered Again or Hard, 'known' last answered Good or Easy.
+// 'new' never answered, 'learning' last answered Don't know (or the old Hard), 'known' last answered Know (or the old Easy).
 const cardStage = (entry) => (!entry || !entry.n ? 'new' : entry.k >= 3 ? 'known' : 'learning');
 const cardDue = (entry, today) => Boolean(entry && entry.n && entry.d <= today);
 function tallyCards(cards, entries, today) {
@@ -16287,8 +16288,6 @@ function openCardEditor(topicId, card = null, after = () => {}) {
 
 /* ---------- studying ---------- */
 
-const GRADE_CLASS = { 1: 'w', 2: 'r', 3: 'c', 4: 'e' };
-
 function studyView(deck, mode) {
   const back = deckHref(deck);
   const trail = [['Flashcards', '#flashcards']];
@@ -16298,6 +16297,7 @@ function studyView(deck, mode) {
   let queue = sessionCards(deckCards(deck), cardStore.entries(), { mode, today: cardToday() });
   let total = queue.length;
   const results = new Map(); // card id -> the first answer given in this session
+  const skipped = new Set(); // cards passed over without ever being answered
   const past = []; // for Undo
   let finished = 0;
   let turned = false;
@@ -16369,9 +16369,9 @@ function studyView(deck, mode) {
     answerFace.inert = false;
     frontFace.inert = true;
     const entry = cardStore.entries()[card.id];
-    controls.replaceChildren(h('div', { class: 'study-grades', role: 'group', 'aria-label': 'How well did you know it?' }, CARD_GRADES.map(([g, label]) => {
-      const next = scheduleCard(entry, g, whenFor(card));
-      return h('button', { type: 'button', class: `study-grade is-${GRADE_CLASS[g]}`, onclick: () => answer(g) }, h('strong', {}, label), h('span', {}, waitText(daysApart(cardToday(), next.d))), h('kbd', { 'aria-hidden': 'true' }, String(g)));
+    controls.replaceChildren(h('div', { class: 'study-grades', role: 'group', 'aria-label': 'Did you know it?' }, CARD_ANSWERS.map(([g, label, look], i) => {
+      const when = g === CARD_SKIP ? 'not counted' : waitText(daysApart(cardToday(), scheduleCard(entry, g, whenFor(card)).d));
+      return h('button', { type: 'button', class: `study-grade is-${look}`, onclick: () => answer(g) }, h('strong', {}, label), h('span', {}, when), h('kbd', { 'aria-hidden': 'true' }, String(i + 1)));
     })));
     answerFace.focus({ preventScroll: true });
     if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); // the student was down at the sketch pad
@@ -16380,9 +16380,9 @@ function studyView(deck, mode) {
     if (!turned || busy) return;
     const card = queue[0];
     const before = cardStore.entries()[card.id];
-    past.push({ card, queue: [...queue], finished, before: before ? { ...before } : undefined, first: !results.has(card.id) });
-    if (!results.has(card.id)) results.set(card.id, g);
-    cardStore.grade(card.id, g, whenFor(card));
+    past.push({ card, queue: [...queue], finished, before: before ? { ...before } : undefined, first: !results.has(card.id), skip: g === CARD_SKIP });
+    if (!results.has(card.id)) { if (g === CARD_SKIP) skipped.add(card.id); else results.set(card.id, g); }
+    if (g !== CARD_SKIP) cardStore.grade(card.id, g, whenFor(card)); // a skipped card keeps its place, so it is there again next time
     queue = queue.slice(1);
     if (g === 1) queue.splice(Math.min(4, queue.length), 0, card); else finished += 1; // a missed card comes round again a few cards later
     const go = () => { if (root.isConnected) { show(); if (queue.length) controls.querySelector('button').focus({ preventScroll: true }); } };
@@ -16409,13 +16409,15 @@ function studyView(deck, mode) {
     finished = p.finished;
     queue = fresh(p.queue);
     total = finished + queue.length;
-    if (p.first) results.delete(p.card.id);
-    cardStore.restore(p.card.id, p.before);
+    if (p.first) { results.delete(p.card.id); skipped.delete(p.card.id); }
+    if (!p.skip) cardStore.restore(p.card.id, p.before);
     show();
     controls.querySelector('button').focus({ preventScroll: true });
   }
   function showEnd() {
     const right = [...results.values()].filter((g) => g >= 3).length;
+    const answered = total - skipped.size;
+    const skips = skipped.size ? ` You skipped ${countWords(skipped.size, 'card', 'cards')}.` : '';
     const t = deckTally(deck);
     stage.className = 'study-stage is-end';
     const more = mode === 'today' && t.new > 0;
@@ -16423,9 +16425,9 @@ function studyView(deck, mode) {
       stage.replaceChildren(h('section', { class: 'panel study-end' }, h('h2', { tabindex: '-1' }, 'Nothing due today'), h('p', { class: 'panel-text' }, 'Every card here is waiting for its next day. You can still go through them all.')));
     } else {
       stage.replaceChildren(h('section', { class: 'panel study-end' },
-        progressRing(Math.round((right / total) * 100), 'first try', 124),
+        progressRing(answered ? Math.round((right / answered) * 100) : 0, 'first try', 124),
         h('h2', { tabindex: '-1' }, right === total ? 'All of them, first try' : 'Session done'),
-        h('p', { class: 'panel-text' }, `You went through ${countWords(total, 'card', 'cards')} and knew ${right} first time.`),
+        h('p', { class: 'panel-text' }, (answered ? `You went through ${countWords(answered, 'card', 'cards')} and knew ${right} first time.` : '') + skips),
         h('ul', { class: 'deck-counts' }, [['known', 'known'], ['learning', 'learning'], ['new', 'new']].map(([k, label]) => h('li', { class: `is-${k}` }, h('strong', {}, formatCount(t[k])), ` ${label}`)))));
     }
     const again = () => renderPanel();
@@ -16447,7 +16449,7 @@ function studyView(deck, mode) {
     if (e.key.toLowerCase() === 'u') { stepBack(); return; }
     if (!queue.length) return;
     if ((e.key === ' ' || e.key === 'Enter') && !pressed) { e.preventDefault(); if (turned) answer(3); else turn(); return; }
-    if (turned && /^[1-4]$/.test(e.key)) answer(Number(e.key));
+    if (turned && /^[1-3]$/.test(e.key)) answer(CARD_ANSWERS[Number(e.key) - 1][0]);
   };
   document.addEventListener('keydown', onKey);
   cardsTeardown = () => { document.removeEventListener('keydown', onKey); ink.close(); cardStore.flush(); };

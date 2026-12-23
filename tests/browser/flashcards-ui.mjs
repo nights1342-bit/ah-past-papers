@@ -41,7 +41,7 @@ await test('a card turns over, is graded, and Undo brings it back', {}, async (p
   assert.equal(await page.locator('.study-grade').count(), 0);
   await page.click('.flip');
   assert.equal(await page.locator('.flip.is-turned').count(), 1);
-  assert.deepEqual(await page.locator('.study-grade strong').allTextContents(), ['Again', 'Hard', 'Good', 'Easy']);
+  assert.deepEqual(await page.locator('.study-grade strong').allTextContents(), ['Know', 'Skip', 'Don’t know']);
   await page.click('.study-grade.is-c');
   assert.equal(await progress(page), `1 of ${total} done`);
   assert.notEqual(await page.locator('.flip-face.is-front .card-text').textContent(), first);
@@ -55,13 +55,13 @@ await test('the keyboard does all of it, a missed card comes round again, and th
   const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
   const first = await page.locator('.flip-face.is-front .card-text').textContent();
   await page.keyboard.press('Space');
-  await page.keyboard.press('1');
+  await page.keyboard.press('3');
   assert.equal(await progress(page), `0 of ${total} done`);
   let again = false;
   for (let i = 0; i < total; i++) {
     if (await page.locator('.flip-face.is-front .card-text').textContent() === first) again = true;
     await page.keyboard.press('Space');
-    await page.keyboard.press('3');
+    await page.keyboard.press('1');
   }
   assert.ok(again, 'the missed card came back');
   assert.match(await text(page, '.study-end'), new RegExp(`went through ${total} cards and knew ${total - 1} first time`));
@@ -72,6 +72,25 @@ await test('the keyboard does all of it, a missed card comes round again, and th
   await page.waitForSelector('#site-brand, .tabs-wrap');
   await go(page, '#flashcards/m-matrices');
   assert.match(await text(page, '.deck-hero .deck-counts'), new RegExp(`${total} known`), 'kept after a reload');
+});
+
+await test('Skip passes a card over without counting it, and Undo brings it back', {}, async (page) => {
+  await go(page, '#flashcards/study/m-matrices');
+  const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
+  const first = await page.locator('.flip-face.is-front .card-text').textContent();
+  await page.click('.flip');
+  await page.click('.study-grade.is-s');
+  assert.equal(await progress(page), `1 of ${total} done`);
+  await page.keyboard.press('u');
+  assert.equal(await page.locator('.flip-face.is-front .card-text').textContent(), first);
+  await page.keyboard.press('Space');
+  await page.keyboard.press('2');
+  for (let i = 1; i < total; i++) { await page.keyboard.press('Space'); await page.keyboard.press('1'); }
+  assert.match(await text(page, '.study-end'), new RegExp(`went through ${total - 1} cards and knew ${total - 1} first time\\. You skipped 1 card\\.`));
+  await go(page, '#flashcards/m-matrices');
+  assert.match(await text(page, '.deck-hero .deck-counts'), new RegExp(`${total - 1} known.*1 new`, 's'), 'the skipped card is still a new one');
+  await go(page, '#flashcards/study/m-matrices');
+  assert.equal(await page.locator('.flip-face.is-front .card-text').textContent(), first, 'and is there next time');
 });
 
 await test('a missed card comes back with another example, and the list can show them all', {}, async (page) => {
@@ -87,7 +106,7 @@ await test('a missed card comes back with another example, and the list can show
   await go(page, '#flashcards/study/m-gaussian');
   const fronts = [];
   const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
-  for (let i = 0; i < total * 2; i++) { fronts.push(await page.locator('.flip-face.is-front .card-text').textContent()); await page.keyboard.press('Space'); await page.keyboard.press('1'); }
+  for (let i = 0; i < total * 2; i++) { fronts.push(await page.locator('.flip-face.is-front .card-text').textContent()); await page.keyboard.press('Space'); await page.keyboard.press('3'); }
   assert.ok(new Set(fronts).size > total, `${new Set(fronts).size} different questions from ${total} cards`);
 });
 
@@ -165,7 +184,7 @@ await test('while studying: a card can be changed or deleted, and Undo still wor
   await page.click('.card-dialog .btn.primary');
   assert.match(await text(page, '.flip-face.is-back'), /a better answer/);
   assert.equal(await page.locator('.flip.is-turned').count(), 1, 'the answer is still showing');
-  await page.keyboard.press('3');
+  await page.keyboard.press('1');
   assert.equal(await progress(page), `1 of ${total} done`);
   await page.click('.study-head >> text=Edit');
   await page.locator('.card-dialog .btn', { hasText: /^Delete (card|all)/ }).click();
@@ -180,7 +199,7 @@ const shared = fakeAccounts();
 await test('logged in: answers go to the account', { fake: shared, signedInAs: 'user-1' }, async (page) => {
   await go(page, '#flashcards/study/k-kinematics');
   await page.keyboard.press('Space');
-  await page.keyboard.press('3');
+  await page.keyboard.press('1');
   await until(() => shared.db.cards.get('user-1') && Object.keys(shared.db.cards.get('user-1').cards).length === 1, 'the card to be saved');
 });
 await test('and appear on another device', { fake: shared, signedInAs: 'user-1' }, async (page) => {
@@ -200,7 +219,7 @@ await test('an account that cannot hold cards yet: the page says so and keeps th
   await until(async () => /saved on this device only for now/.test(await page.locator('#app').innerText()), 'the notice');
   await go(page, '#flashcards/study/k-kinematics');
   await page.keyboard.press('Space');
-  await page.keyboard.press('3');
+  await page.keyboard.press('1');
   await go(page, '#flashcards/k-kinematics');
   assert.match(await text(page, '.deck-hero .deck-counts'), /\b1 known/);
 });
@@ -234,7 +253,7 @@ await test('the N5/Higher deck: its topics, studying, progress from before a car
   assert.equal(await page.locator('.deck-row').count(), count + 1);
   await go(page, '#flashcards/study/n5-higher');
   const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
-  for (let i = 0; i < total; i++) { await page.keyboard.press('Space'); await page.keyboard.press('3'); }
+  for (let i = 0; i < total; i++) { await page.keyboard.press('Space'); await page.keyboard.press('1'); }
   assert.match(await text(page, '.study-end'), new RegExp(`went through ${total} cards and knew ${total}`));
   await go(page, '#flashcards/k-diff');
   assert.equal(await page.locator('.deck-row', { hasText: 'laws of logs:' }).count(), 0);
@@ -258,7 +277,7 @@ await test('the sketch pad under a card: the sketch stays when the card turns ov
   await page.keyboard.press('Space'); // the pen button was pressed last, but Space still turns the card
   assert.equal(await page.locator('.flip.is-turned').count(), 1);
   assert.equal(await inked(), true, 'still there to compare with the answer');
-  await page.keyboard.press('3');
+  await page.keyboard.press('1');
   await page.waitForTimeout(100);
   assert.equal(await inked(), false, 'a clean page for the next card');
   assert.equal(await undo.isDisabled(), true);
@@ -277,13 +296,13 @@ await test('the sketch pad under a card: the sketch stays when the card turns ov
     ask.onsuccess = () => { const db = ask.result; const [name] = db.objectStoreNames; if (!name) { yes(0); return; } const n = db.transaction(name).objectStore(name).count(); n.onsuccess = () => yes(n.result); };
   })), 0, 'nothing is kept');
   const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
-  for (let i = 0; i < total; i++) { await page.locator('body').press('Space'); await page.keyboard.press('3'); }
+  for (let i = 0; i < total; i++) { await page.locator('body').press('Space'); await page.keyboard.press('1'); }
   assert.equal(await page.locator('.study-pad').isVisible(), false, 'no pad on the summary');
 });
 
 await test('a sketch is drawn on its card, on the side it belongs to, and fits a phone', { viewport: { width: 360, height: 780 } }, async (page) => {
   await go(page, '#flashcards/all/p-kinematics');
-  for (let i = 0; i < 12 && !(await page.locator('.flip-face.is-back .is-main .card-art svg').count()); i++) { await page.keyboard.press('Space'); await page.keyboard.press('3'); }
+  for (let i = 0; i < 12 && !(await page.locator('.flip-face.is-back .is-main .card-art svg').count()); i++) { await page.keyboard.press('Space'); await page.keyboard.press('1'); }
   await page.keyboard.press('Space');
   await page.waitForTimeout(150);
   const art = page.locator('.flip-face.is-back .is-main .card-art svg');

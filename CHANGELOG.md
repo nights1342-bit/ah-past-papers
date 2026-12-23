@@ -11,6 +11,7 @@ What students see is also written, in plain words, in the site's **What's new** 
 ### Flashcards from the owner's own cards, and a sketch pad under every card, on the owner copy only
 
 - **A sketch pad is under the card while studying.** The sketch stays when the card turns over, so it can be compared with the answer. It is rough paper: the next card starts with a clean page (Undo brings the last one back) and nothing is saved. It is the question page's pad (`inkPad`), with `roughPaper()` in place of the student's saved working.
+- **The answer buttons are Know, Skip and Don’t know** (keys 1, 2 and 3), in place of Again, Hard, Good and Easy. A card marked Don’t know comes round again in the session. A skipped card is not counted and is there again next time.
 - **29 new Physics cards** from the owner's handwritten ones: the definitions of angular motion, torque and magnetic induction, Millikan's experiment in two steps, how magnets are made and unmade, the least speed and height for a loop, and more. Mechanics shares the four about circular motion.
 - **Field sketches are one or two to a card** where they were three, with new ones for the Earth's field, opposite poles, unequal masses, and dots and crosses.
 
