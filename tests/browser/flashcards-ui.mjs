@@ -158,6 +158,21 @@ await test('getting there: the menu, a topic page, search, and an address that d
   await page.keyboard.press('Space'); // a key pressed after leaving a session does nothing
 });
 
+await test('a sketch is drawn on its card, on the side it belongs to, and fits a phone', { viewport: { width: 360, height: 780 } }, async (page) => {
+  await go(page, '#flashcards/all/p-kinematics');
+  for (let i = 0; i < 12 && !(await page.locator('.flip-face.is-back .is-main .card-art svg').count()); i++) { await page.keyboard.press('Space'); await page.keyboard.press('3'); }
+  await page.keyboard.press('Space');
+  await page.waitForTimeout(150);
+  const art = page.locator('.flip-face.is-back .is-main .card-art svg');
+  assert.ok((await art.getAttribute('aria-label')).length > 20);
+  const box = await art.boundingBox();
+  assert.ok(box.width > 200 && box.height > 120 && box.x >= 0 && box.x + box.width <= 360, JSON.stringify(box));
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  assert.equal(await page.locator('.flip-face.is-front .card-art').count(), 0);
+  await go(page, '#flashcards/p-stellar');
+  assert.ok(await page.locator('.deck-row .card-art').count() >= 1, 'the H-R question shows its sketch on the front');
+});
+
 await test('on a phone nothing is wider than its card, with every answer open', { viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true }, async (page) => {
   const ids = [];
   for (const s of ['maths', 'physics', 'mechanics']) { await go(page, `#flashcards/${s}`); ids.push(...await page.$$eval('.deck-topic', (a) => a.map((e) => e.getAttribute('href')))); }

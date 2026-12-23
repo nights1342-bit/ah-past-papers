@@ -1423,6 +1423,11 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
 .card-text p { margin: 0; line-height: 1.6; }
 .card-text p + p { margin-top: 0.55em; }
 .card-text.is-waiting { opacity: 0; }
+.card-art { width: 100%; margin: 0.7rem auto; color: #ececf2; }
+.card-art:first-child { margin-top: 0; }
+.card-art svg { display: block; width: 100%; height: auto; font-family: inherit; font-size: 13px; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.deck-row .card-art { margin-left: 0; }
+.is-question .card-art { display: none; } /* it is on the other side already */
 .card-text p.card-note { margin-top: 1em; padding: 0.6rem 0.85rem; font-size: 0.92rem; line-height: 1.5; text-align: left; color: var(--muted); background: rgba(255, 255, 255, 0.045); border-radius: 12px; }
 .card-note strong { color: #ffdc7a; }
 .card-source { margin: 0.9rem 0 0; font-size: 0.8rem; color: var(--muted); }
@@ -11842,6 +11847,8 @@ function practiceView(subject, set) {
                                     so that the method is learned and not one answer. Some "check" examples must be right.
      & **Remember:** ...            a last line for the back of every example of the card
 
+   A line "@@name" is a sketch: CARD_ART.name in flashcardArt.js. It can be the first line of a back (= @@name).
+
    $...$ is maths in a line and $$...$$ is maths on a line of its own, in LaTeX (KaTeX draws it). **...** is bold. Do not write a dollar sign straight before a
    curly bracket, or a backtick: this is a JavaScript string.
    Never change a card's short name: students' progress is kept under it. The wording can change freely.
@@ -13257,17 +13264,22 @@ $$s=ut+\tfrac12at^2$$
 ? when | When can you not use $v=u+at$, $s=ut+\frac12at^2$ and $v^2=u^2+2as$?
 = When the acceleration is not constant. Differentiate or integrate instead.
 ? grad-st | The gradient of a displacement-time graph
-= The instantaneous velocity.
+= @@st-gradient
+The instantaneous velocity.
 ? grad-vt | The gradient of a velocity-time graph
-= The instantaneous acceleration.
+= @@vt-gradient
+The instantaneous acceleration.
 ? area-vt | The area under a velocity-time graph between two times
-= The displacement.
+= @@vt-area
+The displacement.
 ? area-at | The area under an acceleration-time graph between two times
-= The change in velocity. Add the starting velocity to get the final velocity.
+= @@at-area
+The change in velocity. Add the starting velocity to get the final velocity.
 ? constant | You integrate $a(t)$ to get $v(t)$. What must you not forget?
 = The constant of integration. Find it from the initial conditions, such as $v=u$ when $t=0$.
 ? sketch-increasing explain !2022_Q1b | An object starts from rest and its acceleration is increasing. Sketch its velocity-time graph
-= A curve from the origin that gets steeper as time goes on. The gradient is the acceleration, so an increasing acceleration needs an increasing gradient.
+= @@vt-steeper
+A curve from the origin that gets steeper as time goes on. The gradient is the acceleration, so an increasing acceleration needs an increasing gradient.
 **Where marks go:** a straight line shows constant acceleration.
 
 # p-angular-motion
@@ -13296,7 +13308,8 @@ Radial acceleration changes the direction and acts towards the centre.
 = The normal force from the wall gets smaller, so the friction gets smaller. The upward friction no longer balances the weight, so there is an unbalanced force downwards.
 **Where marks go:** the question is about vertical forces, so talk about friction and weight.
 ? conical-forces explain !2024_Q2b | Name the forces on an object moving in a horizontal circle on the end of a string
-= Only two: its weight, straight down, and the tension, along the string.
+= @@string-forces
+Only two: its weight, straight down, and the tension, along the string.
 **Where marks go:** do not add a "centripetal force" arrow. The horizontal component of the tension is the centripetal force.
 ? conical-slows explain !2024_Q2c | An object on a string moves in a horizontal circle, and its speed falls. What happens to the angle between the string and the vertical?
 = It decreases. A smaller centripetal force is needed, so the horizontal component of the tension is smaller, while the vertical component must still balance the weight.
@@ -13306,7 +13319,8 @@ Only when the angular acceleration is constant. It matches $s=\tfrac12(u+v)t$.
 ? bank-v | The speed at which a car can go round a track banked at angle $\theta$ with no friction, and an object can move as a conical pendulum
 = $$v=\sqrt{rg\tan\theta}$$
 ? bank-derive | Derive $v=\sqrt{rg\tan\theta}$ for a banked track or a conical pendulum
-= Vertical, balanced: $R\cos\theta=mg$
+= @@bank-forces
+Vertical, balanced: $R\cos\theta=mg$
 Horizontal, centripetal: $R\sin\theta=\dfrac{mv^2}{r}$
 Divide:
 $$\tan\theta=\frac{v^2}{rg}$$
@@ -13319,7 +13333,8 @@ For the pendulum, use the tension $T$ in place of $R$.
 ? second-pea explain @2023_Q2c | Two peas sit on a turntable that is speeding up, one further out than the other. Which slides off first?
 = The outer one. Both have the same $\omega$ and $F=mr\omega^2$, so the greater radius needs the greater centripetal force. Friction becomes too small for it first.
 ? vertical-tension explain | A mass on a string moves in a vertical circle at constant speed. Where is the string most likely to break?
-= At the bottom. There $T-mg=\dfrac{mv^2}{r}$, so $T=\dfrac{mv^2}{r}+mg$, the greatest tension.
+= @@vertical-circle
+At the bottom. There $T-mg=\dfrac{mv^2}{r}$, so $T=\dfrac{mv^2}{r}+mg$, the greatest tension.
 At the top, $T+mg=\dfrac{mv^2}{r}$, so the tension is least.
 ? top-of-loop explain @2026_Q2a | A bucket of water is swung in a vertical circle. What is true at the top when it is only just moving fast enough?
 = The tension is zero, so the weight alone supplies the centripetal force:
@@ -13418,6 +13433,9 @@ $$E=\tfrac12mv^2+\left(-\frac{GMm}{r}\right)$$
 = Greater. $g$ decreases with height, so the real deceleration is less than the constant value used.
 ? rocket-escape explain @2017_Q5 | "A rocket has to reach the escape velocity to leave the Earth." What is wrong with this?
 = Escape velocity is for an object with no more energy supplied after launch. A rocket with its engines running can leave at a lower speed.
+? field-lines | Sketch the gravitational field lines round a planet, and round two equal masses close together
+= @@gravity-lines
+The arrows always point towards the mass. Lines that are closer together show a stronger field, and lines never cross.
 
 # p-general-relativity
 ? frames | What does special relativity deal with, and what does general relativity deal with?
@@ -13434,7 +13452,8 @@ General relativity: motion in non-inertial (accelerating) frames of reference.
 ? geodesic | What is a geodesic?
 = The path with the shortest distance between two points in spacetime. Light and freely moving objects follow geodesics.
 ? worldlines | On a spacetime diagram with time on the vertical axis, what do these world lines look like: at rest, constant velocity, accelerating?
-= At rest: a vertical straight line.
+= @@world-lines
+At rest: a vertical straight line.
 Constant velocity: a sloping straight line.
 Accelerating: a curve.
 ? schwarz | What is the Schwarzschild radius of a black hole?
@@ -13452,6 +13471,7 @@ Accelerating: a curve.
 ? light-hole explain | Why can light not escape from inside the event horizon of a black hole?
 = Inside the event horizon the escape velocity is greater than the speed of light.
 ? which-world explain @2013_Q4a | Three world lines are drawn: a vertical line, a sloping straight line and a curve. Which needs general relativity?
+@@three-world-lines
 = The curve. The object is accelerating, so it is in a non-inertial frame of reference.
 ? rocket-clocks explain @2026_Q5b | An astronaut sits beside clock P at the front of an accelerating spacecraft and watches clock Q at the back. Which clock runs more slowly?
 = Clock Q. By the equivalence principle, the acceleration is the same as a gravitational field pointing towards the back. The back is lower in this field, so time passes more slowly there.
@@ -13474,9 +13494,11 @@ Accelerating: a curve.
 $$\,{}^2_1\text{H}+{}^1_1\text{H}\to{}^3_2\text{He}+\gamma$$
 $$\,{}^3_2\text{He}+{}^3_2\text{He}\to{}^4_2\text{He}+2\,{}^1_1\text{H}$$
 ? hr | What are the axes of a Hertzsprung-Russell diagram?
-= Luminosity on the vertical axis and surface temperature on the horizontal axis. Temperature increases from right to left.
+= @@hr-regions
+Luminosity on the vertical axis and surface temperature on the horizontal axis. Temperature increases from right to left.
 ? regions | Where are the giants, supergiants and white dwarfs on a Hertzsprung-Russell diagram?
-= Giants: above the main sequence, on the right (bright and cool).
+= @@hr-regions
+Giants: above the main sequence, on the right (bright and cool).
 Supergiants: across the top (very bright).
 White dwarfs: below the main sequence, on the left (dim and hot).
 ? lifetime | How does mass affect the lifetime of a star?
@@ -13510,6 +13532,7 @@ Apparent brightness is the power per unit area received at the Earth, in $\text{
 2. The hydrogen in the core runs out, and the star expands into a red giant.
 3. It loses its outer layers, and the core cools as a white dwarf, because its mass is too small for anything else.
 ? hr-compare explain @2014_Q4b | On an H-R diagram, star X is above and to the right of star Y. What does this tell you?
+@@hr-two-stars
 = X is more luminous and has a lower surface temperature. So X must be larger and redder.
 ? stardust explain @2015_Q4 | "We are stardust." What physics would you use to comment on this?
 = Stars turn hydrogen into helium and then into heavier elements such as carbon by nuclear fusion. When stars die, this material is thrown out into space and becomes part of new stars, planets and us.
@@ -13518,13 +13541,15 @@ Apparent brightness is the power per unit area received at the Earth, in $\text{
 ? classical | Name three observations that classical physics cannot explain but quantum theory can
 = Black-body radiation curves (the ultraviolet catastrophe), the formation of emission and absorption spectra, and the photoelectric effect.
 ? uv | What was the ultraviolet catastrophe?
-= Classical theory predicted that the energy radiated by a black body would keep rising towards infinity at short wavelengths. Experiments show that it peaks and falls to zero.
+= @@uv-catastrophe
+Classical theory predicted that the energy radiated by a black body would keep rising towards infinity at short wavelengths. Experiments show that it peaks and falls to zero.
 ? bohr | Describe the Bohr model of the atom
 = Electrons can only orbit in certain energy states, in which their angular momentum is quantised. They do not radiate in these states. A photon is emitted or absorbed when an electron moves between them.
 ? tunnel | What is quantum tunnelling?
 = A quantum particle can exist in a position that, according to classical physics, it has insufficient energy to occupy, so it can pass through a barrier.
 ? name-uv explain !2025_Q6a | On a graph of intensity against wavelength for a black body, how does the line predicted by classical theory differ from the real one, and what is this called?
-= The classical line keeps rising as the wavelength gets shorter, instead of peaking and falling. It is called the ultraviolet catastrophe.
+= @@uv-catastrophe
+The classical line keeps rising as the wavelength gets shorter, instead of peaking and falling. It is called the ultraviolet catastrophe.
 ? less-power explain !2025_Q6b | A hot object radiates less power per unit area than $\sigma T^4$ predicts. Why?
 = It is not a perfect black body.
 **Where marks go:** "energy is lost to the surroundings" was wrong.
@@ -13547,7 +13572,8 @@ Apparent brightness is the power per unit area received at the Earth, in $\text{
 ? neutron explain !2022_Q8a | Electrons with a certain speed can image an atom. Why would neutrons a thousand times slower also be suitable?
 = The mass of a neutron is more than a thousand times that of an electron. $\lambda=\dfrac{h}{mv}$, so its de Broglie wavelength is still smaller than the diameter of the atom.
 ? hot-filament explain @2016_Q7 | A filament lamp gets hotter. Name two ways its curve of intensity against wavelength changes
-= The peak moves to a shorter wavelength, and the peak is higher.
+= @@hotter-colder
+The peak moves to a shorter wavelength, and the peak is higher.
 ? xray-position explain @2015_Q7a | An electron's position is measured with X-rays instead of visible light. What happens to the uncertainty in its position and in its momentum?
 = The X-rays have a shorter wavelength, so $\Delta x$ is smaller. $\Delta x\,\Delta p_x\ge\dfrac{h}{4\pi}$, so $\Delta p_x$ is larger.
 ? double-slit explain @2016_Q8b | Electrons are fired one at a time at a double slit, and a pattern of fringes builds up. What does this show?
@@ -13577,7 +13603,8 @@ Distance between turns: the parallel component, $v\cos\theta$.
 ? aurora | What causes an aurora?
 = Charged particles from the solar wind spiral along the Earth's magnetic field lines towards the poles and excite atoms in the atmosphere, which then emit light.
 ? helix-words explain !2024_Q8a | Explain why a charged particle moving at an angle to a magnetic field follows a helical path
-= The component of its velocity **perpendicular** to the field gives a force that makes it move in a circle. The component **parallel** to the field has no force on it, so it stays constant.
+= @@helix
+The component of its velocity **perpendicular** to the field gives a force that makes it move in a circle. The component **parallel** to the field has no force on it, so it stays constant.
 **Where marks go:** say parallel and perpendicular to the field. "Horizontal and vertical" loses the marks.
 ? poles explain !2022_Q9c | A charged particle spirals into a stronger magnetic field near a pole. Other than direction, name two changes to its helical path
 = The radius gets smaller, and the pitch (the distance between turns) gets smaller.
@@ -13631,7 +13658,8 @@ $a_{max}=\omega^2A$ in size, at maximum displacement.
 Compare with $a=-\omega^2y$:
 $$\omega=\sqrt{\frac km}$$
 ? damping | Describe underdamping, critical damping and overdamping
-= Underdamped: it keeps oscillating, with the amplitude getting smaller.
+= @@three-dampings
+Underdamped: it keeps oscillating, with the amplitude getting smaller.
 Critically damped: it returns to rest in the shortest time without oscillating.
 Overdamped: it returns to rest without oscillating, but takes longer.
 ? define-words explain !2022_Q10a | What is meant by simple harmonic motion?
@@ -13651,7 +13679,8 @@ Overdamped: it returns to rest without oscillating, but takes longer.
 = Underdamping, critical damping and overdamping.
 **Where marks go:** candidates invented many others.
 ? critical-sketch explain !2023_Q10f | Sketch displacement against time for a critically damped system released from its maximum displacement
-= A curve that starts at the maximum and falls smoothly to zero in the shortest time. It does not cross the time axis.
+= @@critical-damping
+A curve that starts at the maximum and falls smoothly to zero in the shortest time. It does not cross the time axis.
 ? not-shm-table explain @2001_Q4b | An object goes back and forth between A and B, moving at constant speed for part of the way. Why is this not SHM?
 = At constant speed there is no unbalanced force. In SHM the force is always proportional to the displacement, so it can only be zero at the rest position.
 ? loses-contact explain @2005_Q4c | A bead sits on a platform that vibrates up and down with SHM. The frequency is increased. When does the bead just lose contact?
@@ -13688,7 +13717,8 @@ Exactly out of phase: $\pi$, $3\pi$, $5\pi$ and so on.
 ? stationary | How is a stationary wave formed?
 = By the interference of two waves of the same frequency and amplitude, travelling in opposite directions.
 ? nodes | What are nodes and antinodes, and how far apart are neighbouring nodes?
-= Node: a point of zero amplitude.
+= @@stationary-wave
+Node: a point of zero amplitude.
 Antinode: a point of maximum amplitude.
 Neighbouring nodes are $\dfrac\lambda2$ apart.
 ? coherent | What does it mean for two waves to be coherent?
@@ -13699,7 +13729,8 @@ Neighbouring nodes are $\dfrac\lambda2$ apart.
 = Amplitude: one wave is split by partial reflection and partial transmission, as in thin films and wedges.
 Wavefront: different parts of the same wavefront are used, as in Young's slits.
 ? coating | Derive $d=\dfrac{\lambda}{4n}$ for a non-reflective coating
-= Both reflections have a phase change of $\pi$, so these cancel out. For destructive interference
+= @@coating-rays
+Both reflections have a phase change of $\pi$, so these cancel out. For destructive interference
 $$opd=\frac\lambda2\qquad\text{and}\qquad opd=n\times2d$$
 $$2nd=\frac\lambda2\;\Rightarrow\;d=\frac{\lambda}{4n}$$
 ? wedgedark | Why is there a dark fringe where the two plates of an air wedge touch?
@@ -13735,7 +13766,8 @@ Disadvantage: the fringes are dimmer (or fewer fit on the screen).
 = Light reflected from the top and bottom surfaces of the film interferes.
 The optical path difference changes with the thickness and the angle, so different wavelengths interfere constructively at different places.
 ? coating-words explain @2013_Q8c | Explain fully how a thin coating stops a lens reflecting one wavelength
-= Light reflects from the top and bottom of the coating, with a phase change of $\pi$ at both.
+= @@coating-rays
+Light reflects from the top and bottom of the coating, with a phase change of $\pi$ at both.
 The coating is a quarter of a wavelength thick, so the optical path difference is $\dfrac\lambda2$ and the two reflected waves interfere destructively.
 ? coating-wet explain @2006_Q11b | A liquid with a higher refractive index than the coating covers a non-reflecting lens. Why does the coating stop working?
 = There is no phase change now at the liquid-coating surface. The two reflected waves are no longer exactly out of phase, so they do not cancel.
@@ -13748,11 +13780,14 @@ The coating is a quarter of a wavelength thick, so the optical path difference i
 ? analyser | A polariser and an analyser are placed in a beam. What happens as the analyser is turned?
 = The light is brightest when their transmission axes are parallel and falls to zero when they are at $90\degree$ (crossed). It is brightest again at $180\degree$.
 ? brewster | What happens at Brewster's angle?
-= When unpolarised light meets the surface of an insulator at Brewster's angle, the reflected ray is plane-polarised.
+= @@brewster
+When unpolarised light meets the surface of an insulator at Brewster's angle, the reflected ray is plane-polarised.
 ? angle | At Brewster's angle, what is the angle between the reflected ray and the refracted ray?
-= $90\degree$.
+= @@brewster
+$90\degree$.
 ? derive | Derive $n=\tan i_p$
-= The reflected and refracted rays are at $90\degree$, so $r=90\degree-i_p$.
+= @@brewster
+The reflected and refracted rays are at $90\degree$, so $r=90\degree-i_p$.
 $$n=\frac{\sin i_p}{\sin r}=\frac{\sin i_p}{\sin(90\degree-i_p)}$$
 $$=\frac{\sin i_p}{\cos i_p}=\tan i_p$$
 ? sound | Why can sound not be polarised?
@@ -13801,9 +13836,11 @@ The nuclear forces only act over distances about the size of a nucleus or less. 
 = The force acting on **unit positive charge**.
 **Where marks go:** leaving out "unit" or "positive".
 ? field-sketch explain !2025_Q13a | What does a marker check in a sketch of an electric field around a charged sphere?
-= Lines that are ruled, evenly spaced, perpendicular to the surface where they touch it, and never crossing, with arrows away from positive or towards negative.
+= @@sphere-field
+Lines that are ruled, evenly spaced, perpendicular to the surface where they touch it, and never crossing, with arrows away from positive or towards negative.
 ? curved-path explain !2022_Q14c | Electrons enter the uniform field between two charged plates at right angles to it. Why is their path curved?
-= Their horizontal velocity is constant, because there is no horizontal force. There is a constant vertical unbalanced force, so they accelerate vertically.
+= @@electron-plates
+Their horizontal velocity is constant, because there is no horizontal force. There is a constant vertical unbalanced force, so they accelerate vertically.
 **Where marks go:** "attracted to the positive plate" is not enough. Talk about both directions.
 ? selector explain !2025_Q14a | Ions of different mass and charge pass straight through a velocity selector. Why do they all have the same velocity?
 = Undeflected means the electric and magnetic forces balance:
@@ -13857,16 +13894,25 @@ Magnetic: yes, with a ferromagnetic material such as iron.
 = The fields from the two wires are equal in size and opposite in direction there.
 ? ac-demag explain @2014_Q12b | A magnetised iron rod is put in a coil carrying an alternating current. What happens to the rod?
 = Its magnetism gets weaker. The changing magnetic field makes the domains point in random directions.
+? electric-lines | Sketch the electric field between opposite charges, between two positive charges, and between parallel plates
+= @@electric-lines
+The arrows go from positive to negative. Between the plates the field is uniform, so the lines are parallel and evenly spaced.
+? magnetic-lines | Sketch the magnetic field round a bar magnet, between two north poles, and round a solenoid
+= @@magnetic-lines
+Outside a magnet the arrows go from north to south. Inside a solenoid the field is uniform, so the lines are straight and parallel.
 
 # p-circuits
 ? timeconst | Define the time constant of an RC circuit
-= The time to increase the charge stored by 63% of the difference between initial charge and full charge, or the time taken to discharge the capacitor to 37% of initial charge.
+= @@time-constant
+The time to increase the charge stored by 63% of the difference between initial charge and full charge, or the time taken to discharge the capacitor to 37% of initial charge.
 ? five | How long does a capacitor take to be considered fully charged or fully discharged?
 = Approximately $5\tau$, which is $5RC$.
 ? charging | A capacitor charges through a resistor. How do the current and the voltage across the capacitor change?
-= The current starts at its maximum and falls to zero. The voltage across the capacitor starts at zero and rises to the supply voltage. Both change quickly at first, then more slowly.
+= @@capacitor-charging
+The current starts at its maximum and falls to zero. The voltage across the capacitor starts at zero and rises to the supply voltage. Both change quickly at first, then more slowly.
 ? freq | The frequency of an a.c. supply is increased at constant voltage. What happens to the current through a capacitor, and through an inductor?
-= Capacitor: the current increases, because $X_C$ decreases.
+= @@current-frequency
+Capacitor: the current increases, because $X_C$ decreases.
 Inductor: the current decreases, because $X_L$ increases.
 ? lenz | State Lenz's law
 = An induced current is always in a direction that opposes the change that caused it.
@@ -13878,7 +13924,8 @@ Inductor: the current decreases, because $X_L$ increases.
 = A **changing current** in the coil produces a **changing magnetic field**. This induces an EMF across the coil, which opposes the change in current.
 **Where marks go:** missing out the changing magnetic field.
 ? not-at-once explain !2025_Q15a | A switch is closed in a circuit with an inductor. Why does the current not reach its maximum straight away?
-= The increasing current produces a changing magnetic field, which induces a back EMF. This opposes the increase in current.
+= @@inductor-growth
+The increasing current produces a changing magnetic field, which induces a back EMF. This opposes the increase in current.
 ? neon explain !2023_Q15c | A neon lamp needs 80 V, far more than the supply gives. How can an inductor make it flash when the switch is opened?
 = The current falls to zero very quickly, so the magnetic field collapses very quickly. $\varepsilon=-L\dfrac{dI}{dt}$, so a very large EMF is induced.
 ? iron-core explain !2025_Q15b | The iron core is taken out of an inductor. What happens to the time the current takes to reach its maximum?
@@ -13914,7 +13961,8 @@ Both values are on the data sheet.
 ? transverse | How do we know that electromagnetic waves are transverse?
 = They can be polarised.
 ? angles | Three directions in an electromagnetic wave are at right angles to each other. Which?
-= The electric field, the magnetic field and the direction of energy propagation.
+= @@em-wave
+The electric field, the magnetic field and the direction of energy propagation.
 
 # p-units
 ? small | The prefixes milli, micro, nano, pico and femto
@@ -13986,22 +14034,27 @@ Digital: $\pm1$ in the last digit.
 = The absolute uncertainties:
 $$\Delta W=\sqrt{\Delta X^2+\Delta Y^2}$$
 ? errorbars | What do error bars show on a graph?
-= The absolute uncertainty in each plotted value.
+= @@error-bars
+The absolute uncertainty in each plotted value.
 ? gradient | How do you get a value from a straight-line graph of your results?
 = Rearrange the relationship into the form $y=mx+c$, then compare to see what the gradient and the intercept stand for. Use the line of best fit, not single data points.
 ? gradunc | How can you estimate the uncertainty in the gradient of a line of best fit?
-= Draw the steepest and shallowest lines that still fit the error bars and compare their gradients with the best one, or use software such as the LINEST function.
+= @@steep-shallow
+Draw the steepest and shallowest lines that still fit the error bars and compare their gradients with the best one, or use software such as the LINEST function.
 ? intercept | A graph should pass through the origin but it does not. What does that suggest?
-= A systematic uncertainty in one of the measurements.
+= @@misses-origin
+A systematic uncertainty in one of the measurements.
 ? cubed explain !2025_Q16b | A length is cubed in a relationship. What happens to its percentage uncertainty?
 = It is multiplied by 3.
 **Where marks go:** few people did this, and it often makes that length the dominant uncertainty.
 ? background explain !2022_Q13b | A graph of light intensity against $\cos^2\theta$ has a small positive $y$-intercept. What does it represent?
+@@light-intercept
 = The background light intensity.
 ? through-origin explain !2022_Q13b | Should you make a line of best fit go through the origin?
 = Only if the points put it there. Draw the best straight line through the points with a ruler. If it misses the origin, that tells you something.
 ? one-point explain !2025_Q16a | A straight-line graph does not pass through the origin. Why can you not use one point on it to calculate your answer?
-= The relationship you want is in the gradient. One point gives $\dfrac yx$, which is not the gradient when there is an intercept.
+= @@one-point
+The relationship you want is in the gradient. One point gives $\dfrac yx$, which is not the gradient when there is an intercept.
 ? graph-better explain @2018_Q14d | Why does a graph usually give a more reliable value than the mean of several calculated values?
 = The line of best fit uses all the results, shows up any that do not fit, and a constant systematic uncertainty does not change the gradient.
 
@@ -14887,10 +14940,149 @@ function createCardStore({
   };
 }
 
+// ---- site/src/flashcardArt.js
+/* The sketches on the flashcards. A line "@@name" in flashcardData.js puts CARD_ART.name there. Each entry is [what a screen reader says, width, height, () => SVG].
+   They are drawn in the colour of the words around them, with three colours of their own. tests/flashcards.test.mjs checks that every name used exists, and that
+   every sketch is used. */
+const [ART_BLUE, ART_RED, ART_GOLD, ART_GREEN] = ['#7dd3fc', '#ff8496', '#ffdc7a', '#5eeaa0'];
+const artNum = (n) => Number(n.toFixed(1));
+const artPath = (d, stroke = 'currentColor', more = '') => `<path d="${d}" stroke="${stroke}" ${more}/>`;
+const artLine = (x1, y1, x2, y2, stroke, more) => artPath(`M${artNum(x1)} ${artNum(y1)}L${artNum(x2)} ${artNum(y2)}`, stroke, more);
+const artText = (x, y, words, colour = 'currentColor', anchor = 'middle') => `<text x="${artNum(x)}" y="${artNum(y)}" fill="${colour}" stroke="none" text-anchor="${anchor}">${words}</text>`;
+const artDot = (x, y, r = 4, colour = 'currentColor') => `<circle cx="${artNum(x)}" cy="${artNum(y)}" r="${r}" fill="${colour}" stroke="none"/>`;
+const artRing = (x, y, r, stroke = 'currentColor', more = '') => `<circle cx="${x}" cy="${y}" r="${r}" stroke="${stroke}" ${more}/>`;
+const artBox = (x, y, w, h, stroke = 'currentColor', more = '') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" stroke="${stroke}" ${more}/>`;
+const ART_DASH = 'stroke-dasharray="5 5"';
+// The head of an arrow at (x2, y2), coming from (x1, y1).
+function artHead(x1, y1, x2, y2, stroke) {
+  const a = Math.atan2(y2 - y1, x2 - x1);
+  const side = (turn) => `${artNum(x2 - 9 * Math.cos(a + turn))} ${artNum(y2 - 9 * Math.sin(a + turn))}`;
+  return artPath(`M${side(0.45)}L${artNum(x2)} ${artNum(y2)}L${side(-0.45)}`, stroke);
+}
+const artArrow = (x1, y1, x2, y2, stroke, more) => artLine(x1, y1, x2, y2, stroke, more) + artHead(x1, y1, x2, y2, stroke);
+// The curve y = f(x) from a to b on the sheet itself: x to the right, y down.
+function artCurve(f, a, b, stroke = ART_BLUE, more = '') {
+  let d = '';
+  for (let i = 0; i <= 60; i++) { const x = a + ((b - a) * i) / 60; d += `${i ? 'L' : 'M'}${artNum(x)} ${artNum(f(x))}`; }
+  return artPath(d, stroke, more);
+}
+// A pair of axes with their corner at (x, y), w across and h up.
+const artAxes = (x, y, w, h, across, up) => artArrow(x, y, x, y - h) + artArrow(x, y, x + w, y) + artText(x + w, y + 18, across, undefined, 'end') + artText(x + 8, y - h + 4, up, undefined, 'start');
+// Field lines, followed step by step from round each start. sources: [x, y, strength]; starts: [x, y, 1 along the field or -1 against it].
+function artField(w, h, sources, starts, near = 12) {
+  let out = '';
+  for (const [sx, sy, way] of starts) {
+    let [x, y] = [sx, sy];
+    const line = [[x, y]];
+    for (let i = 0; i < 700; i++) {
+      let [fx, fy] = [0, 0];
+      for (const [a, b, q] of sources) { const r = Math.hypot(x - a, y - b); fx += (q * (x - a)) / r ** 3; fy += (q * (y - b)) / r ** 3; }
+      const size = Math.hypot(fx, fy);
+      if (!size) break;
+      x += (way * 2 * fx) / size;
+      y += (way * 2 * fy) / size;
+      if (x < 1 || y < 1 || x > w - 1 || y > h - 1 || (i > 5 && sources.some(([a, b]) => Math.hypot(x - a, y - b) < near - 2))) break;
+      line.push([x, y]);
+    }
+    if (line.length < 8) continue;
+    out += artPath(`M${line.filter((_, i) => i % 4 === 0 || i === line.length - 1).map((p) => p.map(artNum).join(' ')).join('L')}`, ART_BLUE, 'stroke-width="1.5"');
+    const at = Math.floor(line.length / 2);
+    const [p, q] = way > 0 ? [line[at - 3], line[at]] : [line[at], line[at - 3]];
+    out += artHead(...p, ...q, ART_BLUE);
+  }
+  return out;
+}
+const artAround = (x, y, r, count, way, turn = 0) => Array.from({ length: count }, (_, i) => { const a = turn + (i * 2 * Math.PI) / count; return [x + r * Math.cos(a), y + r * Math.sin(a), way]; });
+const artCharge = (x, y, sign) => artRing(x, y, 12, 'currentColor', 'fill="#17171d"') + artText(x, y + 5, sign);
+const artMagnet = (x, y, w, left, right) => artBox(x, y - 13, w, 26, 'currentColor', 'fill="#17171d"') + artLine(x + w / 2, y - 13, x + w / 2, y + 13) + artText(x + 13, y + 5, left) + artText(x + w - 13, y + 5, right);
+const artMove = (x, y, inside) => `<g transform="translate(${x} ${y})">${inside}</g>`;
+// The Hertzsprung-Russell axes, with or without the groups of stars.
+const artHr = () => artAxes(40, 200, 250, 180, 'surface temperature (K)', 'luminosity') + artText(40, 236, 'hot', ART_GOLD, 'start') + artText(290, 236, 'cool', ART_GOLD, 'end');
+const artGroups = () => artPath('M58 48C105 70 118 108 168 124S236 152 256 172', ART_BLUE, 'stroke-width="18" opacity="0.4"') + artText(112, 146, 'main sequence', ART_BLUE)
+  + `<ellipse cx="220" cy="42" rx="50" ry="12" stroke="${ART_RED}"/>` + artText(220, 24, 'supergiants', ART_RED) + `<ellipse cx="240" cy="90" rx="32" ry="13" stroke="${ART_GOLD}"/>` + artText(240, 95, 'giants', ART_GOLD)
+  + `<ellipse cx="92" cy="180" rx="38" ry="10" stroke="${ART_GREEN}"/>` + artText(136, 184, 'white dwarfs', ART_GREEN, 'start');
+const artHump = (peak, height, wide) => (x) => 170 - height * Math.exp(-((Math.log((x - 38) / (peak - 38))) ** 2) / wide);
+const artPoints = [[70, 142], [105, 124], [140, 108], [175, 88], [210, 72]];
+const artBars = artPoints.map(([x, y]) => artDot(x, y, 3) + artPath(`M${x} ${y - 13}v26M${x - 4} ${y - 13}h8M${x - 4} ${y + 13}h8`)).join('');
+
+const CARD_ART = {
+  'st-gradient': ['Displacement-time graph: a curve with a tangent. The gradient of the tangent is the velocity.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'displacement (m)')
+    + artCurve((x) => 165 - (x - 35) ** 2 / 270, 35, 215) + artLine(95, 158, 205, 72, ART_GOLD) + artDot(150, 115, 4, ART_GOLD) + artText(150, 152, 'gradient = v', ART_GOLD, 'start')],
+  'vt-gradient': ['Velocity-time graph: a curve with a tangent. The gradient of the tangent is the acceleration.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'velocity (m s⁻¹)')
+    + artCurve((x) => 165 - (x - 35) ** 2 / 270, 35, 215) + artLine(95, 158, 205, 72, ART_GOLD) + artDot(150, 115, 4, ART_GOLD) + artText(150, 152, 'gradient = a', ART_GOLD, 'start')],
+  'vt-area': ['Velocity-time graph with the area under the line shaded between two times. The area is the displacement.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'velocity (m s⁻¹)')
+    + `<path d="M80 165L80 120L185 78L185 165Z" fill="${ART_BLUE}" fill-opacity="0.22" stroke="none"/>` + artLine(35, 138, 215, 66, ART_BLUE) + artLine(80, 165, 80, 120, undefined, ART_DASH) + artLine(185, 165, 185, 78, undefined, ART_DASH)
+    + artText(132, 142, 'area = s', ART_GOLD) + artText(80, 181, 't₁') + artText(178, 181, 't₂')],
+  'at-area': ['Acceleration-time graph with the area under the line shaded between two times. The area is the change in velocity.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'acceleration (m s⁻²)')
+    + `<path d="M80 165L80 75L185 100L185 165Z" fill="${ART_BLUE}" fill-opacity="0.22" stroke="none"/>` + artLine(35, 64, 215, 107, ART_BLUE) + artLine(80, 165, 80, 75, undefined, ART_DASH) + artLine(185, 165, 185, 100, undefined, ART_DASH)
+    + artText(132, 128, 'area =', ART_GOLD) + artText(132, 145, 'change in v', ART_GOLD) + artText(80, 181, 't₁') + artText(178, 181, 't₂')],
+  'vt-steeper': ['Velocity-time graph: a curve from the origin that gets steeper.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'velocity (m s⁻¹)') + artCurve((x) => 165 - (x - 35) ** 2.4 / 2000, 35, 205)],
+  'string-forces': ['An object on a string moving in a horizontal circle. Tension acts along the string and weight acts straight down.', 280, 225, () => `<ellipse cx="130" cy="150" rx="95" ry="24" stroke="currentColor" ${ART_DASH}/>`
+    + artLine(130, 15, 130, 150, undefined, ART_DASH) + artLine(130, 15, 225, 150) + artArrow(225, 150, 179, 85, ART_GOLD) + artText(196, 84, 'tension', ART_GOLD, 'start') + artArrow(225, 150, 225, 212, ART_RED) + artText(217, 208, 'weight', ART_RED, 'end') + artDot(225, 150, 8, ART_BLUE)
+    + artText(143, 58, 'θ')],
+  'bank-forces': ['A slope at angle theta. The reaction R acts at right angles to the slope and has a vertical part, R cos theta, and a horizontal part, R sin theta. Weight mg acts straight down.', 300, 235, () => artLine(60, 205, 260, 205) + artLine(60, 205, 250, 95) + artText(100, 199, 'θ')
+    + artArrow(165, 144, 115, 58, ART_GREEN) + artText(104, 54, 'R', ART_GREEN) + artArrow(165, 144, 165, 58, ART_BLUE) + artText(173, 62, 'R cosθ', ART_BLUE, 'start') + artArrow(165, 144, 115, 144, ART_GOLD) + artText(108, 149, 'R sinθ', ART_GOLD, 'end')
+    + artLine(115, 58, 165, 58, undefined, ART_DASH) + artLine(115, 58, 115, 144, undefined, ART_DASH) + artArrow(165, 144, 165, 230, ART_RED) + artText(174, 226, 'mg', ART_RED, 'start') + artDot(165, 144)],
+  'vertical-circle': ['A mass on a string moving in a vertical circle. At the top, tension and weight both act down. At the bottom, tension acts up and weight acts down.', 280, 245, () => artRing(140, 112, 82) + artDot(140, 30, 7) + artDot(140, 194, 7)
+    + artArrow(133, 36, 133, 78, ART_RED) + artText(124, 74, 'mg', ART_RED, 'end') + artArrow(147, 36, 147, 62, ART_GOLD) + artText(156, 62, 'T', ART_GOLD, 'start')
+    + artArrow(140, 187, 140, 112, ART_GOLD) + artText(149, 130, 'T', ART_GOLD, 'start') + artArrow(140, 200, 140, 242, ART_RED) + artText(149, 238, 'mg', ART_RED, 'start')],
+  'world-lines': ['Spacetime diagram with time up and distance across: a vertical line for at rest, a sloping line for constant velocity, a curve for accelerating.', 310, 215, () => artAxes(40, 185, 240, 165, 'distance', 'time')
+    + artLine(80, 185, 80, 60, ART_BLUE) + artText(80, 50, 'at rest', ART_BLUE) + artLine(115, 185, 175, 65, ART_GOLD) + artText(180, 38, 'constant', ART_GOLD) + artText(180, 54, 'velocity', ART_GOLD) + artPath('M165 185C168 130 200 98 265 88', ART_RED) + artText(262, 78, 'accelerating', ART_RED)],
+  'three-world-lines': ['Spacetime diagram with time up and distance across. A is a vertical line, B is a curve and C is a sloping straight line.', 290, 215, () => artAxes(40, 185, 225, 165, 'distance', 'time')
+    + artLine(75, 185, 75, 60, ART_BLUE) + artText(75, 50, 'A') + artPath('M110 185C113 120 130 85 180 62', ART_BLUE) + artText(190, 58, 'B') + artLine(160, 185, 230, 90, ART_BLUE) + artText(238, 84, 'C')],
+  'hr-regions': ['Hertzsprung-Russell diagram. The main sequence runs from hot and bright at the top left to cool and dim at the bottom right. Supergiants are at the top, giants above the main sequence on the right, white dwarfs at the bottom left.', 310, 245, () => artHr() + artGroups()],
+  'hr-two-stars': ['Hertzsprung-Russell axes with star X above and to the right of star Y.', 310, 245, () => artHr() + artDot(225, 60, 6, ART_RED) + artText(239, 65, 'X', ART_RED) + artDot(110, 145, 6, ART_BLUE) + artText(124, 150, 'Y', ART_BLUE)],
+  'uv-catastrophe': ['Intensity against wavelength. The real curve peaks and falls to zero at short wavelengths. The classical line keeps rising.', 290, 200, () => artAxes(38, 170, 230, 150, 'wavelength', 'intensity')
+    + artCurve(artHump(110, 90, 0.35), 42, 255) + artText(150, 90, 'real', ART_BLUE, 'start') + artCurve((x) => 170 - 6e6 / (x - 5) ** 2.45, 83, 255, ART_RED, ART_DASH) + artText(94, 48, 'classical', ART_RED, 'start')],
+  'hotter-colder': ['Intensity against wavelength for two temperatures. The hotter curve has a higher peak at a shorter wavelength.', 290, 200, () => artAxes(38, 170, 230, 150, 'wavelength', 'intensity')
+    + artCurve(artHump(95, 118, 0.35), 41, 255, ART_RED) + artText(118, 62, 'hotter', ART_RED, 'start') + artCurve(artHump(140, 55, 0.35), 42, 255) + artText(170, 114, 'cooler', ART_BLUE, 'start')],
+  'three-dampings': ['Displacement against time. Underdamped crosses the axis with shrinking swings, critically damped falls to zero quickest without crossing, overdamped falls slowly.', 320, 235, () => artAxes(35, 120, 255, 100, '', 'displacement') + artText(288, 138, 'time', undefined, 'end') + artLine(35, 120, 35, 195)
+    + artCurve((x) => 120 - 75 * Math.exp(-(x - 35) / 75) * Math.cos((x - 35) / 13), 35, 275) + artCurve((x) => 120 - 75 * (1 + (x - 35) / 11) * Math.exp(-(x - 35) / 11), 35, 275, ART_GOLD) + artCurve((x) => 120 - 75 * Math.exp(-(x - 35) / 80), 35, 275, ART_RED)
+    + artText(135, 72, 'overdamped', ART_RED, 'start') + artText(110, 196, 'underdamped', ART_BLUE, 'start') + artText(110, 216, 'critically damped', ART_GOLD, 'start') + artLine(84, 191, 102, 191, ART_BLUE) + artLine(84, 211, 102, 211, ART_GOLD)],
+  'critical-damping': ['Displacement against time: from the maximum, a smooth curve down to zero that never crosses the time axis.', 270, 180, () => artAxes(35, 155, 215, 135, 'time', 'displacement') + artCurve((x) => 155 - 90 * (1 + (x - 35) / 18) * Math.exp(-(x - 35) / 18), 35, 230)],
+  'stationary-wave': ['A stationary wave with nodes (N) where it never moves and antinodes (A) where it moves most. Neighbouring nodes are half a wavelength apart.', 330, 165, () => artCurve((x) => 80 - 38 * Math.sin(((x - 20) * Math.PI) / 95), 20, 305) + artCurve((x) => 80 + 38 * Math.sin(((x - 20) * Math.PI) / 95), 20, 305, ART_BLUE, ART_DASH)
+    + [20, 115, 210, 305].map((x) => artDot(x, 80) + artText(x, 104, 'N', ART_GOLD)).join('') + [67.5, 162.5, 257.5].map((x) => artText(x, 32, 'A', ART_RED)).join('') + artArrow(162, 135, 117, 135) + artArrow(163, 135, 208, 135) + artText(162.5, 156, 'λ/2')],
+  'coating-rays': ['Light meets a thin coating on glass. One ray reflects from the top of the coating and one from the bottom. Both change phase by pi and they leave exactly out of phase.', 320, 215, () => artLine(20, 90, 300, 90) + artLine(20, 135, 300, 135) + artText(300, 80, 'air', undefined, 'end') + artText(300, 118, 'coating', undefined, 'end') + artText(300, 165, 'glass', undefined, 'end')
+    + artArrow(50, 20, 110, 90, ART_GOLD) + artArrow(110, 90, 170, 20, ART_BLUE) + artArrow(110, 90, 135, 135, ART_GOLD) + artLine(135, 135, 160, 90, ART_RED) + artArrow(160, 90, 220, 20, ART_RED) + artArrow(135, 135, 160, 190, ART_GOLD)
+    + artText(92, 108, 'π', ART_BLUE) + artText(122, 153, 'π', ART_RED) + artText(160, 208, 'the two reflected rays are λ/2 apart', undefined, 'middle') + artText(26, 118, 'd') + artArrow(38, 112, 38, 91) + artArrow(38, 113, 38, 134)],
+  'brewster': ['Unpolarised light meets a surface at Brewster\'s angle. The reflected ray is plane-polarised and is at 90 degrees to the refracted ray.', 320, 225, () => artLine(20, 110, 300, 110) + artLine(150, 12, 150, 210, undefined, ART_DASH)
+    + artArrow(50, 43, 150, 110, ART_GOLD) + artArrow(150, 110, 250, 43, ART_BLUE) + artArrow(150, 110, 212, 203, ART_RED) + artText(131, 72, 'i') + artText(137, 77, 'p') + artText(166, 72, 'i') + artText(172, 77, 'p')
+    + artPath('M161.6 102.2L169.5 114L157.8 121.8') + artText(188, 133, '90°', undefined, 'start') + artText(20, 32, 'unpolarised', ART_GOLD, 'start') + artText(306, 32, 'plane-polarised', ART_BLUE, 'end') + artText(224, 200, 'refracted', ART_RED, 'start')],
+  'sphere-field': ['Field lines round a positive sphere point straight out and round a negative sphere point straight in, evenly spaced.', 320, 160, () => [[80, '+', 1], [240, '−', -1]].map(([x, sign, way]) => artAround(x, 80, 1, 8, 1).map(([a, b]) => { const [c, s] = [a - x, b - 80]; const at = (r) => [x + r * c, 80 + r * s];
+      return artLine(...at(20), ...at(70), ART_BLUE) + (way > 0 ? artHead(...at(38), ...at(50), ART_BLUE) : artHead(...at(52), ...at(40), ART_BLUE)); }).join('') + artRing(x, 80, 20) + artText(x, 85, sign)).join('')],
+  'electron-plates': ['An electron moves between two plates. It keeps a constant horizontal velocity and curves towards the positive plate.', 320, 170, () => artLine(60, 25, 270, 25, undefined, 'stroke-width="3"') + artLine(60, 145, 270, 145, undefined, 'stroke-width="3"') + [80, 125, 170, 215, 255].map((x) => artText(x, 17, '+') + artText(x, 163, '−')).join('')
+    + [105, 170, 235].map((x) => artArrow(x, 28, x, 142, 'currentColor', 'opacity="0.35"')).join('') + artArrow(15, 85, 58, 85, ART_BLUE) + artCurve((x) => 85 - (x - 60) ** 2 / 900, 60, 270) + artArrow(270, 36, 306, 20, ART_BLUE) + artArrow(150, 76, 150, 42, ART_RED) + artText(142, 56, 'F', ART_RED, 'end') + artText(14, 74, 'electron', ART_BLUE, 'start') + artText(243, 128, 'E', undefined, 'start')],
+  'capacitor-charging': ['Two graphs against time. The current falls from its maximum to zero. The voltage across the capacitor rises from zero to the supply voltage. Both level off.', 330, 170, () => artAxes(28, 145, 125, 125, 't', 'I') + artCurve((x) => 145 - 100 * Math.exp(-(x - 28) / 28), 28, 145, ART_RED)
+    + artAxes(190, 145, 125, 125, 't', 'V across C') + artCurve((x) => 45 + 100 * Math.exp(-(x - 190) / 28), 190, 307) + artLine(190, 45, 307, 45, undefined, ART_DASH)],
+  'time-constant': ['Charge against time as a capacitor charges. After one time constant the charge is 63 percent of its full value.', 290, 195, () => artAxes(50, 165, 215, 145, '', 'charge') + artText(262, 183, 'time', undefined, 'end') + artCurve((x) => 50 + 115 * Math.exp(-(x - 50) / 50), 50, 255) + artLine(50, 50, 255, 50, undefined, ART_DASH)
+    + artPath('M50 92H100V165', ART_GOLD, ART_DASH) + artText(44, 97, '63%', ART_GOLD, 'end') + artText(44, 55, '100%', undefined, 'end') + artText(100, 183, 'RC', ART_GOLD)],
+  'inductor-growth': ['Current against time with an inductor: it rises quickly at first, then levels off at its maximum.', 280, 185, () => artAxes(40, 160, 215, 140, 'time', 'current') + artCurve((x) => 55 + 105 * Math.exp(-(x - 40) / 45), 40, 240) + artLine(40, 55, 240, 55, undefined, ART_DASH) + artText(240, 46, 'maximum', undefined, 'end')],
+  'current-frequency': ['Two graphs of current against frequency. For a capacitor it is a straight line through the origin. For an inductor it is a curve that falls.', 330, 185, () => artAxes(28, 145, 125, 125, 'f', 'I') + artLine(28, 145, 135, 50, ART_BLUE) + artText(85, 178, 'capacitor', ART_BLUE)
+    + artAxes(190, 145, 125, 125, 'f', 'I') + artCurve((x) => 145 - 2000 / (x - 190), 210, 305, ART_RED) + artText(247, 178, 'inductor', ART_RED)],
+  'error-bars': ['A graph with a short vertical bar through each point.', 270, 190, () => artAxes(35, 165, 215, 145, 'x', 'y') + artBars + artLine(45, 154, 225, 63, ART_BLUE)],
+  'steep-shallow': ['A graph with error bars and three lines: the line of best fit, the steepest line that fits and the shallowest line that fits.', 310, 195, () => artAxes(35, 165, 215, 145, 'x', 'y') + artBars + artLine(45, 154, 225, 63, ART_BLUE) + artLine(55, 159, 222, 54, ART_RED, ART_DASH) + artLine(45, 145, 228, 78, ART_GOLD, ART_DASH) + artText(228, 52, 'steepest', ART_RED, 'start') + artText(232, 84, 'shallowest', ART_GOLD, 'start')],
+  'misses-origin': ['A straight line of best fit that crosses the vertical axis above the origin.', 270, 190, () => artAxes(35, 165, 215, 145, 'x', 'y') + [[75, 124], [110, 107], [145, 96], [180, 78], [212, 66]].map(([x, y]) => artDot(x, y, 3)).join('') + artLine(35, 142, 228, 59, ART_BLUE) + artRing(35, 142, 7, ART_GOLD) + artText(50, 158, 'not at the origin', ART_GOLD, 'start')],
+  'light-intercept': ['Light intensity against cos squared theta: a straight line that crosses the vertical axis a little above zero.', 280, 190, () => artAxes(35, 165, 225, 145, 'cos²θ', 'light intensity') + artLine(35, 140, 235, 58, ART_BLUE) + artRing(35, 140, 7, ART_GOLD) + artText(50, 157, 'what is this?', ART_GOLD, 'start')],
+  'one-point': ['A line of best fit with an intercept, and a dashed line from the origin to one point on it. The two gradients are different.', 280, 190, () => artAxes(35, 165, 215, 145, 'x', 'y') + artLine(35, 115, 228, 60, ART_BLUE) + artLine(35, 165, 130, 88, ART_RED, ART_DASH) + artDot(130, 88) + artText(150, 58, 'gradient', ART_BLUE) + artText(118, 128, 'y/x from one point', ART_RED, 'start')],
+  'gravity-lines': ['Gravitational field lines. For one planet they point straight in. For two equal masses they bend away from the middle and end on the masses.', 330, 185, () => artMove(0, 0, artAround(70, 85, 1, 8, 1).map(([a, b]) => { const [c, s] = [a - 70, b - 85]; return artArrow(70 + 64 * c, 85 + 64 * s, 70 + 27 * c, 85 + 27 * s, ART_BLUE); }).join('') + artRing(70, 85, 24) + artText(70, 180, 'planet'))
+    + artMove(150, 5, artField(180, 160, [[55, 80, -1], [125, 80, -1]], [...artAround(55, 80, 11, 10, -1, 0.31), ...artAround(125, 80, 11, 10, -1, 0.31)]) + artRing(55, 80, 9, 'currentColor', 'fill="#17171d"') + artRing(125, 80, 9, 'currentColor', 'fill="#17171d"') + artText(90, 175, 'two equal masses'))],
+  'electric-lines': ['Electric field lines. Between a positive and a negative charge they run from one to the other. Two positive charges push the lines apart. Between plates they are straight, parallel and evenly spaced.', 330, 340, () => artMove(0, 0, artField(160, 145, [[45, 72, 1], [115, 72, -1]], [...artAround(45, 72, 13, 12, 1, 0.26), ...artAround(115, 72, 13, 12, -1, 0.26).filter((p) => p[0] > 119)]) + artCharge(45, 72, '+') + artCharge(115, 72, '−') + artText(80, 163, 'opposite charges'))
+    + artMove(170, 0, artField(160, 145, [[45, 72, 1], [115, 72, 1]], [...artAround(45, 72, 13, 10, 1, 0.31), ...artAround(115, 72, 13, 10, 1, 0.31)]) + artCharge(45, 72, '+') + artCharge(115, 72, '+') + artText(80, 163, 'like charges'))
+    + artMove(65, 190, artLine(10, 18, 190, 18, undefined, 'stroke-width="3"') + artLine(10, 108, 190, 108, undefined, 'stroke-width="3"') + [25, 62, 100, 138, 175].map((x) => artText(x, 11, '+') + artText(x, 123, '−') + artArrow(x, 21, x, 105, ART_BLUE)).join('') + artText(100, 140, 'parallel plates'))],
+  'magnetic-lines': ['Magnetic field lines. Round a bar magnet they run from north to south. Between like poles they push apart. Inside a solenoid they are straight and parallel, and they loop round the outside.', 330, 350, () => artMove(65, 0, artField(200, 140, [[65, 70, 1], [135, 70, -1]], [...artAround(65, 70, 13, 12, 1, 0.26), ...artAround(135, 70, 13, 12, -1, 0.26).filter((p) => p[0] > 139)]) + artMagnet(54, 70, 92, 'N', 'S') + artText(100, 158, 'bar magnet'))
+    + artMove(0, 180, artField(160, 130, [[52, 65, 1], [108, 65, 1]], [...artAround(52, 65, 13, 10, 1, 0.31), ...artAround(108, 65, 13, 10, 1, 0.31)].filter((p) => (p[0] < 80 ? p[0] > 45 : p[0] < 115))) + artBox(0, 52, 62, 26, 'currentColor', 'fill="#17171d"') + artText(50, 70, 'N') + artBox(98, 52, 62, 26, 'currentColor', 'fill="#17171d"') + artText(110, 70, 'N') + artText(80, 150, 'like poles'))
+    + artMove(175, 180, [58, 72].map((y) => artArrow(28, y, 128, y, ART_BLUE)).join('') + artPath('M118 55C160 50 150 14 116 14H40C6 14-4 50 38 55', ART_BLUE) + artHead(90, 14, 78, 14, ART_BLUE) + artPath('M118 75C160 80 150 116 116 116H40C6 116-4 80 38 75', ART_BLUE) + artHead(90, 116, 78, 116, ART_BLUE)
+      + [42, 60, 78, 96, 114].map((x) => artRing(x, 42, 7) + artRing(x, 88, 7)).join('') + artText(78, 150, 'solenoid'))],
+  'helix': ['A charged particle spirals round a magnetic field line. The part of its velocity along the field stays the same and the part across the field makes it go in a circle.', 320, 170, () => artArrow(15, 85, 305, 85, undefined, ART_DASH) + artText(305, 106, 'B', undefined, 'end')
+    + artPath(`M${Array.from({ length: 161 }, (_, i) => { const a = (i * Math.PI) / 20; return `${artNum(40 + i * 1.3 + 20 * Math.sin(a))} ${artNum(85 - 42 * Math.cos(a))}`; }).join('L')}`, ART_BLUE) + artHead(236, 42, 250, 43, ART_BLUE)
+    + artArrow(40, 152, 120, 152, ART_GOLD) + artText(128, 157, 'velocity along B: constant', ART_GOLD, 'start')],
+  'em-wave': ['The electric field, the magnetic field and the direction of energy propagation, all at right angles.', 270, 185, () => artArrow(80, 120, 80, 25, ART_RED) + artText(92, 30, 'electric field', ART_RED, 'start') + artArrow(80, 120, 235, 120, ART_GOLD) + artText(248, 142, 'direction of travel', ART_GOLD, 'end') + artArrow(80, 120, 30, 165, ART_BLUE) + artText(44, 178, 'magnetic field', ART_BLUE, 'start') + artPath('M80 108H92V120')],
+};
+
 // ---- site/src/flashcardsUi.js
 /* The Flashcards tab: the three subjects, the topics of one subject, the cards of one topic, and studying them one at a time. The rules for
    when a card comes back are in flashcards.js and the cards themselves in flashcardData.js.
-   Maths is drawn by KaTeX, copied into vendor/ and loaded the first time a card is shown. Card text is only ever added as text or through
+   Maths is drawn by KaTeX, copied into vendor/ and loaded the first time a card is shown. Card text is only ever added as text, as one of the site's own sketches (flashcardArt.js) or through
    KaTeX (with its links and HTML switched off), because students write cards of their own. */
 
 const KATEX = { script: 'vendor/katex-0.16.47/katex.min.js', style: 'vendor/katex-0.16.47/katex.min.css' };
@@ -14939,9 +15131,18 @@ function mathNode(lib, part) {
   return h('span', { class: 'cm-block' }, mathPieces(part.math).map((tex) => draw(tex, h('span', { class: 'cm-piece' }))));
 }
 const CARD_NOTE = /^\*\*(Where marks go|Remember):\*\*/; // a line that starts like this is set apart from the answer
+// "@@name" on a line of its own is a sketch from flashcardArt.js. Any other name is left as words.
+const artName = (line) => { const m = /^@@([a-z0-9-]+)$/.exec(line.trim()); return m && Object.hasOwn(CARD_ART, m[1]) ? m[1] : ''; };
+function cardArt(name) {
+  const [label, width, height, draw] = CARD_ART[name];
+  const box = h('div', { class: 'card-art', style: `max-width: ${width}px` });
+  box.innerHTML = `<svg viewBox="0 0 ${width} ${height}" role="img" fill="none" stroke="currentColor">${draw()}</svg>`; // only ever the site's own drawings
+  box.firstChild.setAttribute('aria-label', label);
+  return box;
+}
 function cardText(text, cls = '') {
   const box = h('div', { class: `card-text ${cls}`.trim() });
-  const fill = (lib) => box.replaceChildren(...text.split('\n').filter((l) => l.trim()).map((line) => h('p', { class: CARD_NOTE.test(line) ? 'card-note' : null }, mathParts(line).map((p) => (p.text !== undefined ? (p.bold ? h('strong', {}, p.text) : p.text) : lib ? mathNode(lib, p) : p.math)))));
+  const fill = (lib) => box.replaceChildren(...text.split('\n').filter((l) => l.trim()).map((line) => artName(line) ? cardArt(artName(line)) : h('p', { class: CARD_NOTE.test(line) ? 'card-note' : null }, mathParts(line).map((p) => (p.text !== undefined ? (p.bold ? h('strong', {}, p.text) : p.text) : lib ? mathNode(lib, p) : p.math)))));
   if (!text.includes('$')) fill(null);
   else if (window.katex) fill(window.katex);
   else {
@@ -15065,7 +15266,7 @@ function subjectDeckView(subject) {
 
 const givenPill = (card) => (card.own ? h('span', { class: 'pill' }, 'Yours') : card.kind ? h('span', { class: `pill kind-${card.kind}` }, CARD_KINDS[card.kind]) : h('span', { class: `pill ${card.given ? 'good' : ''}` }, card.given ? 'Given in the exam' : 'Memorise'));
 // Three or more lines of words read better from the left than centred.
-const isLongAnswer = (text) => text.split('\n').filter((l) => l.trim() && !l.startsWith('$$') && !CARD_NOTE.test(l)).length > 2;
+const isLongAnswer = (text) => text.split('\n').filter((l) => l.trim() && !l.startsWith('$$') && !artName(l) && !CARD_NOTE.test(l)).length > 2;
 // Where the question on a card comes from.
 const cardSource = (card) => (card.source ? h('p', { class: `card-source ${card.lost ? 'is-lost' : ''}`.trim() }, card.lost ? `People lost marks here: ${card.source}` : `Based on ${card.source}`) : null);
 const STAGE_WORDS = { new: ['New', ''], learning: ['Learning', 'warn'], known: ['Known', 'good'] };
