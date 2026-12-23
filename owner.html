@@ -14201,17 +14201,108 @@ $$3.00\times10^8\times365.25\times24\times3600$$
 $$=9.47\times10^{15}\text{ m}$$
 ? sigfig | How many significant figures should a final answer have?
 = No more than the data with the fewest significant figures used in the calculation.
-? tesla | The units of magnetic induction, inductance and capacitance
-= Magnetic induction: tesla (T)
-Inductance: henry (H)
-Capacitance: farad (F)
-? rotational | The units of torque, moment of inertia and angular momentum
-= Torque: $\text{N m}$
-Moment of inertia: $\text{kg m}^2$
-Angular momentum: $\text{kg m}^2\,\text{s}^{-1}$
-? fields | The units of gravitational field strength, gravitational potential, electric field strength and electrical potential
-= $\text{N kg}^{-1}$ and $\text{J kg}^{-1}$
-$\text{N C}^{-1}$ (or $\text{V m}^{-1}$) and $\text{V}$ (or $\text{J C}^{-1}$)
+? unit-angular | The units of angular displacement $\theta$, angular velocity $\omega$ and angular acceleration $\alpha$
+= $\theta$: $\text{rad}$
+$\omega$: $\text{rad s}^{-1}$
+$\alpha$: $\text{rad s}^{-2}$
+? unit-linear-acc | The unit of tangential acceleration $a_t=r\alpha$ and radial acceleration $a_r=r\omega^2$
+= $$\text{m s}^{-2}$$
+Not $\text{rad s}^{-2}$: that is only for the angular acceleration $\alpha$.
+? rotational | The unit of torque, in $\tau=Fr$ and $\tau=I\alpha$
+= $$\text{N m}$$
+A force times a distance. Never write a torque in joules.
+? unit-inertia | The unit of moment of inertia, in $I=mr^2$
+= $$\text{kg m}^2$$
+A mass times a distance squared.
+? unit-ang-mom | The unit of angular momentum, in $L=mvr$ and $L=I\omega$
+= $$\text{kg m}^2\,\text{s}^{-1}$$
+It is the same as $\text{J s}$, the unit of the Planck constant, which is why $mvr=\dfrac{nh}{2\pi}$ works.
+? unit-momentum | The units of momentum $p=mv$ and impulse $Ft$
+= Momentum: $\text{kg m s}^{-1}$
+Impulse: $\text{N s}$
+The two are equal, because impulse is the change in momentum.
+? fields | The unit of gravitational field strength, $g$
+= $$\text{N kg}^{-1}$$
+It is a force on each kilogram. $\text{m s}^{-2}$ is the same unit.
+? unit-grav-potential | The units of gravitational potential $V=-\dfrac{GM}{r}$ and gravitational potential energy $E_P=Vm$
+= Potential: $\text{J kg}^{-1}$
+Potential energy: $\text{J}$
+The potential is the energy for each kilogram.
+? unit-luminosity | The unit of luminosity, in $L=4\pi r^2\sigma T^4$
+= $$\text{W}$$
+Luminosity is the total power a star radiates.
+? unit-brightness | The unit of apparent brightness $b=\dfrac{L}{4\pi d^2}$, of power per unit area $\dfrac PA$ and of irradiance $I$
+= $$\text{W m}^{-2}$$
+All three are a power for each square metre.
+? unit-temperature | The unit of temperature in $\dfrac PA=\sigma T^4$
+= Kelvin (K), not $\degree\text{C}$.
+From $\degree\text{C}$ to K: add 273.
+? unit-frequency | The units of frequency $f$ and angular frequency $\omega$, in $\omega=2\pi f$
+= $f$: hertz (Hz), the same as $\text{s}^{-1}$
+$\omega$: $\text{rad s}^{-1}$
+? unit-spring | The unit of the constant $k$ in $F=-ky$
+= $$\text{N m}^{-1}$$
+Rearrange: $k$ is a force divided by a displacement.
+? unit-lengths | The unit of every length in $\Delta x=\dfrac{\lambda D}{d}$, $\Delta x=\dfrac{\lambda l}{2d}$ and $d=\dfrac{\lambda}{4n}$
+= The metre. Change nm ($10^{-9}$) and mm ($10^{-3}$) into metres before you put the numbers in.
+? unit-uncertainty | The units in $\Delta x\,\Delta p_x\ge\dfrac{h}{4\pi}$ and $\Delta E\,\Delta t\ge\dfrac{h}{4\pi}$
+= $\Delta x$: $\text{m}$
+$\Delta p_x$: $\text{kg m s}^{-1}$
+$\Delta E$: $\text{J}$, not eV
+$\Delta t$: $\text{s}$
+? unit-none | Name three quantities in the Physics relationships that have no unit
+= Refractive index $n$, redshift $z$ and relative permittivity $\varepsilon_r$. Each is a ratio of two quantities with the same unit.
+? unit-charge | The unit of charge, in $F=qvB$ and $Q=It$
+= Coulomb (C)
+From $Q=It$, it is the same as $\text{A s}$.
+? unit-e-field | The two units of electric field strength, from $F=QE$ and $V=Ed$
+= $$\text{N C}^{-1}\quad\text{or}\quad\text{V m}^{-1}$$
+They are the same: a force on each coulomb, or a voltage for each metre.
+? unit-e-potential | The unit of electrical potential, in $V=\dfrac{Q}{4\pi\varepsilon_or}$
+= Volt (V)
+From $W=QV$, it is the same as $\text{J C}^{-1}$: the energy for each coulomb.
+? tesla | The unit of magnetic induction, in $F=IlB\sin\theta$
+= Tesla (T)
+Rearrange: it is the same as $\text{N A}^{-1}\,\text{m}^{-1}$.
+? unit-capacitance | The unit of capacitance, in $C=\dfrac QV$
+= Farad (F)
+It is the same as $\text{C V}^{-1}$.
+? unit-time-constant | The unit of the time constant, in $\tau=RC$
+= $$\text{s}$$
+Ohms times farads gives seconds. This $\tau$ is not a torque.
+? unit-reactance | The unit of capacitive reactance $X_C$ and inductive reactance $X_L$
+= Ohm (Ω)
+The same as resistance, because $X=\dfrac VI$.
+? unit-inductance | The unit of inductance, in $E=\frac12LI^2$
+= Henry (H)
+This $L$ is not angular momentum or luminosity.
+? unit-back-emf | The units of $\varepsilon$ and $\dfrac{dI}{dt}$, in $\varepsilon=-L\dfrac{dI}{dt}$
+= $\varepsilon$: volts (V)
+$\dfrac{dI}{dt}$: $\text{A s}^{-1}$
+? unit-energy | What are the joule and the watt in terms of other units?
+= $$1\text{ J}=1\text{ N m}$$
+$$1\text{ W}=1\text{ J s}^{-1}$$
+From $W=Fd$ and $P=\dfrac Et$.
+? unit-hubble | The unit of the Hubble constant, in $v=H_0d$
+= $$\text{s}^{-1}$$
+Rearrange: $\text{m s}^{-1}$ divided by $\text{m}$.
+? unit-constants | Where do you find the units of $G$, $\sigma$, $h$, $\varepsilon_o$ and $\mu_o$?
+= On the data sheet, next to their values. You do not need to memorise them.
+? unit-rearrange method | You forget the unit of the moment of inertia. How can you get it from $I=mr^2$?
+= Put the unit of each quantity on the right-hand side:
+$$\text{kg}\times\text{m}^2=\text{kg m}^2$$
+~ You forget the unit of magnetic induction. How can you get it from $F=IlB$?
+= Rearrange to $B=\dfrac{F}{Il}$, then put in the units:
+$$\frac{\text{N}}{\text{A m}}=\text{N A}^{-1}\,\text{m}^{-1}$$
+This is the tesla (T).
+~ You forget the unit of gravitational potential. How can you get it from $E_P=Vm$?
+= Rearrange to $V=\dfrac{E_P}{m}$, then put in the units:
+$$\frac{\text{J}}{\text{kg}}=\text{J kg}^{-1}$$
+~ You forget the unit of inductance. How can you get it from $\varepsilon=-L\dfrac{dI}{dt}$?
+= Rearrange, leaving out the minus sign, then put in the units:
+$$\frac{\text{V}}{\text{A s}^{-1}}=\text{V s A}^{-1}$$
+This is the henry (H).
+& **Remember:** a number and π have no unit. Leave them out.
 ? show-questions explain !2022_Q3a | How should you set out the answer to a "show that" question in Physics?
 = 1. Start with the relationship from the sheet.
 2. Substitute the numbers.
