@@ -6,6 +6,24 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-23 (PR 63)
+
+### A new book: Past Paper Style Questions
+
+- **An eighth book on the home page has 600 new questions**: 210 for Maths, 190 for Physics and 200 for Mechanics, 10 for every topic of each subject. They were written for this site with AI, in the style of an exam. None is taken from a past paper, a textbook or another site, and the page and the footer say so.
+- **The book opens on a list of topics**, numbered like the chapters of the textbook, with a switch between the three subjects. A topic opens the usual question page: the question as a picture, space for working, **Show answer** for the mark scheme, and Correct, Wrong or Revisit. The questions are also in the search box, the Failed list, the sketch pad and the pictures saved for offline use.
+- They are counted by themselves. The number of past paper questions done, the topic statistics and the worksheet builder are unchanged.
+- The questions are kept as text in `tools/style/` (see its README). `check.py` works out the answers again, 552 checks in all, and `tools/build-style.mjs` draws the pictures in `style/`. Explanations and derivations have no such check: they were only read through.
+
+### The Maths Textbook opens in a new tab
+
+- **Pressing the textbook on the home page opens the Zeta Maths ebook straight away**, in a new tab, on both copies. The Textbook page under Maths still lists the 26 chapters and their pages.
+- The owner's own textbook pages from PR 59 are gone from the site. Files that were added there are still in the owner's Notes.
+
+### The tutorial video
+
+- It has a new part about Past Paper Style Questions, and shows the textbook as it is now. The whole video was drawn again.
+
 ## 2026-12-23 (PR 62)
 
 ### The ebook's access code is off the site

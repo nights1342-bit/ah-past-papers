@@ -68,9 +68,9 @@ export const SCENES = [
 
   { id: 'home', name: 'Home', accent: BLUE, text: 'The bookshelf, your exam countdown, today\u2019s target, your streak and the topics that need work.',
     async run(s) {
-      await s.say('Your library is a shelf of books: past papers, topics and a textbook.');
+      await s.say('Your library is a shelf of books: past papers, topics, a textbook and new questions.');
       await s.wait(0.6);
-      for (const b of ['maths-topics', 'maths-textbook', 'physics-papers', 'physics-topics', 'mechanics-papers']) { await s.move(`[data-book="${b}"]`, 0.42); await s.wait(0.2); }
+      for (const b of ['maths-topics', 'maths-textbook', 'physics-papers', 'physics-topics', 'mechanics-papers', 'style']) { await s.move(`[data-book="${b}"]`, 0.42); await s.wait(0.2); }
       await s.say('The countdown shows the days left until your next exam.');
       await s.move('.dash-countdown', 0.7); await s.cam(1.7, '.dash-countdown', 0.8); await s.wait(1.7);
       await s.cam(1, undefined, 0.7);
@@ -182,11 +182,27 @@ export const SCENES = [
       await s.wait(0.6);
     } },
 
-  { id: 'textbook', name: 'Maths textbook', accent: VIOLET, text: 'The Zeta Maths textbook, chapter by chapter.',
-    async before(s) { await s.open('#maths/textbook'); },
+  { id: 'style', name: 'Past Paper Style Questions', accent: '#5fe0ee', text: 'A book of 600 new questions with mark schemes, 10 for every topic of all three subjects.',
     async run(s) {
-      await s.say('The Zeta Maths textbook is here too, chapter by chapter.');
-      await s.wait(0.5); await s.scroll(150, 0.8);
+      await s.say('Want more practice? Open Past Paper Style Questions.');
+      await s.move('[data-book="style"]', 0.7); await s.wait(0.6);
+      await s.click('[data-book="style"]', { seconds: 0.1, after: 1.6 }); await s.settle(300);
+      await s.say('It has 10 new questions for every topic, in all three subjects.');
+      await s.wait(0.6); await s.click('.style-subjects a >> nth=1', { after: 0.9 }); await s.click('.style-subjects a >> nth=0', { seconds: 0.4, after: 0.5 });
+      await s.click('.topic-grid .topic-card >> nth=0', { after: 0.6, settle: 600 });
+      await s.say('They work just like past paper questions, with space for your working.');
+      await s.wait(2.2);
+      await s.say('Show answer opens the mark scheme: one mark for each numbered point.');
+      await s.click('.q-show', { after: 1, settle: 500 }); await s.wait(2.4);
+    } },
+
+  { id: 'textbook', name: 'Maths textbook', accent: VIOLET, text: 'The Zeta Maths textbook, which opens in a new tab, and the page each chapter starts on.',
+    async run(s) {
+      await s.say('The Zeta Maths textbook opens in a new tab, on Zeta\u2019s own site.');
+      await s.move('[data-book="maths-textbook"]', 0.6); await s.wait(0.4); await s.move('.open-book', 0.6); await s.cam(1.5, '.open-book', 0.6); await s.wait(1.4); await s.cam(1, undefined, 0.5);
+      await s.open('#maths/textbook');
+      await s.say('Its page under Maths lists the chapters, and where each one starts.');
+      await s.scroll(150, 0.8);
       for (const n of [2, 5, 6]) { await s.move(`.ring-card >> nth=${n}`, 0.5); await s.wait(0.2); }
       await s.wait(1.1);
     } },
