@@ -21,6 +21,10 @@ The owner copy also lets the owner account import a PDF of up to 100 MB into Not
 
 The owner copy also has **Write on this PDF** under every PDF note: it opens a whiteboard whose paper is the PDF, so you can write on it with a stylus and add or insert blank pages. The original PDF is never changed; the writing is kept in a second note that the list does not show, so the PDF stays one note, now marked *Written on*. The student copy contains the same code but never shows the button. Details and limits are in `docs/notes-setup.md` (Writing on a PDF).
 
+## Your textbook pages
+
+On the owner copy, Maths, Textbook shows your own pages of the Zeta Maths textbook. Log in, open a chapter and press **Add pages** (pictures, all of a chapter's at once, or a PDF) and **Add answers**. If you have the whole book as one PDF of up to 100 MB, add it on the Textbook page and set the page of the file that chapter 1 starts on. The pages are private files of your account, like a PDF in Notes (where they are listed too). They are never part of the site's own files: do not put them in the repository, because everything in it is public.
+
 ## What actually keeps students out of the marker, and off your Claude bill
 
 Be clear about this part, because the site's files are public:
