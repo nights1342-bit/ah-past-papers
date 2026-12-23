@@ -11,6 +11,7 @@ const api = runSections(['flashcardData', 'flashcards'], ['FLASHCARD_TEXT', 'par
 const plain = (x) => JSON.parse(JSON.stringify(x)); // values made in the sandbox have its own Object and Array
 const cards = plain(api.parseFlashcards(api.FLASHCARD_TEXT));
 const topicIds = [...new Set([...html.matchAll(/"id":\s*"([mpk]-[a-z0-9-]+)"/g)].map((m) => m[1]))];
+const basicsIds = [...html.slice(html.indexOf('const BASICS_TOPICS = ['), html.indexOf('];', html.indexOf('const BASICS_TOPICS = ['))).matchAll(/id: '(n-[a-z-]+)'/g)].map((m) => m[1]); // the N5/Higher deck
 const katexPath = /script: '(vendor\/katex-([\d.]+)\/katex\.min\.js)'/.exec(html);
 const katex = createRequire(import.meta.url)(path.join(root, katexPath[1]));
 const { test, done } = counter();
@@ -19,11 +20,14 @@ const TODAY = '2027-01-10';
 await test('every topic has cards, every card belongs to a topic, and no id is used twice', () => {
   assert.ok(topicIds.length >= 60, `found ${topicIds.length} topics`);
   const used = new Set(cards.map((c) => c.topic));
-  assert.deepEqual(topicIds.filter((t) => !used.has(t)), [], 'topics without cards');
-  assert.deepEqual([...used].filter((t) => !topicIds.includes(t)), [], 'cards in a topic that does not exist');
-  for (const letter of 'mpk') { const ids = cards.filter((c) => c.topic[0] === letter).map((c) => c.id); assert.equal(new Set(ids).size, ids.length, `an id twice in ${letter}`); }
-  for (const c of cards) assert.equal(c.id.startsWith(`${c.topic}/`), !c.alsoIn, c.id);
-  for (const t of used) assert.ok(cards.filter((c) => c.topic === t).length >= 4, `${t} has very few cards`);
+  assert.equal(basicsIds.length, 4);
+  assert.deepEqual([...topicIds, ...basicsIds].filter((t) => !used.has(t)), [], 'topics without cards');
+  assert.deepEqual([...used].filter((t) => ![...topicIds, ...basicsIds].includes(t)), [], 'cards in a topic that does not exist');
+  for (const letter of 'mpkn') { const ids = cards.filter((c) => c.topic[0] === letter).map((c) => c.id); assert.equal(new Set(ids).size, ids.length, `an id twice in ${letter}`); }
+  for (const c of cards.filter((x) => x.topic[0] !== 'n')) assert.equal(c.id.startsWith(`${c.topic}/`), !c.alsoIn, c.id);
+  // A card in the N5/Higher deck keeps the id it had, so progress on it is kept, and it is in no other deck.
+  for (const c of cards.filter((x) => x.topic[0] === 'n')) { assert.ok(topicIds.includes(c.id.split('/')[0]), c.id); assert.equal(cards.filter((x) => x.id === c.id).length, 1, c.id); }
+  for (const t of used) if (t[0] !== 'n') assert.ok(cards.filter((c) => c.topic === t).length >= 4, `${t} has very few cards`);
 });
 
 await test('every formula on every card draws without an error, and no dollar sign is left over', () => {
@@ -74,6 +78,7 @@ await test('reading the card list: a mistake is an error, not a missing card', (
   assert.throws(() => api.parseFlashcards('? a | front\n= back'), /no topic/);
   assert.throws(() => api.parseFlashcards('# t\n? a | front'), /empty side/);
   assert.throws(() => api.parseFlashcards('# t\nstray'), /outside a card/);
+  assert.deepEqual(plain(api.parseFlashcards('# n-x\n? m-a/b | one\n= two')).map((c) => [c.id, c.topic]), [['m-a/b', 'n-x']], 'a card that moved keeps its id');
   assert.deepEqual(plain(api.parseFlashcards('# t\n? a given | one\ntwo\n= three\nfour')), [{ id: 't/a', topic: 't', front: 'one\ntwo', back: 'three\nfour', given: true, kind: '', source: '', lost: false, own: false, others: [] }]);
   const [a, b] = plain(api.parseFlashcards('# t\n? a mistake !2025_P2_Q14b | one\n= two\n? b explain @2019_Q3 | one\n= two'));
   assert.deepEqual([a.kind, a.source, a.lost, b.kind, b.source, b.lost], ['mistake', '2025 Paper 2, Q14(b)', true, 'explain', '2019, Q3', false]);

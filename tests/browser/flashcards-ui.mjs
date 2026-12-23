@@ -149,13 +149,39 @@ await test('an account that cannot hold cards yet: the page says so and keeps th
 
 await test('getting there: the menu, a topic page, search, and an address that does not exist', {}, async (page) => {
   await page.click('#tab-flashcards');
-  assert.equal(await page.locator('.deck-card').count(), 3);
+  assert.equal(await page.locator('.deck-card').count(), 4);
   await go(page, '#maths/topics/m-diff-rules');
   await page.locator('#app a[href="#flashcards/m-diff-rules"]').first().click();
   await page.waitForSelector('.deck-list');
   await go(page, '#flashcards/not-a-topic');
-  assert.equal(await page.locator('.deck-card').count(), 3);
+  assert.equal(await page.locator('.deck-card').count(), 4);
   await page.keyboard.press('Space'); // a key pressed after leaving a session does nothing
+});
+
+await test('the N5/Higher deck: its topics, studying, progress from before a card moved, a card of one\'s own, and search', {}, async (page) => {
+  await page.evaluate(() => localStorage.setItem('ah-cards-v1', JSON.stringify({ v: 1, cards: { 'm-diff-rules/log-laws': { i: 7, d: '2099-01-01', e: 2.3, n: 1, k: 4, t: 1 } }, own: {} })));
+  await page.reload();
+  await page.waitForSelector('#site-brand, .tabs-wrap');
+  await go(page, '#flashcards');
+  await page.locator('.deck-card', { hasText: 'N5/Higher' }).click();
+  assert.equal(await page.locator('.deck-topic').count(), 4);
+  await go(page, '#flashcards/n-logs-trig');
+  assert.match(await text(page, '.deck-hero .deck-counts'), /\b1 known/);
+  assert.equal(await page.locator('text=Past paper questions').count(), 0);
+  const count = await page.locator('.deck-row').count();
+  await page.click('text=Add a card');
+  await page.fill('.card-input[name=front]', 'mine');
+  await page.fill('.card-input[name=back]', 'yes');
+  await page.click('.card-dialog .btn.primary');
+  assert.equal(await page.locator('.deck-row').count(), count + 1);
+  await go(page, '#flashcards/study/n5-higher');
+  const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
+  for (let i = 0; i < total; i++) { await page.keyboard.press('Space'); await page.keyboard.press('3'); }
+  assert.match(await text(page, '.study-end'), new RegExp(`went through ${total} cards and knew ${total}`));
+  await go(page, '#flashcards/k-diff');
+  assert.equal(await page.locator('.deck-row', { hasText: 'laws of logs:' }).count(), 0);
+  await page.fill('.top-search-input', 'n5/higher');
+  assert.match(await page.locator('.top-search-list').textContent(), /Flashcards/);
 });
 
 await test('a sketch is drawn on its card, on the side it belongs to, and fits a phone', { viewport: { width: 360, height: 780 } }, async (page) => {
@@ -175,8 +201,8 @@ await test('a sketch is drawn on its card, on the side it belongs to, and fits a
 
 await test('on a phone nothing is wider than its card, with every answer open', { viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true }, async (page) => {
   const ids = [];
-  for (const s of ['maths', 'physics', 'mechanics']) { await go(page, `#flashcards/${s}`); ids.push(...await page.$$eval('.deck-topic', (a) => a.map((e) => e.getAttribute('href')))); }
-  assert.equal(ids.length, 60);
+  for (const s of ['maths', 'physics', 'mechanics', 'n5-higher']) { await go(page, `#flashcards/${s}`); ids.push(...await page.$$eval('.deck-topic', (a) => a.map((e) => e.getAttribute('href')))); }
+  assert.equal(ids.length, 64);
   for (const id of ids) {
     await go(page, id);
     const bad = await page.evaluate(() => {

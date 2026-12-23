@@ -1458,7 +1458,7 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
 .deck-clear { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; min-height: 44px; font-size: 0.88rem; font-weight: 600; color: #7ff0b4; }
 .card-adopt { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
 .card-adopt p { flex: 1 1 18rem; margin: 0; }
-.deck-shelf { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin: 0; padding: 0; list-style: none; }
+.deck-shelf { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); margin: 0; padding: 0; list-style: none; }
 .deck-card { display: flex; align-items: center; gap: 1.9rem; height: 100%; padding: 1.5rem 1.4rem; color: var(--text); text-decoration: none; background: linear-gradient(215deg, color-mix(in srgb, var(--glow-c) 16%, transparent), transparent 62%), rgba(255, 255, 255, 0.022); border: 1px solid var(--line); border-radius: 18px; transition: border-color 0.25s ease, box-shadow 0.35s ease; }
 .deck-card .stack { flex: none; width: 7.2rem; font-size: 0.72rem; }
 .deck-card:hover, .deck-card:focus-visible { border-color: color-mix(in srgb, var(--glow-c) 55%, transparent); box-shadow: 0 0 46px -14px var(--glow-c); }
@@ -10923,7 +10923,7 @@ function live(build) {
 // The front of a book. Every size on it is in em, so the font size of whatever holds it sets how big it is.
 function coverFace(book) {
   return h('span', { class: 'cover', style: `--glow-c:${book.glow};--deep:${book.deep};--paper:${book.paper}`, 'aria-hidden': 'true' },
-    h('span', { class: 'cover-tag' }, 'Advanced Higher'),
+    h('span', { class: 'cover-tag' }, book.tag || 'Advanced Higher'),
     h('img', { class: 'cover-pic', src: `art/${book.art}.jpg`, alt: '', draggable: 'false' }),
     h('span', { class: 'cover-band' }, h('span', { class: 'cover-line' }, book.line), h('span', { class: 'cover-title' }, book.title)));
 }
@@ -10972,6 +10972,10 @@ let searchIndex = null;
 function buildSearchIndex() {
   const out = [];
   const put = (rank, kind, label, note, href, more = '') => out.push({ rank, kind, label, note, href, text: `${label} ${note} ${more}`.toLowerCase() });
+  if (CARDS_ON) {
+    put(0, 'Page', 'Flashcards', deckLabel(BASICS), deckHref(BASICS), 'national 5');
+    for (const t of BASICS_TOPICS) put(1.5, 'Flashcards', t.name, deckLabel(BASICS), deckHref(t.id), 'cards');
+  }
   for (const s of Object.keys(SUBJECTS)) {
     const label = SUBJECTS[s].label;
     for (const [id, name] of SECTIONS) if (id !== 'hub' && id !== 'sketch' && id !== 'flashcards' && (id !== 'textbook' || s === 'maths')) put(0, 'Page', name, label, `#${s}/${id}`);
@@ -11198,12 +11202,12 @@ function homeView() {
     h('p', { class: 'label' }, 'Topic practice'),
     h('div', { class: 'lib-grid' }, BOOKS.filter((b) => b.kind === 'topics').map((b) => card(b, 'Past paper questions, sorted by topic'))),
     CARDS_ON && h('p', { class: 'label' }, 'Flashcards'),
-    CARDS_ON && h('div', { class: 'lib-grid' }, Object.keys(SUBJECTS).map((s) => liveCards(() => {
+    CARDS_ON && h('div', { class: 'lib-grid' }, deckIds().map((s) => liveCards(() => {
       const t = deckTally(s);
       const { glow } = CARD_BOOKS[s];
       return h('a', { class: 'lib-card', href: deckHref(s), style: `--glow-c:${glow}` },
         h('span', { class: 'lib-top' }, h('span', { class: 'lib-ic' }, icon('cards', 19)), h('span', { class: 'lib-pct' }, String(percent(t.known / t.total)), h('small', {}, '%'))),
-        h('span', { class: 'lib-name' }, `${SUBJECTS[s].label} Flashcards`), h('span', { class: 'lib-desc' }, 'Formulas, definitions and methods'),
+        h('span', { class: 'lib-name' }, `${deckLabel(s)} Flashcards`), h('span', { class: 'lib-desc' }, s === BASICS ? 'What you need before Advanced Higher' : 'Formulas, definitions and methods'),
         meter(t.known / t.total, glow),
         h('span', { class: 'lib-foot' }, h('span', {}, t.due ? `${t.due} due today` : countWords(t.total, 'card', 'cards')), h('span', {}, `${t.known}/${t.total} known`)));
     }))),
@@ -11850,6 +11854,9 @@ function practiceView(subject, set) {
      + m-diff-rules/chain           the card of another subject, used in this topic too, so that one method is learned once. It keeps its own id, so an answer counts in both
      + m-int-standard/int-kind 1 5  subjects. With numbers: only those of its examples, for when the others are not in this course. The card must be higher up in the list.
 
+     # n-calculus                   a topic of the N5/Higher deck (BASICS_TOPICS in flashcardsView.js): what no Advanced Higher course specification lists, but the work needs.
+     ? m-diff-rules/sin-cos | ...   a card that has moved to another topic: its whole old id, so that nobody's progress on it is lost
+
    A line "@@name" is a sketch: CARD_ART.name in flashcardArt.js. It can be the first line of a back (= @@name).
 
    $...$ is maths in a line and $$...$$ is maths on a line of its own, in LaTeX (KaTeX draws it). **...** is bold. Do not write a dollar sign straight before a
@@ -11868,17 +11875,6 @@ Differentiate the outside, leave the inside alone, then multiply by the derivati
 ? quotient | The quotient rule: $y=\dfrac{f(x)}{g(x)}$
 = $$y'=\frac{f'g-g'f}{g^2}$$
 The bottom function stays put first. Get the order wrong and the sign is wrong.
-? linear-power | $$\frac{d}{dx}(ax+b)^n$$
-= $$an(ax+b)^{n-1}$$
-? sin-cos | $\dfrac{d}{dx}\sin(ax)$ and $\dfrac{d}{dx}\cos(ax)$
-= $$a\cos(ax)\qquad -a\sin(ax)$$
-? log-laws | The three laws of logs: $\ln(AB)$, $\ln\!\left(\dfrac AB\right)$ and $\ln(A^n)$
-= $$\ln A+\ln B$$
-$$\ln A-\ln B$$
-$$n\ln A$$
-? index-laws | The laws of indices: $a^m\times a^n$, $\dfrac{a^m}{a^n}$, $(a^m)^n$, $a^0$, $a^{-n}$ and $a^{m/n}$
-= $$a^{m+n}\qquad a^{m-n}\qquad a^{mn}$$
-$$1\qquad\frac1{a^n}\qquad\sqrt[n]{a^m}$$
 ? invert | You know $\dfrac{dx}{dy}$. What is $\dfrac{dy}{dx}$?
 = $$\frac{dy}{dx}=\frac{1}{\;\dfrac{dx}{dy}\;}$$
 ? which-rule method | Differentiate $y=x^2e^{3x}$
@@ -12016,10 +12012,6 @@ Sketch the two parts to see which way it points. For the direction of the **acce
 ~ A point's velocity is $\begin{pmatrix}6\\2\end{pmatrix}$. What angle does it make with the positive $x$-axis?
 = Sketch it: right and up. It is just $\tan^{-1}\dfrac26=18.4\degree$.
 & **Remember:** two directions have the same $\tan\theta$. The signs of the two parts tell you which one it is.
-? tangent | The three steps to find the equation of a tangent
-= 1. **Point:** find both coordinates, $(a,b)$.
-2. **Gradient:** put them into $\dfrac{dy}{dx}$ to get $m$.
-3. **Tangent:** $y-b=m(x-a)$.
 ? diff-kind method | Find $\dfrac{dy}{dx}$ when $x^2y+y^3=5$
 = **Implicit.** $x$ and $y$ are mixed, and you cannot make $y$ the subject.
 ~ !2023_P2_Q10 | Find $\dfrac{dy}{dx}$ when $y=x^{\sin x}$
@@ -12086,11 +12078,6 @@ To go back, integrate and find the constant.
 ~ $x=10t$ and $y=30t-5t^2$. How fast is the ball going when it lands?
 = Find **when** it lands first: $y=0$ gives $t=6$. Then put $t=6$ into $\dfrac{dx}{dt}$ and $\dfrac{dy}{dt}$ to get the speed.
 & **Remember:** turn the words into an equation for $t$ before you do anything else.
-? solids | The volume of a sphere, a cone and a cylinder
-= $$\tfrac43\pi r^3\qquad\tfrac13\pi r^2h\qquad\pi r^2h$$
-? surfaces | The surface area of a sphere, and the curved surface areas of a cylinder and a cone
-= $$4\pi r^2\qquad2\pi rh\qquad\pi rl$$
-$l$ is the sloping length of the cone.
 ? nature | How does $\dfrac{d^2y}{dx^2}$ tell you the nature of a stationary point?
 = Positive: **minimum**. Negative: **maximum**.
 Zero: it tells you nothing, so use a nature table.
@@ -12144,30 +12131,13 @@ The only maximum turning point is $(2,7)$, so the answer is 7.
 = **Not finished.** Work out $f(0)$ and $f(6)$ too. An end point can be higher.
 
 # m-int-standard
-? int-power | $$\int(ax+b)^n\,dx,\quad n\ne-1$$
-= $$\frac{(ax+b)^{n+1}}{a(n+1)}+c$$
-Divide by the new power **and** by the derivative of the bracket.
 ? int-recip | $$\int\frac{1}{ax+b}\,dx$$
 = $$\frac1a\ln|ax+b|+c$$
-? int-trig | $\displaystyle\int\sin(ax+b)\,dx$ and $\displaystyle\int\cos(ax+b)\,dx$
-= $$-\frac1a\cos(ax+b)+c$$
-$$\frac1a\sin(ax+b)+c$$
 ? ff | $$\int\frac{f'(x)}{f(x)}\,dx$$
 = $$\ln|f(x)|+c$$
 The top is the derivative of the bottom.
-? ln-facts | $\ln1$, $\ln e$, $\ln|-x|$ and $e^{\ln x}$
-= $$\ln1=0\qquad\ln e=1$$
-$$\ln|-x|=\ln|x|\qquad e^{\ln x}=x$$
-So $\ln|-11|=\ln11$. In any base, $\log_a1=0$ and $\log_aa=1$.
 ? fff | $$\int f'(x)\,f(x)\,dx$$
 = $$\tfrac12\big(f(x)\big)^2+c$$
-? double | $\sin2x$, and the two ways to write $\cos2x$ that get rid of a square
-= $$\sin2x=2\sin x\cos x$$
-$$\cos2x=2\cos^2x-1\quad\Rightarrow\quad\cos^2x=\tfrac12(1+\cos2x)$$
-$$\cos2x=1-2\sin^2x\quad\Rightarrow\quad\sin^2x=\tfrac12(1-\cos2x)$$
-? addition | $\sin(A\pm B)$ and $\cos(A\pm B)$
-= $$\sin A\cos B\pm\cos A\sin B$$
-$$\cos A\cos B\mp\sin A\sin B$$
 ? int-kind method | $\displaystyle\int\frac{x}{x^2+9}\,dx$
 = $\dfrac{f'}{f}$. The top is half of the derivative of the bottom, so it is a **log**:
 $$\tfrac12\ln(x^2+9)+c$$
@@ -12475,13 +12445,6 @@ Odd: $f(-x)=-f(x)$. The graph has half-turn symmetry about the origin.
 = Keep everything above the $x$-axis. Reflect the parts below it in the $x$-axis.
 ? inverse | How do you draw $y=f^{-1}(x)$ from $y=f(x)$?
 = Reflect it in the line $y=x$. Swap the coordinates of every point, so $(2,5)$ becomes $(5,2)$. An asymptote $x=a$ becomes $y=a$.
-? gradient | The gradient of the line through $(x_1,y_1)$ and $(x_2,y_2)$, and how it links to the angle $\theta$ with the positive $x$-axis
-= $$m=\frac{y_2-y_1}{x_2-x_1}\qquad m=\tan\theta$$
-? distance | The distance between $(x_1,y_1)$ and $(x_2,y_2)$
-= $$\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$
-? trig-graphs | Sketch $y=\sin x$ and $y=\cos x$ for $0\le x\le2\pi$. What is $y$ at each quarter?
-= $$\begin{array}{c|ccccc}x&0&\tfrac\pi2&\pi&\tfrac{3\pi}2&2\pi\\\hline\sin x&0&1&0&-1&0\\\cos x&1&0&-1&0&1\end{array}$$
-Sine starts in the middle and goes up. Cosine starts at the top.
 ? transforms | What does each one do to the graph of $y=f(x)$? $\;f(x)+a$, $\;f(x+a)$, $\;-f(x)$, $\;f(-x)$, $\;af(x)$, $\;f(ax)$
 = $f(x)+a$: up by $a$
 $f(x+a)$: **left** by $a$
@@ -13194,19 +13157,12 @@ $r$ is the modulus and $\theta$ is the argument.
 ? muldiv | How do you multiply and divide in polar form?
 = Multiply: **multiply** the moduli and **add** the arguments.
 Divide: **divide** the moduli and **subtract** the arguments.
-? neg-angle | $\cos(-\theta)$ and $\sin(-\theta)$
-= $$\cos(-\theta)=\cos\theta\qquad\sin(-\theta)=-\sin\theta$$
 ? nth-roots | The $n$ roots of $z^n=r(\cos\theta+i\sin\theta)$
 = $$r^{\frac1n}\left[\cos\!\left(\frac{\theta+2k\pi}n\right)+i\sin\!\left(\frac{\theta+2k\pi}n\right)\right]$$
 for $k=0,1,2,\ldots,n-1$.
 ? circle | What is the locus $|z-(a+ib)|=r$?
 = A circle, centre $(a,b)$ and radius $r$:
 $$(x-a)^2+(y-b)^2=r^2$$
-? exact | $\sin$, $\cos$ and $\tan$ of $\dfrac\pi6$, $\dfrac\pi4$ and $\dfrac\pi3$
-= $\dfrac\pi6$: $\;\tfrac12,\;\;\tfrac{\sqrt3}2,\;\;\tfrac1{\sqrt3}$
-$\dfrac\pi4$: $\;\tfrac1{\sqrt2},\;\;\tfrac1{\sqrt2},\;\;1$
-$\dfrac\pi3$: $\;\tfrac{\sqrt3}2,\;\;\tfrac12,\;\;\sqrt3$
-If you forget, sketch the two right-angled triangles. For $\dfrac\pi4$ the sides are $1,1,\sqrt2$. For the others they are $1,\sqrt3,2$, with $\sqrt3$ opposite $\dfrac\pi3$.
 ? arg-first first | Find the argument of $-1+i\sqrt3$
 = Sketch it: **top left**. $\tan^{-1}\sqrt3=\dfrac\pi3$, so $\arg z=\pi-\dfrac\pi3=\dfrac{2\pi}3$.
 ~ Find the argument of $-1-i$
@@ -13874,9 +13830,6 @@ Then use only the magnetic field and measure the radius:
 $$\frac qm=\frac{v}{rB}$$
 ? grip | How do you find the direction of the magnetic field round a wire?
 = Left-hand grip rule for **electron flow**: thumb along the electron flow, and the fingers curl in the direction of the field.
-? hand-rule | Which hand do you use for the force on a moving charge?
-= Right hand for a negative charge, left hand for a positive charge.
-First finger: field. Second finger: motion. Thumb: force.
 ? shield | Can you shield something from a gravitational, an electric and a magnetic field?
 = Gravitational: no.
 Electric: yes, with a conductor round it.
@@ -14754,10 +14707,6 @@ Start where the two tensions are **equal**. Move it by $x$: one tension grows an
 + m-diff-rules/chain
 + m-diff-rules/product
 + m-diff-rules/quotient
-+ m-diff-rules/linear-power
-+ m-diff-rules/sin-cos
-+ m-diff-rules/log-laws
-+ m-diff-rules/index-laws
 + m-diff-rules/which-rule
 + m-diff-rules/rule-first
 + m-diff-rules/rules-check
@@ -14778,10 +14727,8 @@ Start where the two tensions are **equal**. Move it by $x$: one tension grows an
 + m-diff-implicit/param2
 + m-diff-rules/invert
 + m-rates-optimisation/related
-+ m-diff-implicit/tangent
 + m-diff-implicit/diff-first 1 3 4 6
 + m-diff-implicit/diff-check 1 2 3 6
-+ m-rates-optimisation/solids
 + m-rates-optimisation/rate-chain
 + m-rates-optimisation/rate-check
 ? imp-first first @2024_Q9 | $3v+t^2e^v=9$. Find the acceleration when $v=0$
@@ -14794,13 +14741,9 @@ Start where the two tensions are **equal**. Move it by $x$: one tension grows an
 = The gradient for **each** value, and then a sentence saying which $k$ you choose and why.
 
 # k-int-methods
-+ m-int-standard/int-power
 + m-int-standard/int-recip
-+ m-int-standard/int-trig
 + m-int-standard/ff
-+ m-int-standard/ln-facts
 + m-int-standard/fff
-+ m-int-standard/double
 + m-int-standard/int-kind 1 5 6 7
 + m-int-standard/int-first 3 4 5 6
 + m-int-standard/int-check 1 2 3 6 7 8 9
@@ -14859,6 +14802,68 @@ $v$–$t$: displacement
 ? damping-type explain @2015_specimen_Q16b | A door closer's auxiliary equation has equal roots. Which type of damping is it, and why?
 = **Critical** damping, because there is a repeated root.
 + p-shm/damping
+
+# n-shapes-graphs
+? m-diff-rules/index-laws | The laws of indices: $a^m\times a^n$, $\dfrac{a^m}{a^n}$, $(a^m)^n$, $a^0$, $a^{-n}$ and $a^{m/n}$
+= $$a^{m+n}\qquad a^{m-n}\qquad a^{mn}$$
+$$1\qquad\frac1{a^n}\qquad\sqrt[n]{a^m}$$
+? m-rates-optimisation/solids | The volume of a sphere, a cone and a cylinder
+= $$\tfrac43\pi r^3\qquad\tfrac13\pi r^2h\qquad\pi r^2h$$
+? m-rates-optimisation/surfaces | The surface area of a sphere, and the curved surface areas of a cylinder and a cone
+= $$4\pi r^2\qquad2\pi rh\qquad\pi rl$$
+$l$ is the sloping length of the cone.
+? m-asymptotes-graphs/gradient | The gradient of the line through $(x_1,y_1)$ and $(x_2,y_2)$, and how it links to the angle $\theta$ with the positive $x$-axis
+= $$m=\frac{y_2-y_1}{x_2-x_1}\qquad m=\tan\theta$$
+? m-asymptotes-graphs/distance | The distance between $(x_1,y_1)$ and $(x_2,y_2)$
+= $$\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$
+? m-asymptotes-graphs/trig-graphs | Sketch $y=\sin x$ and $y=\cos x$ for $0\le x\le2\pi$. What is $y$ at each quarter?
+= $$\begin{array}{c|ccccc}x&0&\tfrac\pi2&\pi&\tfrac{3\pi}2&2\pi\\\hline\sin x&0&1&0&-1&0\\\cos x&1&0&-1&0&1\end{array}$$
+Sine starts in the middle and goes up. Cosine starts at the top.
+
+# n-logs-trig
+? m-diff-rules/log-laws | The three laws of logs: $\ln(AB)$, $\ln\!\left(\dfrac AB\right)$ and $\ln(A^n)$
+= $$\ln A+\ln B$$
+$$\ln A-\ln B$$
+$$n\ln A$$
+? m-int-standard/ln-facts | $\ln1$, $\ln e$, $\ln|-x|$ and $e^{\ln x}$
+= $$\ln1=0\qquad\ln e=1$$
+$$\ln|-x|=\ln|x|\qquad e^{\ln x}=x$$
+So $\ln|-11|=\ln11$. In any base, $\log_a1=0$ and $\log_aa=1$.
+? m-complex-polar/exact | $\sin$, $\cos$ and $\tan$ of $\dfrac\pi6$, $\dfrac\pi4$ and $\dfrac\pi3$
+= $\dfrac\pi6$: $\;\tfrac12,\;\;\tfrac{\sqrt3}2,\;\;\tfrac1{\sqrt3}$
+$\dfrac\pi4$: $\;\tfrac1{\sqrt2},\;\;\tfrac1{\sqrt2},\;\;1$
+$\dfrac\pi3$: $\;\tfrac{\sqrt3}2,\;\;\tfrac12,\;\;\sqrt3$
+If you forget, sketch the two right-angled triangles. For $\dfrac\pi4$ the sides are $1,1,\sqrt2$. For the others they are $1,\sqrt3,2$, with $\sqrt3$ opposite $\dfrac\pi3$.
+? m-complex-polar/neg-angle | $\cos(-\theta)$ and $\sin(-\theta)$
+= $$\cos(-\theta)=\cos\theta\qquad\sin(-\theta)=-\sin\theta$$
+? m-int-standard/addition | $\sin(A\pm B)$ and $\cos(A\pm B)$
+= $$\sin A\cos B\pm\cos A\sin B$$
+$$\cos A\cos B\mp\sin A\sin B$$
+? m-int-standard/double | $\sin2x$, and the two ways to write $\cos2x$ that get rid of a square
+= $$\sin2x=2\sin x\cos x$$
+$$\cos2x=2\cos^2x-1\quad\Rightarrow\quad\cos^2x=\tfrac12(1+\cos2x)$$
+$$\cos2x=1-2\sin^2x\quad\Rightarrow\quad\sin^2x=\tfrac12(1-\cos2x)$$
+
+# n-calculus
+? m-diff-rules/linear-power | $$\frac{d}{dx}(ax+b)^n$$
+= $$an(ax+b)^{n-1}$$
+? m-diff-rules/sin-cos | $\dfrac{d}{dx}\sin(ax)$ and $\dfrac{d}{dx}\cos(ax)$
+= $$a\cos(ax)\qquad -a\sin(ax)$$
+? m-diff-implicit/tangent | The three steps to find the equation of a tangent
+= 1. **Point:** find both coordinates, $(a,b)$.
+2. **Gradient:** put them into $\dfrac{dy}{dx}$ to get $m$.
+3. **Tangent:** $y-b=m(x-a)$.
+? m-int-standard/int-power | $$\int(ax+b)^n\,dx,\quad n\ne-1$$
+= $$\frac{(ax+b)^{n+1}}{a(n+1)}+c$$
+Divide by the new power **and** by the derivative of the bracket.
+? m-int-standard/int-trig | $\displaystyle\int\sin(ax+b)\,dx$ and $\displaystyle\int\cos(ax+b)\,dx$
+= $$-\frac1a\cos(ax+b)+c$$
+$$\frac1a\sin(ax+b)+c$$
+
+# n-moving-charge
+? p-fields/hand-rule | Which hand do you use for the force on a moving charge?
+= Right hand for a negative charge, left hand for a positive charge.
+First finger: field. Second finger: motion. Thumb: force.
 `;
 
 // ---- site/src/flashcards.js
@@ -14912,10 +14917,10 @@ function parseFlashcards(text) {
     let m;
     if (!line.trim()) continue;
     if ((m = /^# (\S+)$/.exec(line))) { close(); topic = m[1]; continue; }
-    if ((m = /^\? ([a-z0-9-]+)((?: [^\s|]+)*) \| (.+)$/.exec(line))) {
+    if ((m = /^\? ([a-z0-9-]+(?:\/[a-z0-9-]+)?)((?: [^\s|]+)*) \| (.+)$/.exec(line))) {
       close();
       if (!topic) throw new Error(`flashcard ${m[1]} has no topic`);
-      card = { id: `${topic}/${m[1]}`, topic, front: m[3], back: '', given: false, kind: '', source: '', lost: false, own: false, others: [] };
+      card = { id: m[1].includes('/') ? m[1] : `${topic}/${m[1]}`, topic, front: m[3], back: '', given: false, kind: '', source: '', lost: false, own: false, others: [] };
       last = card;
       for (const word of m[2].split(' ').filter(Boolean)) {
         if (word === 'given') card.given = true;
@@ -15405,11 +15410,25 @@ const CARD_ART = {
 const KATEX = { script: 'vendor/katex-0.16.47/katex.min.js', style: 'vendor/katex-0.16.47/katex.min.css' };
 const KATEX_FILES = [KATEX.script, KATEX.style, ...['AMS-Regular', 'Caligraphic-Bold', 'Caligraphic-Regular', 'Fraktur-Bold', 'Fraktur-Regular', 'Main-Bold', 'Main-BoldItalic', 'Main-Italic', 'Main-Regular', 'Math-BoldItalic', 'Math-Italic', 'SansSerif-Bold', 'SansSerif-Italic', 'SansSerif-Regular', 'Script-Regular', 'Size1-Regular', 'Size2-Regular', 'Size3-Regular', 'Size4-Regular', 'Typewriter-Regular'].map((f) => `vendor/katex-0.16.47/fonts/KaTeX_${f}.woff2`)]; // for "Save for offline use"
 const FLASHCARDS = parseFlashcards(FLASHCARD_TEXT);
-const TOPIC_BY_ID = new Map(Object.entries(DATA.topics).flatMap(([subject, list]) => list.map((t) => [t.id, { ...t, subject }])));
+// The deck of what Advanced Higher takes for granted: cards that none of the three course specifications list. It has no papers or questions, so it is
+// not in SUBJECTS or DATA.topics.
+const BASICS = 'n5-higher';
+const BASICS_TOPICS = [
+  { id: 'n-shapes-graphs', name: 'Indices, solids and graphs', unit: 'National 5 Maths' },
+  { id: 'n-logs-trig', name: 'Logs and trig', unit: 'Higher Maths' },
+  { id: 'n-calculus', name: 'Differentiation and integration', unit: 'Higher Maths' },
+  { id: 'n-moving-charge', name: 'Force on a moving charge', unit: 'Higher Physics' },
+];
+const CARD_TOPICS = { ...DATA.topics, [BASICS]: BASICS_TOPICS };
+const deckIds = () => [...Object.keys(SUBJECTS), BASICS];
+const deckLabel = (subject) => (subject === BASICS ? 'N5/Higher' : SUBJECTS[subject].label);
+const isWholeDeck = (deck) => Boolean(deck) && Object.hasOwn(CARD_TOPICS, deck);
+const TOPIC_BY_ID = new Map(Object.entries(CARD_TOPICS).flatMap(([subject, list]) => list.map((t) => [t.id, { ...t, subject }])));
 const CARD_BOOKS = {
   maths: { ...BOOKS.find((b) => b.id === 'maths-topics'), title: 'Flashcards' },
   physics: { ...BOOKS.find((b) => b.id === 'physics-topics'), title: 'Flashcards' },
   mechanics: { ...BOOKS.find((b) => b.id === 'mechanics-topics'), title: 'Flashcards' },
+  [BASICS]: { ...BOOKS.find((b) => b.id === 'maths-textbook'), tag: 'N5/Higher', line: 'What you need first', title: 'Flashcards' },
 };
 let cardStore = null; // made by startCards()
 let cardsTeardown = null;
@@ -15473,19 +15492,24 @@ function cardText(text, cls = '') {
 /* ---------- decks ---------- */
 
 const cardToday = () => localIsoDate(new Date());
-const deckSubject = (deck) => (SUBJECTS[deck] ? deck : TOPIC_BY_ID.has(deck) ? TOPIC_BY_ID.get(deck).subject : null);
+const deckSubject = (deck) => (isWholeDeck(deck) ? deck : TOPIC_BY_ID.has(deck) ? TOPIC_BY_ID.get(deck).subject : null);
 const isDeck = (deck) => Boolean(deckSubject(deck));
 // deck: null (everything), a subject, or a topic.
 function deckCards(deck) {
   const own = cardStore ? cardStore.ownCards().filter((c) => TOPIC_BY_ID.has(c.topic)) : [];
   const all = [...FLASHCARDS, ...own];
   if (!deck) return all.filter((c) => !c.alsoIn); // a card that two subjects share counts once
-  return SUBJECTS[deck] ? all.filter((c) => TOPIC_BY_ID.get(c.topic).subject === deck) : all.filter((c) => c.topic === deck);
+  return isWholeDeck(deck) ? all.filter((c) => TOPIC_BY_ID.get(c.topic).subject === deck) : all.filter((c) => c.topic === deck);
 }
 const deckTally = (deck) => tallyCards(deckCards(deck), cardStore ? cardStore.entries() : {}, cardToday());
-const deckName = (deck) => (!deck ? 'All flashcards' : SUBJECTS[deck] ? `${SUBJECTS[deck].label} flashcards` : TOPIC_BY_ID.get(deck).name);
+const deckName = (deck) => (!deck ? 'All flashcards' : isWholeDeck(deck) ? `${deckLabel(deck)} flashcards` : TOPIC_BY_ID.get(deck).name);
 const deckHref = (deck, study = '') => `#${['flashcards', study, deck].filter(Boolean).join('/')}`;
-const daysToExamOf = (subject) => daysUntil(REVISION[subject].examDate, new Date());
+// The exam a card is for. A card in the N5/Higher deck is for the subject it came from, and Maths when the student wrote it.
+const daysToExamOf = (card) => {
+  const { subject } = TOPIC_BY_ID.get(card.topic);
+  const from = subject === BASICS ? (TOPIC_BY_ID.get(card.id.split('/')[0]) || { subject: 'maths' }).subject : subject;
+  return daysUntil(REVISION[from].examDate, new Date());
+};
 
 // Runs build() again whenever a card is answered, added or arrives from the account.
 function liveCards(build) {
@@ -15544,17 +15568,17 @@ function cardsTop(items, ...actions) {
   return topBar([['Home', '#home'], ...items], ...actions, timerButton());
 }
 
-/* ---------- the three subjects ---------- */
+/* ---------- the three subjects, and N5/Higher ---------- */
 
 function allDecksView() {
   return h('div', { class: 'page' }, cardsTop([['Flashcards']]),
     deckHero({ deck: null, eyebrow: 'Learn it by heart', text: 'Look at the front, say the answer, then turn the card over. Cards you find hard come back sooner.', cover: deckStack('maths'), actions: [studyButton(null)] }),
     cardNotice(),
     h('h2', { class: 'visually-hidden' }, 'Subjects'),
-    h('ul', { class: 'deck-shelf' }, Object.keys(SUBJECTS).map((s) => h('li', {}, h('a', { class: 'deck-card', href: deckHref(s), style: `--glow-c:${CARD_BOOKS[s].glow}` },
+    h('ul', { class: 'deck-shelf' }, deckIds().map((s) => h('li', {}, h('a', { class: 'deck-card', href: deckHref(s), style: `--glow-c:${CARD_BOOKS[s].glow}` },
       deckStack(s),
-      h('span', { class: 'deck-words' }, h('span', { class: 'deck-name' }, SUBJECTS[s].label),
-        liveCards(() => { const t = deckTally(s); return [h('span', { class: 'deck-meta' }, `${countWords(t.total, 'card', 'cards')} in ${DATA.topics[s].length} topics`), h('span', { class: 'deck-meta' }, t.due ? h('b', {}, `${t.due} due today`) : t.known + t.learning ? 'Nothing due today' : 'Not started'), meter(t.total ? t.known / t.total : 0, CARD_BOOKS[s].glow)]; })))))),
+      h('span', { class: 'deck-words' }, h('span', { class: 'deck-name' }, deckLabel(s)),
+        liveCards(() => { const t = deckTally(s); return [h('span', { class: 'deck-meta' }, `${countWords(t.total, 'card', 'cards')} in ${CARD_TOPICS[s].length} topics`), h('span', { class: 'deck-meta' }, t.due ? h('b', {}, `${t.due} due today`) : t.known + t.learning ? 'Nothing due today' : 'Not started'), meter(t.total ? t.known / t.total : 0, CARD_BOOKS[s].glow)]; })))))),
     h('p', { class: 'label' }, 'How it works'),
     h('ul', { class: 'deck-how' }, [
       ['Given or memorise', 'Every card says whether the formula is on the sheet you get in the exam, or whether you have to know it.'],
@@ -15566,7 +15590,7 @@ function allDecksView() {
 /* ---------- one subject: its topics ---------- */
 
 function subjectDeckView(subject) {
-  const units = topicOptions(subject).flatMap((g) => [
+  const units = topicOptions(subject, CARD_TOPICS[subject]).flatMap((g) => [
     h('h2', { class: 'label' }, g.unit),
     h('ul', { class: 'topic-grid' }, g.items.map((t) => h('li', {}, h('a', { class: 'topic-card ring-card deck-topic', href: deckHref(t.id) },
       liveCards(() => { const n = deckTally(t.id); return miniRing(n.total ? n.known / n.total : 0, n.total); }),
@@ -15574,8 +15598,8 @@ function subjectDeckView(subject) {
         liveCards(() => { const n = deckTally(t.id); return h('span', { class: 'topic-meta' }, n.known + n.learning ? `${n.known} known${n.learning ? ` \u00b7 ${n.learning} learning` : ''}${n.new ? ` \u00b7 ${n.new} new` : ''}` : `${countWords(n.total, 'card', 'cards')}, not started`); })),
       liveCards(() => { const n = deckTally(t.id); return n.due ? h('span', { class: 'pill warn' }, `${n.due} due`) : null; }))))),
   ]);
-  return h('div', { class: 'page' }, cardsTop([['Flashcards', '#flashcards'], [SUBJECTS[subject].label]]),
-    deckHero({ deck: subject, eyebrow: 'Flashcards', text: `${DATA.topics[subject].length} topics. Study what is due across all of them, or pick one.`, cover: deckStack(subject), actions: [studyButton(subject)] }),
+  return h('div', { class: 'page' }, cardsTop([['Flashcards', '#flashcards'], [deckLabel(subject)]]),
+    deckHero({ deck: subject, eyebrow: 'Flashcards', text: subject === BASICS ? 'What you learned before Advanced Higher and still need. None of it is in the Advanced Higher course specifications.' : `${CARD_TOPICS[subject].length} topics. Study what is due across all of them, or pick one.`, cover: deckStack(subject), actions: [studyButton(subject)] }),
     cardNotice(), units);
 }
 
@@ -15594,7 +15618,7 @@ const STAGE_WORDS = { new: ['New', ''], learning: ['Learning', 'warn'], known: [
 function topicDeckView(topicId) {
   const topic = TOPIC_BY_ID.get(topicId);
   const { subject } = topic;
-  const set = questionSet(subject, topicId);
+  const set = subject === BASICS ? null : questionSet(subject, topicId);
   const open = new Set(); // the cards whose answers are showing, kept when the list is drawn again
   const looked = new Map(); // card id -> the example chosen in the list
   const row = (base) => {
@@ -15630,9 +15654,9 @@ function topicDeckView(topicId) {
           h('button', { type: 'button', class: 'btn small', 'aria-label': 'Delete this card', onclick: (e) => confirmPress(e.currentTarget, 'Press again to delete', () => cardStore.removeOwn(card.id)) }, icon('trash', 14))] : null, more, toggle)));
     return item;
   };
-  return h('div', { class: 'page' }, cardsTop([['Flashcards', '#flashcards'], [SUBJECTS[subject].label, deckHref(subject)], [topic.name]]),
+  return h('div', { class: 'page' }, cardsTop([['Flashcards', '#flashcards'], [deckLabel(subject), deckHref(subject)], [topic.name]]),
     deckHero({
-      deck: topicId, eyebrow: `${SUBJECTS[subject].label} flashcards \u00b7 ${topic.unit}`, text: 'Study what is due, or go through every card.', cover: deckStack(subject),
+      deck: topicId, eyebrow: `${deckLabel(subject)} flashcards \u00b7 ${topic.unit}`, text: 'Study what is due, or go through every card.', cover: deckStack(subject),
       actions: [studyButton(topicId), h('a', { class: 'btn', href: deckHref(topicId, 'all') }, icon('repeat', 15), 'Go through them all')],
     }),
     cardNotice(),
@@ -15700,7 +15724,7 @@ function openCardEditor(topicId, card = null) {
   const said = h('p', { class: 'tab-hint', role: 'status' });
   const done = h('button', { type: 'submit', class: 'btn primary' }, card ? 'Save' : 'Add card');
   form.append(h('h2', { id: titleId }, card ? 'Edit card' : 'New card'),
-    field('Topic', select(DATA.topics[subject].map((t) => [t.id, t.name]), topic, (v) => { topic = v; })),
+    field('Topic', select(CARD_TOPICS[subject].map((t) => [t.id, t.name]), topic, (v) => { topic = v; })),
     field('Front', front), field('Back', back), symbols,
     h('p', { class: 'tab-hint' }, 'Maths goes between dollar signs, like $x^2$. The buttons put them in for you.'),
     preview, error, said,
@@ -15720,7 +15744,7 @@ const GRADE_CLASS = { 1: 'w', 2: 'r', 3: 'c', 4: 'e' };
 function studyView(deck, mode) {
   const back = deckHref(deck);
   const trail = [['Flashcards', '#flashcards']];
-  if (deck) { const s = deckSubject(deck); trail.push([SUBJECTS[s].label, deckHref(s)]); if (!SUBJECTS[deck]) trail.push([deckName(deck), back]); }
+  if (deck) { const s = deckSubject(deck); trail.push([deckLabel(s), deckHref(s)]); if (!isWholeDeck(deck)) trail.push([deckName(deck), back]); }
   trail.push([mode === 'all' ? 'All cards' : 'Study']);
 
   let queue = sessionCards(deckCards(deck), cardStore.entries(), { mode, today: cardToday() });
@@ -15743,7 +15767,7 @@ function studyView(deck, mode) {
   let answerFace = null;
   let frontFace = null;
 
-  const whenFor = (card) => { const subject = TOPIC_BY_ID.get(card.topic).subject; return { today: cardToday(), daysToExam: daysToExamOf(subject) }; };
+  const whenFor = (card) => ({ today: cardToday(), daysToExam: daysToExamOf(card) });
 
   function paintHead() {
     bar.firstChild.style.width = `${total ? (finished / total) * 100 : 100}%`;
@@ -15753,7 +15777,7 @@ function studyView(deck, mode) {
   function face(card, side) {
     const t = TOPIC_BY_ID.get(card.topic);
     return h('div', { class: `flip-face is-${side}`, tabindex: side === 'back' ? '-1' : null, 'aria-label': side === 'back' ? 'Answer' : null, role: side === 'back' ? 'group' : null },
-      h('div', { class: 'flip-top' }, h('span', { class: 'label' }, side === 'back' ? 'Answer' : `${SUBJECTS[t.subject].label} \u00b7 ${t.name}`), givenPill(card)),
+      h('div', { class: 'flip-top' }, h('span', { class: 'label' }, side === 'back' ? 'Answer' : `${deckLabel(t.subject)} \u00b7 ${t.name}`), givenPill(card)),
       side === 'back' ? cardText(card.front, 'is-question') : null,
       cardText(card[side], isLongAnswer(card[side]) ? 'is-main is-long' : 'is-main'),
       side === 'back' ? cardSource(card) : null);
@@ -15830,7 +15854,7 @@ function studyView(deck, mode) {
     const again = () => renderPanel();
     controls.replaceChildren(h('div', { class: 'study-after' },
       more ? h('button', { type: 'button', class: 'btn go', onclick: again }, `Study ${countWords(Math.min(t.new, CARD_LIMITS.newPerSession) + t.due, 'more card', 'more cards')}`, icon('arrow', 16)) : null,
-      mode === 'today' && deck && !SUBJECTS[deck] ? h('a', { class: 'btn', href: deckHref(deck, 'all') }, 'Go through them all') : null,
+      mode === 'today' && deck && !isWholeDeck(deck) ? h('a', { class: 'btn', href: deckHref(deck, 'all') }, 'Go through them all') : null,
       h('a', { class: 'btn', href: back }, 'Back to the cards')));
     if (total) stage.querySelector('h2').focus({ preventScroll: true });
     if (root.getBoundingClientRect().top < 0) window.scrollTo(0, 0);
@@ -15857,7 +15881,7 @@ function flashcardsPanel() {
   const { deck, study } = state.cards;
   if (study) return studyView(deck, study === 'all' ? 'all' : 'today');
   if (!deck) return allDecksView();
-  return SUBJECTS[deck] ? subjectDeckView(deck) : topicDeckView(deck);
+  return isWholeDeck(deck) ? subjectDeckView(deck) : topicDeckView(deck);
 }
 
 function parseCardRoute(parts) {
@@ -16613,9 +16637,9 @@ function taggingText(subject) {
 
 /* ---------- topic helpers ---------- */
 
-function topicOptions(subject) {
+function topicOptions(subject, topics = DATA.topics[subject]) {
   const groups = [];
-  for (const t of DATA.topics[subject]) {
+  for (const t of topics) {
     let g = groups.find((x) => x.unit === t.unit);
     if (!g) { g = { unit: t.unit, items: [] }; groups.push(g); }
     g.items.push(t);
