@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import assert from 'node:assert/strict';
 import { root, html, runSections, counter } from './_sections.mjs';
 
-const api = runSections(['flashcardData', 'flashcards'], ['FLASHCARD_TEXT', 'parseFlashcards', 'mathParts', 'cardExamples', 'exampleNumber', 'cardShown', 'addDays', 'longestWait', 'scheduleCard', 'cardStage', 'tallyCards', 'sessionCards', 'waitText', 'cleanCardDoc', 'mergeCardDocs', 'cardDocText', 'createCardRemote', 'createCardStore', 'CARDS_KEY', 'CARD_LIMITS', 'CARD_MAX_DAYS']);
+const api = runSections(['flashcardData', 'flashcards'], ['FLASHCARD_TEXT', 'parseFlashcards', 'mathParts', 'cardExamples', 'exampleNumber', 'cardShown', 'exampleKey', 'applyCardEdits', 'addDays', 'longestWait', 'scheduleCard', 'cardStage', 'tallyCards', 'sessionCards', 'waitText', 'cleanCardDoc', 'mergeCardDocs', 'cardDocText', 'createCardRemote', 'createCardStore', 'CARDS_KEY', 'CARD_LIMITS', 'CARD_MAX_DAYS']);
 const plain = (x) => JSON.parse(JSON.stringify(x)); // values made in the sandbox have its own Object and Array
 const cards = plain(api.parseFlashcards(api.FLASHCARD_TEXT));
 const topicIds = [...new Set([...html.matchAll(/"id":\s*"([mpk]-[a-z0-9-]+)"/g)].map((m) => m[1]))];
@@ -156,6 +156,19 @@ await test('days: adding across months, leap years and the change of clocks', ()
   assert.deepEqual([0, 1, 5, 21, 90].map(api.waitText), ['soon', '1 day', '5 days', '3 weeks', '3 months']);
 });
 
+await test('changes to the site\'s own cards: one example rewritten or deleted, a whole card deleted, and every example has its own key', () => {
+  for (const c of cards) { const keys = api.cardExamples(c).map((x) => api.exampleKey(x.front)); assert.equal(new Set(keys).size, keys.length, c.id); }
+  const list = plain(api.parseFlashcards('# m-a\n? x check | one\n= 1\n~ two\n= 2\n~ three\n= 3\n? y | why\n= b\n# k-b\n+ m-a/x 2 3'));
+  const [one, two] = ['one', 'two'].map(api.exampleKey);
+  const after = (edits) => plain(api.applyCardEdits(list, edits)).map((c) => [c.topic, ...api.cardExamples(c).map((x) => `${x.front}=${x.back}`)]);
+  assert.deepEqual(after({ 'm-a/x': { x: { [two]: { front: '2!', back: 'new' } }, t: 1 } }), [['m-a', 'one=1', '2!=new', 'three=3'], ['m-a', 'why=b'], ['k-b', '2!=new', 'three=3']]);
+  assert.deepEqual(after({ 'm-a/x': { x: { [one]: { gone: true } }, t: 1 }, 'm-a/y': { x: {}, gone: true, t: 1 } }), [['m-a', 'two=2', 'three=3'], ['k-b', 'two=2', 'three=3']]);
+  assert.deepEqual(after({ 'm-a/x': { x: { [two]: { gone: true }, [api.exampleKey('three')]: { gone: true } }, t: 1 } }), [['m-a', 'one=1'], ['m-a', 'why=b']], 'a card with no example left');
+  assert.deepEqual(after({ 'm-a/x': { x: { zzz: { front: 'old', back: 'old' } }, t: 1 } }), after({}), 'the site has rewritten that question');
+  const [card] = api.applyCardEdits(list, { 'm-a/x': { x: { [one]: { front: '1!', back: 'b' } }, t: 1 } });
+  assert.deepEqual([card.id, card.kind, card.edited, api.cardShown(card, 0).key, api.cardShown(card, 1).key], ['m-a/x', 'check', true, one, two]);
+});
+
 await test('a session: what is due first, oldest first, then at most 20 new cards in order', () => {
   const list = Array.from({ length: 40 }, (_, i) => ({ id: `t/${i}` }));
   const at = (d) => ({ i: 1, d, e: 2.3, n: 1, k: 3, t: 1 });
@@ -170,7 +183,7 @@ await test('a session: what is due first, oldest first, then at most 20 new card
 
 const entry = (t, extra = {}) => ({ i: 3, d: '2027-01-13', e: 2.3, n: 1, k: 3, t, ...extra });
 await test('a damaged document loses the damaged pieces only', () => {
-  for (const bad of [null, 'x', 7, [], { cards: 3, own: 'x' }]) assert.deepEqual(plain(api.cleanCardDoc(bad)), { v: 1, cards: {}, own: {} });
+  for (const bad of [null, 'x', 7, [], { cards: 3, own: 'x' }]) assert.deepEqual(plain(api.cleanCardDoc(bad)), { v: 1, cards: {}, own: {}, edits: {} });
   const doc = plain(api.cleanCardDoc({ cards: { 't/a': entry(1), 't/b': entry(1, { d: 'soon' }), 't/c': entry(1, { k: 9 }), '../x': entry(1), 't/d': null }, own: { 'own/1': { topic: 't', front: 'f', back: 'b', t: 1 }, 'own/2': { topic: 't', front: ' ', back: 'b' }, 't/a': { topic: 't', front: 'f', back: 'b' } } }));
   assert.deepEqual(Object.keys(doc.cards), ['t/a']);
   assert.deepEqual(Object.keys(doc.own), ['own/1']);
@@ -250,6 +263,35 @@ await test('two devices on one account end up the same, including a deleted card
   const { saves } = acc;
   await one.sync();
   assert.equal(acc.saves, saves, 'nothing is sent when nothing changed');
+});
+await test('a changed or deleted card reaches the other device, and can be put back', async () => {
+  const acc = fakeAccount();
+  const make = () => api.createCardStore({ storage: fakeStorage(), userId: 'u', remote: acc.remote, now, timers: timers() });
+  const [one, two] = [make(), make()];
+  assert.equal(one.saveEdit('t/a', 'k1', { front: ' ', back: 'b' }), false);
+  one.saveEdit('t/a', 'k1', { front: ' f ', back: 'b' });
+  one.saveEdit('t/a', 'k2', null);
+  one.removeCard('t/a');
+  await one.flush();
+  await two.sync();
+  assert.deepEqual(plain(two.edits()['t/a'].x), { k1: { front: 'f', back: 'b' }, k2: { gone: true } });
+  assert.equal(two.edits()['t/a'].gone, true);
+  const before = two.edits();
+  two.putBack('t/a');
+  assert.notEqual(two.edits(), before, 'a new object, so the page knows to work the cards out again');
+  assert.deepEqual([plain(two.edits()['t/a'].x), two.edits()['t/a'].gone], [{ k1: { front: 'f', back: 'b' } }, undefined]);
+  await two.flush();
+  await one.sync();
+  assert.equal(one.edits()['t/a'].gone, undefined);
+  one.originalCard('t/a');
+  await one.flush();
+  await two.sync();
+  assert.deepEqual(plain(two.edits()['t/a'].x), {});
+  const { saves } = acc;
+  await two.sync();
+  assert.equal(acc.saves, saves);
+  const bad = plain(api.cleanCardDoc({ edits: { 't/a': { x: { 'BAD KEY': { gone: true }, k1: { front: 'f' }, k2: { front: 'f', back: 'b', extra: 1 } }, t: 3 }, '../x': { x: {} }, 't/b': 7 } }));
+  assert.deepEqual(bad.edits, { 't/a': { x: { k2: { front: 'f', back: 'b' } }, t: 3 } });
 });
 await test('no connection, and an account without the table: kept here, said so, and sent later', async () => {
   const acc = fakeAccount();

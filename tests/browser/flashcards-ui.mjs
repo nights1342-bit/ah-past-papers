@@ -45,7 +45,7 @@ await test('a card turns over, is graded, and Undo brings it back', {}, async (p
   await page.click('.study-grade.is-c');
   assert.equal(await progress(page), `1 of ${total} done`);
   assert.notEqual(await page.locator('.flip-face.is-front .card-text').textContent(), first);
-  await page.click('.study-head .q-mark');
+  await page.click('.study-head >> text=Undo');
   assert.equal(await progress(page), `0 of ${total} done`);
   assert.equal(await page.locator('.flip-face.is-front .card-text').textContent(), first);
 });
@@ -116,6 +116,64 @@ await test('own cards: add with a symbol button, study, edit, delete; markup typ
   assert.equal(await page.locator('.deck-row').count(), count + 1, 'one press only asks');
   await page.locator('.deck-row').last().locator('[aria-label="Delete this card"]').click();
   assert.equal(await page.locator('.deck-row').count(), count);
+});
+
+await test('the site\'s own cards: change one example, delete an example or a card, put it back, and all of it is kept', {}, async (page) => {
+  await go(page, '#flashcards/m-gaussian');
+  const count = await page.locator('.deck-row').count();
+  const row = () => page.locator('.deck-row', { has: page.locator('.deck-more') }).first();
+  await row().locator('text=Edit').click();
+  assert.match(await text(page, '.card-dialog'), /has 5 examples/);
+  const original = await page.inputValue('.card-input[name=front]');
+  await page.fill('.card-input[name=front]', 'my own words');
+  await page.click('.card-dialog .btn.primary');
+  assert.match(await row().innerText(), /my own words/);
+  assert.match(await row().innerText(), /Changed/);
+  await page.reload();
+  await page.waitForSelector('#site-brand, .tabs-wrap');
+  await go(page, '#flashcards/m-gaussian');
+  assert.match(await row().innerText(), /my own words/, 'kept after a reload');
+  await row().locator('.deck-more').click();
+  await row().locator('text=Edit').click();
+  await page.click('.card-dialog >> text=Delete this example');
+  await page.click('.card-dialog >> text=Press again to delete');
+  assert.match(await row().locator('.deck-more').innerText(), /of 4/);
+  await row().locator('text=Edit').click();
+  await page.click('.card-dialog >> text=Put back the original');
+  await page.click('.card-dialog >> text=Press again to undo your changes');
+  await until(async () => /of 5/.test(await row().locator('.deck-more').innerText()), 'all five examples');
+  assert.equal(await page.locator('.deck-row', { hasText: 'Changed' }).count(), 0);
+  await row().locator('text=Edit').click();
+  assert.ok(original.length > 3);
+  await page.keyboard.press('Escape');
+  await row().locator('[aria-label="Delete this card"]').click();
+  assert.match(await row().innerText(), /delete all 5 examples/);
+  await row().locator('[aria-label="Delete this card"]').click();
+  assert.equal(await page.locator('.deck-row').count(), count - 1);
+  await page.click('.deck-gone summary');
+  await page.click('.deck-gone >> text=Put back');
+  assert.equal(await page.locator('.deck-row').count(), count);
+  assert.equal(await page.locator('.deck-gone').count(), 0);
+});
+
+await test('while studying: a card can be changed or deleted, and Undo still works', {}, async (page) => {
+  await go(page, '#flashcards/study/n-calculus');
+  const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
+  await page.keyboard.press('Space');
+  await page.click('.study-head >> text=Edit');
+  await page.fill('.card-input[name=back]', 'a better answer');
+  await page.click('.card-dialog .btn.primary');
+  assert.match(await text(page, '.flip-face.is-back'), /a better answer/);
+  assert.equal(await page.locator('.flip.is-turned').count(), 1, 'the answer is still showing');
+  await page.keyboard.press('3');
+  assert.equal(await progress(page), `1 of ${total} done`);
+  await page.click('.study-head >> text=Edit');
+  await page.locator('.card-dialog .btn', { hasText: /^Delete (card|all)/ }).click();
+  await page.click('.card-dialog >> text=Press again to delete');
+  assert.equal(await progress(page), `1 of ${total - 1} done`);
+  await page.keyboard.press('u');
+  assert.equal(await progress(page), `0 of ${total - 1} done`);
+  assert.match(await page.locator('.flip-face.is-back').textContent(), /a better answer/);
 });
 
 const shared = fakeAccounts();

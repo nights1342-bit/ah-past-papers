@@ -16,6 +16,14 @@ What students see is also written, in plain words, in the site's **What's new** 
 - Flashcards are not in the video, because only the owner copy has them.
 - The video is made from the real site by `tools/tutorial/render.mjs`, so it can be drawn again when the site changes. See `tools/tutorial/README.md`.
 
+## 2026-12-23 (PR 60)
+
+### Every flashcard can be changed or deleted, on the owner copy only
+
+- **Edit and Delete are on every card**, not only on the ones you wrote, in a topic's list and (Edit, with Delete inside it) while studying. A card with several examples is changed one example at a time, and one example or the whole card can be deleted.
+- **Nothing is lost for good.** Deleted cards are listed at the bottom of their topic with a Put back button, and a changed card has Put back the original. A card you wrote yourself is still deleted for good.
+- Changes are kept with the flashcard progress, in the browser and in the account (`edits` in the same `user_cards` document, so no SQL needs to be run). They are for the person who made them, and do not change the card for anybody else.
+
 ## 2026-12-23 (PR 59)
 
 ### Textbook chapters open inside the site, on the owner copy only
