@@ -27,7 +27,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from recut_spec import MOVED_EDGES, RECUT, TRIM  # noqa: E402
+from recut_spec import EDGES, MOVED_EDGES, RECUT, TRIM  # noqa: E402
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
 OUT_W = 1000
@@ -76,6 +76,20 @@ def cut(pdf, places, folder, side, look):
     return Image.fromarray(np.vstack(pieces)).convert('RGB')
 
 
+def mend(old, pdf, folder, edge, rows, place, white_before=0):
+    """The picture with `rows` rows at its top or bottom edge replaced by the same print, whole, from the page."""
+    page, top, bottom, left, right = place
+    k = DRAWN_W / 1000
+    new = draw(pdf, page, folder).crop((round(left * k), round(top * k), round(right * k), round(bottom * k)))
+    new = new.resize((OUT_W, round(new.height * OUT_W / new.width)), Image.LANCZOS).convert('RGB')
+    new.paste('white', (0, 0, white_before, new.height))
+    kept = old.crop((0, rows, OUT_W, old.height)) if edge == 'top' else old.crop((0, 0, OUT_W, old.height - rows))
+    out = Image.new('RGB', (OUT_W, kept.height + new.height + PAD // 2), 'white')
+    out.paste(new, (0, PAD // 2 if edge == 'top' else kept.height))
+    out.paste(kept, (0, new.height + PAD // 2 if edge == 'top' else 0))
+    return out
+
+
 def table_of(html, name):
     m = re.search(rf'^const {name} = (\{{.*\}});', html, re.M)
     return json.loads(m[1]), m
@@ -107,6 +121,21 @@ def main():
                 img = cut(pdf, places, folder, tuple(spec['side']), spec.get('look'))
                 new.setdefault((kind, paper), {})[q] = img
                 print(f'{kind}/{paper} {q}: {img.height} px high')
+                if args.dry:
+                    os.makedirs(args.dry, exist_ok=True)
+                    img.save(os.path.join(args.dry, f'{kind}_{paper}_{q}.png'))
+        # Run once: an edge that has been mended must not be mended again, so EDGES needs --only with the paper that is being changed.
+        for (kind, paper), edges in EDGES.items():
+            if not args.only or args.only != f'{kind}/{paper}':
+                continue
+            folder = os.path.join(tmp, f'{kind}_{paper}')
+            os.makedirs(folder, exist_ok=True)
+            for q, how in edges.items():
+                part, y, h = data[kind][paper]['q'][q]
+                old = Image.open(os.path.join(ROOT, kind, strip_name(paper, data[kind], part))).convert('RGB').crop((0, y, OUT_W, y + h))
+                img = mend(old, os.path.join(args.pdfs, kind, f'{paper}.pdf'), folder, *how)
+                new.setdefault((kind, paper), {})[q] = img
+                print(f'{kind}/{paper} {q}: {img.height} px high, {how[0]} edge mended')
                 if args.dry:
                     os.makedirs(args.dry, exist_ok=True)
                     img.save(os.path.join(args.dry, f'{kind}_{paper}_{q}.png'))
