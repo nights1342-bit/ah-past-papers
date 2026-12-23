@@ -164,7 +164,7 @@ await test('the N5/Higher deck: its topics, studying, progress from before a car
   await page.waitForSelector('#site-brand, .tabs-wrap');
   await go(page, '#flashcards');
   await page.locator('.deck-card', { hasText: 'N5/Higher' }).click();
-  assert.equal(await page.locator('.deck-topic').count(), 4);
+  assert.equal(await page.locator('.deck-topic').count(), 5);
   await go(page, '#flashcards/n-logs-trig');
   assert.match(await text(page, '.deck-hero .deck-counts'), /\b1 known/);
   assert.equal(await page.locator('text=Past paper questions').count(), 0);
@@ -202,7 +202,7 @@ await test('a sketch is drawn on its card, on the side it belongs to, and fits a
 await test('on a phone nothing is wider than its card, with every answer open', { viewport: { width: 375, height: 800 }, hasTouch: true, isMobile: true }, async (page) => {
   const ids = [];
   for (const s of ['maths', 'physics', 'mechanics', 'n5-higher']) { await go(page, `#flashcards/${s}`); ids.push(...await page.$$eval('.deck-topic', (a) => a.map((e) => e.getAttribute('href')))); }
-  assert.equal(ids.length, 64);
+  assert.equal(ids.length, 65);
   for (const id of ids) {
     await go(page, id);
     const bad = await page.evaluate(() => {

@@ -6,6 +6,13 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-23 (PR 56)
+
+### 16 more N5/Higher flashcards, on the owner copy only
+
+- **The N5/Higher deck goes from 18 cards to 34**, with the National 5 and Higher maths that Advanced Higher questions use without teaching it: the sine and cosine rules, completing the square, dividing polynomials, the discriminant, surds, perpendicular gradients, trig identities and equations, equations with e and ln, graphs of e^x, ln x and tan x, powers of x, and nature tables. Four of them have a sketch.
+- There is a new topic, "Algebra and straight lines", and "Indices, solids and graphs" is now "Indices, shapes and graphs".
+
 ## 2026-12-23 (PR 55)
 
 ### An N5/Higher deck of flashcards, on the owner copy only

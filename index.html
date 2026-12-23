@@ -14818,6 +14818,70 @@ $l$ is the sloping length of the cone.
 ? m-asymptotes-graphs/trig-graphs | Sketch $y=\sin x$ and $y=\cos x$ for $0\le x\le2\pi$. What is $y$ at each quarter?
 = $$\begin{array}{c|ccccc}x&0&\tfrac\pi2&\pi&\tfrac{3\pi}2&2\pi\\\hline\sin x&0&1&0&-1&0\\\cos x&1&0&-1&0&1\end{array}$$
 Sine starts in the middle and goes up. Cosine starts at the top.
+? triangle-rules | The sine rule and the cosine rule, for a side and for an angle
+= @@triangle-sides
+$$\frac{a}{\sin A}=\frac{b}{\sin B}=\frac{c}{\sin C}$$
+$$a^2=b^2+c^2-2bc\cos A$$
+$$\cos A=\frac{b^2+c^2-a^2}{2bc}$$
+? triangle-kind method | You know two sides of a triangle and the angle between them. Find the third side
+= **Cosine rule** for a side: $a^2=b^2+c^2-2bc\cos A$.
+~ You know all three sides of a triangle. Find an angle
+= **Cosine rule** for an angle: $\cos A=\dfrac{b^2+c^2-a^2}{2bc}$.
+~ You know two angles of a triangle and one side. Find another side
+= **Sine rule.** If you need the third angle, the three add up to $180\degree$.
+~ You know two sides of a triangle and an angle that is not between them. Find another angle
+= **Sine rule.** Check $180\degree$ minus your answer too, because it has the same sine.
+~ The triangle has a right angle. You know two sides
+= **Pythagoras** for the third side, and sin, cos or tan for an angle. You do not need either rule.
+
+# n-algebra
+? complete-square first | Write $x^2+6x+13$ in the form $(x+p)^2+q$
+= Halve the 6. $(x+3)^2$ makes $x^2+6x+9$, so you need 4 more:
+$$(x+3)^2+4$$
+~ Write $x^2-5x+1$ in the form $(x+p)^2+q$
+= Halve the $-5$ and take away its square:
+$$\left(x-\tfrac52\right)^2-\tfrac{25}4+1=\left(x-\tfrac52\right)^2-\tfrac{21}4$$
+~ Write $2x^2+12x+7$ in the form $a(x+p)^2+q$
+= Take the 2 out of the $x$ terms first: $2(x^2+6x)+7$.
+$$2\big[(x+3)^2-9\big]+7=2(x+3)^2-11$$
+~ Write $5-4x-x^2$ in the form $q-(x+p)^2$
+= Take the minus out of the $x$ terms first: $5-(x^2+4x)$.
+$$5-\big[(x+2)^2-4\big]=9-(x+2)^2$$
+~ $\displaystyle\int\frac{1}{x^2+6x+13}\,dx$
+= Complete the square on the bottom: $(x+3)^2+2^2$. Now it is an inverse tan:
+$$\tfrac12\tan^{-1}\!\left(\frac{x+3}2\right)+c$$
+? divide-poly first | Divide $x^3-2x^2+9x-18$ by $x-2$
+= Write the root, 2, outside. Bring down the first number, then multiply by 2 and add each time:
+$$\begin{array}{c|cccc}2&1&-2&9&-18\\&&2&0&18\\\hline&1&0&9&0\end{array}$$
+So it is $(x-2)(x^2+9)$.
+~ Divide $x^3-7x+6$ by $x-1$
+= There is no $x^2$ term, so put in a **0** for it:
+$$\begin{array}{c|cccc}1&1&0&-7&6\\&&1&1&-6\\\hline&1&1&-6&0\end{array}$$
+So it is $(x-1)(x^2+x-6)$.
+~ Factorise $x^3+2x^2-5x-6$. Which numbers do you try?
+= The factors of 6: $\pm1,\pm2,\pm3,\pm6$. Look for one that gives 0.
+$x=-1$ works, so $x+1$ is a factor. Then divide by it.
+~ $f(3)=0$, where $f$ is a polynomial. What does that tell you?
+= 3 is a root, so $x-3$ is a factor. Dividing by $x-3$ leaves a remainder of 0.
+? discriminant | What does $b^2-4ac$ tell you about the roots of $ax^2+bx+c=0$?
+= Positive: two different real roots.
+Zero: two equal real roots.
+Negative: no real roots. At Advanced Higher, this means two complex roots.
+? surd first | Rationalise the bottom of $\dfrac{6}{\sqrt3}$
+= Multiply top and bottom by $\sqrt3$:
+$$\frac{6\sqrt3}{3}=2\sqrt3$$
+~ Rationalise the bottom of $\dfrac{1}{3-\sqrt2}$
+= Multiply top and bottom by $3+\sqrt2$, the same two numbers with the sign changed:
+$$\frac{3+\sqrt2}{9-2}=\frac{3+\sqrt2}7$$
+~ Rationalise the bottom of $\dfrac{4}{\sqrt5+1}$
+= Multiply top and bottom by $\sqrt5-1$:
+$$\frac{4(\sqrt5-1)}{5-1}=\sqrt5-1$$
+~ Simplify $\sqrt{72}$
+= Take out the biggest square number, 36:
+$$\sqrt{36}\times\sqrt2=6\sqrt2$$
+? perpendicular | How are the gradients of perpendicular lines linked, and of parallel lines?
+= Perpendicular: $m_1m_2=-1$. Turn the fraction upside down and change its sign, so $\tfrac23$ becomes $-\tfrac32$.
+Parallel: $m_1=m_2$.
 
 # n-logs-trig
 ? m-diff-rules/log-laws | The three laws of logs: $\ln(AB)$, $\ln\!\left(\dfrac AB\right)$ and $\ln(A^n)$
@@ -14842,6 +14906,46 @@ $$\cos A\cos B\mp\sin A\sin B$$
 = $$\sin2x=2\sin x\cos x$$
 $$\cos2x=2\cos^2x-1\quad\Rightarrow\quad\cos^2x=\tfrac12(1+\cos2x)$$
 $$\cos2x=1-2\sin^2x\quad\Rightarrow\quad\sin^2x=\tfrac12(1-\cos2x)$$
+? tan-identity | Two identities that link $\sin x$, $\cos x$ and $\tan x$
+= $$\tan x=\frac{\sin x}{\cos x}$$
+$$\sin^2x+\cos^2x=1$$
+So $\sin^2x=1-\cos^2x$ and $\cos^2x=1-\sin^2x$.
+? same-angles | $\theta$ is between 0 and $\dfrac\pi2$. Which other angle up to $2\pi$ has the same sine, the same cosine and the same tangent?
+= @@quadrants
+Same sine: $\pi-\theta$
+Same cosine: $2\pi-\theta$
+Same tangent: $\pi+\theta$
+? trig-solve first | Solve $\sin x=\dfrac12$ for $0\le x\le2\pi$
+= The first angle is $\dfrac\pi6$. Sine is also positive in the top left, so the other is $\pi-\dfrac\pi6=\dfrac{5\pi}6$.
+~ Solve $\cos x=-\dfrac12$ for $0\le x\le2\pi$
+= Leave out the minus to get the angle $\dfrac\pi3$. Cosine is negative on the left, so $x=\pi-\dfrac\pi3=\dfrac{2\pi}3$ and $x=\pi+\dfrac\pi3=\dfrac{4\pi}3$.
+~ Solve $\tan x=1$ for $0\le x\le2\pi$
+= The first angle is $\dfrac\pi4$. Tan repeats every $\pi$, so the other is $\dfrac{5\pi}4$.
+~ Solve $\sin2x=\dfrac{\sqrt3}2$ for $0\le x\le\pi$
+= $2x$ goes from 0 to $2\pi$. Find $2x$ first: $\dfrac\pi3$ and $\dfrac{2\pi}3$. Then halve them: $x=\dfrac\pi6$ and $x=\dfrac\pi3$.
+~ Solve $2\sin^2x+\sin x-1=0$
+= It is a quadratic in $\sin x$, so factorise: $(2\sin x-1)(\sin x+1)=0$. Then solve $\sin x=\dfrac12$ and $\sin x=-1$.
+? solve-exp first | Solve $3e^{2x}=21$
+= Get the power of $e$ alone: $e^{2x}=7$. Then take $\ln$ of both sides:
+$$2x=\ln7\quad\Rightarrow\quad x=\tfrac12\ln7$$
+~ Solve $\ln(x+1)=4$
+= Make both sides a power of $e$: $x+1=e^4$, so $x=e^4-1$.
+~ Solve $5^x=40$
+= Take $\ln$ of both sides and bring the power down: $x\ln5=\ln40$, so $x=\dfrac{\ln40}{\ln5}$.
+~ Solve $\ln x+\ln(x-3)=\ln10$
+= Make it one log: $\ln\big(x(x-3)\big)=\ln10$, so $x^2-3x-10=0$. That gives 5 or $-2$. Reject $-2$, because you cannot take the log of a negative number.
+~ Solve $80=20+100e^{-0.1t}$
+= Take away 20, then divide by 100: $e^{-0.1t}=0.6$. Then take $\ln$ of both sides: $t=-10\ln0.6=5.11$.
+~ $\ln y=3x+c$. Make $y$ the subject
+= $y=e^{3x+c}=e^c\times e^{3x}$. $e^c$ is just a number, so write $y=Ae^{3x}$.
+? exp-graphs | Sketch $y=e^x$ and $y=\ln x$. Where do they cross the axes, and what are their asymptotes?
+= @@exp-log
+$y=e^x$: through $(0,1)$, asymptote $y=0$.
+$y=\ln x$: through $(1,0)$, asymptote $x=0$.
+Each is the reflection of the other in $y=x$.
+? tan-graph | Sketch $y=\tan x$ from $-\dfrac\pi2$ to $\dfrac{3\pi}2$. Where are its asymptotes?
+= @@tan-graph
+It repeats every $\pi$. The asymptotes are where $\cos x=0$: $x=\pm\dfrac\pi2$, $\dfrac{3\pi}2$ and so on.
 
 # n-calculus
 ? m-diff-rules/linear-power | $$\frac{d}{dx}(ax+b)^n$$
@@ -14858,6 +14962,30 @@ Divide by the new power **and** by the derivative of the bracket.
 ? m-int-standard/int-trig | $\displaystyle\int\sin(ax+b)\,dx$ and $\displaystyle\int\cos(ax+b)\,dx$
 = $$-\frac1a\cos(ax+b)+c$$
 $$\frac1a\sin(ax+b)+c$$
+? powers | $\dfrac{d}{dx}\,x^n$ and $\displaystyle\int x^n\,dx$
+= $$nx^{n-1}$$
+$$\frac{x^{n+1}}{n+1}+c,\quad n\ne-1$$
+? powers-first first | Differentiate $y=\sqrt x$
+= Write it as a power, $x^{1/2}$:
+$$\tfrac12x^{-1/2}=\frac1{2\sqrt x}$$
+~ $\displaystyle\int\frac1{x^2}\,dx$
+= Write it as a power, $x^{-2}$:
+$$\frac{x^{-1}}{-1}+c=-\frac1x+c$$
+~ Differentiate $y=\dfrac4{\sqrt x}$
+= Write it as a power, $4x^{-1/2}$. Then $\dfrac{dy}{dx}=-2x^{-3/2}$.
+~ $\displaystyle\int\frac{x^2+1}{\sqrt x}\,dx$
+= Divide each part by $x^{1/2}$ first: $x^{3/2}+x^{-1/2}$.
+$$\tfrac25x^{5/2}+2x^{1/2}+c$$
+~ $\displaystyle\int\sqrt x\,(x-2)\,dx$
+= Multiply out first: $x^{3/2}-2x^{1/2}$.
+$$\tfrac25x^{5/2}-\tfrac43x^{3/2}+c$$
+& **Remember:** you cannot start until every part is a number times a power of $x$.
+? nature-table | How do you make a nature table, and what does it tell you?
+= Put a number just **before** and just **after** the stationary point into $\dfrac{dy}{dx}$. Write down only the signs:
+$$\begin{array}{c|ccc}x&\text{before}&a&\text{after}\\\hline\frac{dy}{dx}&+&0&-\\&\nearrow&\rightarrow&\searrow\end{array}$$
+$+$ then $-$: **maximum**
+$-$ then $+$: **minimum**
+The same sign on both sides: a **point of inflection**
 
 # n-moving-charge
 ? p-fields/hand-rule | Which hand do you use for the force on a moving charge?
@@ -15293,6 +15421,17 @@ const artCoil = (x, y, h) => artPath(`M${x} ${y}v8l8 ${artNum((h - 16) / 16)}${A
 const artBanks = () => artLine(20, 40, 280, 40) + artLine(20, 150, 280, 150) + artText(280, 30, 'far bank', undefined, 'end') + artText(280, 170, 'start', undefined, 'end');
 const artNorth = (x, y) => artArrow(x, y + 45, x, y) + artText(x, y - 8, 'N');
 const CARD_ART = {
+  'triangle-sides': ['A triangle with angles A, B and C. Side a is opposite angle A, side b is opposite angle B and side c is opposite angle C.', 280, 170, () => artPath('M40 140L240 140L170 30Z') + artText(26, 150, 'A') + artText(254, 150, 'B') + artText(170, 20, 'C')
+    + artText(220, 84, 'a', ART_GOLD) + artText(92, 80, 'b', ART_GOLD) + artText(140, 160, 'c', ART_GOLD)],
+  'quadrants': ['Four quadrants. Top right: sin, cos and tan are all positive. Top left: only sin. Bottom left: only tan. Bottom right: only cos.', 300, 200, () => artLine(150, 15, 150, 185) + artLine(20, 100, 280, 100)
+    + artText(215, 48, 'all positive', ART_GREEN) + artText(215, 74, 'θ', ART_GOLD) + artText(85, 48, 'sin positive', ART_GREEN) + artText(85, 74, 'π − θ', ART_GOLD)
+    + artText(85, 142, 'tan positive', ART_GREEN) + artText(85, 168, 'π + θ', ART_GOLD) + artText(215, 142, 'cos positive', ART_GREEN) + artText(215, 168, '2π − θ', ART_GOLD)],
+  'exp-log': ['The graphs of e to the x, through (0, 1), and ln x, through (1, 0). Each is the reflection of the other in the dashed line y = x.', 290, 235, () => artArrow(20, 145, 270, 145) + artArrow(115, 220, 115, 15) + artText(276, 162, 'x', undefined, 'end') + artText(103, 22, 'y')
+    + artLine(45, 215, 230, 30, undefined, ART_DASH) + artCurve((x) => 145 - 35 * Math.exp((x - 115) / 35), 22, 160, ART_BLUE) + artCurve((x) => 145 - 35 * Math.log((x - 115) / 35), 119.5, 262, ART_GOLD)
+    + artDot(115, 110) + artText(106, 107, '1', undefined, 'end') + artDot(150, 145) + artText(154, 163, '1') + artText(172, 36, 'y = eˣ', ART_BLUE, 'start') + artText(262, 72, 'y = ln x', ART_GOLD, 'end')],
+  'tan-graph': ['The graph of tan x. It climbs through 0 and again through pi, with dashed vertical asymptotes at minus pi over 2, pi over 2 and 3 pi over 2.', 300, 210, () => artArrow(15, 105, 285, 105) + artArrow(95, 195, 95, 12) + artText(285, 97, 'x', undefined, 'end') + artText(84, 20, 'y')
+    + [40, 150, 260].map((x) => artLine(x, 15, x, 195, ART_RED, ART_DASH)).join('') + [95, 205].map((m) => artCurve((x) => 105 - 22 * Math.tan(((x - m) * Math.PI) / 110), m - 42, m + 42)).join('')
+    + artText(21, 121, '−π/2', ART_RED) + artText(165, 121, 'π/2', ART_RED) + artText(215, 121, 'π') + artText(278, 121, '3π/2', ART_RED)],
   'st-gradient': ['Displacement-time graph: a curve with a tangent. The gradient of the tangent is the velocity.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'displacement (m)')
     + artCurve((x) => 165 - (x - 35) ** 2 / 270, 35, 215) + artLine(95, 158, 205, 72, ART_GOLD) + artDot(150, 115, 4, ART_GOLD) + artText(150, 152, 'gradient = v', ART_GOLD, 'start')],
   'vt-gradient': ['Velocity-time graph: a curve with a tangent. The gradient of the tangent is the acceleration.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'velocity (m s⁻¹)')
@@ -15413,7 +15552,8 @@ const FLASHCARDS = parseFlashcards(FLASHCARD_TEXT);
 // not in SUBJECTS or DATA.topics.
 const BASICS = 'n5-higher';
 const BASICS_TOPICS = [
-  { id: 'n-shapes-graphs', name: 'Indices, solids and graphs', unit: 'National 5 Maths' },
+  { id: 'n-shapes-graphs', name: 'Indices, shapes and graphs', unit: 'National 5 Maths' },
+  { id: 'n-algebra', name: 'Algebra and straight lines', unit: 'Higher Maths' },
   { id: 'n-logs-trig', name: 'Logs and trig', unit: 'Higher Maths' },
   { id: 'n-calculus', name: 'Differentiation and integration', unit: 'Higher Maths' },
   { id: 'n-moving-charge', name: 'Force on a moving charge', unit: 'Higher Physics' },
@@ -15503,11 +15643,11 @@ function deckCards(deck) {
 const deckTally = (deck) => tallyCards(deckCards(deck), cardStore ? cardStore.entries() : {}, cardToday());
 const deckName = (deck) => (!deck ? 'All flashcards' : isWholeDeck(deck) ? `${deckLabel(deck)} flashcards` : TOPIC_BY_ID.get(deck).name);
 const deckHref = (deck, study = '') => `#${['flashcards', study, deck].filter(Boolean).join('/')}`;
-// The exam a card is for. A card in the N5/Higher deck is for the subject it came from, and Maths when the student wrote it.
+// The exam a card is for. A card that moved to the N5/Higher deck is for the subject it came from, and any other card there is for Maths.
 const daysToExamOf = (card) => {
   const { subject } = TOPIC_BY_ID.get(card.topic);
-  const from = subject === BASICS ? (TOPIC_BY_ID.get(card.id.split('/')[0]) || { subject: 'maths' }).subject : subject;
-  return daysUntil(REVISION[from].examDate, new Date());
+  const from = subject === BASICS ? (TOPIC_BY_ID.get(card.id.split('/')[0]) || {}).subject : subject;
+  return daysUntil(REVISION[SUBJECTS[from] ? from : 'maths'].examDate, new Date());
 };
 
 // Runs build() again whenever a card is answered, added or arrives from the account.
