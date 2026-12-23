@@ -20,13 +20,13 @@ const TODAY = '2027-01-10';
 await test('every topic has cards, every card belongs to a topic, and no id is used twice', () => {
   assert.ok(topicIds.length >= 60, `found ${topicIds.length} topics`);
   const used = new Set(cards.map((c) => c.topic));
-  assert.equal(basicsIds.length, 4);
+  assert.equal(basicsIds.length, 5);
   assert.deepEqual([...topicIds, ...basicsIds].filter((t) => !used.has(t)), [], 'topics without cards');
   assert.deepEqual([...used].filter((t) => ![...topicIds, ...basicsIds].includes(t)), [], 'cards in a topic that does not exist');
   for (const letter of 'mpkn') { const ids = cards.filter((c) => c.topic[0] === letter).map((c) => c.id); assert.equal(new Set(ids).size, ids.length, `an id twice in ${letter}`); }
   for (const c of cards.filter((x) => x.topic[0] !== 'n')) assert.equal(c.id.startsWith(`${c.topic}/`), !c.alsoIn, c.id);
-  // A card in the N5/Higher deck keeps the id it had, so progress on it is kept, and it is in no other deck.
-  for (const c of cards.filter((x) => x.topic[0] === 'n')) { assert.ok(topicIds.includes(c.id.split('/')[0]), c.id); assert.equal(cards.filter((x) => x.id === c.id).length, 1, c.id); }
+  // A card that moved to the N5/Higher deck keeps the id it had, so progress on it is kept. No card there is in another deck.
+  for (const c of cards.filter((x) => x.topic[0] === 'n')) { assert.ok([c.topic, ...topicIds].includes(c.id.split('/')[0]), c.id); assert.equal(cards.filter((x) => x.id === c.id).length, 1, c.id); }
   for (const t of used) if (t[0] !== 'n') assert.ok(cards.filter((c) => c.topic === t).length >= 4, `${t} has very few cards`);
 });
 
@@ -102,6 +102,12 @@ await test('every Maths card about a method or a first step has several examples
   for (const c of maths) { const fronts = api.cardExamples(c).map((x) => x.front); assert.equal(new Set(fronts).size, fronts.length, `${c.id} repeats an example`); }
   const right = maths.filter((c) => c.kind === 'check').flatMap((c) => api.cardExamples(c)).filter((x) => /^\*\*Right/.test(x.back)).length;
   assert.ok(right >= 20, `${right} are right`);
+});
+
+await test('the same for N5/Higher', () => {
+  const basics = cards.filter((c) => c.topic.startsWith('n-'));
+  for (const c of basics.filter((x) => ['method', 'first', 'check'].includes(x.kind))) assert.ok(c.others.length >= 1, `${c.id} has one example only`);
+  for (const c of basics) { const fronts = api.cardExamples(c).map((x) => x.front); assert.equal(new Set(fronts).size, fronts.length, `${c.id} repeats an example`); }
 });
 
 await test('the same for Mechanics, where the cards that ask why have one example', () => {
