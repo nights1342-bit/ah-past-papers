@@ -21,6 +21,7 @@ const ART = {
   planet: ['#fcf0f1', ['#5c0b20', '#a81c3c', '#e4495f', '#ff9a9c', '#ffe1dc']],
   atom: ['#fcf0f7', ['#5a0a45', '#a01c7d', '#dc4aaf', '#ff97d6', '#ffe0f3']],
   gear: ['#fcf5ea', ['#5c2a04', '#a8530a', '#e88a1c', '#ffc061', '#ffecc4']],
+  pages: ['#edf8fa', ['#04262f', '#0a5060', '#14859a', '#45c0d3', '#c2f3f9']],
   cradle: ['#eef9f3', ['#053b2c', '#0b7150', '#1fae7b', '#79deb2', '#dbfbea']],
 };
 
@@ -142,6 +143,27 @@ function draw(name, [paper, palette]) {
       quad(at(p, 1, 0.4), at(q, 1, 0.4), at(q, 1, -0.4), at(p, 1, -0.4));
       quad(circle(i, 0.42, 0.5), circle(j, 0.42, 0.5), circle(j, 0.42, -0.5), circle(i, 0.42, -0.5));
     }
+  } else if (name === 'pages') { // a sheaf of question sheets, fanned out, with a pencil across it
+    turn = [0.75, 0.35, 0.12];
+    const n = 5; const m = 6;
+    for (let k = 0; k < 4; k++) {
+      const lean = (k - 1.5) * -0.24;
+      const y = (k - 1.5) * 0.34;
+      const at = (i, j, d) => {
+        const x = (i / n - 0.5) * 2.2; const z = (j / m - 0.5) * 3;
+        return [x * Math.cos(lean) - z * Math.sin(lean), y + d + 0.14 * Math.sin((j / m) * Math.PI + k) + (rnd() - 0.5) * 0.03, x * Math.sin(lean) + z * Math.cos(lean)];
+      };
+      for (const d of [0, 0.09]) {
+        const grid = Array.from({ length: n + 1 }, (_, i) => Array.from({ length: m + 1 }, (_, j) => at(i, j, d)));
+        for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) quad(grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]);
+      }
+    }
+    const tail = [-1.15, 1.05, 1.0]; const tip = [1.3, 1.05, -0.95];
+    const along = (t) => add(tail, sub(tip, tail), t);
+    tube(along, 9, 6, 0.17, false);
+    const T = norm(sub(tip, tail)); const N = norm(cross(T, [0, 1, 0])); const B = cross(T, N);
+    const ring = Array.from({ length: 6 }, (_, j) => { const a = (j / 6) * Math.PI * 2; return add(add(tip, N, Math.cos(a) * 0.17), B, Math.sin(a) * 0.17); });
+    for (let j = 0; j < 6; j++) tris.push([ring[j], ring[(j + 1) % 6], add(tip, T, 0.5)]);
   } else if (name === 'cradle') { // Newton's cradle, one ball swung out
     turn = [0.22, 0.5, 0];
     const rod = (a, b, r) => tube((t) => add(a, sub(b, a), t), 7, 5, r, false);

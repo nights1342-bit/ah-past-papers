@@ -1,0 +1,1981 @@
+== k-momentum
+Q Impulse from a force that varies with time
+A force of magnitude $F=(6t+4)$ N acts on a body of mass $2$ kg for $3$ seconds in the direction of its motion. The body is moving at $5\ \text{m s}^{-1}$ when $t=0$.
+(a) Find the impulse of the force.
+(b) Find the speed of the body when $t=3$.
+A
+a> state the integral ;; $I=\displaystyle\int_0^3(6t+4)\,dt$
+a> evaluate with unit ;; $\left[3t^2+4t\right]_0^3=39\ \text{N s}$
+b> use impulse $=$ change in momentum ;; $39=2v-2(5)$
+b> state the speed ;; $v=24.5\ \text{m s}^{-1}$
+C integrate(6*t+4,(t,0,3))==39 and (39+10)/2==24.5
+Q Collision in which the bodies join
+A truck of mass $1200$ kg moving at $6\ \text{m s}^{-1}$ collides with a stationary truck of mass $800$ kg. They move on together.
+(a) Find their common speed.
+(b) Find the kinetic energy lost in the collision.
+A
+a> use conservation of momentum ;; $1200(6)=2000v$
+a> state the speed ;; $v=3.6\ \text{m s}^{-1}$
+b> find both kinetic energies ;; $\frac12(1200)(6^2)=21\,600$, $\ \frac12(2000)(3.6^2)=12\,960$
+b> state the loss ;; $8640\ \text{J}$
+C near(7200/2000,3.6) and near(21600-12960,8640) and near(1000*3.6**2,12960)
+Q Impulse as a vector
+A ball of mass $0.2$ kg has velocity $(12\mathbf i-5\mathbf j)\ \text{m s}^{-1}$. It is struck by a bat and its velocity becomes $(-8\mathbf i+10\mathbf j)\ \text{m s}^{-1}$.
+(a) Find the impulse exerted on the ball.
+(b) Find the magnitude of the impulse.
+(c) The bat and the ball are in contact for $0.04$ s. Find the magnitude of the average force on the ball.
+A
+a> use change in momentum ;; $0.2\left((-8\mathbf i+10\mathbf j)-(12\mathbf i-5\mathbf j)\right)$
+a> state the impulse ;; $(-4\mathbf i+3\mathbf j)\ \text{N s}$
+b> state the magnitude ;; $5\ \text{N s}$
+c> divide by the time ;; $125\ \text{N}$
+C near(0.2*-20,-4) and near(0.2*15,3) and 5/0.04==125
+Q Collision followed by motion on a rough surface
+A particle A of mass $3$ kg moving at $8\ \text{m s}^{-1}$ on a horizontal surface strikes a particle B of mass $5$ kg at rest. After the collision A moves on in the same direction at $0.5\ \text{m s}^{-1}$.
+(a) Find the speed of B just after the collision.
+(b) B slides to rest in $2.5$ m because of friction. Find the coefficient of friction between B and the surface.
+A
+a> use conservation of momentum ;; $3(8)=3(0.5)+5v$
+a> state the speed ;; $v=4.5\ \text{m s}^{-1}$
+b> find the deceleration ;; $0=4.5^2-2a(2.5)$, $a=4.05$
+b> use $F=\mu R$ ;; $\mu mg=ma$
+b> state the coefficient ;; $\mu=0.41$
+C near((24-1.5)/5,4.5) and near(4.05/9.8,0.4133)
+Q Impulse in a falling and rebounding ball
+A ball of mass $0.5$ kg is dropped from a height of $2.5$ m on to a floor. It rebounds to a height of $1.6$ m.
+(a) Find the speed of the ball just before and just after it hits the floor.
+(b) Find the impulse that the floor exerts on the ball.
+A
+a> find the speed before ;; $\sqrt{2(9.8)(2.5)}=7\ \text{m s}^{-1}$
+a> find the speed after ;; $\sqrt{2(9.8)(1.6)}=5.6\ \text{m s}^{-1}$
+b> use change in momentum with directions ;; $0.5(5.6-(-7))$
+b> state the impulse ;; $6.3\ \text{N s}$ upwards
+C near(sqrt(49),7) and near(sqrt(2*9.8*1.6),5.6) and near(0.5*12.6,6.3)
+Q Explosion into two parts
+A rocket of mass $60$ kg is moving at $200\ \text{m s}^{-1}$ when it separates into two parts of mass $45$ kg and $15$ kg. The lighter part moves forward at $320\ \text{m s}^{-1}$ in the same direction as before.
+(a) Find the velocity of the heavier part.
+(b) Find the magnitude of the impulse on each part.
+A
+a> use conservation of momentum ;; $60(200)=45v+15(320)$
+a> state the velocity ;; $160\ \text{m s}^{-1}$ in the original direction
+b> use change in momentum ;; $15(320-200)$
+b> state the magnitude ;; $1800\ \text{N s}$ on each part, in opposite directions
+C (12000-4800)/45==160 and 15*120==1800 and 45*40==1800
+Q Bullet fired into a hanging block
+A bullet of mass $0.02$ kg is fired horizontally into a wooden block of mass $1.98$ kg that hangs at rest on a light string. The bullet stays in the block, which rises through a vertical height of $0.1$ m.
+(a) Find the speed of the block just after the bullet enters it.
+(b) Find the speed of the bullet before the impact.
+(c) Explain why conservation of energy cannot be used for the impact itself.
+A
+a> use conservation of energy after the impact ;; $\frac12mv^2=mgh$
+a> state the speed ;; $v=\sqrt{2(9.8)(0.1)}=1.4\ \text{m s}^{-1}$
+b> use conservation of momentum ;; $0.02u=2(1.4)$
+b> state the speed ;; $u=140\ \text{m s}^{-1}$
+c> explain ;; kinetic energy is lost as heat and in work done to push into the wood
+C near(sqrt(1.96),1.4) and near(2.8/0.02,140)
+Q Collision of particles moving in two dimensions
+A particle P of mass $2$ kg with velocity $(3\mathbf i+4\mathbf j)\ \text{m s}^{-1}$ collides with a particle Q of mass $3$ kg with velocity $(-2\mathbf i+\mathbf j)\ \text{m s}^{-1}$. They stick together.
+(a) Find their velocity after the collision.
+(b) Find their speed and the angle their path makes with the direction of $\mathbf i$.
+A
+a> use conservation of momentum ;; $2(3\mathbf i+4\mathbf j)+3(-2\mathbf i+\mathbf j)=5\mathbf v$
+a> state the velocity ;; $\mathbf v=\dfrac{11}{5}\mathbf j$
+b> state the speed ;; $2.2\ \text{m s}^{-1}$
+b> state the angle ;; $90^\circ$
+C 2*V(3,4)+3*V(-2,1)==V(0,11)
+Q Force from a jet of water
+Water leaves a hose horizontally at $15\ \text{m s}^{-1}$ at a rate of $4$ kg per second. It strikes a vertical wall and does not rebound.
+(a) Find the force that the water exerts on the wall.
+(b) State the effect on the force if the water rebounds at $3\ \text{m s}^{-1}$, giving its new value.
+A
+a> use the rate of change of momentum ;; $F=4(15-0)$
+a> state the force ;; $60\ \text{N}$
+b> use the new change of velocity ;; $F=4(15+3)$
+b> state the force ;; it increases to $72\ \text{N}$
+C 4*15==60 and 4*18==72
+Q Finding an unknown mass from two collisions
+Particle A of mass $m$ kg moves at $10\ \text{m s}^{-1}$ towards particle B of mass $4$ kg, which moves towards A at $2\ \text{m s}^{-1}$. After the collision, A is at rest and B moves at $5\ \text{m s}^{-1}$ in the opposite direction to its first motion.
+(a) Find the value of $m$.
+(b) Show that kinetic energy is lost in the collision.
+A
+a> use conservation of momentum with directions ;; $10m-4(2)=4(5)$
+a> state the mass ;; $m=2.8$
+b> find the kinetic energy before ;; $\frac12(2.8)(10^2)+\frac12(4)(2^2)=148\ \text{J}$
+b> find the kinetic energy after and compare ;; $\frac12(4)(5^2)=50\ \text{J}<148\ \text{J}$
+C near(28/10,2.8) and near(140+8,148)
+== k-work-power
+Q Work done by a variable force
+A force $F=(12-3x)$ N acts on a particle in the direction of its motion along the $x$-axis, where $x$ is the displacement in metres. The particle has mass $1.5$ kg and is at rest at $x=0$.
+(a) Find the work done by the force as the particle moves from $x=0$ to $x=4$.
+(b) Find the speed of the particle at $x=4$.
+A
+a> state the integral ;; $W=\displaystyle\int_0^4(12-3x)\,dx$
+a> evaluate with unit ;; $\left[12x-\dfrac{3x^2}{2}\right]_0^4=24\ \text{J}$
+b> use the work-energy principle ;; $24=\frac12(1.5)v^2$
+b> state the speed ;; $v=5.7\ \text{m s}^{-1}$
+C integrate(12-3*x,(x,0,4))==24 and near(sqrt(32),5.657)
+Q Power of a car on a level road
+A car of mass $1100$ kg has a maximum power of $44$ kW. When it moves on a level road there is a constant resistance of $880$ N.
+(a) Find the maximum speed of the car.
+(b) Find its acceleration when it is moving at $20\ \text{m s}^{-1}$ at maximum power.
+A
+a> equate the driving force and the resistance ;; $\dfrac{44\,000}{v}=880$
+a> state the speed ;; $v=50\ \text{m s}^{-1}$
+b> find the driving force ;; $\dfrac{44\,000}{20}=2200\ \text{N}$
+b> use Newton's second law ;; $2200-880=1100a$
+b> state the acceleration ;; $a=1.2\ \text{m s}^{-2}$
+C 44000/880==50 and near(1320/1100,1.2)
+Q Work done as a scalar product
+A force $\mathbf F=(5\mathbf i-2\mathbf j+3\mathbf k)$ N moves a bead along a straight wire from $A(1,0,2)$ to $B(4,3,7)$, with distances in metres.
+(a) Find the work done by the force.
+(b) Find the angle between the force and the wire, to the nearest degree.
+A
+a> find the displacement ;; $\overrightarrow{AB}=3\mathbf i+3\mathbf j+5\mathbf k$
+a> find the scalar product with unit ;; $15-6+15=24\ \text{J}$
+b> substitute ;; $\cos\theta=\dfrac{24}{\sqrt{38}\sqrt{43}}$
+b> state the angle ;; $54^\circ$
+C V(5,-2,3).dot(V(3,3,5))==24 and near(acos(24/sqrt(38*43))/deg,53.58,0.001)
+Q Power on a hill
+A lorry of mass $9000$ kg climbs a hill inclined at an angle $\theta$ to the horizontal, where $\sin\theta=\frac{1}{20}$, at a constant speed of $12\ \text{m s}^{-1}$. The resistance to motion is $1500$ N.
+(a) Find the power developed by the engine.
+(b) At the top the road becomes level. Find the acceleration at that instant, assuming the same power and resistance.
+A
+a> resolve parallel to the road ;; $F=1500+9000(9.8)\left(\frac{1}{20}\right)=5910\ \text{N}$
+a> use $P=Fv$ ;; $5910\times12$
+a> state the power ;; $70.9\ \text{kW}$
+b> use Newton's second law ;; $5910-1500=9000a$
+b> state the acceleration ;; $a=0.49\ \text{m s}^{-2}$
+C near(1500+4410,5910) and near(5910*12,70920) and near(4410/9000,0.49)
+Q Work done in stretching a spring
+A spring has natural length $0.6$ m and modulus of elasticity $90$ N.
+(a) Use integration to show that the work done in stretching the spring by $x$ metres from its natural length is $75x^2$ joules.
+(b) Find the work done in stretching it from a length of $0.8$ m to a length of $1.0$ m.
+A
+a> state the tension ;; $T=\dfrac{\lambda x}{l}=150x$
+a> integrate and complete the proof ;; $\displaystyle\int_0^x150s\,ds=75x^2$
+b> substitute both extensions ;; $75(0.4^2)-75(0.2^2)$
+b> state the work done ;; $9\ \text{J}$
+C near(75*(0.16-0.04),9)
+Q Pump lifting water
+A pump raises $250$ kg of water each minute through a vertical height of $12$ m and sends it out at $8\ \text{m s}^{-1}$.
+(a) Find the work done on the water each minute.
+(b) Find the power needed.
+(c) The pump is $70\%$ efficient. Find the power supplied to it.
+A
+a> add the potential and kinetic energies ;; $250(9.8)(12)+\frac12(250)(8^2)$
+a> state the work done ;; $37\,400\ \text{J}$
+b> divide by the time ;; $623\ \text{W}$
+c> use the efficiency ;; $\dfrac{623}{0.7}=890\ \text{W}$
+C 250*9.8*12+125*64==37400 and near(37400/60,623.3) and near(623.3/0.7,890.5)
+Q Work done against friction on a slope
+A crate of mass $40$ kg is pulled $10$ m up a rough slope inclined at $25^\circ$ to the horizontal by a rope parallel to the slope. The coefficient of friction is $0.3$. The crate moves at constant speed.
+(a) Find the frictional force on the crate.
+(b) Find the total work done by the rope.
+A
+a> find the normal reaction ;; $R=40(9.8)\cos25^\circ=355\ \text{N}$
+a> state the friction ;; $F=0.3R=107\ \text{N}$
+b> find the tension ;; $T=40(9.8)\sin25^\circ+107=272\ \text{N}$
+b> state the work done ;; $2720\ \text{J}$
+C near(392*cos(25*deg)*0.3,106.6) and near((392*sin(25*deg)+106.6)*10,2723)
+Q Power given by a function of time
+The power, in watts, developed by a motor $t$ seconds after it is switched on is $P=60t-6t^2$ for $0\le t\le10$.
+(a) Find the maximum power.
+(b) Find the total work done by the motor in the $10$ seconds.
+(c) The motor drives a trolley of mass $20$ kg from rest with no resistance. Find its speed when $t=10$.
+A
+a> differentiate and solve ;; $60-12t=0$, $t=5$
+a> state the maximum ;; $150\ \text{W}$
+b> integrate ;; $\left[30t^2-2t^3\right]_0^{10}=1000\ \text{J}$
+c> use the work-energy principle ;; $1000=\frac12(20)v^2$, $v=10\ \text{m s}^{-1}$
+C 300-150==150 and integrate(60*t-6*t*t,(t,0,10))==1000
+Q Resistance that depends on speed
+A cyclist and bicycle have a total mass of $80$ kg. The resistance to motion is $kv$ newtons at a speed of $v\ \text{m s}^{-1}$. On a level road the cyclist's greatest speed is $12\ \text{m s}^{-1}$ when working at $360$ W.
+(a) Show that $k=2.5$.
+(b) The cyclist freewheels down a slope at a constant speed of $8\ \text{m s}^{-1}$. Find the angle of the slope to the horizontal.
+A
+a> equate the forces and complete the proof ;; $\dfrac{360}{12}=12k$, $k=2.5$
+b> equate the resistance and the component of weight ;; $2.5(8)=80(9.8)\sin\theta$
+b> state the angle ;; $\theta=1.5^\circ$
+C near(30/12,2.5) and near(asin(20/784)/deg,1.462)
+Q Energy method with a constant driving force
+A train of mass $2\times10^5$ kg increases its speed from $10\ \text{m s}^{-1}$ to $20\ \text{m s}^{-1}$ while it travels $1500$ m along a level track. The resistance is $1.5\times10^4$ N.
+(a) Find the gain in kinetic energy.
+(b) Use the work-energy principle to find the driving force, assuming that it is constant.
+(c) Find the power of the engine at the end of this distance.
+A
+a> substitute ;; $\frac12(2\times10^5)(20^2-10^2)$
+a> state the gain ;; $3\times10^7\ \text{J}$
+b> use the work-energy principle ;; $(F-1.5\times10^4)(1500)=3\times10^7$
+b> state the force ;; $3.5\times10^4\ \text{N}$
+c> state the power ;; $3.5\times10^4\times20=7\times10^5\ \text{W}$
+C 1e5*300==3e7 and near(3e7/1500+1.5e4,3.5e4)
+== k-energy
+Q Speed at the bottom of a rough slope
+A sledge of mass $25$ kg slides from rest down a slope $40$ m long that drops a vertical height of $12$ m. Its speed at the bottom is $11\ \text{m s}^{-1}$.
+(a) Find the loss in potential energy and the gain in kinetic energy.
+(b) Find the average resistance to the motion.
+A
+a> find the loss in potential energy ;; $25(9.8)(12)=2940\ \text{J}$
+a> find the gain in kinetic energy ;; $\frac12(25)(11^2)=1512.5\ \text{J}$
+b> use the work-energy principle ;; $40F=2940-1512.5$
+b> state the resistance ;; $F=36\ \text{N}$
+C near(25*9.8*12,2940) and near(1427.5/40,35.69)
+Q Pendulum released from an angle
+A pendulum bob hangs on a light string of length $1.6$ m. It is released from rest with the string at $50^\circ$ to the vertical.
+(a) Find the speed of the bob at its lowest point.
+(b) Find its speed when the string makes an angle of $20^\circ$ with the vertical.
+A
+a> find the drop in height ;; $1.6(1-\cos50^\circ)=0.572\ \text{m}$
+a> use conservation of energy ;; $v=\sqrt{2(9.8)(0.572)}=3.3\ \text{m s}^{-1}$
+b> find the new drop in height ;; $1.6(\cos20^\circ-\cos50^\circ)=0.475\ \text{m}$
+b> state the speed ;; $3.1\ \text{m s}^{-1}$
+C near(sqrt(19.6*1.6*(1-cos(50*deg))),3.347) and near(sqrt(19.6*1.6*(cos(20*deg)-cos(50*deg))),3.051)
+Q Elastic potential energy of a launcher
+A light spring of natural length $0.4$ m and modulus of elasticity $320$ N is compressed by $0.1$ m and used to launch a ball of mass $0.05$ kg horizontally from rest on a smooth surface.
+(a) Find the energy stored in the spring.
+(b) Find the speed of the ball as it leaves the spring.
+A
+a> select the relationship and substitute ;; $\dfrac{\lambda x^2}{2l}=\dfrac{320(0.1^2)}{2(0.4)}$
+a> state the energy ;; $4\ \text{J}$
+b> use conservation of energy ;; $4=\frac12(0.05)v^2$
+b> state the speed ;; $v=12.6\ \text{m s}^{-1}$
+C near(3.2/0.8,4) and near(sqrt(160),12.65)
+Q Vertical elastic string
+A particle of mass $2$ kg is attached to one end of a light elastic string of natural length $1.5$ m and modulus of elasticity $60$ N. The other end is fixed at a point O. The particle is released from rest at O and falls vertically.
+Find the greatest distance of the particle below O.
+A
+> state the energy equation ;; $mg(1.5+x)=\dfrac{\lambda x^2}{2l}$, where $x$ is the greatest extension
+> substitute ;; $19.6(1.5+x)=20x^2$
+> form a quadratic equation ;; $20x^2-19.6x-29.4=0$
+> solve ;; $x=1.80$
+> state the distance ;; $3.3\ \text{m}$
+C near((19.6+sqrt(19.6**2+4*20*29.4))/40,1.798)
+Q Two connected particles and energy
+Particles of mass $5$ kg and $3$ kg are joined by a light inextensible string that passes over a smooth fixed pulley. They are released from rest with the string taut and both parts vertical.
+Use an energy method to find their speed when each has moved $2$ m.
+A
+> find the net loss in potential energy ;; $5(9.8)(2)-3(9.8)(2)=39.2\ \text{J}$
+> state the total kinetic energy ;; $\frac12(8)v^2$
+> equate and solve ;; $v=3.1\ \text{m s}^{-1}$
+C near(sqrt(39.2/4),3.13)
+Q Projectile and energy
+A stone is thrown from the top of a cliff $30$ m above the sea at $14\ \text{m s}^{-1}$ at an angle above the horizontal.
+(a) Use energy to find the speed with which it hits the sea. Ignore air resistance.
+(b) Explain why the answer does not depend on the angle.
+A
+a> use conservation of energy ;; $\frac12mv^2=\frac12m(14^2)+mg(30)$
+a> state the speed ;; $v=28\ \text{m s}^{-1}$
+b> explain ;; energy is a scalar, and the loss in potential energy depends only on the vertical height
+C near(sqrt(196+588),28)
+Q Speed needed to complete a vertical circle
+A bead of mass $m$ kg is attached to one end of a light rod of length $0.5$ m that turns freely in a vertical plane about its other end. The bead passes through the lowest point at speed $u\ \text{m s}^{-1}$.
+(a) Find the least value of $u$ for which the bead makes complete circles.
+(b) The rod is replaced by a light string of the same length. Find the least value of $u$ now.
+A
+a> use conservation of energy with zero speed at the top ;; $\frac12mu^2=mg(1)$
+a> state the speed ;; $u=\sqrt{19.6}=4.4\ \text{m s}^{-1}$
+b> state the condition at the top ;; $mg=\dfrac{mv^2}{0.5}$, so $v^2=4.9$
+b> use conservation of energy ;; $u^2=4.9+4(9.8)(0.5)$
+b> state the speed ;; $u=4.9\ \text{m s}^{-1}$
+C near(sqrt(19.6),4.427) and near(sqrt(24.5),4.95)
+Q Block sliding against a rough surface and a spring
+A block of mass $4$ kg moving at $3\ \text{m s}^{-1}$ on a rough horizontal surface meets a light spring. The coefficient of friction is $0.25$. The block compresses the spring by $0.2$ m before it stops.
+(a) Find the work done against friction while the spring is compressed.
+(b) Find the energy stored in the spring and hence the spring constant.
+A
+a> find the friction ;; $0.25(4)(9.8)=9.8\ \text{N}$
+a> state the work done ;; $1.96\ \text{J}$
+b> use conservation of energy ;; $\frac12(4)(3^2)-1.96=16.04\ \text{J}$
+b> substitute ;; $16.04=\frac12k(0.2^2)$
+b> state the constant ;; $k=802\ \text{N m}^{-1}$
+C near(16.04/0.02,802)
+Q Rough track and smooth curve
+A skateboarder of total mass $60$ kg starts from rest at a height of $3.2$ m on a smooth curved ramp, which leads to a rough horizontal path. The skateboarder stops after $16$ m on the path.
+(a) Find the speed at the bottom of the ramp.
+(b) Find the coefficient of friction (treating the skateboard as a sliding block).
+A
+a> use conservation of energy ;; $v=\sqrt{2(9.8)(3.2)}$
+a> state the speed ;; $7.9\ \text{m s}^{-1}$
+b> use the work-energy principle ;; $\mu mg(16)=mg(3.2)$
+b> state the coefficient ;; $\mu=0.2$
+C near(sqrt(62.72),7.92) and near(3.2/16,0.2)
+Q Potential energy function and force
+The potential energy, in joules, of a particle of mass $0.5$ kg moving along the $x$-axis is $V=x^2-4x+7$. The only force on the particle is given by $F=-\dfrac{dV}{dx}$.
+(a) Find the value of $x$ at which the force is zero.
+(b) The particle is released from rest at $x=5$. Find its greatest speed.
+A
+a> differentiate and solve ;; $F=4-2x=0$, $x=2$
+b> find the potential energies ;; $V(5)=12$, $\ V(2)=3$
+b> use conservation of energy ;; $\frac12(0.5)v^2=9$
+b> state the speed ;; $6\ \text{m s}^{-1}$
+C 25-20+7==12 and 4-8+7==3 and sqrt(36)==6
+== k-moments
+Q Uniform beam on two supports
+FIG beam 6 ;; up 0 A ;; up 5 C ;; down 3 40 kg ;; down 6 80 kg
+A uniform beam AB of length $6$ m and mass $40$ kg rests horizontally on supports at A and at the point C, where $AC=5$ m. A person of mass $80$ kg stands at B.
+(a) Find the reaction at each support.
+(b) Explain what would happen if a heavier person of mass $150$ kg stood at B.
+A
+a> take moments about A ;; $5R_C=40g(3)+80g(6)$
+a> state $R_C$ ;; $R_C=120g=1176\ \text{N}$
+a> state $R_A$ ;; $R_A=120g-120g=0\ \text{N}$, so the beam is on the point of tilting
+b> compare the moments about C ;; $150g(1)>40g(2)$
+b> state the conclusion ;; the beam would tilt about C
+C (40*3+80*6)/5==120 and 150>80
+Q Mass at which a plank tilts
+A uniform plank of length $4$ m and mass $18$ kg rests on a horizontal platform with $1.5$ m of its length over the edge.
+(a) Find the greatest mass that can be placed at the overhanging end without the plank tilting.
+(b) Find how far beyond the edge a child of mass $30$ kg can walk before it tilts.
+A
+a> find the distance of the centre from the edge ;; $2-1.5=0.5\ \text{m}$
+a> take moments about the edge ;; $1.5mg=18g(0.5)$
+a> state the mass ;; $m=6\ \text{kg}$
+b> take moments again ;; $30gx=18g(0.5)$, $x=0.3\ \text{m}$
+C 18*0.5/1.5==6 and near(9/30,0.3)
+Q Ladder against a smooth wall
+A uniform ladder of length $5$ m and mass $20$ kg rests with its foot on rough horizontal ground and its top against a smooth vertical wall. The ladder makes an angle of $65^\circ$ with the ground.
+(a) Find the reaction of the wall on the ladder.
+(b) Find the least coefficient of friction between the ladder and the ground.
+A
+a> take moments about the foot ;; $S(5\sin65^\circ)=20g(2.5\cos65^\circ)$
+a> state the reaction ;; $S=46\ \text{N}$
+b> resolve horizontally and vertically ;; $F=S=46$, $\ R=20g=196$
+b> use $F\le\mu R$ ;; $\mu\ge\dfrac{45.7}{196}$
+b> state the coefficient ;; $0.23$
+C near(98/tan(65*deg),45.70) and near(45.7/196,0.2332)
+Q Non-uniform rod
+A non-uniform rod AB of length $3$ m and mass $8$ kg is held horizontally by two vertical strings, one at each end. The tension in the string at A is $30$ N.
+(a) Find the tension in the string at B.
+(b) Find the distance of the centre of mass from A.
+A
+a> resolve vertically ;; $30+T_B=78.4$, $T_B=48.4\ \text{N}$
+b> take moments about A ;; $78.4x=48.4(3)$
+b> state the distance ;; $x=1.85\ \text{m}$
+C near(48.4*3/78.4,1.852)
+Q Hinged rod held by a wire
+A uniform rod AB of length $2$ m and mass $6$ kg is hinged to a vertical wall at A. It is held horizontally by a light wire from B to a point on the wall above A. The wire makes an angle of $35^\circ$ with the rod.
+(a) Find the tension in the wire.
+(b) Find the horizontal and vertical components of the force at the hinge.
+A
+a> take moments about A ;; $T\sin35^\circ(2)=6g(1)$
+a> state the tension ;; $T=51\ \text{N}$
+b> resolve horizontally ;; $X=T\cos35^\circ=42\ \text{N}$ away from the wall
+b> resolve vertically ;; $Y=58.8-T\sin35^\circ=29\ \text{N}$ upwards
+C near(29.4/sin(35*deg),51.26) and near(29.4/tan(35*deg),41.99) and near(58.8-29.4,29.4)
+Q Couple and resultant turning effect
+Two parallel forces of $25$ N act in opposite directions at the ends of a rod of length $0.8$ m, at right angles to the rod.
+(a) Find the resultant force on the rod.
+(b) Find the total moment of the forces about the middle of the rod.
+(c) Show that the total moment is the same about any point on the rod.
+A
+a> state the resultant ;; zero
+b> state the moment ;; $25(0.4)+25(0.4)=20\ \text{N m}$
+c> take moments about a general point ;; at distance $x$ from one end: $25x+25(0.8-x)$
+c> complete the proof ;; $20\ \text{N m}$, which does not depend on $x$
+C near(25*0.8,20)
+Q Lever and a crate
+A person uses a crowbar of length $1.2$ m and negligible mass to lift the edge of a crate. The pivot is $0.15$ m from the end that is under the crate. The person applies a force of $180$ N at right angles to the bar at the other end.
+(a) Find the force exerted on the crate, assuming that it is at right angles to the bar.
+(b) Find the force on the pivot, assuming that both forces are vertical.
+A
+a> take moments about the pivot ;; $0.15F=180(1.05)$
+a> state the force ;; $F=1260\ \text{N}$
+b> state the force ;; $1260+180=1440\ \text{N}$ downwards
+C near(180*1.05/0.15,1260)
+Q Block on the point of toppling
+A uniform rectangular block has a square base of side $0.4$ m, a height of $1.0$ m and a mass of $50$ kg. It stands on rough horizontal ground. A horizontal force $P$ N is applied at the top of one side.
+(a) Find the value of $P$ for which the block is on the point of toppling.
+(b) Find the least coefficient of friction for which it topples before it slides.
+A
+a> take moments about the lower edge ;; $P(1.0)=50g(0.2)$
+a> state the force ;; $P=98\ \text{N}$
+b> compare with the greatest friction ;; $\mu(50g)\ge98$
+b> state the coefficient ;; $\mu=0.2$
+C near(490*0.2,98) and near(98/490,0.2)
+Q Seesaw with three people
+A uniform seesaw of length $5$ m is pivoted at its centre. Ali of mass $48$ kg sits at one end. Beth of mass $36$ kg sits on the other side at $2$ m from the pivot.
+(a) Find where Cal, of mass $32$ kg, must sit for the seesaw to balance.
+(b) The seesaw has a mass of $30$ kg. Find the reaction at the pivot.
+A
+a> take moments about the pivot ;; $48g(2.5)=36g(2)+32gx$
+a> state the distance ;; $x=1.5\ \text{m}$ from the pivot, on Beth's side
+b> resolve vertically ;; $(48+36+32+30)g$
+b> state the reaction ;; $1430\ \text{N}$
+C near((120-72)/32,1.5) and near(146*9.8,1430.8)
+Q Ladder with a person climbing
+A uniform ladder of length $6$ m and mass $15$ kg leans against a smooth vertical wall at $60^\circ$ to rough horizontal ground. The coefficient of friction between the ladder and the ground is $0.35$.
+Find how far up the ladder a person of mass $75$ kg can climb before it slips.
+A
+> resolve vertically and find the greatest friction ;; $R=90g$, $\ F=0.35(90g)=31.5g$
+> resolve horizontally ;; $S=31.5g$
+> take moments about the foot ;; $S(6\sin60^\circ)=15g(3\cos60^\circ)+75g(x\cos60^\circ)$
+> solve ;; $163.7=22.5+37.5x$
+> state the distance ;; $x=3.8\ \text{m}$
+C near((31.5*6*sin(60*deg)-22.5)/37.5,3.765)
+== k-centre-of-mass
+Q Centre of mass of particles
+Particles of mass $2$ kg, $3$ kg and $5$ kg are at the points $(1,4)$, $(6,0)$ and $(-2,2)$.
+(a) Find the coordinates of the centre of mass.
+(b) A fourth particle of mass $m$ kg is placed at $(0,-3)$ so that the centre of mass is on the $x$-axis. Find $m$.
+A
+a> find the $x$-coordinate ;; $\dfrac{2(1)+3(6)+5(-2)}{10}=1$
+a> find the $y$-coordinate ;; $\dfrac{2(4)+3(0)+5(2)}{10}=1.8$
+b> set the moment about the $x$-axis to zero ;; $18-3m=0$
+b> state the mass ;; $m=6$
+C (2+18-10)/10==1 and near(18/10,1.8)
+Q Centre of mass of an L-shaped lamina
+A uniform L-shaped lamina is made from a rectangle with corners $(0,0)$, $(6,0)$, $(6,2)$, $(0,2)$ joined to a rectangle with corners $(0,2)$, $(2,2)$, $(2,8)$, $(0,8)$.
+Find the coordinates of its centre of mass.
+A
+> find both areas and centres ;; areas $12$ and $12$; centres $(3,1)$ and $(1,5)$
+> take moments about one axis ;; $24\bar x=12(3)+12(1)$
+> state $\bar x$ ;; $\bar x=2$
+> state $\bar y$ ;; $\bar y=\dfrac{12(1)+12(5)}{24}=3$
+C (36+12)/24==2 and 72/24==3
+Q Lamina with a hole
+A uniform circular disc of radius $10$ cm has a circular hole of radius $4$ cm cut from it. The centre of the hole is $5$ cm from the centre of the disc.
+Find the distance of the centre of mass of the remaining lamina from the centre of the disc.
+A
+> find the areas in proportion ;; disc $100$, hole $16$, remaining $84$
+> take moments about the centre of the disc ;; $100(0)=84\bar x+16(5)$
+> solve ;; $\bar x=-\dfrac{80}{84}$
+> interpret ;; $0.95$ cm from the centre, on the side away from the hole
+C near(80/84,0.952)
+Q Centre of mass by integration
+A uniform lamina is bounded by the curve $y=4-x^2$, the $x$-axis and the $y$-axis, for $0\le x\le2$.
+(a) Show that the area of the lamina is $\dfrac{16}{3}$ square units.
+(b) Find the $x$-coordinate of its centre of mass.
+A
+a> integrate and complete ;; $\left[4x-\dfrac{x^3}{3}\right]_0^2=\dfrac{16}{3}$
+b> state the integral ;; $\bar x=\dfrac{1}{A}\displaystyle\int_0^2x(4-x^2)\,dx$
+b> integrate ;; $\left[2x^2-\dfrac{x^4}{4}\right]_0^2=4$
+b> state the coordinate ;; $\bar x=\dfrac34$
+C integrate(4-x**2,(x,0,2))==Rational(16,3) and integrate(x*(4-x**2),(x,0,2))==4
+Q Lamina hung from a corner
+A uniform rectangular lamina ABCD has $AB=12$ cm and $BC=9$ cm. It is hung freely from the corner A.
+(a) State the position of the centre of mass when the lamina is at rest.
+(b) Find the angle that the side AB makes with the vertical.
+A
+a> state the position ;; vertically below A
+b> use the distances from A ;; $\tan\theta=\dfrac{4.5}{6}$
+b> state the angle ;; $\theta=36.9^\circ$
+C near(atan(0.75)/deg,36.87)
+Q Rod with particles attached
+A uniform rod AB of length $2$ m has mass $4$ kg. A particle of mass $3$ kg is attached at A and a particle of mass $1$ kg at B.
+(a) Find the distance of the centre of mass from A.
+(b) A further particle of mass $m$ kg is attached at B so that the centre of mass moves to the middle of the rod. Find $m$.
+A
+a> take moments about A ;; $8\bar x=4(1)+1(2)$
+a> state the distance ;; $\bar x=0.75\ \text{m}$
+b> equate the masses at the ends ;; $1+m=3$
+b> state the mass ;; $m=2$
+C 6/8==0.75
+Q Triangle and rectangle joined
+A uniform lamina is made from a square with corners $(0,0)$, $(6,0)$, $(6,6)$, $(0,6)$ and a triangle with corners $(6,0)$, $(12,0)$, $(6,6)$.
+Find the coordinates of the centre of mass.
+A
+> find the areas ;; $36$ and $18$
+> find the centre of mass of the triangle ;; $(8,2)$
+> take moments ;; $54\bar x=36(3)+18(8)$
+> state $\bar x$ ;; $\bar x=\dfrac{14}{3}$
+> state $\bar y$ ;; $\bar y=\dfrac{36(3)+18(2)}{54}=\dfrac83$
+C Rational(108+144,54)==Rational(14,3) and Rational(144,54)==Rational(8,3)
+Q Centre of mass of a wire frame
+A uniform wire is bent to form a right-angled triangle with corners $O(0,0)$, $A(8,0)$ and $B(0,6)$.
+Find the coordinates of its centre of mass.
+A
+> find the lengths ;; $8$, $6$ and $10$
+> find the centres of the three sides ;; $(4,0)$, $(0,3)$ and $(4,3)$
+> find $\bar x$ ;; $\dfrac{8(4)+6(0)+10(4)}{24}=3$
+> find $\bar y$ ;; $\dfrac{8(0)+6(3)+10(3)}{24}=2$
+C 72/24==3 and 48/24==2
+Q Lamina on the point of toppling on a slope
+A uniform solid block has a rectangular cross-section $0.3$ m wide and $0.8$ m high. It stands on a rough plane that is slowly tilted. The block does not slide.
+(a) Find the angle of the plane to the horizontal when the block is about to topple.
+(b) Find the least coefficient of friction for which it topples without sliding.
+A
+a> state the condition ;; the centre of mass is vertically above the lower edge
+a> state the angle ;; $\tan\theta=\dfrac{0.15}{0.4}$, $\theta=20.6^\circ$
+b> state the condition for no sliding ;; $\mu\ge\tan\theta$
+b> state the coefficient ;; $0.375$
+C near(atan(0.375)/deg,20.56)
+Q Centre of mass of a region under an exponential curve
+A uniform lamina is bounded by the curve $y=e^{x}$, the coordinate axes and the line $x=1$.
+Find the exact $x$-coordinate of its centre of mass.
+A
+> find the area ;; $e-1$
+> state the integral ;; $\bar x=\dfrac{1}{e-1}\displaystyle\int_0^1xe^x\,dx$
+> integrate by parts ;; $\left[xe^x-e^x\right]_0^1=1$
+> state the coordinate ;; $\bar x=\dfrac{1}{e-1}$
+C same(integrate(x*exp(x),(x,0,1)),1)
+== k-equilibrium
+Q Particle held by two strings
+A particle of mass $4$ kg hangs in equilibrium from two light strings that make angles of $30^\circ$ and $60^\circ$ with the horizontal.
+Find the tension in each string.
+A
+> resolve horizontally ;; $T_1\cos30^\circ=T_2\cos60^\circ$
+> resolve vertically ;; $T_1\sin30^\circ+T_2\sin60^\circ=4g$
+> eliminate one tension ;; $T_2=\sqrt3\,T_1$, so $2T_1=39.2$
+> state both tensions ;; $T_1=19.6\ \text{N}$ (at $30^\circ$), $T_2=33.9\ \text{N}$ (at $60^\circ$)
+C near(19.6*sqrt(3),33.95)
+Q Hooke's law with a hanging mass
+A light elastic string of natural length $1.2$ m has one end fixed. When a mass of $3$ kg hangs in equilibrium from the other end, the length of the string is $1.41$ m.
+(a) Find the modulus of elasticity of the string.
+(b) Find the length of the string when the mass is replaced by one of $5$ kg.
+A
+a> use Hooke's law ;; $3g=\dfrac{\lambda(0.21)}{1.2}$
+a> state the modulus ;; $\lambda=168\ \text{N}$
+b> use Hooke's law again ;; $5g=\dfrac{168x}{1.2}$, $x=0.35$
+b> state the length ;; $1.55\ \text{m}$
+C near(29.4*1.2/0.21,168) and near(49*1.2/168,0.35)
+Q Three forces in equilibrium as vectors
+Forces $\mathbf F_1=(5\mathbf i+a\mathbf j-2\mathbf k)$ N, $\mathbf F_2=(b\mathbf i-3\mathbf j+7\mathbf k)$ N and $\mathbf F_3=(-9\mathbf i+8\mathbf j+c\mathbf k)$ N act on a particle in equilibrium.
+(a) Find the values of $a$, $b$ and $c$.
+(b) $\mathbf F_3$ is removed. Find the magnitude of the resultant force on the particle.
+A
+a> use the condition for equilibrium ;; $\mathbf F_1+\mathbf F_2+\mathbf F_3=\mathbf 0$
+a> state the values ;; $a=-5$, $b=4$, $c=-5$
+b> identify the resultant ;; $-\mathbf F_3=9\mathbf i-8\mathbf j+5\mathbf k$
+b> state the magnitude ;; $\sqrt{170}=13.0\ \text{N}$
+C V(5,-5,-2)+V(4,-3,7)+V(-9,8,-5)==V(0,0,0) and near(sqrt(170),13.04)
+Q Two springs joined end to end
+Two light springs, A and B, are joined end to end between fixed points P and Q, $2.4$ m apart on a smooth horizontal table. Spring A has natural length $0.8$ m and modulus $40$ N. Spring B has natural length $1.0$ m and modulus $75$ N.
+Find the extension of each spring.
+A
+> state the total extension ;; $x_A+x_B=0.6$
+> state both tensions ;; $T_A=50x_A$, $\ T_B=75x_B$
+> equate the tensions ;; $50x_A=75(0.6-x_A)$
+> state both extensions ;; $x_A=0.36\ \text{m}$, $x_B=0.24\ \text{m}$
+C near(50*0.36,75*0.24)
+Q Particle on a smooth slope held by a string
+A particle of mass $6$ kg rests on a smooth plane inclined at $28^\circ$ to the horizontal. It is held by a light string that makes an angle of $15^\circ$ with the plane (above it).
+(a) Find the tension in the string.
+(b) Find the reaction of the plane on the particle.
+A
+a> resolve parallel to the plane ;; $T\cos15^\circ=6g\sin28^\circ$
+a> state the tension ;; $T=28.6\ \text{N}$
+b> resolve perpendicular to the plane ;; $R+T\sin15^\circ=6g\cos28^\circ$
+b> state the reaction ;; $R=44.5\ \text{N}$
+C near(58.8*sin(28*deg)/cos(15*deg),28.58) and near(58.8*cos(28*deg)-28.58*sin(15*deg),44.52)
+Q Newton's third law in a lift
+A person of mass $70$ kg stands on a box of mass $20$ kg on the floor of a lift. The lift accelerates upwards at $1.5\ \text{m s}^{-2}$.
+(a) Find the force exerted on the person by the box.
+(b) State the force exerted on the box by the person, with a reason.
+(c) Find the force exerted on the box by the floor of the lift.
+A
+a> use Newton's second law for the person ;; $R-70g=70(1.5)$
+a> state the force ;; $791\ \text{N}$ upwards
+b> state with a reason ;; $791\ \text{N}$ downwards, by Newton's third law
+c> use Newton's second law for both ;; $S-90g=90(1.5)$, $S=1017\ \text{N}$
+C near(70*11.3,791) and near(90*11.3,1017)
+Q Elastic string stretched at an angle
+The ends of a light elastic string of natural length $1.6$ m are fixed to two points at the same level, $1.6$ m apart. A particle of mass $m$ kg hung from the middle of the string rests $0.6$ m below the level of the fixed points. The modulus of elasticity is $98$ N.
+(a) Show that the extension of the string is $0.4$ m.
+(b) Find the tension in the string.
+(c) Find the value of $m$.
+A
+a> use Pythagoras' theorem and complete the proof ;; each half has length $\sqrt{0.8^2+0.6^2}=1.0$, so the extension is $2.0-1.6=0.4$
+b> use Hooke's law ;; $T=\dfrac{98(0.4)}{1.6}=24.5\ \text{N}$
+c> resolve vertically ;; $2(24.5)(0.6)=mg$
+c> state the mass ;; $m=3$
+C near(98*0.4/1.6,24.5) and near(49*0.6/9.8,3)
+Q Lami's theorem or a triangle of forces
+A lamp of mass $5$ kg hangs from a point O. It is held by a cable OA at $40^\circ$ to the upward vertical and a horizontal cable OB.
+(a) Draw or describe a triangle of forces for the point O.
+(b) Find the tension in each cable.
+A
+a> describe ;; a right-angled triangle with vertical side $5g$, horizontal side $T_B$ and hypotenuse $T_A$ at $40^\circ$ to the vertical
+b> find one tension ;; $T_A=\dfrac{5g}{\cos40^\circ}=64\ \text{N}$
+b> find the other tension ;; $T_B=5g\tan40^\circ=41\ \text{N}$
+C near(49/cos(40*deg),63.97) and near(49*tan(40*deg),41.12)
+Q Bodies moving at constant velocity
+A parachutist of mass $85$ kg falls vertically at a constant speed of $6\ \text{m s}^{-1}$. The upward force on the parachutist is $kv^2$ newtons, where $v\ \text{m s}^{-1}$ is the speed.
+(a) State Newton's first law of motion.
+(b) Find the value of $k$.
+(c) Find the terminal speed of a parachutist of total mass $60$ kg with the same parachute.
+A
+a> state the law ;; a body stays at rest or moves with constant velocity unless acted on by an unbalanced force
+b> equate the forces ;; $36k=85g$
+b> state the value ;; $k=23$
+c> substitute ;; $23.1v^2=60g$, $v=5.0\ \text{m s}^{-1}$
+C near(85*9.8/36,23.14) and near(sqrt(60*9.8/23.14),5.041)
+Q Two particles on a hanging string
+A light elastic string of natural length $0.5$ m and modulus $49$ N hangs vertically from a fixed point. A particle P of mass $1$ kg is attached to its lower end. A second identical string is attached to P, with a particle Q of mass $2$ kg at its lower end.
+(a) Find the tension in each string.
+(b) Find the depth of Q below the fixed point.
+A
+a> find the lower tension ;; $2g=19.6\ \text{N}$
+a> find the upper tension ;; $3g=29.4\ \text{N}$
+b> find both extensions ;; $\dfrac{19.6(0.5)}{49}=0.2$, $\ \dfrac{29.4(0.5)}{49}=0.3$
+b> state the depth ;; $0.5+0.3+0.5+0.2=1.5\ \text{m}$
+C near(9.8/49,0.2) and near(14.7/49,0.3)
+== k-friction-static
+Q Block on the point of sliding on a slope
+A block of mass $8$ kg rests on a rough plane. The plane is tilted slowly and the block is on the point of sliding when the angle to the horizontal is $32^\circ$.
+(a) Show that the coefficient of friction is given by $\mu=\tan\theta$, and find its value.
+(b) Find the frictional force on the block when the angle is $20^\circ$.
+A
+a> resolve in both directions ;; $R=mg\cos\theta$, $\ F=mg\sin\theta$
+a> use $F=\mu R$ and complete ;; $\mu=\tan32^\circ=0.62$
+b> explain and state the force ;; the block is at rest, so $F=8g\sin20^\circ=27\ \text{N}$
+C near(tan(32*deg),0.6249) and near(78.4*sin(20*deg),26.81)
+Q Range of forces that keep a body at rest
+A box of mass $10$ kg rests on a rough plane inclined at $30^\circ$ to the horizontal. The coefficient of friction is $0.4$. A force $P$ N acts on the box up the plane, parallel to it.
+Find the least and the greatest values of $P$ for which the box stays at rest.
+A
+> find the greatest friction ;; $0.4(98\cos30^\circ)=33.9\ \text{N}$
+> set up the equation for the least value ;; $P+33.9=98\sin30^\circ$
+> state the least value ;; $15.1\ \text{N}$
+> set up the equation for the greatest value ;; $P=98\sin30^\circ+33.9$
+> state the greatest value ;; $82.9\ \text{N}$
+C near(49-39.2*cos(30*deg),15.05) and near(49+39.2*cos(30*deg),82.95)
+Q Pulling a box with an inclined rope
+A box of mass $15$ kg stands on rough horizontal ground with coefficient of friction $0.35$. It is pulled by a rope at $25^\circ$ above the horizontal.
+(a) Find the tension in the rope when the box is about to move.
+(b) Explain why a greater force is needed when the box is pushed at $25^\circ$ below the horizontal instead.
+A
+a> resolve vertically ;; $R=15g-T\sin25^\circ$
+a> resolve horizontally ;; $T\cos25^\circ=0.35R$
+a> eliminate $R$ ;; $T(\cos25^\circ+0.35\sin25^\circ)=0.35(147)$
+a> state the tension ;; $T=49\ \text{N}$
+b> explain ;; pushing downwards increases the normal reaction, so the limiting friction is greater
+C near(51.45/(cos(25*deg)+0.35*sin(25*deg)),48.80)
+Q Horizontal force on a slope
+A particle of mass $2$ kg is held at rest on a rough plane inclined at $35^\circ$ to the horizontal by a horizontal force of $10$ N.
+(a) Find the normal reaction.
+(b) Find the magnitude and direction of the frictional force.
+(c) Find the least possible value of the coefficient of friction.
+A
+a> resolve perpendicular to the plane ;; $R=2g\cos35^\circ+10\sin35^\circ=21.8\ \text{N}$
+b> resolve parallel to the plane ;; $F=2g\sin35^\circ-10\cos35^\circ$
+b> state the force ;; $3.05\ \text{N}$ up the plane
+c> state the coefficient ;; $\dfrac{3.05}{21.8}=0.14$
+C near(19.6*cos(35*deg)+10*sin(35*deg),21.79) and near(19.6*sin(35*deg)-10*cos(35*deg),3.050)
+Q Friction between two connected blocks
+Block A of mass $5$ kg rests on a rough horizontal table. It is joined by a light string over a smooth pulley at the edge of the table to a mass B that hangs freely. The coefficient of friction between A and the table is $0.45$.
+(a) Find the greatest mass of B for which the system stays at rest.
+(b) B has mass $1.5$ kg. Find the frictional force on A.
+A
+a> equate the forces ;; $m_Bg=0.45(5g)$
+a> state the mass ;; $2.25\ \text{kg}$
+b> use equilibrium ;; $F=T=1.5g$
+b> state the force ;; $14.7\ \text{N}$
+C near(0.45*5,2.25) and near(1.5*9.8,14.7)
+Q Resultant reaction and the angle of friction
+A body of mass $12$ kg is on the point of sliding on a rough horizontal surface under a horizontal force of $50$ N.
+(a) Find the coefficient of friction.
+(b) Find the magnitude of the total reaction (normal reaction and friction combined) and the angle it makes with the vertical.
+A
+a> use $F=\mu R$ ;; $50=117.6\mu$
+a> state the coefficient ;; $\mu=0.43$
+b> find the magnitude ;; $\sqrt{117.6^2+50^2}=128\ \text{N}$
+b> find the angle ;; $\tan^{-1}\left(\dfrac{50}{117.6}\right)=23^\circ$
+C near(50/117.6,0.4252) and near(sqrt(117.6**2+2500),127.8) and near(atan(50/117.6)/deg,23.03)
+Q Stack of two boxes
+A box A of mass $6$ kg rests on top of a box B of mass $14$ kg on rough horizontal ground. The coefficient of friction between A and B is $0.3$, and between B and the ground is $0.2$. A horizontal force $P$ N is applied to B. A is tied to a wall by a light horizontal string, so it does not move.
+Find the value of $P$ for which B is about to move, and the tension in the string.
+A
+> find the friction between A and B ;; $0.3(6g)=17.64\ \text{N}$
+> find the friction between B and the ground ;; $0.2(20g)=39.2\ \text{N}$
+> state the force ;; $P=17.64+39.2=56.8\ \text{N}$
+> state the tension ;; $17.6\ \text{N}$
+C near(0.3*58.8+0.2*196,56.84)
+Q Proving a condition for a force
+A particle of weight $W$ rests on rough horizontal ground, with coefficient of friction $\mu$. A force $P$ acts on it at an angle $\theta$ above the horizontal and the particle is on the point of moving.
+(a) Show that $P=\dfrac{\mu W}{\cos\theta+\mu\sin\theta}$.
+(b) Show that $P$ is least when $\tan\theta=\mu$.
+A
+a> resolve in both directions ;; $R=W-P\sin\theta$, $\ P\cos\theta=\mu R$
+a> eliminate $R$ and complete the proof ;; $P(\cos\theta+\mu\sin\theta)=\mu W$
+b> state that the denominator must be greatest and differentiate ;; $-\sin\theta+\mu\cos\theta=0$
+b> complete the proof ;; $\tan\theta=\mu$; the second derivative $-\cos\theta-\mu\sin\theta<0$, so it is a maximum of the denominator
+C same(diff(cos(theta)+k*sin(theta),theta), -sin(theta)+k*cos(theta))
+Q Finding both the coefficient and the angle
+A crate of mass $30$ kg is on the point of sliding down a rough slope at $\theta$ to the horizontal. The normal reaction on it is $282$ N.
+(a) Find the value of $\theta$.
+(b) Find the coefficient of friction.
+(c) Find the force, parallel to the slope, needed to start moving the crate up the slope.
+A
+a> use the normal reaction ;; $\cos\theta=\dfrac{282}{294}$, $\theta=16.4^\circ$
+b> state the coefficient ;; $\mu=\tan16.4^\circ=0.29$
+c> resolve parallel to the slope ;; $P=294\sin16.4^\circ+0.295(282)$
+c> state the force ;; $166\ \text{N}$
+C near(acos(282/294)/deg,16.42) and near(tan(acos(282/294)),0.2948) and near(2*294*sin(acos(282/294)),166.3)
+Q Car parked on a hill
+A car of mass $1400$ kg is parked on a hill at $12^\circ$ to the horizontal.
+(a) Find the frictional force that keeps the car at rest.
+(b) The coefficient of friction between the tyres and the dry road is $0.7$. Show that the car does not slide.
+(c) When the road is icy the coefficient falls to $0.15$. Determine whether the car slides.
+A
+a> state the force ;; $1400g\sin12^\circ=2850\ \text{N}$ up the hill
+b> find the greatest friction and compare ;; $0.7(1400g\cos12^\circ)=9390\ \text{N}>2850\ \text{N}$
+c> find the greatest friction ;; $0.15(1400g\cos12^\circ)=2010\ \text{N}$
+c> state the conclusion ;; $2010<2850$, so the car slides
+C near(13720*sin(12*deg),2852.5) and near(9604*cos(12*deg),9394) and near(2058*cos(12*deg),2013)
+== k-kinematics
+Q Displacement from an acceleration that depends on time
+A particle moves in a straight line with acceleration $a=(12t-6)\ \text{m s}^{-2}$ at time $t$ seconds. When $t=0$ it passes through the origin with velocity $-12\ \text{m s}^{-1}$.
+(a) Find an expression for its velocity.
+(b) Find when it is at rest.
+(c) Find its displacement at that time.
+A
+a> integrate and use the initial condition ;; $v=6t^2-6t-12$
+b> solve $v=0$ ;; $6(t-2)(t+1)=0$, $t=2$
+c> integrate ;; $s=2t^3-3t^2-12t$
+c> state the displacement ;; $s=-20\ \text{m}$
+C integrate(6*t**2-6*t-12,(t,0,2))==-20
+Q Two cars meeting
+Car A passes a point P at a constant speed of $20\ \text{m s}^{-1}$. Three seconds later car B starts from rest at P and follows A with a constant acceleration of $4\ \text{m s}^{-2}$.
+(a) Find how long after leaving P car B catches car A.
+(b) Find the speed of B at that time.
+A
+a> state both displacements ;; $s_A=20(t+3)$, $\ s_B=2t^2$
+a> form an equation ;; $t^2-10t-30=0$
+a> state the time ;; $t=12.4\ \text{s}$
+b> state the speed ;; $v=4(12.4)=49.7\ \text{m s}^{-1}$
+C near(5+sqrt(55),12.42) and near(4*(5+sqrt(55)),49.66)
+Q Vertical motion with two stages
+A model rocket rises from rest with a constant acceleration of $6\ \text{m s}^{-2}$ for $5$ s. The engine then stops and it moves freely under gravity.
+(a) Find its height and speed when the engine stops.
+(b) Find its greatest height above the ground.
+(c) Find the total time that it is in the air.
+A
+a> state both values ;; height $75\ \text{m}$, speed $30\ \text{m s}^{-1}$
+b> find the extra height ;; $\dfrac{30^2}{2(9.8)}=45.9\ \text{m}$
+b> state the greatest height ;; $121\ \text{m}$
+c> find the time to rise freely and the time to fall ;; $\dfrac{30}{9.8}=3.06\ \text{s}$, $\ \sqrt{\dfrac{2(120.9)}{9.8}}=4.97\ \text{s}$
+c> state the total time ;; $13.0\ \text{s}$
+C near(75+900/19.6,120.9) and near(5+30/9.8+sqrt(2*120.9/9.8),13.03)
+Q Acceleration that depends on displacement
+A particle moves along the $x$-axis with acceleration $a=(6x+2)\ \text{m s}^{-2}$ when its displacement is $x$ metres. When $x=0$ its velocity is $2\ \text{m s}^{-1}$.
+Use $a=v\dfrac{dv}{dx}$ to find its velocity when $x=2$.
+A
+> separate the variables ;; $\displaystyle\int v\,dv=\int(6x+2)\,dx$
+> integrate ;; $\frac12v^2=3x^2+2x+c$
+> use the condition ;; $c=2$
+> state the velocity ;; $\frac12v^2=18$, $v=6\ \text{m s}^{-1}$
+C 12+4+2==18
+Q Motion described by a velocity-time graph
+A tram starts from rest and accelerates uniformly to $15\ \text{m s}^{-1}$ in $T$ seconds. It moves at this speed for $60$ s and then decelerates uniformly to rest in $2T$ seconds. The total distance is $1350$ m.
+(a) Sketch a velocity-time graph for the journey.
+(b) Find the value of $T$.
+(c) Find the acceleration and the deceleration.
+A
+a> sketch ;; a trapezium with height $15$ and stages of $T$, $60$ and $2T$ seconds
+b> use the area under the graph ;; $\frac12(15)T+15(60)+\frac12(15)(2T)=1350$
+b> state the value ;; $T=20$
+c> state both values ;; $0.75\ \text{m s}^{-2}$ and $0.375\ \text{m s}^{-2}$
+C 7.5*20+900+15*20==1350 and 15/20==0.75
+Q Position vector of a moving particle
+The position vector of a particle at time $t$ seconds is $\mathbf r=(t^3-4t)\mathbf i+2t^2\mathbf j$, with distances in metres.
+(a) Find its velocity and speed when $t=2$.
+(b) Find the time at which its velocity is parallel to $\mathbf j$.
+(c) Find the magnitude of its acceleration when $t=1$.
+A
+a> differentiate ;; $\mathbf v=(3t^2-4)\mathbf i+4t\mathbf j$
+a> state the velocity and speed ;; $8\mathbf i+8\mathbf j$; $\ 11.3\ \text{m s}^{-1}$
+b> set the $\mathbf i$ component to zero ;; $t=\dfrac{2}{\sqrt3}=1.15\ \text{s}$
+c> differentiate again and state the magnitude ;; $\mathbf a=6\mathbf i+4\mathbf j$; $\ \sqrt{52}=7.2\ \text{m s}^{-2}$
+C near(sqrt(128),11.31) and near(2/sqrt(3),1.1547) and near(sqrt(52),7.211)
+Q Motion with resistance proportional to velocity
+A boat moving at $10\ \text{m s}^{-1}$ switches off its engine. Its acceleration is then $-0.2v\ \text{m s}^{-2}$, where $v\ \text{m s}^{-1}$ is its velocity.
+(a) Show that $v=10e^{-0.2t}$.
+(b) Find how far the boat travels before its speed has halved.
+A
+a> separate the variables and integrate ;; $\displaystyle\int\frac{dv}{v}=\int-0.2\,dt$, $\ \ln v=-0.2t+c$
+a> use the initial condition and complete the proof ;; $c=\ln10$, so $v=10e^{-0.2t}$
+b> use $v\dfrac{dv}{dx}=-0.2v$ ;; $\dfrac{dv}{dx}=-0.2$, so $v=10-0.2x$
+b> state the distance ;; $5=10-0.2x$, $x=25\ \text{m}$
+C near(5/0.2,25) and same(diff(10*exp(-t/5),t), -10*exp(-t/5)/5)
+Q Total distance and displacement
+The velocity of a particle moving in a straight line is $v=t^2-6t+8$ metres per second.
+(a) Find the times when the particle is at rest.
+(b) Find the total distance travelled in the first $4$ seconds.
+A
+a> solve ;; $t=2$ and $t=4$
+b> integrate ;; $s=\dfrac{t^3}{3}-3t^2+8t$
+b> find the displacement in each part ;; $s(2)=\dfrac{20}{3}$, $\ s(4)=\dfrac{16}{3}$
+b> add the distances ;; $\dfrac{20}{3}+\dfrac43=8\ \text{m}$
+C Rational(8,3)-12+16==Rational(20,3) and Rational(64,3)-48+32==Rational(16,3)
+Q Stopping distance with a reaction time
+A driver travelling at $25\ \text{m s}^{-1}$ sees a hazard $70$ m ahead. The driver's reaction time is $0.6$ s and the brakes then give a constant deceleration of $5\ \text{m s}^{-2}$.
+(a) Show that the car does not stop before the hazard.
+(b) Find its speed when it reaches the hazard.
+A
+a> find the distance during the reaction time ;; $25(0.6)=15\ \text{m}$
+a> find the braking distance and conclude ;; $\dfrac{25^2}{2(5)}=62.5$, total $77.5\ \text{m}>70\ \text{m}$
+b> substitute ;; $v^2=25^2-2(5)(55)$
+b> state the speed ;; $v=8.7\ \text{m s}^{-1}$
+C near(sqrt(75),8.66) and 62.5+15==77.5
+Q Greatest velocity from an acceleration
+A particle starts from rest and moves in a straight line with acceleration $a=\left(4-\sqrt t\right)\ \text{m s}^{-2}$, $t\ge0$.
+(a) Find the time at which its velocity is greatest.
+(b) Find the greatest velocity.
+A
+a> set the acceleration equal to zero ;; $\sqrt t=4$, $t=16$
+b> integrate ;; $v=4t-\frac23t^{3/2}$ (with $c=0$)
+b> substitute ;; $64-\frac23(64)$
+b> state the velocity ;; $21.3\ \text{m s}^{-1}$
+C integrate(4-sqrt(t),(t,0,16))==Rational(64,3)
+== k-relative-motion
+Q Crossing a river
+A boat that can travel at $4\ \text{m s}^{-1}$ in still water crosses a river $120$ m wide. The river flows at $2.5\ \text{m s}^{-1}$.
+(a) The boat is steered straight across. Find its resultant speed and how far downstream it lands.
+(b) Find the direction in which it should be steered to land directly opposite.
+A
+a> find the resultant speed ;; $\sqrt{4^2+2.5^2}=4.7\ \text{m s}^{-1}$
+a> find the distance ;; time $30$ s, so $75\ \text{m}$ downstream
+b> use the triangle of velocities ;; $\sin\theta=\dfrac{2.5}{4}$
+b> state the direction ;; $38.7^\circ$ upstream of straight across
+C near(sqrt(22.25),4.717) and near(asin(0.625)/deg,38.68)
+Q Closest approach of two ships
+At noon ship A is at the origin and moves with velocity $(10\mathbf i+4\mathbf j)\ \text{km h}^{-1}$. At the same time ship B is at $(20\mathbf i+15\mathbf j)$ km and moves with velocity $(2\mathbf i-2\mathbf j)\ \text{km h}^{-1}$.
+(a) Find the position of B relative to A at time $t$ hours after noon.
+(b) Find the time at which the ships are closest.
+(c) Find the shortest distance between them.
+A
+a> find the relative velocity ;; $-8\mathbf i-6\mathbf j$
+a> state the relative position ;; $(20-8t)\mathbf i+(15-6t)\mathbf j$
+b> form an expression for the square of the distance ;; $(20-8t)^2+(15-6t)^2$
+b> state the time ;; $t=2.5$, so $2.30$ pm
+c> state the distance ;; $0$ km: the ships would collide
+C 20-8*2.5==0 and 15-6*2.5==0
+Q Finding the velocity of the wind
+To a cyclist riding due north at $6\ \text{m s}^{-1}$, the wind appears to blow from the west at $8\ \text{m s}^{-1}$.
+(a) Find the true velocity of the wind as a vector, with $\mathbf i$ east and $\mathbf j$ north.
+(b) Find the true speed of the wind and the direction from which it blows.
+A
+a> state the relationship ;; $\mathbf v_W=\mathbf v_{W\text{ rel }C}+\mathbf v_C$
+a> state the velocity ;; $(8\mathbf i+6\mathbf j)\ \text{m s}^{-1}$
+b> state the speed ;; $10\ \text{m s}^{-1}$
+b> state the direction ;; from a bearing of $233^\circ$
+C near(180+atan(8/6)/deg,233.1)
+Q Interception
+A coastguard launch at the origin can travel at $13\ \text{m s}^{-1}$. A yacht at $600\mathbf j$ metres moves with velocity $5\mathbf i\ \text{m s}^{-1}$.
+(a) Find the velocity with which the launch must travel to intercept the yacht as soon as possible.
+(b) Find the time taken to intercept it.
+A
+a> match the components perpendicular to the line joining them ;; $\mathbf i$ component of the launch $=5$
+a> find the other component ;; $\sqrt{13^2-5^2}=12$
+a> state the velocity ;; $(5\mathbf i+12\mathbf j)\ \text{m s}^{-1}$
+b> state the time ;; $\dfrac{600}{12}=50\ \text{s}$
+C sqrt(169-25)==12
+Q Resultant of three forces
+Three horizontal forces act on a particle: $12$ N due east, $9$ N on a bearing of $030^\circ$ and $7$ N due south.
+Find the magnitude and bearing of the resultant force.
+A
+> resolve east ;; $12+9\sin30^\circ=16.5\ \text{N}$
+> resolve north ;; $9\cos30^\circ-7=0.794\ \text{N}$
+> state the magnitude ;; $16.5\ \text{N}$
+> state the bearing ;; $087^\circ$
+C near(sqrt(16.5**2+0.7942**2),16.52) and near(90-atan(0.7942/16.5)/deg,87.24)
+Q Aircraft flying in a wind
+A pilot wants to fly due east to an airport $540$ km away. The speed of the aircraft in still air is $300\ \text{km h}^{-1}$ and there is a wind of $60\ \text{km h}^{-1}$ from the north.
+(a) Find the bearing on which the pilot should steer.
+(b) Find the time taken.
+A
+a> use the triangle of velocities ;; $\sin\theta=\dfrac{60}{300}$, $\theta=11.5^\circ$
+a> state the bearing ;; $078.5^\circ$
+b> find the ground speed ;; $\sqrt{300^2-60^2}=294\ \text{km h}^{-1}$
+b> state the time ;; $1.84$ hours ($1$ hour $50$ minutes)
+C near(asin(0.2)/deg,11.54) and near(540/sqrt(86400),1.837)
+Q Relative velocity of two particles as functions of time
+Particles P and Q have position vectors $\mathbf r_P=t^2\mathbf i+3t\mathbf j$ and $\mathbf r_Q=(4t-3)\mathbf i+(t^2+2)\mathbf j$ at time $t$ seconds.
+(a) Find the velocity of P relative to Q at time $t$.
+(b) Show that the particles collide, and find when.
+A
+a> differentiate both ;; $\mathbf v_P=2t\mathbf i+3\mathbf j$, $\ \mathbf v_Q=4\mathbf i+2t\mathbf j$
+a> subtract ;; $(2t-4)\mathbf i+(3-2t)\mathbf j$
+b> equate the $\mathbf i$ components ;; $t^2-4t+3=0$, $t=1$ or $3$
+b> equate the $\mathbf j$ components ;; $t^2-3t+2=0$, $t=1$ or $2$
+b> state the conclusion ;; both agree when $t=1$, so they collide at $t=1\ \text{s}$
+C 1-4+3==0 and 1-3+2==0
+Q Shortest distance between two moving cars
+Two straight roads cross at right angles at O. Car A is $400$ m west of O and drives east at $15\ \text{m s}^{-1}$. At the same time car B is $300$ m south of O and drives north at $20\ \text{m s}^{-1}$.
+(a) Write down an expression for the square of the distance between the cars after $t$ seconds.
+(b) Find the shortest distance between them.
+A
+a> state both positions ;; $x_A=-400+15t$, $\ y_B=-300+20t$
+a> state the expression ;; $d^2=(15t-400)^2+(20t-300)^2$
+b> differentiate and solve ;; $30(15t-400)+40(20t-300)=0$, $t=19.2$
+b> substitute ;; $d^2=112^2+84^2$
+b> state the distance ;; $140\ \text{m}$
+C near(24000/1250,19.2) and near(sqrt(112**2+84**2),140) and near(15*19.2-400,-112)
+Q Rain on a moving train
+Rain falls vertically at $9\ \text{m s}^{-1}$. A train travels horizontally at $24\ \text{m s}^{-1}$.
+(a) Find the speed of the rain relative to the train.
+(b) Find the angle to the vertical of the marks that the rain leaves on the side windows.
+(c) The marks are later seen at $45^\circ$ to the vertical. Find the speed of the train at that time.
+A
+a> find the relative speed ;; $\sqrt{9^2+24^2}=25.6\ \text{m s}^{-1}$
+b> state the angle ;; $\tan^{-1}\left(\dfrac{24}{9}\right)=69^\circ$
+c> state the speed ;; $9\ \text{m s}^{-1}$
+C near(sqrt(657),25.63) and near(atan(24/9)/deg,69.44)
+Q Two observers and the direction of the wind
+With $\mathbf i$ east and $\mathbf j$ north, the wind has velocity $(p\mathbf i+q\mathbf j)\ \text{m s}^{-1}$. To a runner moving at $4\mathbf i\ \text{m s}^{-1}$ the wind appears to blow from due south. To a walker moving at $2\mathbf j\ \text{m s}^{-1}$ it appears to blow from the south-west.
+(a) Find the values of $p$ and $q$.
+(b) Find the speed of the wind.
+A
+a> use the first observation ;; $(p-4)\mathbf i+q\mathbf j$ is parallel to $\mathbf j$, so $p=4$
+a> use the second observation ;; $p\mathbf i+(q-2)\mathbf j$ is parallel to $\mathbf i+\mathbf j$
+a> state $q$ ;; $q=6$
+b> state the speed ;; $\sqrt{52}=7.2\ \text{m s}^{-1}$
+C 6-2==4 and near(sqrt(52),7.211)
+== k-newton-second
+Q Block sliding down a rough plane
+FIG incline 30
+A block of mass $5$ kg slides down a rough plane inclined at $30^\circ$ to the horizontal. The coefficient of friction is $0.2$.
+(a) Find the acceleration of the block.
+(b) The block starts from rest. Find its speed after it has slid $4$ m.
+A
+a> find the friction ;; $F=0.2(5g\cos30^\circ)$
+a> use Newton's second law ;; $5g\sin30^\circ-0.2(5g\cos30^\circ)=5a$
+a> state the acceleration ;; $a=3.2\ \text{m s}^{-2}$
+b> state the speed ;; $v=\sqrt{2(3.2)(4)}=5.1\ \text{m s}^{-1}$
+C near(9.8*(0.5-0.2*cos(30*deg)),3.203) and near(sqrt(8*3.203),5.062)
+Q Connected particles over a pulley
+Particles of mass $7$ kg and $3$ kg hang from the ends of a light inextensible string over a smooth fixed pulley. They are released from rest.
+(a) Find the acceleration of the particles.
+(b) Find the tension in the string.
+(c) Find the force on the pulley.
+A
+a> use Newton's second law for each particle ;; $7g-T=7a$, $\ T-3g=3a$
+a> state the acceleration ;; $a=0.4g=3.92\ \text{m s}^{-2}$
+b> state the tension ;; $T=41.2\ \text{N}$
+c> state the force ;; $2T=82.3\ \text{N}$ downwards
+C near(4*9.8/10,3.92) and near(3*(9.8+3.92),41.16)
+Q Car towing a caravan
+A car of mass $1300$ kg tows a caravan of mass $900$ kg on a level road. The driving force is $3600$ N. The resistances to motion are $400$ N on the car and $560$ N on the caravan.
+(a) Find the acceleration.
+(b) Find the tension in the tow bar.
+(c) The driver brakes, and the only forces are the two resistances and a braking force of $3000$ N on the car. Find the force in the tow bar and say whether it is a tension or a thrust.
+A
+a> use Newton's second law for the whole system ;; $3600-960=2200a$, $a=1.2\ \text{m s}^{-2}$
+b> use Newton's second law for the caravan ;; $T-560=900(1.2)$, $T=1640\ \text{N}$
+c> find the deceleration ;; $\dfrac{3960}{2200}=1.8\ \text{m s}^{-2}$
+c> consider the caravan ;; $560+S=900(1.8)$
+c> state the force ;; $1060\ \text{N}$, a thrust
+C 2640/2200==1.2 and near(900*1.2+560,1640) and near(3960/2200,1.8) and near(1620-560,1060)
+Q Force that varies with time
+A force of $(18-6t)$ N acts on a body of mass $3$ kg that is at rest when $t=0$ on a smooth horizontal surface.
+(a) Find the velocity of the body at time $t$.
+(b) Find its greatest speed in the direction of the initial force.
+(c) Find how far it has moved when it next comes to rest.
+A
+a> find the acceleration and integrate ;; $a=6-2t$, $\ v=6t-t^2$
+b> set the acceleration to zero ;; $t=3$, $v=9\ \text{m s}^{-1}$
+c> find when it is at rest ;; $t=6$
+c> integrate and evaluate ;; $\left[3t^2-\dfrac{t^3}{3}\right]_0^6=36\ \text{m}$
+C integrate(6*t-t**2,(t,0,6))==36
+Q Block pulled up a slope
+A block of mass $12$ kg is pulled up a rough slope at $20^\circ$ to the horizontal by a rope parallel to the slope. The tension in the rope is $90$ N and the coefficient of friction is $0.25$.
+(a) Find the acceleration of the block.
+(b) The rope breaks when the speed of the block is $3\ \text{m s}^{-1}$. Find how much further it moves up the slope.
+A
+a> find the friction ;; $0.25(12g\cos20^\circ)=27.6\ \text{N}$
+a> use Newton's second law ;; $90-12g\sin20^\circ-27.6=12a$
+a> state the acceleration ;; $a=1.8\ \text{m s}^{-2}$
+b> find the deceleration ;; $g\sin20^\circ+0.25g\cos20^\circ=5.65\ \text{m s}^{-2}$
+b> state the distance ;; $\dfrac{3^2}{2(5.65)}=0.80\ \text{m}$
+C near((90-117.6*sin(20*deg)-29.4*cos(20*deg))/12,1.846) and near(9/(2*9.8*(sin(20*deg)+0.25*cos(20*deg))),0.7961)
+Q Particle on a table joined to a hanging particle
+A particle A of mass $4$ kg on a rough horizontal table is joined by a light string over a smooth pulley at the edge to a particle B of mass $6$ kg that hangs freely. The coefficient of friction is $0.5$. The system is released from rest with B $1.2$ m above the floor.
+(a) Find the acceleration.
+(b) Find the speed of B when it hits the floor.
+(c) Find how much further A slides after B hits the floor, assuming that it does not reach the pulley.
+A
+a> use Newton's second law for each particle ;; $6g-T=6a$, $\ T-0.5(4g)=4a$
+a> state the acceleration ;; $a=0.4g=3.92\ \text{m s}^{-2}$
+b> state the speed ;; $v=\sqrt{2(3.92)(1.2)}=3.1\ \text{m s}^{-1}$
+c> find the deceleration ;; $0.5g=4.9\ \text{m s}^{-2}$
+c> state the distance ;; $\dfrac{9.41}{9.8}=0.96\ \text{m}$
+C near(4*9.8/10,3.92) and near(sqrt(2*3.92*1.2),3.067) and near(2*3.92*1.2/9.8,0.96)
+Q Force as a vector
+Forces $(4\mathbf i-7\mathbf j)$ N and $(2\mathbf i+15\mathbf j)$ N act on a particle of mass $2$ kg, which starts from rest at the point with position vector $(\mathbf i+2\mathbf j)$ m.
+(a) Find the acceleration of the particle.
+(b) Find its position vector after $3$ s.
+(c) Find its speed after $3$ s.
+A
+a> state the acceleration ;; $\frac12(6\mathbf i+8\mathbf j)=(3\mathbf i+4\mathbf j)\ \text{m s}^{-2}$
+b> find the displacement ;; $\frac12(3\mathbf i+4\mathbf j)(9)=13.5\mathbf i+18\mathbf j$
+b> state the position ;; $(14.5\mathbf i+20\mathbf j)\ \text{m}$
+c> state the speed ;; $5\times3=15\ \text{m s}^{-1}$
+C near(0.5*3*9+1,14.5) and 0.5*4*9+2==20
+Q Lift and apparent weight
+A parcel of mass $5$ kg hangs from a spring balance in a lift. The balance reads $57$ N.
+(a) Find the acceleration of the lift.
+(b) State two different motions of the lift that would give this reading.
+(c) Find the reading when the lift moves upwards and slows down at $2\ \text{m s}^{-2}$.
+A
+a> use Newton's second law ;; $57-49=5a$, $a=1.6\ \text{m s}^{-2}$ upwards
+b> state one motion ;; moving upwards with increasing speed
+b> state another motion ;; moving downwards with decreasing speed
+c> state the reading ;; $5(9.8-2)=39\ \text{N}$
+C near(8/5,1.6) and near(5*7.8,39)
+Q Resistance proportional to velocity
+A particle of mass $0.5$ kg falls from rest in a liquid. The resistance is $2v$ newtons, where $v\ \text{m s}^{-1}$ is its speed. Ignore any upthrust.
+(a) Show that $\dfrac{dv}{dt}=9.8-4v$.
+(b) Find the terminal speed.
+(c) Solve the differential equation to find $v$ in terms of $t$.
+A
+a> use Newton's second law and complete the proof ;; $0.5\dfrac{dv}{dt}=0.5(9.8)-2v$
+b> state the terminal speed ;; $2.45\ \text{m s}^{-1}$
+c> separate the variables and integrate ;; $-\frac14\ln(9.8-4v)=t+c$
+c> use the initial condition ;; $c=-\frac14\ln9.8$
+c> state the solution ;; $v=2.45\left(1-e^{-4t}\right)$
+C same(diff(Rational(49,20)*(1-exp(-4*t)),t), Rational(49,5)-4*Rational(49,20)*(1-exp(-4*t)))
+Q Two blocks pushed together
+Blocks A of mass $3$ kg and B of mass $5$ kg are in contact on a rough horizontal surface with coefficient of friction $0.3$. A horizontal force of $40$ N pushes A towards B.
+(a) Find the acceleration of the blocks.
+(b) Find the force that A exerts on B.
+A
+a> find the total friction ;; $0.3(8g)=23.52\ \text{N}$
+a> state the acceleration ;; $\dfrac{40-23.52}{8}=2.06\ \text{m s}^{-2}$
+b> use Newton's second law for B ;; $N-0.3(5g)=5(2.06)$
+b> state the force ;; $25\ \text{N}$
+C near(16.48/8,2.06) and near(14.7+10.3,25)
+== k-projectiles
+Q Time of flight, range and greatest height
+A ball is kicked from level ground at $18\ \text{m s}^{-1}$ at an angle of $40^\circ$ to the horizontal. Find:
+(a) the time of flight.
+(b) the range.
+(c) the greatest height.
+A
+a> set the vertical displacement to zero ;; $18\sin40^\circ\,t-4.9t^2=0$
+a> state the time ;; $t=2.4\ \text{s}$
+b> state the range ;; $18\cos40^\circ\times2.36=33\ \text{m}$
+c> use the vertical motion ;; $0=(18\sin40^\circ)^2-19.6h$
+c> state the height ;; $h=6.8\ \text{m}$
+C near(18*sin(40*deg)/4.9,2.361) and near(18*cos(40*deg)*2.361,32.56) and near((18*sin(40*deg))**2/19.6,6.83)
+Q Equation of the path
+A particle is projected from the origin with speed $V$ at an angle $\theta$ to the horizontal.
+(a) Show that the equation of its path is $y=x\tan\theta-\dfrac{gx^2}{2V^2\cos^2\theta}$.
+(b) A ball is projected at $21\ \text{m s}^{-1}$ and passes through a point $30$ m away horizontally and $10$ m above the point of projection. Find the two possible angles of projection.
+A
+a> state both displacements ;; $x=Vt\cos\theta$, $\ y=Vt\sin\theta-\frac12gt^2$
+a> eliminate $t$ and complete the proof ;; $t=\dfrac{x}{V\cos\theta}$
+b> substitute with $\frac{1}{\cos^2\theta}=1+\tan^2\theta$ ;; $10=30\tan\theta-10(1+\tan^2\theta)$
+b> form a quadratic equation ;; $\tan^2\theta-3\tan\theta+2=0$
+b> state both angles ;; $45^\circ$ and $63.4^\circ$
+C near(9.8*900/(2*441),10) and near(atan(2)/deg,63.43)
+Q Horizontal projection from a cliff
+A stone is thrown horizontally at $16\ \text{m s}^{-1}$ from the top of a cliff $44.1$ m high.
+(a) Find the time taken to reach the sea.
+(b) Find the horizontal distance travelled.
+(c) Find the angle that its path makes with the horizontal as it enters the sea.
+A
+a> state the time ;; $44.1=4.9t^2$, $t=3\ \text{s}$
+b> state the distance ;; $48\ \text{m}$
+c> find the vertical velocity ;; $9.8(3)=29.4\ \text{m s}^{-1}$
+c> state the angle ;; $61^\circ$
+C near(sqrt(9),3) and near(atan(29.4/16)/deg,61.44)
+Q Angle for the greatest range
+(a) Show that the range on level ground of a projectile with initial speed $V$ at angle $\theta$ is $\dfrac{V^2\sin2\theta}{g}$.
+(b) State the angle that gives the greatest range.
+(c) The greatest range of a golf ball is $160$ m. Find its initial speed.
+(d) Find the two angles that give a range of $120$ m at the same speed.
+A
+a> find the time of flight ;; $t=\dfrac{2V\sin\theta}{g}$
+a> complete the proof ;; $V\cos\theta\times\dfrac{2V\sin\theta}{g}=\dfrac{V^2\sin2\theta}{g}$
+b> state the angle ;; $45^\circ$
+c> state the speed ;; $V=\sqrt{160g}=39.6\ \text{m s}^{-1}$
+d> find both angles ;; $\sin2\theta=0.75$, $\theta=24.3^\circ$ or $65.7^\circ$
+C near(sqrt(1568),39.6) and near(asin(0.75)/deg/2,24.30)
+Q Clearing a wall
+A ball is hit from ground level at $25\ \text{m s}^{-1}$ at $35^\circ$ to the horizontal towards a wall $40$ m away. The wall is $6$ m high.
+(a) Determine whether the ball clears the wall.
+(b) Find the speed of the ball as it passes the wall.
+A
+a> find the time to reach the wall ;; $\dfrac{40}{25\cos35^\circ}=1.95\ \text{s}$
+a> find the height ;; $25\sin35^\circ(1.95)-4.9(1.95)^2$
+a> state the conclusion ;; $9.3\ \text{m}>6\ \text{m}$, so it clears the wall
+b> find the vertical velocity ;; $25\sin35^\circ-9.8(1.95)=-4.8\ \text{m s}^{-1}$
+b> state the speed ;; $21\ \text{m s}^{-1}$
+C near(40/(25*cos(35*deg)),1.953) and near(40*tan(35*deg)-4.9*1.953**2,9.317) and near(sqrt((25*cos(35*deg))**2+(25*sin(35*deg)-9.8*1.953)**2),21.03)
+Q Projectile with vectors
+A particle is projected from the origin with velocity $(12\mathbf i+21\mathbf j)\ \text{m s}^{-1}$, where $\mathbf j$ is vertically upwards.
+(a) Find its position vector after $t$ seconds.
+(b) Find the times at which its height is $17.5$ m.
+(c) Find its velocity at the later of these times.
+A
+a> state the position ;; $12t\,\mathbf i+(21t-4.9t^2)\mathbf j$
+b> set up the equation ;; $4.9t^2-21t+17.5=0$
+b> state both times ;; $t=1.13\ \text{s}$ and $t=3.15\ \text{s}$
+c> state the velocity ;; $(12\mathbf i-9.9\mathbf j)\ \text{m s}^{-1}$
+C near((21+sqrt(441-343))/9.8,3.153) and near((21-sqrt(98))/9.8,1.133) and near(21-9.8*3.153,-9.9)
+Q Projectile on an inclined plane
+A particle is projected from the foot of a slope inclined at $20^\circ$ to the horizontal. Its initial speed is $24\ \text{m s}^{-1}$ at $50^\circ$ to the horizontal, directly up the line of greatest slope.
+(a) Find the time taken for it to hit the slope.
+(b) Find the distance up the slope at which it lands.
+A
+a> state both displacements ;; $x=24t\cos50^\circ$, $\ y=24t\sin50^\circ-4.9t^2$
+a> use the equation of the slope ;; $y=x\tan20^\circ$
+a> state the time ;; $t=2.6\ \text{s}$
+b> find the horizontal distance ;; $24(2.61)\cos50^\circ=40.2\ \text{m}$
+b> state the distance up the slope ;; $\dfrac{40.2}{\cos20^\circ}=43\ \text{m}$
+C near(24*(sin(50*deg)-cos(50*deg)*tan(20*deg))/4.9,2.606) and near(24*2.606*cos(50*deg)/cos(20*deg),42.78)
+Q Ball thrown from a height
+A javelin is thrown from a height of $1.8$ m at $26\ \text{m s}^{-1}$ at $38^\circ$ above the horizontal. Treat it as a particle.
+(a) Find the time taken to reach the level ground.
+(b) Find the horizontal distance that it travels.
+(c) State two assumptions made in this model.
+A
+a> set up the equation ;; $-1.8=26\sin38^\circ\,t-4.9t^2$
+a> state the time ;; $t=3.38\ \text{s}$
+b> state the distance ;; $26\cos38^\circ\times3.38=69\ \text{m}$
+c> state one assumption ;; air resistance is ignored
+c> state another assumption ;; the javelin is a particle (or $g$ is constant)
+C near((26*sin(38*deg)+sqrt((26*sin(38*deg))**2+4*4.9*1.8))/9.8,3.376) and near(26*cos(38*deg)*3.376,69.17)
+Q Two projectiles that meet
+Ball A is thrown vertically upwards at $20\ \text{m s}^{-1}$ from a point on level ground. At the same time ball B is projected from a point $15$ m away on the ground at speed $V$ at $60^\circ$ to the horizontal, directly towards the vertical line through A. The balls collide.
+(a) Explain why the vertical components of their velocities must be equal.
+(b) Find the value of $V$.
+(c) Find the time of the collision.
+A
+a> explain ;; they start together at the same height and must always be at the same height to meet, with the same acceleration
+b> equate the vertical components ;; $V\sin60^\circ=20$
+b> state the speed ;; $V=23.1\ \text{m s}^{-1}$
+c> use the horizontal motion ;; $15=23.1\cos60^\circ\,t$
+c> state the time ;; $t=1.3\ \text{s}$
+C near(20/sin(60*deg),23.09) and near(15/(23.09*0.5),1.299)
+Q Speed and direction from the range and height
+A projectile has a greatest height of $14.4$ m and a horizontal range of $72$ m on level ground.
+(a) Show that $\tan\theta=0.8$, where $\theta$ is the angle of projection.
+(b) Find the initial speed.
+A
+a> state both quantities ;; $H=\dfrac{V^2\sin^2\theta}{2g}$, $\ R=\dfrac{2V^2\sin\theta\cos\theta}{g}$
+a> divide ;; $\dfrac HR=\dfrac{\tan\theta}{4}$
+a> complete the proof ;; $\tan\theta=\dfrac{4(14.4)}{72}=0.8$
+b> substitute ;; $V\sin\theta=\sqrt{2(9.8)(14.4)}=16.8$
+b> state the speed ;; $V=26.9\ \text{m s}^{-1}$
+C near(4*14.4/72,0.8) and near(sqrt(19.6*14.4)/sin(atan(0.8)),26.9)
+== k-circular
+Q Conical pendulum
+A particle of mass $0.4$ kg is attached to a light string of length $1.5$ m. It moves in a horizontal circle with the string at $35^\circ$ to the vertical.
+(a) Find the tension in the string.
+(b) Find the angular speed of the particle.
+A
+a> resolve vertically ;; $T\cos35^\circ=0.4g$
+a> state the tension ;; $T=4.8\ \text{N}$
+b> use Newton's second law towards the centre ;; $T\sin35^\circ=0.4(1.5\sin35^\circ)\omega^2$
+b> state the angular speed ;; $\omega=2.8\ \text{rad s}^{-1}$
+C near(3.92/cos(35*deg),4.785) and near(sqrt(4.785/0.6),2.824)
+Q Car on a bend with friction
+A car travels round a level bend of radius $45$ m. The coefficient of friction between the tyres and the road is $0.6$.
+(a) Find the greatest speed at which it can take the bend without slipping.
+(b) The bend is banked at $15^\circ$. Find the greatest speed now.
+A
+a> equate the friction and the centripetal force ;; $0.6mg=\dfrac{mv^2}{45}$
+a> state the speed ;; $16.3\ \text{m s}^{-1}$
+b> resolve vertically ;; $R\cos15^\circ-0.6R\sin15^\circ=mg$
+b> resolve horizontally ;; $R\sin15^\circ+0.6R\cos15^\circ=\dfrac{mv^2}{45}$
+b> state the speed ;; $21\ \text{m s}^{-1}$
+C near(sqrt(0.6*441),16.27) and near(sqrt(441*(sin(15*deg)+0.6*cos(15*deg))/(cos(15*deg)-0.6*sin(15*deg))),21.36)
+Q Satellite and the inverse square law
+Take the radius of the Earth as $6.4\times10^6$ m and the acceleration due to gravity at its surface as $9.8\ \text{m s}^{-2}$.
+(a) Show that the gravitational constant times the mass of the Earth is $GM=gR^2$, where $R$ is the radius of the Earth.
+(b) A satellite moves in a circular orbit at a height of $1.6\times10^6$ m. Find its speed.
+(c) Find its period in minutes.
+A
+a> equate the weight and the gravitational force ;; $mg=\dfrac{GMm}{R^2}$, so $GM=gR^2$
+b> use the centripetal force ;; $\dfrac{GMm}{r^2}=\dfrac{mv^2}{r}$, $\ v^2=\dfrac{gR^2}{r}$
+b> state the speed ;; $v=\sqrt{\dfrac{9.8(6.4\times10^6)^2}{8.0\times10^6}}=7080\ \text{m s}^{-1}$
+c> state the period ;; $\dfrac{2\pi(8.0\times10^6)}{7080}=7100\ \text{s}=118$ minutes
+C near(sqrt(9.8*6.4e6**2/8e6),7083) and near(2*pi*8e6/7083/60,118.3)
+Q Particle on the inside of a vertical circle
+A particle of mass $0.3$ kg is attached to a light string of length $0.8$ m and moves in a vertical circle. Its speed at the lowest point is $7\ \text{m s}^{-1}$.
+(a) Find its speed at the highest point.
+(b) Find the tension in the string at the highest point.
+(c) Find the tension at the lowest point.
+A
+a> use conservation of energy ;; $v^2=7^2-4(9.8)(0.8)$
+a> state the speed ;; $4.2\ \text{m s}^{-1}$
+b> use Newton's second law ;; $T+0.3g=\dfrac{0.3(17.64)}{0.8}$
+b> state the tension ;; $T=3.7\ \text{N}$
+c> state the tension ;; $T=0.3g+\dfrac{0.3(49)}{0.8}=21\ \text{N}$
+C near(sqrt(49-31.36),4.2) and near(0.3*17.64/0.8-2.94,3.675) and near(2.94+18.375,21.3)
+Q Particle leaving the surface of a sphere
+A particle slides from rest at the top of a smooth fixed sphere of radius $r$. It leaves the surface when the radius to it makes an angle $\theta$ with the upward vertical.
+(a) Show that its speed at angle $\theta$ is given by $v^2=2gr(1-\cos\theta)$.
+(b) Find the value of $\theta$ at which it leaves the surface.
+A
+a> use conservation of energy and complete the proof ;; $\frac12mv^2=mgr(1-\cos\theta)$
+b> use Newton's second law towards the centre ;; $mg\cos\theta-R=\dfrac{mv^2}{r}$
+b> set the reaction to zero ;; $\cos\theta=2(1-\cos\theta)$
+b> state the angle ;; $\cos\theta=\frac23$, $\theta=48.2^\circ$
+C near(acos(Rational(2,3))/deg,48.19)
+Q Coin on a turntable
+A coin of mass $m$ kg is placed $0.12$ m from the centre of a horizontal turntable. The coefficient of friction is $0.4$. The turntable starts from rest and its angular speed increases slowly.
+(a) Find the angular speed at which the coin starts to slip.
+(b) Explain whether a heavier coin at the same place would slip sooner.
+(c) Find the distance from the centre at which a coin would slip at $4\ \text{rad s}^{-1}$.
+A
+a> equate the friction and the centripetal force ;; $0.4mg=m(0.12)\omega^2$
+a> state the angular speed ;; $\omega=5.7\ \text{rad s}^{-1}$
+b> explain ;; no, because the mass cancels
+c> state the distance ;; $r=\dfrac{0.4(9.8)}{16}=0.25\ \text{m}$
+C near(sqrt(3.92/0.12),5.715) and near(3.92/16,0.245)
+Q Elastic string and circular motion
+One end of a light elastic string of natural length $0.5$ m and modulus $20$ N is fixed to a smooth horizontal table. A particle of mass $0.2$ kg on the other end moves in a circle of radius $0.6$ m on the table.
+(a) Find the tension in the string.
+(b) Find the speed of the particle.
+(c) Find the time for one revolution.
+A
+a> use Hooke's law ;; $T=\dfrac{20(0.1)}{0.5}=4\ \text{N}$
+b> use Newton's second law ;; $4=\dfrac{0.2v^2}{0.6}$
+b> state the speed ;; $v=3.5\ \text{m s}^{-1}$
+c> state the time ;; $\dfrac{2\pi(0.6)}{3.46}=1.1\ \text{s}$
+C near(sqrt(12),3.464) and near(2*pi*0.6/3.464,1.088)
+Q Gravity at a height
+The gravitational force on a body is inversely proportional to the square of its distance from the centre of the Earth. The radius of the Earth is $R$.
+(a) Find, in terms of $R$, the height above the surface at which the weight of a body is one quarter of its weight at the surface.
+(b) A body is projected vertically from the surface with speed $\sqrt{gR}$. Use $v\dfrac{dv}{dx}=-\dfrac{gR^2}{x^2}$ to find its greatest distance from the centre of the Earth.
+A
+a> use proportion ;; $\dfrac{R^2}{x^2}=\dfrac14$, $x=2R$
+a> state the height ;; $R$
+b> separate the variables and integrate ;; $\frac12v^2=\dfrac{gR^2}{x}+c$
+b> use the initial condition ;; $\frac12gR=gR+c$, $c=-\frac12gR$
+b> set $v=0$ and state the distance ;; $x=2R$
+C Rational(1,2)-1==-Rational(1,2)
+Q Two strings and a rotating rod
+A particle P of mass $2$ kg is joined by two light strings, each of length $1$ m, to points A and B on a vertical rod, with A $1.2$ m above B. The rod turns and P moves in a horizontal circle with both strings taut and an angular speed of $6\ \text{rad s}^{-1}$.
+(a) Show that the radius of the circle is $0.8$ m.
+(b) Find the tension in each string.
+A
+a> use Pythagoras' theorem ;; $r=\sqrt{1^2-0.6^2}=0.8$
+b> resolve vertically ;; $0.6T_A-0.6T_B=2g$
+b> use Newton's second law towards the centre ;; $0.8T_A+0.8T_B=2(0.8)(6^2)$
+b> state both tensions ;; $T_A=52.3\ \text{N}$, $T_B=19.7\ \text{N}$
+C near((72+19.6/0.6)/2,52.33) and near((72-19.6/0.6)/2,19.67)
+Q Angular speed and linear speed of a wheel
+A big wheel of radius $30$ m makes one revolution in $4$ minutes.
+(a) Find its angular speed and the speed of a passenger on the rim.
+(b) Find the magnitude of the acceleration of the passenger.
+(c) A passenger has mass $65$ kg. Find the difference between the reactions of the seat at the lowest point and at the highest point.
+A
+a> state the angular speed ;; $\dfrac{2\pi}{240}=0.0262\ \text{rad s}^{-1}$
+a> state the speed ;; $0.79\ \text{m s}^{-1}$
+b> state the acceleration ;; $30(0.0262)^2=0.021\ \text{m s}^{-2}$
+c> find both reactions ;; $m(g+r\omega^2)$ and $m(g-r\omega^2)$
+c> state the difference ;; $2(65)(0.0206)=2.7\ \text{N}$
+C near(2*pi/240*30,0.7854) and near(30*(2*pi/240)**2,0.02056) and near(130*0.02056,2.673)
+== k-shm
+Q Quantities from the amplitude and period
+A particle moves with simple harmonic motion with amplitude $0.5$ m and period $2$ s.
+(a) Find its greatest speed and its greatest acceleration.
+(b) Find its speed when it is $0.3$ m from the centre.
+A
+a> find $\omega$ ;; $\omega=\dfrac{2\pi}{2}=\pi$
+a> state the greatest speed ;; $\omega a=0.5\pi=1.57\ \text{m s}^{-1}$
+a> state the greatest acceleration ;; $\omega^2a=0.5\pi^2=4.93\ \text{m s}^{-2}$
+b> state the speed ;; $v=\pi\sqrt{0.5^2-0.3^2}=1.26\ \text{m s}^{-1}$
+C near(pi/2,1.571) and near(pi**2/2,4.935) and near(0.4*pi,1.257)
+Q Proving simple harmonic motion for a spring
+A particle of mass $2$ kg hangs from a light spring of natural length $0.8$ m and modulus of elasticity $64$ N.
+(a) Find the extension of the spring in equilibrium.
+(b) The particle is pulled down a further $0.1$ m and released. Show that it moves with simple harmonic motion.
+(c) Find the period.
+A
+a> equate the tension and the weight ;; $\dfrac{64e}{0.8}=2g$, $e=0.245\ \text{m}$
+b> use Newton's second law at displacement $x$ below equilibrium ;; $2g-80(0.245+x)=2\ddot x$
+b> complete the proof ;; $\ddot x=-40x$, which is simple harmonic motion with $\omega^2=40$
+c> state the period ;; $\dfrac{2\pi}{\sqrt{40}}=0.99\ \text{s}$
+C near(19.6/80,0.245) and near(2*pi/sqrt(40),0.9935)
+Q Finding the amplitude and angular frequency from two speeds
+A particle moves with simple harmonic motion about a point O. Its speed is $8\ \text{m s}^{-1}$ when it is $3$ m from O and $6\ \text{m s}^{-1}$ when it is $4$ m from O.
+(a) Find the amplitude and the value of $\omega$.
+(b) Find the time taken to move directly from O to a point $2.5$ m from O.
+A
+a> form two equations ;; $64=\omega^2(a^2-9)$, $\ 36=\omega^2(a^2-16)$
+a> state $\omega$ ;; subtract: $28=7\omega^2$, $\omega=2$
+a> state the amplitude ;; $a=5\ \text{m}$
+b> use $x=a\sin\omega t$ ;; $2.5=5\sin2t$
+b> state the time ;; $t=\dfrac{\pi}{12}=0.26\ \text{s}$
+C 4*(25-9)==64 and 4*(25-16)==36 and near(pi/12,0.2618)
+Q Depth of water in a harbour
+The depth of water in a harbour rises and falls with simple harmonic motion. Low water is $3$ m at noon and high water is $11$ m at $6.15$ pm.
+(a) Write down an equation for the depth, $d$ metres, $t$ hours after noon.
+(b) A ship needs a depth of $5$ m. Find the earliest time after noon at which it can enter the harbour.
+A
+a> state the mean depth and amplitude ;; $7$ and $4$
+a> find $\omega$ ;; $\dfrac{2\pi}{12.5}=0.503\ \text{rad h}^{-1}$
+a> state the equation ;; $d=7-4\cos(0.503t)$
+b> set up the equation ;; $5=7-4\cos(0.503t)$, $\ \cos(0.503t)=\frac12$
+b> state the time ;; $t=2.08$, so about $2.05$ pm
+C near(12.5/6,2.0833) and near(2*pi/12.5,0.5027)
+Q Pendulum
+(a) Show that a simple pendulum of length $l$ moves with approximately simple harmonic motion for small angles, and state its period.
+(b) Find the length of a pendulum with a period of $2$ s.
+A
+a> use Newton's second law along the arc ;; $-mg\sin\theta=ml\ddot\theta$
+a> use the small angle approximation ;; $\sin\theta\approx\theta$, so $\ddot\theta=-\dfrac gl\theta$
+a> state the period ;; $T=2\pi\sqrt{\dfrac lg}$
+b> state the length ;; $l=\dfrac{4(9.8)}{4\pi^2}=0.99\ \text{m}$
+C near(9.8/pi**2,0.993)
+Q Horizontal spring and energy
+A particle of mass $0.5$ kg on a smooth horizontal table is attached to a spring with $\ddot x=-36x$. It is released from rest at $x=0.2$ m.
+(a) Write down $x$ in terms of $t$.
+(b) Find the greatest force on the particle.
+(c) Find the first time at which its kinetic energy is three times the potential energy stored in the spring.
+A
+a> state the equation ;; $x=0.2\cos6t$
+b> state the force ;; $0.5(36)(0.2)=3.6\ \text{N}$
+c> use energies ;; $a^2-x^2=3x^2$, so $x=\dfrac a2$
+c> state the time ;; $\cos6t=\frac12$, $t=\dfrac{\pi}{18}=0.17\ \text{s}$
+C near(0.5*36*0.2,3.6) and near(pi/18,0.1745)
+Q Particle between two springs
+A particle of mass $1.5$ kg lies on a smooth table between two identical springs. Each has natural length $0.4$ m and modulus $30$ N, and each is stretched to $0.5$ m when the particle is at rest. The particle is displaced $0.05$ m towards one spring and released.
+(a) Show that the motion is simple harmonic with $\omega=10$.
+(b) Find the greatest speed of the particle.
+A
+a> state both tensions at displacement $x$ ;; $75(0.1+x)$ and $75(0.1-x)$
+a> use Newton's second law ;; $1.5\ddot x=75(0.1-x)-75(0.1+x)=-150x$
+a> complete the proof ;; $\ddot x=-100x$, so $\omega=10$
+b> state the speed ;; $10(0.05)=0.5\ \text{m s}^{-1}$
+C 30/0.4==75 and 150/1.5==100
+Q Losing contact on a platform
+A block rests on a platform that moves vertically with simple harmonic motion of amplitude $0.2$ m.
+(a) Find the greatest value of $\omega$ for which the block stays in contact with the platform.
+(b) The motion has $\omega=5\ \text{rad s}^{-1}$ and the block has mass $4$ kg. Find the greatest and least reactions on the block.
+A
+a> state the condition ;; $\omega^2a\le g$
+a> state the value ;; $\omega=7\ \text{rad s}^{-1}$
+b> state the greatest reaction ;; $4(9.8+5)=59.2\ \text{N}$
+b> state the least reaction ;; $4(9.8-5)=19.2\ \text{N}$
+C near(sqrt(49),7) and near(4*14.8,59.2) and near(4*4.8,19.2)
+Q General equation with a phase angle
+The displacement of a particle is $x=3\sin2t+4\cos2t$ metres at time $t$ seconds.
+(a) Show that the particle moves with simple harmonic motion.
+(b) Find the amplitude of the motion.
+(c) Find the first time at which it passes through the centre of the motion.
+A
+a> differentiate twice ;; $\ddot x=-12\sin2t-16\cos2t$
+a> complete the proof ;; $\ddot x=-4x$
+b> state the amplitude ;; $\sqrt{3^2+4^2}=5\ \text{m}$
+c> set $x=0$ ;; $\tan2t=-\dfrac43$
+c> state the time ;; $2t=2.214$, $t=1.11\ \text{s}$
+C near((pi-atan(Rational(4,3)))/2,1.107)
+Q Period and greatest acceleration
+A machine part of mass $0.8$ kg moves with simple harmonic motion between two points $0.6$ m apart and makes $90$ complete oscillations each minute.
+(a) Find the angular frequency.
+(b) Find the greatest force on the part.
+(c) Find the greatest kinetic energy of the part.
+A
+a> state the angular frequency ;; $1.5\times2\pi=9.42\ \text{rad s}^{-1}$
+b> state the amplitude ;; $0.3\ \text{m}$
+b> state the force ;; $0.8(9.42)^2(0.3)=21\ \text{N}$
+c> state the kinetic energy ;; $\frac12(0.8)(9.42\times0.3)^2=3.2\ \text{J}$
+C near(0.8*(3*pi)**2*0.3,21.32) and near(0.4*(3*pi*0.3)**2,3.198)
+== k-partial-fractions
+Q Two linear factors
+Express $\dfrac{8x+1}{(2x-1)(x+2)}$ in partial fractions.
+A
+> state the form ;; $\dfrac{A}{2x-1}+\dfrac{B}{x+2}$
+> find one constant ;; $A=2$
+> find the other constant and state the answer ;; $B=3$: $\ \dfrac{2}{2x-1}+\dfrac{3}{x+2}$
+C same(2/(2*x-1)+3/(x+2), (8*x+1)/((2*x-1)*(x+2)))
+Q Repeated factor
+Express $\dfrac{x+7}{(x+1)^2}$ in partial fractions.
+A
+> state the form ;; $\dfrac{A}{x+1}+\dfrac{B}{(x+1)^2}$
+> find one constant ;; $A=1$
+> find the other constant and state the answer ;; $B=6$: $\ \dfrac{1}{x+1}+\dfrac{6}{(x+1)^2}$
+C same(1/(x+1)+6/(x+1)**2, (x+7)/(x+1)**2)
+Q Three factors and an integral
+(a) Express $\dfrac{6}{x(x+1)(x+3)}$ in partial fractions.
+(b) Hence find $\displaystyle\int\frac{6}{x(x+1)(x+3)}\,dx$, $x>0$.
+A
+a> state the form ;; $\dfrac Ax+\dfrac{B}{x+1}+\dfrac{C}{x+3}$
+a> find two constants ;; $A=2$, $B=-3$
+a> find the third constant ;; $C=1$
+b> integrate ;; $2\ln x-3\ln(x+1)+\ln(x+3)+c$
+C same(2/x-3/(x+1)+1/(x+3), 6/(x*(x+1)*(x+3)))
+Q Difference of two squares used in a motion problem
+(a) Express $\dfrac{1}{25-v^2}$ in partial fractions.
+(b) A particle has acceleration $\dfrac{dv}{dt}=25-v^2$ and starts from rest. Show that $t=\dfrac{1}{10}\ln\!\left(\dfrac{5+v}{5-v}\right)$ for $0\le v<5$.
+A
+a> state the form ;; $\dfrac{A}{5-v}+\dfrac{B}{5+v}$
+a> find both constants ;; $A=B=\dfrac{1}{10}$
+b> separate the variables and integrate ;; $\dfrac{1}{10}\left(-\ln(5-v)+\ln(5+v)\right)=t+c$
+b> use the initial condition and complete the proof ;; $c=0$, so $t=\dfrac{1}{10}\ln\!\left(\dfrac{5+v}{5-v}\right)$
+C same(diff(log((5+v)/(5-v))/10,v), 1/(25-v**2))
+Q Improper algebraic fraction
+Express $\dfrac{2x^2+5x-1}{x^2+x-2}$ in the form $A+\dfrac{B}{x+2}+\dfrac{C}{x-1}$.
+A
+> divide ;; $2+\dfrac{3x+3}{x^2+x-2}$
+> factorise and find one constant ;; $B=1$
+> find the other constant and state the answer ;; $C=2$: $\ 2+\dfrac{1}{x+2}+\dfrac{2}{x-1}$
+C same(2+1/(x+2)+2/(x-1), (2*x**2+5*x-1)/(x**2+x-2))
+Q Quadratic factor that does not factorise
+Express $\dfrac{3x^2-x+4}{x(x^2+2)}$ in partial fractions.
+A
+> state the form ;; $\dfrac Ax+\dfrac{Bx+C}{x^2+2}$
+> find $A$ ;; $A=2$
+> find $B$ and $C$ and state the answer ;; $B=1$, $C=-1$: $\ \dfrac2x+\dfrac{x-1}{x^2+2}$
+C same(2/x+(x-1)/(x**2+2), (3*x**2-x+4)/(x*(x**2+2)))
+Q Definite integral with partial fractions
+Find the exact value of $\displaystyle\int_3^{5}\frac{4}{x^2-4}\,dx$.
+A
+> state the partial fractions ;; $\dfrac{1}{x-2}-\dfrac{1}{x+2}$
+> integrate ;; $\left[\ln(x-2)-\ln(x+2)\right]_3^5$
+> substitute the limits ;; $\ln\dfrac37-\ln\dfrac15$
+> state the value ;; $\ln\dfrac{15}{7}$
+C near(Integral(4/(x**2-4),(x,3,5)).evalf(), log(Rational(15,7)), 1e-9)
+Q Repeated factor with a second linear factor
+(a) Express $\dfrac{4x^2+x+1}{(x-1)(x+1)^2}$ in partial fractions.
+(b) Hence find the rate of change of $y=\dfrac{4x^2+x+1}{(x-1)(x+1)^2}$ when $x=0$.
+A
+a> state the form ;; $\dfrac{A}{x-1}+\dfrac{B}{x+1}+\dfrac{C}{(x+1)^2}$
+a> find two constants ;; $A=\dfrac32$, $C=-2$
+a> find the third constant ;; $B=\dfrac52$
+b> differentiate ;; $-\dfrac{3}{2(x-1)^2}-\dfrac{5}{2(x+1)^2}+\dfrac{4}{(x+1)^3}$
+b> evaluate ;; $0$
+C same(Rational(3,2)/(x-1)+Rational(5,2)/(x+1)-2/(x+1)**2, (4*x**2+x+1)/((x-1)*(x+1)**2)) and -1.5-2.5+4==0
+Q Finding an unknown constant
+Given that $\dfrac{kx+4}{(x+2)(x-3)}\equiv\dfrac{2}{x+2}+\dfrac{B}{x-3}$, find the values of $k$ and $B$.
+A
+> multiply out ;; $kx+4=2(x-3)+B(x+2)$
+> compare the constants ;; $4=-6+2B$, $B=5$
+> compare the coefficients of $x$ ;; $k=2+B=7$
+C same(2/(x+2)+5/(x-3), (7*x+4)/((x+2)*(x-3)))
+Q Partial fractions in a population model
+The number, $N$ thousand, of fish in a loch after $t$ years satisfies $\dfrac{dN}{dt}=\dfrac{N(10-N)}{20}$. Initially $N=2$.
+(a) Express $\dfrac{20}{N(10-N)}$ in partial fractions.
+(b) Find the time taken for the number of fish to reach $5$ thousand.
+A
+a> state the form and find both constants ;; $\dfrac2N+\dfrac{2}{10-N}$
+b> separate the variables and integrate ;; $2\ln N-2\ln(10-N)=t+c$
+b> use the initial condition ;; $c=2\ln\dfrac14$
+b> state the time ;; $t=2\ln1-2\ln\dfrac14=2\ln4=2.8$ years
+C same(2/n+2/(10-n), 20/(n*(10-n))) and near(2*log(4),2.773)
+== k-diff
+Q Product rule for a velocity
+The displacement of a particle is $x=te^{-2t}$ metres at time $t$ seconds.
+(a) Find its velocity.
+(b) Find the time at which it is at rest.
+(c) Find its acceleration at that time.
+A
+a> evidence of the product rule with one term correct ;; $e^{-2t}+\dots$
+a> complete differentiation ;; $v=e^{-2t}(1-2t)$
+b> state the time ;; $t=\dfrac12$
+c> differentiate again ;; $a=e^{-2t}(4t-4)$
+c> state the acceleration ;; $-2e^{-1}=-0.74\ \text{m s}^{-2}$
+C same(diff(t*exp(-2*t),t,2), exp(-2*t)*(4*t-4)) and near(-2/E,-0.7358)
+Q Quotient rule
+Differentiate $y=\dfrac{3x-1}{x^2+2}$ and simplify your answer.
+A
+> evidence of the quotient rule with one term of the numerator correct ;; $\dfrac{3(x^2+2)-\dots}{(x^2+2)^2}$
+> complete differentiation ;; $\dfrac{3(x^2+2)-2x(3x-1)}{(x^2+2)^2}$
+> simplify ;; $\dfrac{6+2x-3x^2}{(x^2+2)^2}$
+C same(diff((3*x-1)/(x**2+2),x), (6+2*x-3*x**2)/(x**2+2)**2)
+Q Chain rule with a logarithm
+Given $f(x)=\ln(\sin2x)$, $0<x<\frac{\pi}{2}$, find $f'(x)$ and the exact value of $f'\!\left(\frac{\pi}{8}\right)$.
+A
+> start the chain rule ;; $\dfrac{1}{\sin2x}\times\dots$
+> complete differentiation ;; $2\cot2x$
+> evaluate ;; $2$
+C same(diff(log(sin(2*x)),x), 2*cot(2*x))
+Q Differentiating a power of an exponential function
+Differentiate $y=\left(1+e^{3x}\right)^4$.
+A
+> start the chain rule ;; $4(1+e^{3x})^3\times\dots$
+> complete differentiation ;; $12e^{3x}(1+e^{3x})^3$
+C same(diff((1+exp(3*x))**4,x), 12*exp(3*x)*(1+exp(3*x))**3)
+Q Secant and tangent
+Given $y=\sec x\tan x$, show that $\dfrac{dy}{dx}=\sec x\left(2\sec^2x-1\right)$.
+A
+> evidence of the product rule with one term correct ;; $\sec x\tan^2x+\dots$
+> complete differentiation ;; $\dots+\sec^3x$
+> use $\tan^2x=\sec^2x-1$ and complete the proof ;; $\sec x(\sec^2x-1)+\sec^3x=\sec x(2\sec^2x-1)$
+C same(diff(sec(x)*tan(x),x), sec(x)*(2*sec(x)**2-1))
+Q Greatest value in a mechanics context
+The tension in a cable, in newtons, is given by $T=\dfrac{200}{\cos\theta+0.75\sin\theta}$ for $0\le\theta\le\frac{\pi}{2}$.
+(a) Find $\dfrac{dT}{d\theta}$.
+(b) Find the value of $\theta$ for which the tension is least, and the least tension.
+A
+a> use the chain rule ;; $-200(\cos\theta+0.75\sin\theta)^{-2}\times\dots$
+a> complete differentiation ;; $\dfrac{200(\sin\theta-0.75\cos\theta)}{(\cos\theta+0.75\sin\theta)^2}$
+b> set equal to zero ;; $\tan\theta=0.75$, $\theta=0.644$ radians
+b> state the tension with a reason for a minimum ;; $160\ \text{N}$; the derivative changes from negative to positive
+C near(200/(0.8+0.45),160) and near(atan(0.75),0.6435)
+Q Product rule with a logarithm
+Given $y=x^2\ln(3x)$, $x>0$, find $\dfrac{dy}{dx}$ and $\dfrac{d^2y}{dx^2}$.
+A
+> evidence of the product rule with one term correct ;; $2x\ln(3x)+\dots$
+> find the first derivative ;; $2x\ln(3x)+x$
+> find the second derivative ;; $2\ln(3x)+3$
+C same(diff(x**2*log(3*x),x,2), 2*log(3*x)+3)
+Q Greatest power
+The power developed by a machine at a speed of $v\ \text{m s}^{-1}$ is $P=\dfrac{800v}{v^2+16}$ watts.
+(a) Find $\dfrac{dP}{dv}$ in its simplest form.
+(b) Find the speed for the greatest power, and the greatest power.
+A
+a> use the quotient rule ;; $\dfrac{800(v^2+16)-1600v^2}{(v^2+16)^2}$
+a> simplify ;; $\dfrac{800(16-v^2)}{(v^2+16)^2}$
+b> state the speed ;; $v=4\ \text{m s}^{-1}$
+b> state the power ;; $100\ \text{W}$
+C same(diff(800*v/(v**2+16),v), 800*(16-v**2)/(v**2+16)**2) and 3200/32==100
+Q Damped oscillation
+The displacement of a damped oscillator is $x=e^{-t}\sin3t$.
+(a) Find its velocity at time $t$.
+(b) Show that $\dfrac{d^2x}{dt^2}+2\dfrac{dx}{dt}+10x=0$.
+A
+a> use the product rule ;; $v=e^{-t}(3\cos3t-\sin3t)$
+b> differentiate again ;; $e^{-t}(-6\cos3t-8\sin3t)$
+b> substitute ;; $e^{-t}\left[(-6+6)\cos3t+(-8-2+10)\sin3t\right]$
+b> complete the proof ;; $=0$
+C same(diff(exp(-t)*sin(3*t),t,2), exp(-t)*(-6*cos(3*t)-8*sin(3*t)))
+Q Tangent to a curve
+Find the equation of the tangent to the curve $y=\dfrac{e^{2x}}{x+1}$ at the point where $x=0$.
+A
+> evidence of the quotient rule ;; $\dfrac{2e^{2x}(x+1)-e^{2x}}{(x+1)^2}$
+> find the gradient ;; $1$
+> state the equation ;; $y=x+1$
+C diff(exp(2*x)/(x+1),x).subs(x,0)==1
+== k-diff-implicit
+Q Implicit differentiation
+A curve has equation $x^2y+y^3=10$.
+(a) Find $\dfrac{dy}{dx}$ in terms of $x$ and $y$.
+(b) Find the gradient of the curve at the point $(1,2)$.
+A
+a> use the product rule on $x^2y$ ;; $2xy+x^2\dfrac{dy}{dx}$
+a> complete the differentiation ;; $\dots+3y^2\dfrac{dy}{dx}=0$
+a> rearrange ;; $\dfrac{dy}{dx}=-\dfrac{2xy}{x^2+3y^2}$
+b> evaluate ;; $-\dfrac{4}{13}$
+C 2+8==10 and Rational(-4,1+12)==Rational(-4,13)
+Q Parametric velocity and speed
+The position of a particle at time $t$ seconds is given by $x=3t^2$, $y=2t^3$, in metres.
+(a) Find $\dfrac{dy}{dx}$ in terms of $t$.
+(b) Find the speed of the particle when $t=2$.
+A
+a> find both derivatives ;; $\dfrac{dx}{dt}=6t$, $\dfrac{dy}{dt}=6t^2$
+a> state the gradient ;; $\dfrac{dy}{dx}=t$
+b> substitute ;; $\sqrt{12^2+24^2}$
+b> state the speed ;; $26.8\ \text{m s}^{-1}$
+C near(sqrt(720),26.83)
+Q Related rates for a cube of ice
+A cube of ice melts so that its volume decreases at $6\ \text{cm}^3$ per minute.
+(a) Find the rate of change of the length of a side when it is $4$ cm.
+(b) Find the rate of change of the total surface area at that time.
+A
+a> differentiate the volume ;; $\dfrac{dV}{dx}=3x^2=48$
+a> state the rate ;; $\dfrac{dx}{dt}=-\dfrac{6}{48}=-0.125$ cm per minute
+b> differentiate the surface area ;; $\dfrac{dA}{dx}=12x$
+b> state the rate ;; $48(-0.125)=-6\ \text{cm}^2$ per minute
+C 6/48==0.125 and 48*0.125==6
+Q Second derivative from parametric equations
+A curve is defined by $x=2t+1$, $y=t^2+\dfrac1t$, $t>0$.
+(a) Find $\dfrac{dy}{dx}$.
+(b) Find $\dfrac{d^2y}{dx^2}$.
+A
+a> find both derivatives ;; $\dfrac{dx}{dt}=2$, $\dfrac{dy}{dt}=2t-\dfrac{1}{t^2}$
+a> state the gradient ;; $t-\dfrac{1}{2t^2}$
+b> differentiate with respect to $t$ ;; $1+\dfrac{1}{t^3}$
+b> divide by $\frac{dx}{dt}$ ;; $\dfrac12\left(1+\dfrac{1}{t^3}\right)$
+C same(diff((2*t-1/t**2)/2,t)/2, (1+1/t**3)/2)
+Q Aircraft and an observer
+An aircraft flies horizontally at $150\ \text{m s}^{-1}$ at a height of $2000$ m, directly towards an observer on the ground. The angle of elevation of the aircraft is $\theta$ radians.
+Find the rate at which $\theta$ is changing when the aircraft is $2000$ m from the observer, measured horizontally.
+A
+> state the relationship ;; $x=2000\cot\theta$
+> differentiate with respect to $t$ ;; $\dfrac{dx}{dt}=-2000\operatorname{cosec}^2\theta\,\dfrac{d\theta}{dt}$
+> substitute with $\theta=\frac{\pi}{4}$ ;; $-150=-2000(2)\dfrac{d\theta}{dt}$
+> state the rate ;; $0.0375$ radians per second
+C near(150/4000,0.0375)
+Q Horizontal tangents of an implicit curve
+Find the coordinates of the points on the curve $x^2+4y^2-6x=7$ where the tangent is parallel to the $x$-axis.
+A
+> differentiate implicitly ;; $2x+8y\dfrac{dy}{dx}-6=0$
+> set $\frac{dy}{dx}=0$ ;; $x=3$
+> substitute and state the points ;; $4y^2=16$: $(3,2)$ and $(3,-2)$
+C 9+16-18==7
+Q Projectile given by parametric equations
+The path of a projectile is given by $x=20t$, $y=15t-4.9t^2$.
+(a) Find $\dfrac{dy}{dx}$ in terms of $t$.
+(b) Find the time at which the projectile is moving at $30^\circ$ below the horizontal.
+A
+a> find both derivatives and divide ;; $\dfrac{15-9.8t}{20}$
+b> set equal to $-\tan30^\circ$ ;; $15-9.8t=-20\tan30^\circ$
+b> state the time ;; $t=2.7\ \text{s}$
+C near((15+20*tan(30*deg))/9.8,2.709)
+Q Pressure and volume of a gas
+The pressure $p$ and volume $V$ of a gas satisfy $pV^{1.4}=k$, where $k$ is a constant. When $V=5\ \text{m}^3$ and $p=2$ atmospheres, the volume is decreasing at $0.1\ \text{m}^3$ per second.
+Find the rate of change of the pressure.
+A
+> differentiate with respect to $t$ ;; $V^{1.4}\dfrac{dp}{dt}+1.4pV^{0.4}\dfrac{dV}{dt}=0$
+> simplify ;; $\dfrac{dp}{dt}=-\dfrac{1.4p}{V}\dfrac{dV}{dt}$
+> state the rate ;; $0.056$ atmospheres per second (increasing)
+C near(1.4*2/5*0.1,0.056)
+Q Implicit differentiation with exponential and trigonometric terms
+Given $e^{2x}+x\sin y=3$, find $\dfrac{dy}{dx}$ in terms of $x$ and $y$.
+A
+> differentiate $e^{2x}$ ;; $2e^{2x}$
+> use the product rule on $x\sin y$ ;; $\sin y+x\cos y\dfrac{dy}{dx}$
+> rearrange ;; $\dfrac{dy}{dx}=-\dfrac{2e^{2x}+\sin y}{x\cos y}$
+C same(-diff(exp(2*x)+x*sin(y),x)/diff(x*sin(y),y), -(2*exp(2*x)+sin(y))/(x*cos(y)))
+Q Water draining from a trough
+A trough of length $2$ m has a cross-section in the shape of an isosceles triangle with its point at the bottom. When the depth of water is $h$ metres the width of the surface is $h$ metres.
+(a) Show that the volume of water is $V=h^2$.
+(b) Water leaks out at $0.03\ \text{m}^3$ per minute. Find the rate at which the depth is falling when $h=0.5$.
+A
+a> find the area of the cross-section and complete the proof ;; $\frac12\times h\times h\times2=h^2$
+b> differentiate ;; $\dfrac{dV}{dh}=2h$
+b> use the chain rule ;; $\dfrac{dh}{dt}=\dfrac{-0.03}{2(0.5)}$
+b> state the rate ;; the depth falls at $0.03$ m per minute
+C near(0.03/1,0.03)
+== k-int-methods
+Q Substitution
+Use the substitution $u=x^2+4$ to find $\displaystyle\int x\left(x^2+4\right)^5dx$.
+A
+> differentiate the substitution ;; $du=2x\,dx$
+> write the integral in terms of $u$ ;; $\dfrac12\displaystyle\int u^5\,du$
+> integrate and write in terms of $x$ ;; $\dfrac{(x^2+4)^6}{12}+c$
+C same(diff((x**2+4)**6/12,x), x*(x**2+4)**5)
+Q Integration by parts with an exponential
+Find the exact value of $\displaystyle\int_0^{1}xe^{-x}\,dx$.
+A
+> apply integration by parts ;; $\left[-xe^{-x}\right]_0^1+\displaystyle\int_0^1e^{-x}\,dx$
+> complete the integration ;; $\left[-xe^{-x}-e^{-x}\right]_0^1$
+> evaluate ;; $1-\dfrac2e$
+C same(integrate(x*exp(-x),(x,0,1)), 1-2/E)
+Q Standard integrals
+Find:
+(a) $\displaystyle\int\left(e^{4x}+\dfrac{3}{x}\right)dx$, $x>0$
+(b) $\displaystyle\int\sec^2(5x)\,dx$
+(c) $\displaystyle\int\sin\left(2x+\dfrac{\pi}{3}\right)dx$
+A
+a> integrate ;; $\dfrac14e^{4x}+3\ln x+c$
+b> integrate ;; $\dfrac15\tan(5x)+c$
+c> integrate ;; $-\dfrac12\cos\left(2x+\dfrac{\pi}{3}\right)+c$
+C same(diff(exp(4*x)/4+3*log(x),x), exp(4*x)+3/x) and same(diff(tan(5*x)/5,x), sec(5*x)**2)
+Q Substitution with trigonometric functions
+Use the substitution $u=\cos x$ to find the exact value of $\displaystyle\int_0^{\pi/3}\sin x\cos^3x\,dx$.
+A
+> differentiate the substitution ;; $du=-\sin x\,dx$
+> change the limits ;; $u=1$ and $u=\frac12$
+> integrate ;; $\left[-\dfrac{u^4}{4}\right]_1^{1/2}$
+> evaluate ;; $\dfrac{15}{64}$
+C integrate(sin(x)*cos(x)**3,(x,0,pi/3))==Rational(15,64)
+Q Integration by parts with a trigonometric function
+Find $\displaystyle\int x\sin4x\,dx$.
+A
+> choose the parts correctly ;; $u=x$, $\dfrac{dv}{dx}=\sin4x$
+> apply integration by parts ;; $-\dfrac x4\cos4x+\displaystyle\int\dfrac14\cos4x\,dx$
+> complete the integration ;; $-\dfrac x4\cos4x+\dfrac{1}{16}\sin4x+c$
+C same(diff(-x*cos(4*x)/4+sin(4*x)/16,x), x*sin(4*x))
+Q Velocity from an acceleration by substitution
+A particle starts from rest. Its acceleration at time $t$ seconds is $a=\dfrac{6t}{\sqrt{t^2+9}}\ \text{m s}^{-2}$.
+Use a substitution to find its velocity when $t=4$.
+A
+> choose a substitution ;; $u=t^2+9$, $du=2t\,dt$
+> write in terms of $u$ with new limits ;; $\displaystyle\int_9^{25}3u^{-1/2}\,du$
+> integrate ;; $\left[6u^{1/2}\right]_9^{25}$
+> state the velocity ;; $12\ \text{m s}^{-1}$
+C integrate(6*t/sqrt(t**2+9),(t,0,4))==12
+Q Integration by parts twice
+Find $\displaystyle\int x^2\cos x\,dx$.
+A
+> start integration by parts ;; $x^2\sin x-\displaystyle\int2x\sin x\,dx$
+> apply integration by parts again ;; $-2x\cos x+\displaystyle\int2\cos x\,dx$
+> complete the integration ;; $x^2\sin x+2x\cos x-2\sin x+c$
+C same(diff(x**2*sin(x)+2*x*cos(x)-2*sin(x),x), x**2*cos(x))
+Q Logarithm by inspection or substitution
+Find the exact value of $\displaystyle\int_0^{\ln2}\frac{e^{x}}{e^{x}+2}\,dx$.
+A
+> recognise the form $\frac{f'(x)}{f(x)}$ or choose a substitution ;; $u=e^x+2$
+> integrate ;; $\left[\ln(e^x+2)\right]_0^{\ln2}$
+> evaluate ;; $\ln\dfrac43$
+C near(Integral(exp(x)/(exp(x)+2),(x,0,log(2))).evalf(), log(Rational(4,3)), 1e-9)
+Q Integration by parts with a logarithm
+Find the exact value of $\displaystyle\int_1^{e}x^2\ln x\,dx$.
+A
+> choose the parts correctly ;; $u=\ln x$, $\dfrac{dv}{dx}=x^2$
+> apply integration by parts ;; $\left[\dfrac{x^3}{3}\ln x\right]_1^e-\displaystyle\int_1^e\dfrac{x^2}{3}\,dx$
+> complete the integration ;; $\left[\dfrac{x^3}{3}\ln x-\dfrac{x^3}{9}\right]_1^e$
+> evaluate ;; $\dfrac{2e^3+1}{9}$
+C same(integrate(x**2*log(x),(x,1,E)), (2*E**3+1)/9)
+Q Work done by a force using integration by parts
+A force of $F=10xe^{-x}$ newtons moves a particle along the $x$-axis from $x=0$ to $x=3$, with distances in metres. Find the work done.
+A
+> state the integral ;; $W=\displaystyle\int_0^310xe^{-x}\,dx$
+> integrate by parts ;; $10\left[-xe^{-x}-e^{-x}\right]_0^3$
+> substitute the limits ;; $10\left(1-4e^{-3}\right)$
+> state the work done ;; $8.0\ \text{J}$
+C near(10*(1-4*exp(-3)),8.009)
+== k-int-applications
+Q Area between a line and a curve
+Find the area enclosed by the curve $y=6x-x^2$ and the line $y=2x$.
+A
+> find the points of intersection ;; $x=0$ and $x=4$
+> state the integral ;; $\displaystyle\int_0^4(4x-x^2)\,dx$
+> evaluate ;; $\left[2x^2-\dfrac{x^3}{3}\right]_0^4=\dfrac{32}{3}$ square units
+C integrate(4*x-x**2,(x,0,4))==Rational(32,3)
+Q Volume of revolution about the x-axis
+The region bounded by $y=\sqrt{2x+1}$, the $x$-axis and the lines $x=0$ and $x=4$ is rotated through $2\pi$ radians about the $x$-axis. Find the exact volume.
+A
+> state the integral ;; $\pi\displaystyle\int_0^4(2x+1)\,dx$
+> integrate ;; $\pi\left[x^2+x\right]_0^4$
+> evaluate ;; $20\pi$ cubic units
+C integrate(2*x+1,(x,0,4))==20
+Q Volume of a cone by integration
+The line $y=\dfrac{r}{h}x$, for $0\le x\le h$, is rotated through $2\pi$ radians about the $x$-axis.
+Use integration to show that the volume of a cone of radius $r$ and height $h$ is $\frac13\pi r^2h$.
+A
+> state the integral ;; $V=\pi\displaystyle\int_0^h\dfrac{r^2x^2}{h^2}\,dx$
+> integrate ;; $\dfrac{\pi r^2}{h^2}\left[\dfrac{x^3}{3}\right]_0^h$
+> complete the proof ;; $\frac13\pi r^2h$
+C same(integrate(r**2*x**2/h**2,(x,0,h)), r**2*h/3)
+Q Volume about the y-axis
+The part of the curve $y=x^3$ between $y=0$ and $y=8$ is rotated through $2\pi$ radians about the $y$-axis. Find the exact volume of the solid.
+A
+> state $x^2$ in terms of $y$ ;; $x^2=y^{2/3}$
+> state the integral ;; $\pi\displaystyle\int_0^8y^{2/3}\,dy$
+> integrate and evaluate ;; $\pi\left[\dfrac35y^{5/3}\right]_0^8=\dfrac{96\pi}{5}$ cubic units
+C near(0.6*32,19.2)
+Q Distance from a velocity-time graph
+The velocity of a particle is $v=8\sin\!\left(\dfrac{\pi t}{6}\right)\ \text{m s}^{-1}$ for $0\le t\le6$.
+(a) Find the exact distance travelled in the $6$ seconds.
+(b) Find the average speed.
+A
+a> state the integral ;; $\displaystyle\int_0^68\sin\!\left(\dfrac{\pi t}{6}\right)dt$
+a> integrate ;; $\left[-\dfrac{48}{\pi}\cos\!\left(\dfrac{\pi t}{6}\right)\right]_0^6$
+a> evaluate ;; $\dfrac{96}{\pi}\ \text{m}$
+b> state the average speed ;; $\dfrac{16}{\pi}=5.1\ \text{m s}^{-1}$
+C same(integrate(8*sin(pi*t/6),(t,0,6)), 96/pi)
+Q Volume with an exponential curve
+The region under the curve $y=2e^{-x}$ from $x=0$ to $x=k$ is rotated through $2\pi$ radians about the $x$-axis.
+(a) Find the volume in terms of $k$.
+(b) State the value that the volume approaches as $k$ becomes very large.
+A
+a> state the integral ;; $\pi\displaystyle\int_0^k4e^{-2x}\,dx$
+a> integrate and evaluate ;; $2\pi\left(1-e^{-2k}\right)$
+b> state the limit ;; $2\pi$ cubic units
+C same(integrate(4*exp(-2*x),(x,0,k)), 2*(1-exp(-2*k)))
+Q Area with a logarithm
+Find the exact area bounded by the curve $y=\dfrac{12}{x+3}$, the coordinate axes and the line $x=6$.
+A
+> state the integral ;; $\displaystyle\int_0^6\dfrac{12}{x+3}\,dx$
+> integrate ;; $\left[12\ln(x+3)\right]_0^6$
+> evaluate ;; $12\ln3$ square units
+C same(integrate(12/(x+3),(x,0,6)), 12*log(3))
+Q Volume of a bowl and its mass
+A solid is formed by rotating the region between the curve $y=x^2$, the $y$-axis and the line $y=9$ through $2\pi$ radians about the $y$-axis. Units are centimetres.
+(a) Find the exact volume of the solid.
+(b) It is made of wood with a density of $0.7$ grams per cubic centimetre. Find its mass.
+(c) Find the height of its centre of mass above the origin.
+A
+a> state the integral ;; $\pi\displaystyle\int_0^9y\,dy$
+a> evaluate ;; $\dfrac{81\pi}{2}\ \text{cm}^3$
+b> state the mass ;; $89$ grams
+c> state the integral ;; $\bar y=\dfrac{\pi\int_0^9y^2\,dy}{\frac{81\pi}{2}}$
+c> state the height ;; $6\ \text{cm}$
+C near(40.5*pi*0.7,89.06) and 243/40.5==6
+Q Area between two exponential curves
+Find the exact area enclosed by the curves $y=e^{x}$ and $y=e^{-x}$ and the line $x=\ln3$.
+A
+> state the integral ;; $\displaystyle\int_0^{\ln3}\left(e^x-e^{-x}\right)dx$
+> integrate ;; $\left[e^x+e^{-x}\right]_0^{\ln3}$
+> evaluate ;; $3+\dfrac13-2=\dfrac43$ square units
+C same(integrate(exp(x)-exp(-x),(x,0,log(3))), Rational(4,3))
+Q Finding a limit from a volume
+The region bounded by $y=\dfrac3x$, the $x$-axis and the lines $x=1$ and $x=a$, $a>1$, is rotated through $2\pi$ radians about the $x$-axis. The volume formed is $6\pi$ cubic units. Find the value of $a$.
+A
+> state the integral ;; $\pi\displaystyle\int_1^a\dfrac{9}{x^2}\,dx$
+> integrate and substitute ;; $9\pi\left(1-\dfrac1a\right)$
+> solve ;; $1-\dfrac1a=\dfrac23$, $a=3$
+C 9*(1-Rational(1,3))==6
+== k-diffeq-first
+Q Separable equation
+Solve $\dfrac{dy}{dx}=3x^2y$, given that $y=2$ when $x=0$.
+A
+> separate the variables ;; $\displaystyle\int\frac{dy}{y}=\int3x^2\,dx$
+> integrate ;; $\ln y=x^3+c$
+> use the condition ;; $c=\ln2$
+> state the solution ;; $y=2e^{x^3}$
+C same(diff(2*exp(x**3),x), 3*x**2*2*exp(x**3))
+Q Integrating factor
+Solve $\dfrac{dy}{dx}+2y=6e^{x}$, given that $y=5$ when $x=0$.
+A
+> find the integrating factor ;; $e^{2x}$
+> write in integrable form ;; $\dfrac{d}{dx}\left(ye^{2x}\right)=6e^{3x}$
+> integrate ;; $ye^{2x}=2e^{3x}+c$
+> state the solution ;; $c=3$, $y=2e^x+3e^{-2x}$
+C same(diff(2*exp(x)+3*exp(-2*x),x)+2*(2*exp(x)+3*exp(-2*x)), 6*exp(x))
+Q Falling body with resistance
+A body of mass $m$ falls from rest. The resistance is $mkv$, where $v$ is its speed and $k$ is a constant.
+(a) Show that $\dfrac{dv}{dt}=g-kv$.
+(b) Solve this equation to show that $v=\dfrac gk\left(1-e^{-kt}\right)$.
+(c) Given $k=0.5$ and $g=9.8$, find the time to reach half of the terminal speed.
+A
+a> use Newton's second law and complete the proof ;; $m\dfrac{dv}{dt}=mg-mkv$
+b> separate the variables and integrate ;; $-\dfrac1k\ln(g-kv)=t+c$
+b> use the initial condition ;; $c=-\dfrac1k\ln g$
+b> complete the proof ;; $g-kv=ge^{-kt}\Rightarrow v=\dfrac gk\left(1-e^{-kt}\right)$
+c> state the time ;; $e^{-0.5t}=\frac12$, $t=2\ln2=1.4\ \text{s}$
+C near(2*log(2),1.386)
+Q Resistance proportional to the square of the speed
+A particle moving on a smooth horizontal surface has a resistance that gives it an acceleration of $-0.05v^2\ \text{m s}^{-2}$. Its initial speed is $20\ \text{m s}^{-1}$.
+(a) Find $v$ in terms of $t$.
+(b) Find the distance travelled when its speed is $10\ \text{m s}^{-1}$.
+A
+a> separate the variables and integrate ;; $-\dfrac1v=-0.05t+c$
+a> use the condition and state $v$ ;; $c=-\dfrac{1}{20}$, $\ v=\dfrac{20}{1+t}$
+b> use $v\dfrac{dv}{dx}=-0.05v^2$ and integrate ;; $\ln v=-0.05x+\ln20$
+b> state the distance ;; $x=20\ln2=13.9\ \text{m}$
+C same(diff(20/(1+t),t), -Rational(1,20)*(20/(1+t))**2) and near(20*log(2),13.86)
+Q Mixture in a tank
+A tank contains $100$ litres of pure water. Salt solution with $5$ grams of salt per litre flows in at $4$ litres per minute. The mixture is stirred and flows out at the same rate. The mass of salt after $t$ minutes is $m$ grams.
+(a) Show that $\dfrac{dm}{dt}=20-\dfrac{m}{25}$.
+(b) Solve the equation to find $m$ in terms of $t$.
+(c) State the mass of salt in the tank after a very long time.
+A
+a> state both rates and complete the proof ;; in: $4\times5=20$; out: $4\times\dfrac{m}{100}=\dfrac{m}{25}$
+b> separate the variables or find the integrating factor ;; $\displaystyle\int\frac{dm}{500-m}=\int\frac{dt}{25}$
+b> integrate and use the condition ;; $-\ln(500-m)=\dfrac{t}{25}-\ln500$
+b> state the solution ;; $m=500\left(1-e^{-t/25}\right)$
+c> state the mass ;; $500$ grams
+C same(diff(500*(1-exp(-t/25)),t), 20-500*(1-exp(-t/25))/25)
+Q Integrating factor with a power of x
+Find the general solution of $x\dfrac{dy}{dx}-2y=x^4$, $x>0$.
+A
+> write in standard form ;; $\dfrac{dy}{dx}-\dfrac2xy=x^3$
+> find the integrating factor ;; $x^{-2}$
+> integrate ;; $yx^{-2}=\dfrac{x^2}{2}+c$
+> state the solution ;; $y=\dfrac{x^4}{2}+cx^2$
+C same(x*diff(x**4/2+k*x**2,x)-2*(x**4/2+k*x**2), x**4)
+Q Radioactive decay
+A radioactive sample decays at a rate proportional to the mass present. After $8$ days, $60\%$ of the original mass remains.
+(a) Write down a differential equation for the mass $m$ and solve it, in terms of the original mass $m_0$.
+(b) Find the half-life of the sample.
+A
+a> state the equation ;; $\dfrac{dm}{dt}=-km$
+a> solve ;; $m=m_0e^{-kt}$
+b> find $k$ ;; $e^{-8k}=0.6$, $k=0.0639$
+b> state the half-life ;; $\dfrac{\ln2}{k}=10.9$ days
+C near(-log(0.6)/8,0.06385) and near(log(2)/0.06385,10.86)
+Q Motion with a driving force and resistance
+A train of mass $M$ kg starts from rest on a level track. The driving force gives an acceleration of $0.8\ \text{m s}^{-2}$ and the resistance gives a deceleration of $0.02v\ \text{m s}^{-2}$ at speed $v\ \text{m s}^{-1}$.
+(a) Write down a differential equation for $v$.
+(b) Find $v$ in terms of $t$.
+(c) Find the time taken to reach $30\ \text{m s}^{-1}$.
+A
+a> state the equation ;; $\dfrac{dv}{dt}=0.8-0.02v$
+b> integrate ;; $-50\ln(0.8-0.02v)=t+c$
+b> use the condition and state $v$ ;; $v=40\left(1-e^{-0.02t}\right)$
+c> state the time ;; $e^{-0.02t}=0.25$, $t=50\ln4=69\ \text{s}$
+C same(diff(40*(1-exp(-t/50)),t), Rational(4,5)-40*(1-exp(-t/50))/50) and near(50*log(4),69.31)
+Q Separable equation with a trigonometric function
+Solve $\dfrac{dy}{dx}=\dfrac{\cos x}{2y}$, $y>0$, given that $y=3$ when $x=0$.
+A
+> separate the variables ;; $\displaystyle\int2y\,dy=\int\cos x\,dx$
+> integrate ;; $y^2=\sin x+c$
+> state the solution ;; $c=9$, $y=\sqrt{\sin x+9}$
+C same(diff(sqrt(sin(x)+9),x), cos(x)/(2*sqrt(sin(x)+9)))
+Q Power of an engine and a differential equation
+A car of mass $1000$ kg moves on a level road with a constant power of $20$ kW and no resistance.
+(a) Show that $v\dfrac{dv}{dt}=20$, where $v\ \text{m s}^{-1}$ is its speed.
+(b) Find the time taken to increase its speed from $10\ \text{m s}^{-1}$ to $30\ \text{m s}^{-1}$.
+(c) Use $v^2\dfrac{dv}{dx}=20$ to find the distance travelled in this time.
+A
+a> use $F=\dfrac Pv$ and complete the proof ;; $\dfrac{20\,000}{v}=1000\dfrac{dv}{dt}$
+b> integrate ;; $\left[\dfrac{v^2}{2}\right]_{10}^{30}=20t$
+b> state the time ;; $t=20\ \text{s}$
+c> integrate ;; $\left[\dfrac{v^3}{3}\right]_{10}^{30}=20x$
+c> state the distance ;; $433\ \text{m}$
+C 400/20==20 and near(26000/60,433.3)
+== k-diffeq-second
+Q Distinct real roots with conditions
+Solve $\dfrac{d^2x}{dt^2}+5\dfrac{dx}{dt}+4x=0$, given that $x=3$ and $\dfrac{dx}{dt}=0$ when $t=0$.
+A
+> solve the auxiliary equation ;; $m=-1,\ m=-4$
+> state the general solution ;; $x=Ae^{-t}+Be^{-4t}$
+> use the conditions ;; $A+B=3$, $\ -A-4B=0$
+> state the particular solution ;; $x=4e^{-t}-e^{-4t}$
+C 4-1==3 and -4+4==0
+Q Equal roots with conditions
+Solve $\dfrac{d^2y}{dx^2}-6\dfrac{dy}{dx}+9y=0$, given that $y=2$ and $\dfrac{dy}{dx}=1$ when $x=0$.
+A
+> solve the auxiliary equation ;; $m=3$ (twice)
+> state the general solution ;; $y=(A+Bx)e^{3x}$
+> differentiate ;; $\dfrac{dy}{dx}=Be^{3x}+3(A+Bx)e^{3x}$
+> use the conditions and state the solution ;; $A=2$, $B=-5$, $y=(2-5x)e^{3x}$
+C diff((2-5*x)*exp(3*x),x).subs(x,0)==1
+Q Complex roots and a damped oscillation
+The displacement of a damped oscillator satisfies $\dfrac{d^2x}{dt^2}+4\dfrac{dx}{dt}+13x=0$. When $t=0$, $x=0$ and $\dfrac{dx}{dt}=6$.
+(a) Solve the equation.
+(b) Describe the motion for large values of $t$.
+A
+a> solve the auxiliary equation ;; $m=-2\pm3i$
+a> state the general solution ;; $x=e^{-2t}(A\cos3t+B\sin3t)$
+a> find the constants and state the solution ;; $A=0$, $3B=6$: $\ x=2e^{-2t}\sin3t$
+b> describe ;; the oscillations die away, with $x\to0$
+C same(diff(2*exp(-2*t)*sin(3*t),t,2)+4*diff(2*exp(-2*t)*sin(3*t),t)+26*exp(-2*t)*sin(3*t),0)
+Q Undamped oscillation
+A particle moves so that $\dfrac{d^2x}{dt^2}+16x=0$. When $t=0$, $x=3$ and its velocity is $16\ \text{m s}^{-1}$.
+(a) Solve the equation.
+(b) Find the amplitude and the period of the motion.
+A
+a> state the general solution ;; $x=A\cos4t+B\sin4t$
+a> find the constants ;; $A=3$, $B=4$
+b> state the amplitude ;; $5\ \text{m}$
+b> state the period ;; $\dfrac{\pi}{2}\ \text{s}$
+C 4*4==16 and sqrt(9+16)==5
+Q General solutions of three equations
+Find the general solution of each differential equation.
+(a) $\dfrac{d^2y}{dx^2}-2\dfrac{dy}{dx}-8y=0$
+(b) $\dfrac{d^2y}{dx^2}+10\dfrac{dy}{dx}+25y=0$
+(c) $\dfrac{d^2y}{dx^2}+9y=0$
+A
+a> solve the auxiliary equation and state the solution ;; $y=Ae^{4x}+Be^{-2x}$
+b> solve the auxiliary equation and state the solution ;; $y=(A+Bx)e^{-5x}$
+c> solve the auxiliary equation and state the solution ;; $y=A\cos3x+B\sin3x$
+C 16-8-8==0 and 4+4-8==0 and 25-50+25==0
+Q Classifying the damping
+The motion of a mass on a spring satisfies $\dfrac{d^2x}{dt^2}+2k\dfrac{dx}{dt}+36x=0$, where $k>0$ is a constant.
+(a) Find the value of $k$ for critical damping.
+(b) State the range of values of $k$ for which the mass oscillates.
+(c) Find the general solution when $k=10$.
+A
+a> use the discriminant ;; $4k^2-144=0$, $k=6$
+b> state the range ;; $0<k<6$
+c> solve the auxiliary equation ;; $m=-2,\ m=-18$
+c> state the general solution ;; $x=Ae^{-2t}+Be^{-18t}$
+C 4-40+36==0 and 324-360+36==0
+Q Finding an equation from its solution
+The general solution of a second-order differential equation with constant coefficients is $y=Ae^{2x}+Be^{-5x}$.
+(a) Find the differential equation.
+(b) Find the solution for which $y=0$ and $\dfrac{dy}{dx}=14$ when $x=0$.
+A
+a> form the auxiliary equation ;; $(m-2)(m+5)=m^2+3m-10=0$
+a> state the equation ;; $\dfrac{d^2y}{dx^2}+3\dfrac{dy}{dx}-10y=0$
+b> use the conditions ;; $A+B=0$, $\ 2A-5B=14$
+b> state the solution ;; $y=2e^{2x}-2e^{-5x}$
+C 4+10==14
+Q Heavily damped door
+A door with a damper moves so that its angle $\theta$ radians at time $t$ seconds satisfies $\dfrac{d^2\theta}{dt^2}+3\dfrac{d\theta}{dt}+2\theta=0$. It is released from rest at $\theta=1.2$.
+(a) Find $\theta$ in terms of $t$.
+(b) Show that the door never passes through $\theta=0$ for $t>0$.
+A
+a> solve the auxiliary equation ;; $m=-1,\ m=-2$
+a> use the conditions ;; $A+B=1.2$, $\ -A-2B=0$
+a> state the solution ;; $\theta=2.4e^{-t}-1.2e^{-2t}$
+b> factorise and explain ;; $\theta=1.2e^{-t}(2-e^{-t})>0$, since $e^{-t}<1$ for $t>0$
+C near(2.4-1.2,1.2) and near(-2.4+2.4+1,1)
+Q Boundary conditions at two points
+Solve $\dfrac{d^2y}{dx^2}+4y=0$, given that $y=1$ when $x=0$ and $y=3$ when $x=\dfrac{\pi}{4}$.
+A
+> state the general solution ;; $y=A\cos2x+B\sin2x$
+> use the first condition ;; $A=1$
+> use the second condition and state the solution ;; $B=3$, $y=\cos2x+3\sin2x$
+C (cos(2*x)+3*sin(2*x)).subs(x,pi/4)==3
+Q Particle attached to a spring with resistance
+A particle of mass $0.5$ kg moves on a horizontal table. It is attached to a spring that exerts a force of $13x$ newtons towards O, and there is a resistance of $v$ newtons, where $x$ metres is its displacement from O and $v\ \text{m s}^{-1}$ is its velocity.
+(a) Show that $\dfrac{d^2x}{dt^2}+2\dfrac{dx}{dt}+26x=0$.
+(b) The particle is released from rest at $x=0.5$. Find $x$ in terms of $t$.
+A
+a> use Newton's second law and complete the proof ;; $0.5\ddot x=-13x-\dot x$
+b> solve the auxiliary equation ;; $m=-1\pm5i$
+b> state the general solution ;; $x=e^{-t}(A\cos5t+B\sin5t)$
+b> use the conditions ;; $A=0.5$, $\ -A+5B=0$
+b> state the solution ;; $x=e^{-t}(0.5\cos5t+0.1\sin5t)$
+C same(diff(exp(-t)*(5*cos(5*t)+sin(5*t)),t,2)+2*diff(exp(-t)*(5*cos(5*t)+sin(5*t)),t)+26*exp(-t)*(5*cos(5*t)+sin(5*t)),0)

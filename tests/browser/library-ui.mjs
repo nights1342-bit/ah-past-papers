@@ -31,7 +31,7 @@ async function scribble(page) {
 }
 
 await test('shelf: pointing at a book takes it out, changes the light and the details, and opening it goes to its page', {}, async (page) => {
-  assert.equal(await page.locator('.shelf-book').count(), 7);
+  assert.equal(await page.locator('.shelf-book').count(), 8);
   const before = await glow(page);
   await page.hover('[data-book="physics-papers"]');
   assert.equal(await page.locator('.shelf .is-out').count(), 1);
@@ -45,7 +45,7 @@ await test('shelf: pointing at a book takes it out, changes the light and the de
 await test('shelf: with reduced motion a book opens at once, and the filters keep only their own books', {}, async (page) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.click('.shelf-filters button:nth-child(3)');
-  assert.equal(await page.locator('.shelf li:visible').count(), 3);
+  assert.equal(await page.locator('.shelf li:visible').count(), 4);
   assert.match(await page.locator('.shelf-info h2').textContent(), /Topics/);
   await page.click('.open-book');
   assert.equal(await hash(page), '#maths/topics');
@@ -101,7 +101,7 @@ await test('search: finds topics, papers and questions, and Enter opens the chos
 
 await test('sidebar: a subject unfolds to its topics, and the sidebar can be hidden, stays hidden, and comes back', {}, async (page) => {
   await page.click('.side-toggle[aria-controls="tree-physics"]');
-  assert.equal(await page.locator('#tree-physics .side-link').count(), 20); // Past Papers and the 19 topics
+  assert.equal(await page.locator('#tree-physics .side-link').count(), 21); // Past Papers, Past Paper Style Questions and the 19 topics
   await page.click('#side-hide');
   assert.equal(await page.locator('.site-header').isVisible(), false);
   await page.reload();

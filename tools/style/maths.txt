@@ -1,0 +1,1889 @@
+== m-diff-rules
+Q Product rule with a power and an exponential
+Given $f(x)=x^3e^{2x}$, find $f'(x)$ and express your answer in fully factorised form.
+A
+> evidence of the product rule with one term correct ;; $3x^2e^{2x}+\dots$
+> complete differentiation ;; $\dots+2x^3e^{2x}$
+> factorise ;; $f'(x)=x^2e^{2x}(3+2x)$
+C same(diff(x**3*exp(2*x),x), x**2*exp(2*x)*(3+2*x))
+Q Quotient rule with a quadratic over a linear term
+Differentiate $y=\dfrac{x^2+3}{2x-1}$, $x\neq\frac12$. Simplify your answer.
+A
+> evidence of the quotient rule with denominator and one term of the numerator correct ;; $\dfrac{2x(2x-1)-\dots}{(2x-1)^2}$
+> complete differentiation ;; $\dfrac{2x(2x-1)-2(x^2+3)}{(2x-1)^2}$
+> simplify ;; $\dfrac{2(x^2-x-3)}{(2x-1)^2}$
+C same(diff((x**2+3)/(2*x-1),x), 2*(x**2-x-3)/(2*x-1)**2)
+Q Chain rule used twice
+Given $y=\cos^3(4x)$, find $\dfrac{dy}{dx}$.
+A
+> start the chain rule ;; $3\cos^2(4x)\times\dots$
+> differentiate $\cos(4x)$ ;; $\dots\times(-\sin 4x)\times\dots$
+> complete differentiation ;; $\dfrac{dy}{dx}=-12\cos^2(4x)\sin(4x)$
+C same(diff(cos(4*x)**3,x), -12*cos(4*x)**2*sin(4*x))
+Q Gradient of a tangent from the product rule
+A curve has equation $y=(2x-3)^4(x+1)$.
+(a) Find $\dfrac{dy}{dx}$ in fully factorised form.
+(b) Hence find the equation of the tangent to the curve at the point where $x=2$.
+A
+a> evidence of the product rule with one term correct ;; $8(2x-3)^3(x+1)+\dots$
+a> complete differentiation ;; $\dots+(2x-3)^4$
+a> factorise ;; $5(2x-3)^3(2x+1)$
+b> find the gradient and the $y$-coordinate ;; $m=25$, $y=3$
+b> state the equation ;; $y=25x-47$
+C same(diff((2*x-3)**4*(x+1),x), 5*(2*x-3)**3*(2*x+1))
+C 5*1*5==25 and (2*2-3)**4*3==3 and 25*2-47==3
+Q Product rule with a square root
+Given $y=x\sqrt{1+4x}$, $x>-\frac14$, show that $\dfrac{dy}{dx}=\dfrac{1+6x}{\sqrt{1+4x}}$.
+A
+> evidence of the product rule with one term correct ;; $\sqrt{1+4x}+\dots$
+> differentiate the root ;; $\frac{d}{dx}(1+4x)^{1/2}=2(1+4x)^{-1/2}$
+> write over a common denominator and complete the proof ;; $\dfrac{(1+4x)+2x}{\sqrt{1+4x}}=\dfrac{1+6x}{\sqrt{1+4x}}$
+C same(diff(x*sqrt(1+4*x),x), (1+6*x)/sqrt(1+4*x))
+Q Quotient rule with trigonometric functions
+Given $f(x)=\dfrac{\sin x}{1+\cos x}$, $0\le x<\pi$, show that $f'(x)=\dfrac{1}{1+\cos x}$.
+A
+> evidence of the quotient rule with one term of the numerator correct ;; $\dfrac{\cos x(1+\cos x)-\dots}{(1+\cos x)^2}$
+> complete differentiation ;; $\dfrac{\cos x(1+\cos x)+\sin^2x}{(1+\cos x)^2}$
+> use $\sin^2x+\cos^2x=1$ ;; $\dfrac{\cos x+1}{(1+\cos x)^2}$
+> complete the proof ;; $\dfrac{1}{1+\cos x}$
+C same(diff(sin(x)/(1+cos(x)),x), 1/(1+cos(x)))
+Q Stationary points of a product
+The function $g$ is defined by $g(x)=x^2e^{-x}$ for all real $x$.
+(a) Find $g'(x)$.
+(b) Find the coordinates of the stationary points of $g$.
+A
+a> evidence of the product rule with one term correct ;; $2xe^{-x}+\dots$
+a> complete differentiation ;; $2xe^{-x}-x^2e^{-x}$
+b> set the derivative equal to zero and factorise ;; $xe^{-x}(2-x)=0$
+b> solve for $x$ ;; $x=0,\ x=2$ (since $e^{-x}\neq0$)
+b> state the coordinates ;; $(0,0)$ and $\left(2,\,4e^{-2}\right)$
+C same(diff(x**2*exp(-x),x), x*exp(-x)*(2-x))
+Q Second derivative of a quotient
+Given $y=\dfrac{x}{x+2}$, $x\neq-2$, find $\dfrac{d^2y}{dx^2}$.
+A
+> evidence of the quotient rule ;; $\dfrac{(x+2)-x}{(x+2)^2}$
+> simplify the first derivative ;; $\dfrac{2}{(x+2)^2}$
+> find the second derivative ;; $\dfrac{-4}{(x+2)^3}$
+C same(diff(x/(x+2),x,2), -4/(x+2)**3)
+Q Product rule with three factors
+Find $\dfrac{dy}{dx}$ given that $y=xe^{3x}\sin x$. Express your answer with $e^{3x}$ as a common factor.
+A
+> differentiate one factor and keep the others ;; $e^{3x}\sin x+\dots$
+> a second term correct ;; $\dots+3xe^{3x}\sin x+\dots$
+> the third term correct ;; $\dots+xe^{3x}\cos x$
+> factorise ;; $e^{3x}\left(\sin x+3x\sin x+x\cos x\right)$
+C same(diff(x*exp(3*x)*sin(x),x), exp(3*x)*(sin(x)+3*x*sin(x)+x*cos(x)))
+Q Finding a constant from a given gradient
+A function is defined by $f(x)=\dfrac{kx}{x^2+4}$, where $k$ is a constant.
+(a) Show that $f'(x)=\dfrac{k(4-x^2)}{(x^2+4)^2}$.
+(b) Given that $f'(1)=6$, find the value of $k$.
+A
+a> evidence of the quotient rule with one term of the numerator correct ;; $\dfrac{k(x^2+4)-\dots}{(x^2+4)^2}$
+a> complete differentiation and simplify ;; $\dfrac{kx^2+4k-2kx^2}{(x^2+4)^2}=\dfrac{k(4-x^2)}{(x^2+4)^2}$
+b> substitute ;; $\dfrac{3k}{25}=6$
+b> find $k$ ;; $k=50$
+C same(diff(k*x/(x**2+4),x), k*(4-x**2)/(x**2+4)**2) and 50*3/25==6
+== m-diff-functions
+Q Derivative of an inverse tangent
+Given $y=\tan^{-1}(5x)$, find $\dfrac{dy}{dx}$.
+A
+> use the standard derivative of $\tan^{-1}$ ;; $\dfrac{1}{1+(5x)^2}\times\dots$
+> complete the chain rule ;; $\dfrac{5}{1+25x^2}$
+C same(diff(atan(5*x),x), 5/(1+25*x**2))
+Q Derivative of a logarithm of a trigonometric function
+Given $f(x)=\ln(\sec x)$, $0\le x<\frac{\pi}{2}$, show that $f'(x)=\tan x$ and hence find the exact value of $f''\!\left(\frac{\pi}{3}\right)$.
+A
+> differentiate the logarithm ;; $\dfrac{1}{\sec x}\times\dots$
+> complete differentiation and simplify ;; $\dfrac{\sec x\tan x}{\sec x}=\tan x$
+> differentiate again ;; $f''(x)=\sec^2x$
+> evaluate ;; $f''\!\left(\frac{\pi}{3}\right)=4$
+C same(diff(log(sec(x)),x), tan(x)) and sec(pi/3)**2==4
+Q Product rule with an inverse sine
+Differentiate $y=x\sin^{-1}(2x)$, $-\frac12<x<\frac12$.
+A
+> evidence of the product rule with one term correct ;; $\sin^{-1}(2x)+\dots$
+> use the standard derivative of $\sin^{-1}$ ;; $\dfrac{1}{\sqrt{1-4x^2}}$
+> complete differentiation ;; $\sin^{-1}(2x)+\dfrac{2x}{\sqrt{1-4x^2}}$
+C same(diff(x*asin(2*x),x), asin(2*x)+2*x/sqrt(1-4*x**2))
+Q Derivative of an exponential of a tangent
+Given $f(x)=e^{\tan x}$, find the exact value of $f'\!\left(\frac{\pi}{4}\right)$.
+A
+> start the chain rule ;; $e^{\tan x}\times\dots$
+> complete differentiation ;; $f'(x)=\sec^2x\,e^{\tan x}$
+> evaluate ;; $2e$
+C diff(exp(tan(x)),x).subs(x,pi/4)==2*E
+Q Quotient rule with a logarithm
+Differentiate $y=\dfrac{\ln x}{x^3}$, $x>0$. Simplify your answer.
+A
+> evidence of the quotient rule with one term of the numerator correct ;; $\dfrac{x^3\cdot\frac1x-\dots}{x^6}$
+> complete differentiation ;; $\dfrac{x^2-3x^2\ln x}{x^6}$
+> simplify ;; $\dfrac{1-3\ln x}{x^4}$
+C same(diff(log(x)/x**3,x), (1-3*log(x))/x**4)
+Q Inverse cosine with a square root
+Given $y=\cos^{-1}\!\left(\sqrt{x}\right)$, $0<x<1$, show that $\dfrac{dy}{dx}=\dfrac{-1}{2\sqrt{x-x^2}}$.
+A
+> use the standard derivative of $\cos^{-1}$ ;; $\dfrac{-1}{\sqrt{1-(\sqrt x)^2}}\times\dots$
+> differentiate $\sqrt x$ ;; $\dots\times\dfrac{1}{2\sqrt x}$
+> complete the proof ;; $\dfrac{-1}{2\sqrt{x}\sqrt{1-x}}=\dfrac{-1}{2\sqrt{x-x^2}}$
+C same(diff(acos(sqrt(x)),x), -1/(2*sqrt(x-x**2)))
+Q Derivative of cosec and cot
+Given $y=\operatorname{cosec}x+\cot x$, $0<x<\pi$, show that $\dfrac{dy}{dx}=-y\operatorname{cosec}x$.
+A
+> differentiate one term ;; $-\operatorname{cosec}x\cot x$
+> differentiate the other term ;; $-\operatorname{cosec}^2x$
+> factorise and complete the proof ;; $-\operatorname{cosec}x(\cot x+\operatorname{cosec}x)=-y\operatorname{cosec}x$
+C same(diff(csc(x)+cot(x),x), -(csc(x)+cot(x))*csc(x))
+Q Logarithm laws before differentiating
+A function is defined by $f(x)=\ln\!\left(\dfrac{(x+1)^2}{x^2+1}\right)$, $x>-1$.
+(a) Find $f'(x)$ and express your answer as a single fraction.
+(b) State the $x$-coordinate of the stationary point of $f$.
+A
+a> use laws of logarithms ;; $2\ln(x+1)-\ln(x^2+1)$
+a> differentiate ;; $\dfrac{2}{x+1}-\dfrac{2x}{x^2+1}$
+a> express as a single fraction ;; $\dfrac{2(1-x)}{(x+1)(x^2+1)}$
+b> state the coordinate ;; $x=1$
+C same(diff(log((x+1)**2/(x**2+1)),x), 2*(1-x)/((x+1)*(x**2+1)))
+Q Inverse tangent of a reciprocal
+(a) Differentiate $\tan^{-1}\!\left(\dfrac1x\right)$, $x>0$, and simplify your answer.
+(b) Hence explain why $\tan^{-1}x+\tan^{-1}\!\left(\dfrac1x\right)$ is constant for $x>0$, and find its value.
+A
+a> use the standard derivative with the chain rule ;; $\dfrac{1}{1+\frac{1}{x^2}}\times\left(-\dfrac{1}{x^2}\right)$
+a> simplify ;; $-\dfrac{1}{x^2+1}$
+b> show that the derivative of the sum is zero, so the sum is constant ;; $\dfrac{1}{1+x^2}-\dfrac{1}{1+x^2}=0$
+b> evaluate at a convenient point ;; at $x=1$: $\frac{\pi}{4}+\frac{\pi}{4}=\frac{\pi}{2}$
+C same(diff(atan(1/x),x), -1/(1+x**2)) and same(atan(2)+atan(Rational(1,2)), pi/2)
+Q Showing that a function satisfies an equation
+Given $y=e^{2x}\cos x$, show that $\dfrac{d^2y}{dx^2}-4\dfrac{dy}{dx}+5y=0$.
+A
+> evidence of the product rule with one term correct ;; $2e^{2x}\cos x+\dots$
+> find the first derivative ;; $2e^{2x}\cos x-e^{2x}\sin x$
+> find the second derivative ;; $3e^{2x}\cos x-4e^{2x}\sin x$
+> substitute ;; $(3-8+5)e^{2x}\cos x+(-4+4)e^{2x}\sin x$
+> complete the proof ;; $=0$
+C same(diff(exp(2*x)*cos(x),x,2), 3*exp(2*x)*cos(x)-4*exp(2*x)*sin(x))
+== m-diff-implicit
+Q Implicit differentiation of a curve and its tangent
+A curve is defined by the equation $x^2+3xy+y^2=11$.
+(a) Find $\dfrac{dy}{dx}$ in terms of $x$ and $y$.
+(b) Find the equation of the tangent to the curve at the point $(1,2)$.
+A
+a> differentiate $3xy$ using the product rule ;; $3y+3x\dfrac{dy}{dx}$
+a> differentiate the other terms ;; $2x+\dots+2y\dfrac{dy}{dx}=0$
+a> rearrange ;; $\dfrac{dy}{dx}=-\dfrac{2x+3y}{3x+2y}$
+b> find the gradient ;; $m=-\dfrac87$
+b> state the equation ;; $8x+7y=22$
+C 1+6+4==11 and Rational(-(2+6),(3+4))==Rational(-8,7) and 8+14==22
+Q Parametric first and second derivatives
+A curve is defined parametrically by $x=t^2+1$ and $y=t^3-3t$, $t>0$.
+(a) Find $\dfrac{dy}{dx}$ in terms of $t$.
+(b) Find $\dfrac{d^2y}{dx^2}$ in terms of $t$.
+A
+a> find both derivatives ;; $\dfrac{dx}{dt}=2t$, $\dfrac{dy}{dt}=3t^2-3$
+a> find the gradient ;; $\dfrac{dy}{dx}=\dfrac{3t^2-3}{2t}$
+b> differentiate $\frac{dy}{dx}$ with respect to $t$ ;; $\dfrac{3}{2}+\dfrac{3}{2t^2}$
+b> divide by $\frac{dx}{dt}$ ;; $\left(\dfrac32+\dfrac{3}{2t^2}\right)\times\dfrac{1}{2t}$
+b> simplify ;; $\dfrac{3(t^2+1)}{4t^3}$
+C same(diff((3*t**2-3)/(2*t),t)/(2*t), 3*(t**2+1)/(4*t**3))
+Q Logarithmic differentiation of a variable power
+Use logarithmic differentiation to find $\dfrac{dy}{dx}$ in terms of $x$ given that $y=x^{\cos x}$, $x>0$.
+A
+> take logarithms ;; $\ln y=\cos x\ln x$
+> differentiate the left-hand side ;; $\dfrac1y\dfrac{dy}{dx}$
+> differentiate the right-hand side ;; $-\sin x\ln x+\dfrac{\cos x}{x}$
+> express in terms of $x$ ;; $\dfrac{dy}{dx}=x^{\cos x}\left(\dfrac{\cos x}{x}-\sin x\ln x\right)$
+C same(diff(x**cos(x),x), x**cos(x)*(cos(x)/x-sin(x)*log(x)))
+Q Logarithmic differentiation of a complicated quotient
+Given $y=\dfrac{(x+2)^3\sqrt{2x+1}}{e^{4x}}$, $x>-\frac12$, use logarithmic differentiation to find the value of $\dfrac{dy}{dx}$ when $x=0$.
+A
+> take logarithms and use the laws of logarithms ;; $\ln y=3\ln(x+2)+\frac12\ln(2x+1)-4x$
+> differentiate the left-hand side ;; $\dfrac1y\dfrac{dy}{dx}$
+> differentiate the right-hand side ;; $\dfrac{3}{x+2}+\dfrac{1}{2x+1}-4$
+> evaluate $y$ and the right-hand side at $x=0$ ;; $y=8$, $\ \frac32+1-4=-\frac32$
+> state the value ;; $-12$
+C diff((x+2)**3*sqrt(2*x+1)*exp(-4*x),x).subs(x,0)==-12
+Q Implicit differentiation with an exponential
+Given that $e^{y}+x^2y=5x$, find $\dfrac{dy}{dx}$ in terms of $x$ and $y$.
+A
+> differentiate $e^y$ ;; $e^y\dfrac{dy}{dx}$
+> use the product rule on $x^2y$ ;; $2xy+x^2\dfrac{dy}{dx}$
+> rearrange ;; $\dfrac{dy}{dx}=\dfrac{5-2xy}{e^y+x^2}$
+C same(-diff(exp(y)+x**2*y-5*x,x)/diff(exp(y)+x**2*y-5*x,y), (5-2*x*y)/(exp(y)+x**2))
+Q Implicit second derivative on a circle
+A curve has equation $x^2+y^2=25$.
+(a) Show that $\dfrac{dy}{dx}=-\dfrac{x}{y}$.
+(b) Hence show that $\dfrac{d^2y}{dx^2}=-\dfrac{25}{y^3}$.
+A
+a> differentiate implicitly and rearrange ;; $2x+2y\dfrac{dy}{dx}=0\Rightarrow\dfrac{dy}{dx}=-\dfrac xy$
+b> start the quotient rule ;; $-\dfrac{y-x\frac{dy}{dx}}{y^2}$
+b> substitute for $\frac{dy}{dx}$ ;; $-\dfrac{y+\frac{x^2}{y}}{y^2}$
+b> complete the proof using $x^2+y^2=25$ ;; $-\dfrac{x^2+y^2}{y^3}=-\dfrac{25}{y^3}$
+C same(diff(sqrt(25-x**2),x,2), -25/sqrt(25-x**2)**3)
+Q Tangent to a curve given by parametric trigonometric equations
+A curve is defined by $x=4\cos\theta$, $y=3\sin\theta$, $0<\theta<\frac{\pi}{2}$.
+(a) Find $\dfrac{dy}{dx}$ in terms of $\theta$.
+(b) Find the equation of the tangent to the curve at the point where $\theta=\frac{\pi}{4}$.
+A
+a> find both derivatives ;; $\dfrac{dx}{d\theta}=-4\sin\theta$, $\dfrac{dy}{d\theta}=3\cos\theta$
+a> find the gradient ;; $\dfrac{dy}{dx}=-\dfrac34\cot\theta$
+b> find the point and the gradient ;; $\left(2\sqrt2,\frac{3\sqrt2}{2}\right)$, $m=-\dfrac34$
+b> state the equation ;; $3x+4y=12\sqrt2$
+C same(3*2*sqrt(2)+4*3*sqrt(2)/2, 12*sqrt(2))
+Q Points where an implicit curve has horizontal tangents
+A curve has equation $x^2-xy+y^2=12$. Find the coordinates of the points on the curve where the tangent is parallel to the $x$-axis.
+A
+> differentiate $xy$ using the product rule ;; $y+x\dfrac{dy}{dx}$
+> complete implicit differentiation ;; $2x-y-x\dfrac{dy}{dx}+2y\dfrac{dy}{dx}=0$
+> set $\frac{dy}{dx}=0$ ;; $y=2x$
+> substitute into the equation of the curve ;; $3x^2=12$
+> state the coordinates ;; $(2,4)$ and $(-2,-4)$
+C 4-8+16==12
+Q Parametric equations and the second derivative at a point
+A curve is defined by $x=e^{2t}$, $y=te^{t}$.
+(a) Show that $\dfrac{dy}{dx}=\dfrac{1+t}{2e^{t}}$.
+(b) Find the value of $\dfrac{d^2y}{dx^2}$ when $t=1$, giving your answer in terms of $e$.
+A
+a> find both derivatives ;; $\dfrac{dx}{dt}=2e^{2t}$, $\dfrac{dy}{dt}=e^t+te^t$
+a> divide and simplify ;; $\dfrac{e^t(1+t)}{2e^{2t}}=\dfrac{1+t}{2e^t}$
+b> differentiate $\frac{dy}{dx}$ with respect to $t$ ;; $\dfrac{e^t-(1+t)e^t}{2e^{2t}}=-\dfrac{t}{2e^t}$
+b> divide by $\frac{dx}{dt}$ ;; $-\dfrac{t}{4e^{3t}}$
+b> evaluate ;; $-\dfrac{1}{4e^3}$
+C same(diff((1+t)*exp(-t)/2,t)/(2*exp(2*t)), -t/(4*exp(3*t)))
+Q Implicit differentiation with trigonometric and logarithmic terms
+A curve is defined by $\sin y+x\ln y=x-1$, where $y>0$.
+Find $\dfrac{dy}{dx}$ in terms of $x$ and $y$.
+A
+> differentiate $\sin y$ ;; $\cos y\dfrac{dy}{dx}$
+> use the product rule on $x\ln y$ ;; $\ln y+\dfrac xy\dfrac{dy}{dx}$
+> complete the equation ;; $\cos y\dfrac{dy}{dx}+\ln y+\dfrac xy\dfrac{dy}{dx}=1$
+> rearrange ;; $\dfrac{dy}{dx}=\dfrac{y(1-\ln y)}{y\cos y+x}$
+C same(-diff(sin(y)+x*log(y)-x+1,x)/diff(sin(y)+x*log(y)-x+1,y), y*(1-log(y))/(y*cos(y)+x))
+== m-rates-optimisation
+Q Related rates for an expanding circle
+Oil from a leaking tank spreads on water as a circle. The area of the circle increases at a constant rate of $18\ \text{m}^2$ per minute.
+Find the exact rate at which the radius is increasing when the radius is $6$ metres.
+A
+> state the relationship and the known rate ;; $A=\pi r^2$, $\dfrac{dA}{dt}=18$
+> differentiate ;; $\dfrac{dA}{dr}=2\pi r$
+> use the chain rule ;; $\dfrac{dr}{dt}=\dfrac{18}{2\pi r}$
+> evaluate with units ;; $\dfrac{3}{2\pi}$ metres per minute
+C same(Rational(18,12)/pi, 3/(2*pi))
+Q Related rates for a cone filling with water
+Water is poured into an inverted cone at $12\ \text{cm}^3$ per second. The cone has height $20$ cm and the radius of its open top is $10$ cm.
+(a) Show that when the depth of water is $h$ cm its volume is $V=\dfrac{\pi h^3}{12}$.
+(b) Find the exact rate at which the depth is increasing when the depth is $4$ cm.
+A
+a> use similar triangles and complete the proof ;; $r=\dfrac h2$, $V=\dfrac13\pi\left(\dfrac h2\right)^2h=\dfrac{\pi h^3}{12}$
+b> differentiate ;; $\dfrac{dV}{dh}=\dfrac{\pi h^2}{4}$
+b> use the chain rule ;; $\dfrac{dh}{dt}=12\times\dfrac{4}{\pi h^2}$
+b> evaluate with units ;; $\dfrac{3}{\pi}$ cm per second
+C same(12*4/(pi*16), 3/pi)
+Q Optimising an open box
+A tank with a square base of side $x$ metres and no lid must hold $32\ \text{m}^3$ of water.
+(a) Show that the area of material used is $A=x^2+\dfrac{128}{x}$.
+(b) Find the value of $x$ that minimises the area, and justify that it is a minimum.
+A
+a> use the volume to write the height in terms of $x$ and complete the proof ;; $h=\dfrac{32}{x^2}$, $A=x^2+4x\cdot\dfrac{32}{x^2}$
+b> differentiate ;; $\dfrac{dA}{dx}=2x-\dfrac{128}{x^2}$
+b> set equal to zero and solve ;; $x^3=64$, $x=4$
+b> justify the minimum ;; $\dfrac{d^2A}{dx^2}=2+\dfrac{256}{x^3}=6>0$ when $x=4$
+C 2*4-Rational(128,16)==0 and 2+Rational(256,64)==6
+Q Rate of change on a curve
+A point $P$ moves along the curve $y=\sqrt{x^2+5}$ so that its $x$-coordinate increases at $3$ units per second. Find the rate of change of its $y$-coordinate when $x=2$.
+A
+> differentiate ;; $\dfrac{dy}{dx}=\dfrac{x}{\sqrt{x^2+5}}$
+> use the chain rule ;; $\dfrac{dy}{dt}=\dfrac{x}{\sqrt{x^2+5}}\times3$
+> evaluate ;; $2$ units per second
+C Rational(2,3)*3==2
+Q Velocity and acceleration from displacement
+A particle moves in a straight line. Its displacement, $s$ metres, from a fixed point after $t$ seconds is $s=t^3-6t^2+9t$, $t\ge0$.
+(a) Find the times at which the particle is at rest.
+(b) Find the acceleration of the particle at each of these times.
+A
+a> differentiate ;; $v=3t^2-12t+9$
+a> solve $v=0$ ;; $t=1$ and $t=3$
+b> differentiate again ;; $a=6t-12$
+b> evaluate ;; $-6\ \text{m s}^{-2}$ and $6\ \text{m s}^{-2}$
+C solve(3*t**2-12*t+9,t)==[1,3]
+Q Sliding ladder
+A ladder $5$ metres long rests against a vertical wall. The foot of the ladder slides away from the wall along horizontal ground at $0.4$ metres per second.
+Find the speed at which the top of the ladder is moving down the wall when the foot is $3$ metres from the wall.
+A
+> set up an equation ;; $x^2+y^2=25$
+> differentiate with respect to $t$ ;; $2x\dfrac{dx}{dt}+2y\dfrac{dy}{dt}=0$
+> find $y$ and substitute ;; $y=4$: $\ 3(0.4)+4\dfrac{dy}{dt}=0$
+> interpret the answer ;; $\dfrac{dy}{dt}=-0.3$, so the top moves down at $0.3$ metres per second
+C near(-3*0.4/4,-0.3)
+Q Greatest value of a function on a closed interval
+Find the maximum and minimum values of $f(x)=x-2\sin x$ on the interval $0\le x\le\pi$.
+A
+> differentiate and set equal to zero ;; $1-2\cos x=0$
+> solve ;; $x=\dfrac{\pi}{3}$
+> evaluate at the stationary point ;; $f\!\left(\frac{\pi}{3}\right)=\dfrac{\pi}{3}-\sqrt3$
+> evaluate at both end points ;; $f(0)=0$, $f(\pi)=\pi$
+> state the conclusion ;; maximum $\pi$, minimum $\dfrac{\pi}{3}-\sqrt3$
+C same((x-2*sin(x)).subs(x,pi/3), pi/3-sqrt(3)) and N(pi/3-sqrt(3))<0
+Q Related rates for a sphere
+A spherical balloon is deflated so that its volume decreases at a constant rate of $20\ \text{cm}^3$ per second.
+(a) Find the rate of change of the radius when the radius is $5$ cm.
+(b) Find the rate of change of the surface area at this instant.
+A
+a> differentiate the volume ;; $\dfrac{dV}{dr}=4\pi r^2$
+a> use the chain rule ;; $\dfrac{dr}{dt}=\dfrac{-20}{4\pi r^2}$
+a> evaluate ;; $-\dfrac{1}{5\pi}$ cm per second
+b> differentiate the surface area ;; $\dfrac{dS}{dr}=8\pi r$
+b> use the chain rule and evaluate ;; $\dfrac{dS}{dt}=40\pi\times\left(-\dfrac{1}{5\pi}\right)=-8\ \text{cm}^2$ per second
+C same(-20/(4*pi*25), -1/(5*pi)) and 40/5==8
+Q Largest rectangle under a curve
+A rectangle has two vertices on the $x$-axis and two on the curve $y=e^{-2x^2}$. The rectangle is symmetrical about the $y$-axis and its right-hand side lies on the line $x=p$, $p>0$.
+(a) Write down an expression for the area, $A$, of the rectangle in terms of $p$.
+(b) Find the exact maximum area. Justify that it is a maximum.
+A
+a> state the area ;; $A=2pe^{-2p^2}$
+b> evidence of the product rule with one term correct ;; $2e^{-2p^2}+\dots$
+b> complete differentiation ;; $\dfrac{dA}{dp}=2e^{-2p^2}(1-4p^2)$
+b> solve $\frac{dA}{dp}=0$ ;; $p=\dfrac12$
+b> justify and state the maximum ;; $\dfrac{dA}{dp}$ changes from positive to negative at $p=\frac12$; $A=e^{-1/2}$
+C same(diff(2*p*exp(-2*p**2),p), 2*exp(-2*p**2)*(1-4*p**2)) and same(exp(-Rational(1,2)), 2*Rational(1,2)*exp(-Rational(1,2)))
+Q Angle of elevation changing with time
+A drone rises vertically at $6$ metres per second from a point on level ground $80$ metres from an observer. The angle of elevation of the drone from the observer is $\theta$ radians.
+Find $\dfrac{d\theta}{dt}$ when the drone is $60$ metres above the ground.
+A
+> set up an equation ;; $\tan\theta=\dfrac{h}{80}$
+> differentiate with respect to $t$ ;; $\sec^2\theta\dfrac{d\theta}{dt}=\dfrac{1}{80}\dfrac{dh}{dt}$
+> find $\sec^2\theta$ ;; $1+\left(\dfrac{60}{80}\right)^2=\dfrac{25}{16}$
+> evaluate ;; $\dfrac{d\theta}{dt}=\dfrac{6}{125}=0.048$ radians per second
+C Rational(6,80)*Rational(16,25)==Rational(6,125)
+== m-int-standard
+Q Integral giving an inverse tangent
+Find $\displaystyle\int\frac{1}{9+x^2}\,dx$.
+A
+> identify the standard integral ;; $\tan^{-1}\!\left(\dfrac x3\right)$ appears
+> complete the integration ;; $\dfrac13\tan^{-1}\!\left(\dfrac x3\right)+c$
+C same(diff(atan(x/3)/3,x), 1/(9+x**2))
+Q Definite integral giving an inverse sine
+Find the exact value of $\displaystyle\int_0^{2}\frac{3}{\sqrt{16-x^2}}\,dx$.
+A
+> identify the standard integral ;; $\sin^{-1}\!\left(\dfrac x4\right)$ appears
+> complete the integration ;; $\left[3\sin^{-1}\!\left(\dfrac x4\right)\right]_0^2$
+> evaluate ;; $\dfrac{\pi}{2}$
+C same(3*asin(Rational(1,2)), pi/2)
+Q Exponential and secant squared
+Find $\displaystyle\int\left(6e^{3x}-\sec^2(2x)\right)dx$.
+A
+> integrate one term ;; $2e^{3x}$
+> integrate the other term and include the constant ;; $2e^{3x}-\frac12\tan(2x)+c$
+C same(diff(2*exp(3*x)-tan(2*x)/2,x), 6*exp(3*x)-sec(2*x)**2)
+Q Integral that gives a logarithm
+Find the exact value of $\displaystyle\int_1^{4}\frac{2x}{x^2+3}\,dx$.
+A
+> recognise the form $\frac{f'(x)}{f(x)}$ ;; $\ln|\dots|$
+> integrate ;; $\left[\ln(x^2+3)\right]_1^4$
+> evaluate and simplify ;; $\ln19-\ln4=\ln\dfrac{19}{4}$
+C same(diff(log(x**2+3),x), 2*x/(x**2+3))
+Q Inverse tangent with a coefficient of x squared
+Find $\displaystyle\int\frac{5}{1+4x^2}\,dx$.
+A
+> write in standard form ;; $\dfrac{5}{1+(2x)^2}$
+> integrate ;; $k\tan^{-1}(2x)$
+> find the correct coefficient and include the constant ;; $\dfrac52\tan^{-1}(2x)+c$
+C same(diff(Rational(5,2)*atan(2*x),x), 5/(1+4*x**2))
+Q Splitting a fraction into two standard integrals
+Find $\displaystyle\int\frac{x+6}{x^2+4}\,dx$.
+A
+> split the fraction ;; $\dfrac{x}{x^2+4}+\dfrac{6}{x^2+4}$
+> integrate the first term ;; $\frac12\ln(x^2+4)$
+> integrate the second term ;; $3\tan^{-1}\!\left(\dfrac x2\right)$
+> complete the answer with the constant ;; $\frac12\ln(x^2+4)+3\tan^{-1}\!\left(\dfrac x2\right)+c$
+C same(diff(log(x**2+4)/2+3*atan(x/2),x), (x+6)/(x**2+4))
+Q Completing the square first
+(a) Express $x^2+6x+13$ in the form $(x+a)^2+b$.
+(b) Hence find the exact value of $\displaystyle\int_{-3}^{-1}\frac{1}{x^2+6x+13}\,dx$.
+A
+a> complete the square ;; $(x+3)^2+4$
+b> integrate ;; $\left[\dfrac12\tan^{-1}\!\left(\dfrac{x+3}{2}\right)\right]_{-3}^{-1}$
+b> substitute the limits ;; $\frac12\tan^{-1}(1)-\frac12\tan^{-1}(0)$
+b> evaluate ;; $\dfrac{\pi}{8}$
+C same((x+3)**2+4, x**2+6*x+13) and same(atan(1)/2, pi/8)
+Q Using a trigonometric identity before integrating
+Find the exact value of $\displaystyle\int_0^{\pi/6}\sin^2(3x)\,dx$.
+A
+> use a double angle identity ;; $\sin^2(3x)=\frac12\left(1-\cos6x\right)$
+> integrate ;; $\left[\dfrac x2-\dfrac{\sin6x}{12}\right]_0^{\pi/6}$
+> evaluate ;; $\dfrac{\pi}{12}$
+C same(integrate(sin(3*x)**2,(x,0,pi/6)), pi/12)
+Q Integral by algebraic division
+Find $\displaystyle\int\frac{x^2}{x^2+1}\,dx$.
+A
+> write as a polynomial and a proper fraction ;; $1-\dfrac{1}{x^2+1}$
+> integrate the first term ;; $x$
+> integrate the second term and include the constant ;; $x-\tan^{-1}x+c$
+C same(diff(x-atan(x),x), x**2/(x**2+1))
+Q Finding a function from its derivative
+A function $f$ is such that $f'(x)=\dfrac{4}{\sqrt{1-4x^2}}$, $-\frac12<x<\frac12$, and $f\!\left(\frac14\right)=\pi$. Find $f(x)$.
+A
+> identify the standard integral ;; $\sin^{-1}(2x)$ appears
+> complete the integration ;; $f(x)=2\sin^{-1}(2x)+c$
+> use the given condition ;; $\pi=2\times\dfrac{\pi}{6}+c$
+> state the function ;; $f(x)=2\sin^{-1}(2x)+\dfrac{2\pi}{3}$
+C same(diff(2*asin(2*x),x), 4/sqrt(1-4*x**2)) and same(2*pi/6+2*pi/3, pi)
+== m-int-methods
+Q Integration by substitution with new limits
+Use the substitution $u=x^2+1$ to find the exact value of $\displaystyle\int_0^{2}\frac{x^3}{(x^2+1)^2}\,dx$.
+A
+> differentiate the substitution ;; $du=2x\,dx$
+> change the limits ;; $x=0,2\Rightarrow u=1,5$
+> write the integral in terms of $u$ ;; $\dfrac12\displaystyle\int_1^5\frac{u-1}{u^2}\,du$
+> integrate ;; $\dfrac12\left[\ln u+\dfrac1u\right]_1^5$
+> evaluate ;; $\dfrac12\ln5-\dfrac25$
+C near(Integral(x**3/(x**2+1)**2,(x,0,2)).evalf(), log(5)/2-0.4, 1e-9)
+Q Integration by parts once
+Find $\displaystyle\int x\cos(3x)\,dx$.
+A
+> choose the parts correctly ;; $u=x$, $\dfrac{dv}{dx}=\cos3x$
+> apply integration by parts ;; $\dfrac x3\sin3x-\displaystyle\int\dfrac13\sin3x\,dx$
+> complete the integration ;; $\dfrac x3\sin3x+\dfrac19\cos3x+c$
+C same(diff(x*sin(3*x)/3+cos(3*x)/9,x), x*cos(3*x))
+Q Integration by parts twice
+Find the exact value of $\displaystyle\int_0^1x^2e^{2x}\,dx$.
+A
+> start integration by parts ;; $\dfrac{x^2}{2}e^{2x}-\displaystyle\int xe^{2x}\,dx$
+> apply integration by parts again ;; $\displaystyle\int xe^{2x}\,dx=\dfrac x2e^{2x}-\displaystyle\int\dfrac12e^{2x}\,dx$
+> complete the integration ;; $\left[\dfrac{x^2}{2}e^{2x}-\dfrac x2e^{2x}+\dfrac14e^{2x}\right]_0^1$
+> substitute the limits ;; $\left(\dfrac12-\dfrac12+\dfrac14\right)e^2-\dfrac14$
+> evaluate ;; $\dfrac14\left(e^2-1\right)$
+C same(integrate(x**2*exp(2*x),(x,0,1)), (E**2-1)/4)
+Q Integration by parts with a logarithm
+Find $\displaystyle\int x^4\ln x\,dx$, $x>0$.
+A
+> choose the parts correctly ;; $u=\ln x$, $\dfrac{dv}{dx}=x^4$
+> apply integration by parts ;; $\dfrac{x^5}{5}\ln x-\displaystyle\int\dfrac{x^4}{5}\,dx$
+> complete the integration ;; $\dfrac{x^5}{5}\ln x-\dfrac{x^5}{25}+c$
+C same(diff(x**5*log(x)/5-x**5/25,x), x**4*log(x))
+Q Trigonometric substitution
+Use the substitution $x=3\sin\theta$ to find the exact value of $\displaystyle\int_0^{3/2}\frac{1}{(9-x^2)^{3/2}}\,dx$.
+A
+> differentiate the substitution ;; $dx=3\cos\theta\,d\theta$
+> change the limits ;; $\theta=0$ and $\theta=\dfrac{\pi}{6}$
+> write the integral in terms of $\theta$ ;; $\displaystyle\int_0^{\pi/6}\frac{3\cos\theta}{27\cos^3\theta}\,d\theta$
+> simplify and integrate ;; $\dfrac19\left[\tan\theta\right]_0^{\pi/6}$
+> evaluate ;; $\dfrac{\sqrt3}{27}$
+C near(Integral((9-x**2)**Rational(-3,2),(x,0,Rational(3,2))).evalf(), sqrt(3)/27, 1e-9)
+Q Cyclic integration by parts
+Given $I=\displaystyle\int e^{2x}\sin x\,dx$, use integration by parts twice to show that $I=\dfrac15e^{2x}\left(2\sin x-\cos x\right)+c$.
+A
+> start integration by parts ;; $\dfrac12e^{2x}\sin x-\displaystyle\int\dfrac12e^{2x}\cos x\,dx$
+> apply integration by parts again ;; $\dfrac14e^{2x}\cos x+\dfrac14\displaystyle\int e^{2x}\sin x\,dx$
+> obtain an equation in $I$ ;; $I=\dfrac12e^{2x}\sin x-\dfrac14e^{2x}\cos x-\dfrac14I$
+> solve for $I$ ;; $\dfrac54I=\dfrac14e^{2x}(2\sin x-\cos x)$
+> complete the proof ;; $I=\dfrac15e^{2x}(2\sin x-\cos x)+c$
+C same(diff(exp(2*x)*(2*sin(x)-cos(x))/5,x), exp(2*x)*sin(x))
+Q Substitution with an exponential
+Use the substitution $u=1+e^{x}$ to find $\displaystyle\int\frac{e^{2x}}{1+e^{x}}\,dx$.
+A
+> differentiate the substitution ;; $du=e^x\,dx$
+> write the integral in terms of $u$ ;; $\displaystyle\int\frac{u-1}{u}\,du$
+> integrate ;; $u-\ln|u|+c$
+> write in terms of $x$ ;; $e^x-\ln(1+e^x)+c$
+C same(diff(exp(x)-log(1+exp(x)),x), exp(2*x)/(1+exp(x)))
+Q Integration using partial fractions
+(a) Express $\dfrac{5x+1}{(x-1)(x+2)}$ in partial fractions.
+(b) Hence find the exact value of $\displaystyle\int_2^{4}\frac{5x+1}{(x-1)(x+2)}\,dx$, giving your answer as a single logarithm.
+A
+a> state the form and find one constant ;; $\dfrac{A}{x-1}+\dfrac{B}{x+2}$, $A=2$
+a> find the second constant ;; $B=3$
+b> integrate ;; $\left[2\ln|x-1|+3\ln|x+2|\right]_2^4$
+b> substitute the limits ;; $(2\ln3+3\ln6)-(2\ln1+3\ln4)$
+b> express as a single logarithm ;; $\ln\dfrac{243}{8}$
+C same(2/(x-1)+3/(x+2), (5*x+1)/((x-1)*(x+2))) and Rational(9*216,64)==Rational(243,8)
+Q Integration by parts with an inverse tangent
+Find $\displaystyle\int\tan^{-1}x\,dx$.
+A
+> write as a product and choose the parts ;; $u=\tan^{-1}x$, $\dfrac{dv}{dx}=1$
+> apply integration by parts ;; $x\tan^{-1}x-\displaystyle\int\dfrac{x}{1+x^2}\,dx$
+> complete the integration ;; $x\tan^{-1}x-\frac12\ln(1+x^2)+c$
+C same(diff(x*atan(x)-log(1+x**2)/2,x), atan(x))
+Q Reduction formula for powers of a logarithm
+Let $I_n=\displaystyle\int_1^{e}x(\ln x)^n\,dx$ for $n\ge0$.
+(a) Use integration by parts to show that $I_n=\dfrac{e^2}{2}-\dfrac n2I_{n-1}$ for $n\ge1$.
+(b) Hence find the exact value of $I_2$.
+A
+a> apply integration by parts ;; $\left[\dfrac{x^2}{2}(\ln x)^n\right]_1^e-\displaystyle\int_1^e\dfrac{x^2}{2}\cdot\dfrac{n(\ln x)^{n-1}}{x}\,dx$
+a> complete the proof ;; $\dfrac{e^2}{2}-\dfrac n2\displaystyle\int_1^ex(\ln x)^{n-1}\,dx$
+b> find $I_0$ ;; $\dfrac{e^2-1}{2}$
+b> find $I_1$ ;; $\dfrac{e^2}{2}-\dfrac{e^2-1}{4}=\dfrac{e^2+1}{4}$
+b> find $I_2$ ;; $\dfrac{e^2}{2}-\dfrac{e^2+1}{4}=\dfrac{e^2-1}{4}$
+C same(integrate(x*log(x)**2,(x,1,E)), (E**2-1)/4)
+== m-int-applications
+Q Volume of revolution about the x-axis
+The region bounded by the curve $y=\sqrt{x}\,e^{x}$, the $x$-axis and the line $x=1$ is rotated through $2\pi$ radians about the $x$-axis. Find the exact volume of the solid formed.
+A
+> state the integral ;; $V=\pi\displaystyle\int_0^1xe^{2x}\,dx$
+> start integration by parts ;; $\dfrac x2e^{2x}-\displaystyle\int\dfrac12e^{2x}\,dx$
+> complete the integration ;; $\pi\left[\dfrac x2e^{2x}-\dfrac14e^{2x}\right]_0^1$
+> evaluate ;; $\dfrac{\pi}{4}\left(e^2+1\right)$
+C same(integrate(x*exp(2*x),(x,0,1)), (E**2+1)/4)
+Q Volume of revolution about the y-axis
+The part of the curve $y=x^2-1$ between $y=0$ and $y=3$ is rotated through $2\pi$ radians about the $y$-axis. Find the exact volume of the solid formed.
+A
+> state the integral in terms of $y$ ;; $V=\pi\displaystyle\int_0^3x^2\,dy=\pi\displaystyle\int_0^3(y+1)\,dy$
+> integrate ;; $\pi\left[\dfrac{y^2}{2}+y\right]_0^3$
+> evaluate ;; $\dfrac{15\pi}{2}$ cubic units
+C integrate(y+1,(y,0,3))==Rational(15,2)
+Q Area between a curve and the y-axis
+Find the area enclosed by the curve $y=\ln x$, the $y$-axis and the lines $y=0$ and $y=2$.
+A
+> make $x$ the subject ;; $x=e^y$
+> state the integral ;; $\displaystyle\int_0^2e^y\,dy$
+> integrate and evaluate ;; $e^2-1$ square units
+C same(integrate(exp(y),(y,0,2)), E**2-1)
+Q Area between two curves
+(a) Find the coordinates of the points where the curves $y=x^2$ and $y=\sqrt{8x}$ meet.
+(b) Find the area enclosed by the two curves.
+A
+a> set the expressions equal and solve ;; $x^4=8x\Rightarrow x=0,\ x=2$, so $(0,0)$ and $(2,4)$
+b> state the integral ;; $\displaystyle\int_0^2\left(\sqrt8\,x^{1/2}-x^2\right)dx$
+b> integrate ;; $\left[\dfrac{2\sqrt8}{3}x^{3/2}-\dfrac{x^3}{3}\right]_0^2$
+b> evaluate ;; $\dfrac{16}{3}-\dfrac83=\dfrac83$ square units
+C same(integrate(sqrt(8*x)-x**2,(x,0,2)), Rational(8,3))
+Q Volume of a bowl
+The inside of a bowl is formed by rotating the curve $y=\dfrac{x^2}{4}$ through $2\pi$ radians about the $y$-axis. Units are centimetres.
+(a) Show that when the depth of water in the bowl is $h$ cm its volume is $V=2\pi h^2\ \text{cm}^3$.
+(b) Water is poured in at $24\ \text{cm}^3$ per second. Find the exact rate at which the depth is increasing when $h=3$.
+A
+a> state the integral ;; $V=\pi\displaystyle\int_0^h4y\,dy$
+a> integrate and complete the proof ;; $\pi\left[2y^2\right]_0^h=2\pi h^2$
+b> use the chain rule ;; $\dfrac{dh}{dt}=\dfrac{24}{4\pi h}$
+b> evaluate ;; $\dfrac{2}{\pi}$ cm per second
+C same(24/(4*pi*3), 2/pi)
+Q Volume using a trigonometric identity
+The region bounded by the curve $y=\cos x$, the $x$-axis and the $y$-axis, for $0\le x\le\frac{\pi}{2}$, is rotated through $2\pi$ radians about the $x$-axis. Find the exact volume of the solid.
+A
+> state the integral ;; $V=\pi\displaystyle\int_0^{\pi/2}\cos^2x\,dx$
+> use a double angle identity ;; $\cos^2x=\frac12(1+\cos2x)$
+> integrate ;; $\dfrac{\pi}{2}\left[x+\dfrac12\sin2x\right]_0^{\pi/2}$
+> evaluate ;; $\dfrac{\pi^2}{4}$ cubic units
+C same(pi*integrate(cos(x)**2,(x,0,pi/2)), pi**2/4)
+Q Volume with an inverse tangent
+The region bounded by the curve $y=\dfrac{4}{\sqrt{4+x^2}}$, the coordinate axes and the line $x=2$ is rotated through $2\pi$ radians about the $x$-axis. Find the exact volume of the solid.
+A
+> state the integral ;; $V=\pi\displaystyle\int_0^2\dfrac{16}{4+x^2}\,dx$
+> integrate ;; $\pi\left[8\tan^{-1}\!\left(\dfrac x2\right)\right]_0^2$
+> evaluate ;; $2\pi^2$ cubic units
+C same(pi*integrate(16/(4+x**2),(x,0,2)), 2*pi**2)
+Q Displacement by integrating velocity
+A particle starts from rest at the origin and moves in a straight line with velocity $v=te^{-t}$ metres per second after $t$ seconds.
+(a) Find an expression for its displacement, $s$ metres, after $t$ seconds.
+(b) What happens to the displacement as $t\to\infty$?
+A
+a> start integration by parts ;; $-te^{-t}+\displaystyle\int e^{-t}\,dt$
+a> complete the integration ;; $s=-te^{-t}-e^{-t}+c$
+a> use the initial condition ;; $c=1$, so $s=1-(t+1)e^{-t}$
+b> describe the limit ;; $s\to1$: the particle approaches a point $1$ metre from the origin
+C same(diff(1-(t+1)*exp(-t),t), t*exp(-t))
+Q Area under a curve needing a substitution
+Find the exact area bounded by the curve $y=x\sqrt{9-x^2}$, $0\le x\le3$, and the $x$-axis.
+A
+> state the integral and choose a substitution ;; $\displaystyle\int_0^3x\sqrt{9-x^2}\,dx$, $u=9-x^2$
+> write in terms of $u$ with new limits ;; $-\dfrac12\displaystyle\int_9^0u^{1/2}\,du$
+> integrate ;; $\left[-\dfrac13u^{3/2}\right]_9^0$
+> evaluate ;; $9$ square units
+C integrate(x*sqrt(9-x**2),(x,0,3))==9
+Q Volume of a solid formed between two curves
+The region enclosed by the line $y=2x$ and the curve $y=x^2$ is rotated through $2\pi$ radians about the $x$-axis. Find the exact volume of the solid.
+A
+> find the points of intersection ;; $x=0$ and $x=2$
+> state the integral ;; $V=\pi\displaystyle\int_0^2\left((2x)^2-(x^2)^2\right)dx$
+> integrate ;; $\pi\left[\dfrac{4x^3}{3}-\dfrac{x^5}{5}\right]_0^2$
+> evaluate ;; $\dfrac{64\pi}{15}$ cubic units
+C integrate(4*x**2-x**4,(x,0,2))==Rational(64,15)
+== m-diffeq
+Q Separable equation with an initial condition
+Solve the differential equation $\dfrac{dy}{dx}=\dfrac{2x}{y}$, $y>0$, given that $y=3$ when $x=2$. Express $y$ in terms of $x$.
+A
+> separate the variables ;; $\displaystyle\int y\,dy=\int2x\,dx$
+> integrate ;; $\dfrac{y^2}{2}=x^2+c$
+> use the condition ;; $c=\dfrac12$
+> express $y$ in terms of $x$ ;; $y=\sqrt{2x^2+1}$
+C same(diff(sqrt(2*x**2+1),x), 2*x/sqrt(2*x**2+1)) and 2*4+1==9
+Q First order linear equation with an integrating factor
+Solve $\dfrac{dy}{dx}+\dfrac{3y}{x}=5x$, $x>0$, given that $y=4$ when $x=1$.
+A
+> find the integrating factor ;; $e^{\int\frac3x\,dx}=x^3$
+> write in integrable form ;; $\dfrac{d}{dx}\left(x^3y\right)=5x^4$
+> integrate ;; $x^3y=x^5+c$
+> use the condition ;; $c=3$
+> state the solution ;; $y=x^2+\dfrac{3}{x^3}$
+C same(diff(x**2+3/x**3,x)+3*(x**2+3/x**3)/x, 5*x)
+Q Second order homogeneous equation with distinct roots
+Solve $\dfrac{d^2y}{dx^2}-\dfrac{dy}{dx}-6y=0$, given that $y=3$ and $\dfrac{dy}{dx}=4$ when $x=0$.
+A
+> solve the auxiliary equation ;; $m^2-m-6=0$, $m=3,\ m=-2$
+> state the general solution ;; $y=Ae^{3x}+Be^{-2x}$
+> differentiate ;; $\dfrac{dy}{dx}=3Ae^{3x}-2Be^{-2x}$
+> find the constants ;; $A+B=3,\ 3A-2B=4\Rightarrow A=2,\ B=1$
+> state the particular solution ;; $y=2e^{3x}+e^{-2x}$
+C 2+1==3 and 6-2==4 and 9-3-6==0
+Q Second order equation with equal roots
+Find the general solution of $\dfrac{d^2y}{dx^2}-8\dfrac{dy}{dx}+16y=32x$.
+A
+> solve the auxiliary equation ;; $m=4$ (twice)
+> state the complementary function ;; $y=(A+Bx)e^{4x}$
+> choose the particular integral and differentiate ;; $y=Cx+D$, $\ -8C+16Cx+16D=32x$
+> find the constants ;; $C=2$, $D=1$
+> state the general solution ;; $y=(A+Bx)e^{4x}+2x+1$
+C same(-8*2+16*(2*x+1), 32*x)
+Q Second order equation with complex roots
+Solve $\dfrac{d^2y}{dx^2}+2\dfrac{dy}{dx}+5y=0$, given that $y=1$ and $\dfrac{dy}{dx}=5$ when $x=0$.
+A
+> solve the auxiliary equation ;; $m=-1\pm2i$
+> state the general solution ;; $y=e^{-x}(A\cos2x+B\sin2x)$
+> find $A$ ;; $A=1$
+> differentiate ;; $\dfrac{dy}{dx}=-e^{-x}(A\cos2x+B\sin2x)+e^{-x}(-2A\sin2x+2B\cos2x)$
+> find $B$ and state the solution ;; $B=3$, $y=e^{-x}(\cos2x+3\sin2x)$
+C same(diff(exp(-x)*(cos(2*x)+3*sin(2*x)),x,2)+2*diff(exp(-x)*(cos(2*x)+3*sin(2*x)),x)+5*exp(-x)*(cos(2*x)+3*sin(2*x)),0) and -1+6==5
+Q Growth of a population as a differential equation
+The number of bacteria, $N$, in a dish after $t$ hours satisfies $\dfrac{dN}{dt}=kN$, where $k$ is a constant. There are $200$ bacteria at the start and $500$ after $3$ hours.
+(a) Show that $N=200e^{kt}$ and find the value of $k$ to three significant figures.
+(b) How long, to the nearest tenth of an hour, does it take for the number to reach $2000$?
+A
+a> separate the variables and integrate ;; $\ln N=kt+c$
+a> use the initial condition to complete the proof ;; $c=\ln200\Rightarrow N=200e^{kt}$
+a> find $k$ ;; $k=\frac13\ln2.5=0.305$
+b> set up an equation ;; $2000=200e^{0.305\dots t}$
+b> solve ;; $t=\dfrac{\ln10}{k}=7.5$ hours
+C near(log(2.5)/3,0.305) and near(3*log(10)/log(2.5),7.5)
+Q Second order equation with an exponential right-hand side
+Find the general solution of $\dfrac{d^2y}{dx^2}+3\dfrac{dy}{dx}+2y=12e^{x}$.
+A
+> solve the auxiliary equation ;; $m=-1,\ m=-2$
+> state the complementary function ;; $y=Ae^{-x}+Be^{-2x}$
+> choose the particular integral ;; $y=Ce^x$
+> find $C$ ;; $C+3C+2C=12$, $C=2$
+> state the general solution ;; $y=Ae^{-x}+Be^{-2x}+2e^x$
+C 2+6+4==12
+Q Integrating factor with a trigonometric function
+Find the general solution of $\cos x\dfrac{dy}{dx}+y\sin x=\cos^3x$, $0\le x<\frac{\pi}{2}$, expressing $y$ in terms of $x$.
+A
+> write in standard linear form ;; $\dfrac{dy}{dx}+y\tan x=\cos^2x$
+> find the integrating factor ;; $e^{\int\tan x\,dx}=\sec x$
+> write in integrable form ;; $\dfrac{d}{dx}(y\sec x)=\cos x$
+> integrate ;; $y\sec x=\sin x+c$
+> state the solution ;; $y=\sin x\cos x+c\cos x$
+C same(cos(x)*diff(sin(x)*cos(x)+k*cos(x),x)+sin(x)*(sin(x)*cos(x)+k*cos(x)), cos(x)**3)
+Q Particular integral when the usual choice is in the complementary function
+Find the general solution of $\dfrac{d^2y}{dx^2}-4y=8e^{2x}$.
+A
+> solve the auxiliary equation ;; $m=2,\ m=-2$
+> state the complementary function ;; $y=Ae^{2x}+Be^{-2x}$
+> choose a suitable particular integral ;; $y=Cxe^{2x}$
+> differentiate twice ;; $\dfrac{d^2y}{dx^2}=(4C+4Cx)e^{2x}$
+> find $C$ and state the general solution ;; $C=2$, $y=Ae^{2x}+Be^{-2x}+2xe^{2x}$
+C same(diff(2*x*exp(2*x),x,2)-8*x*exp(2*x), 8*exp(2*x))
+Q Newton's law of cooling
+A cup of coffee cools in a room kept at $20^\circ\text{C}$. Its temperature, $T\,^\circ\text{C}$, after $t$ minutes satisfies $\dfrac{dT}{dt}=-k(T-20)$, where $k$ is a positive constant. Initially $T=90$ and after $5$ minutes $T=70$.
+(a) Solve the differential equation to express $T$ in terms of $t$ and $k$.
+(b) Find the temperature of the coffee after $15$ minutes, to the nearest degree.
+A
+a> separate the variables ;; $\displaystyle\int\frac{dT}{T-20}=\int-k\,dt$
+a> integrate ;; $\ln(T-20)=-kt+c$
+a> use the initial condition and express $T$ in terms of $t$ ;; $T=20+70e^{-kt}$
+b> use the second condition ;; $e^{-5k}=\dfrac57$
+b> evaluate ;; $T=20+70\left(\dfrac57\right)^3\approx46^\circ\text{C}$
+C near(20+70*(5/7)**3, 45.5, 0.001)
+== m-partial-fractions
+Q Two distinct linear factors
+Express $\dfrac{7x-1}{(x+1)(x-3)}$ in partial fractions.
+A
+> state the form ;; $\dfrac{A}{x+1}+\dfrac{B}{x-3}$
+> find one constant ;; $A=2$
+> find the other constant and state the answer ;; $B=5$: $\ \dfrac{2}{x+1}+\dfrac{5}{x-3}$
+C same(2/(x+1)+5/(x-3), (7*x-1)/((x+1)*(x-3)))
+Q Three distinct linear factors
+Express $\dfrac{6x^2-x-6}{x(x-2)(x+1)}$ in partial fractions.
+A
+> state the form ;; $\dfrac Ax+\dfrac{B}{x-2}+\dfrac{C}{x+1}$
+> find one constant ;; $A=3$
+> find a second constant ;; $B=\dfrac83$
+> find the third constant and state the answer ;; $C=\dfrac13$: $\ \dfrac3x+\dfrac{8}{3(x-2)}+\dfrac{1}{3(x+1)}$
+C same(3/x+Rational(8,3)/(x-2)+Rational(1,3)/(x+1), (6*x**2-x-6)/(x*(x-2)*(x+1)))
+Q Repeated linear factor
+Express $\dfrac{3x^2+2x+1}{x(x+1)^2}$ in partial fractions.
+A
+> state the form ;; $\dfrac Ax+\dfrac{B}{x+1}+\dfrac{C}{(x+1)^2}$
+> find one constant ;; $A=1$
+> find a second constant ;; $C=-2$
+> find the third constant and state the answer ;; $B=2$: $\ \dfrac1x+\dfrac{2}{x+1}-\dfrac{2}{(x+1)^2}$
+C same(1/x+2/(x+1)-2/(x+1)**2, (3*x**2+2*x+1)/(x*(x+1)**2))
+Q Irreducible quadratic factor
+Express $\dfrac{5x^2+x+8}{(x-1)(x^2+6)}$ in partial fractions.
+A
+> state the form ;; $\dfrac{A}{x-1}+\dfrac{Bx+C}{x^2+6}$
+> find $A$ ;; $A=2$
+> find a second constant ;; $B=3$
+> find the third constant and state the answer ;; $C=4$: $\ \dfrac{2}{x-1}+\dfrac{3x+4}{x^2+6}$
+C same(2/(x-1)+(3*x+4)/(x**2+6), (5*x**2+x+8)/((x-1)*(x**2+6)))
+Q Improper fraction needing division
+Express $\dfrac{x^3+2x^2-x+4}{x^2+x-2}$ as the sum of a polynomial and partial fractions.
+A
+> start the algebraic division ;; $x+\dots$
+> complete the division ;; $x+1+\dfrac{6}{x^2+x-2}$ after checking $x^3+2x^2-x+4=(x+1)(x^2+x-2)+6$
+> state the form and factorise ;; $\dfrac{A}{x+2}+\dfrac{B}{x-1}$
+> find the constants and state the answer ;; $x+1-\dfrac{2}{x+2}+\dfrac{2}{x-1}$
+C same(x+1-2/(x+2)+2/(x-1), (x**3+2*x**2-x+4)/(x**2+x-2))
+Q Partial fractions followed by differentiation
+(a) Express $f(x)=\dfrac{x+7}{(x+1)(x+3)}$ in partial fractions.
+(b) Hence find $f'(0)$.
+A
+a> state the form and find one constant ;; $\dfrac{A}{x+1}+\dfrac{B}{x+3}$, $A=3$
+a> find the second constant ;; $B=-2$
+b> differentiate ;; $f'(x)=-\dfrac{3}{(x+1)^2}+\dfrac{2}{(x+3)^2}$
+b> evaluate ;; $-\dfrac{25}{9}$
+C same(3/(x+1)-2/(x+3), (x+7)/((x+1)*(x+3))) and Rational(2,9)-3==Rational(-25,9)
+Q Partial fractions with a definite integral
+Find the exact value of $\displaystyle\int_1^{2}\frac{4}{x^2(x+2)}\,dx$.
+A
+> state the form of the partial fractions ;; $\dfrac Ax+\dfrac{B}{x^2}+\dfrac{C}{x+2}$
+> find two constants ;; $B=2$, $C=1$
+> find the third constant ;; $A=-1$
+> integrate ;; $\left[-\ln x-\dfrac2x+\ln(x+2)\right]_1^2$
+> evaluate and simplify ;; $1+\ln\dfrac23$
+C near(Integral(4/(x**2*(x+2)),(x,1,2)).evalf(), 1+log(Rational(2,3)), 1e-9)
+Q Difference of two squares and a telescoping sum
+(a) Express $\dfrac{2}{r(r+2)}$ in partial fractions.
+(b) Hence show that $\displaystyle\sum_{r=1}^{n}\frac{2}{r(r+2)}=\frac32-\frac{1}{n+1}-\frac{1}{n+2}$.
+A
+a> state the form and find both constants ;; $\dfrac1r-\dfrac{1}{r+2}$
+b> write out several terms ;; $\left(1-\dfrac13\right)+\left(\dfrac12-\dfrac14\right)+\left(\dfrac13-\dfrac15\right)+\dots$
+b> identify the terms that do not cancel ;; $1+\dfrac12-\dfrac{1}{n+1}-\dfrac{1}{n+2}$
+b> complete the proof ;; $\dfrac32-\dfrac{1}{n+1}-\dfrac{1}{n+2}$
+C sum(Rational(2,j*(j+2)) for j in range(1,8))==Rational(3,2)-Rational(1,8)-Rational(1,9)
+Q Factorising the denominator first
+Express $\dfrac{11x-2}{6x^2-x-2}$ in partial fractions.
+A
+> factorise the denominator ;; $(3x-2)(2x+1)$
+> state the form ;; $\dfrac{A}{3x-2}+\dfrac{B}{2x+1}$
+> find one constant ;; $A=\dfrac{16}{7}$
+> find the other constant and state the answer ;; $B=\dfrac{15}{7}$: $\ \dfrac{16}{7(3x-2)}+\dfrac{15}{7(2x+1)}$
+C same(Rational(16,7)/(3*x-2)+Rational(15,7)/(2*x+1), (11*x-2)/(6*x**2-x-2))
+Q Irreducible quadratic followed by integration
+(a) Express $\dfrac{3x^2+4}{x(x^2+4)}$ in partial fractions.
+(b) Hence find $\displaystyle\int\frac{3x^2+4}{x(x^2+4)}\,dx$, $x>0$.
+A
+a> state the form ;; $\dfrac Ax+\dfrac{Bx+C}{x^2+4}$
+a> find the constants ;; $A=1$, $B=2$, $C=0$
+b> integrate one term ;; $\ln x$
+b> complete the integration ;; $\ln x+\ln(x^2+4)+c$
+C same(diff(log(x)+log(x**2+4),x), (3*x**2+4)/(x*(x**2+4)))
+== m-asymptotes-graphs
+Q Vertical and oblique asymptotes of a rational function
+A function is defined by $f(x)=\dfrac{x^2+2x+3}{x-1}$, $x\neq1$.
+(a) State the equation of the vertical asymptote.
+(b) Find the equation of the non-vertical asymptote.
+(c) Find the $x$-coordinates of the stationary points, in simplified surd form.
+A
+a> state the vertical asymptote ;; $x=1$
+b> divide ;; $f(x)=x+3+\dfrac{6}{x-1}$
+b> state the asymptote ;; $y=x+3$
+c> differentiate and set equal to zero ;; $1-\dfrac{6}{(x-1)^2}=0$
+c> solve ;; $x=1\pm\sqrt6$
+C same(x+3+6/(x-1), (x**2+2*x+3)/(x-1))
+Q Even, odd or neither
+Determine whether each function is even, odd or neither. Justify your answers.
+(a) $f(x)=x^3\cos x$
+(b) $g(x)=e^{x}+e^{-x}$
+(c) $h(x)=x^2+x$
+A
+a> consider $f(-x)$ and state the conclusion ;; $(-x)^3\cos(-x)=-x^3\cos x=-f(x)$, so $f$ is odd
+b> consider $g(-x)$ and state the conclusion ;; $e^{-x}+e^{x}=g(x)$, so $g$ is even
+c> consider $h(-x)$ and state the conclusion ;; $x^2-x$ is neither $h(x)$ nor $-h(x)$, so $h$ is neither
+C same((-x)**3*cos(-x), -x**3*cos(x))
+Q Showing that a rational function has no stationary points
+The function $f$ is defined by $f(x)=\dfrac{x-3}{x+2}$, $x\neq-2$.
+(a) State the equations of the asymptotes of the graph of $y=f(x)$.
+(b) Show that the graph has no stationary points.
+(c) Write down the equations of the asymptotes of the graph of $y=f^{-1}(x)$.
+A
+a> state one asymptote ;; $x=-2$
+a> state the other asymptote ;; $y=1$
+b> differentiate ;; $f'(x)=\dfrac{5}{(x+2)^2}$
+b> explain ;; $\dfrac{5}{(x+2)^2}>0$ for all $x\neq-2$, so $f'(x)\neq0$
+c> reflect in $y=x$ ;; $x=1$ and $y=-2$
+C same(diff((x-3)/(x+2),x), 5/(x+2)**2)
+Q Nature of stationary points of a rational function
+A curve has equation $y=x+\dfrac{9}{x}$, $x\neq0$.
+(a) Find the coordinates and nature of the stationary points.
+(b) State the equations of both asymptotes.
+A
+a> differentiate and solve $\frac{dy}{dx}=0$ ;; $1-\dfrac{9}{x^2}=0$, $x=\pm3$
+a> find the coordinates ;; $(3,6)$ and $(-3,-6)$
+a> justify the nature ;; $\dfrac{d^2y}{dx^2}=\dfrac{18}{x^3}$: positive at $x=3$, negative at $x=-3$
+a> state the nature ;; minimum at $(3,6)$, maximum at $(-3,-6)$
+b> state both asymptotes ;; $x=0$ and $y=x$
+C diff(x+9/x,x).subs(x,3)==0
+Q Points of inflection
+Find the coordinates of the point of inflection on the curve $y=x^3-6x^2+5x+2$, and justify that it is a point of inflection.
+A
+> differentiate twice ;; $\dfrac{d^2y}{dx^2}=6x-12$
+> set equal to zero and find the point ;; $x=2$, $y=-4$
+> justify ;; $\dfrac{d^2y}{dx^2}$ is negative for $x<2$ and positive for $x>2$, so the concavity changes at $(2,-4)$
+C 8-24+10+2==-4
+Q Modulus of a function
+The function $f$ is defined by $f(x)=x^2-4x-5$ for all real $x$.
+(a) Find where the graph of $y=f(x)$ meets the axes and find its turning point.
+(b) Describe how the graph of $y=|f(x)|$ is obtained, and state the coordinates of its maximum turning point.
+(c) State the values of $k$ for which $|f(x)|=k$ has exactly four solutions.
+A
+a> find the intercepts ;; $(-1,0)$, $(5,0)$, $(0,-5)$
+a> find the turning point ;; $(2,-9)$
+b> describe and state the maximum ;; the part below the $x$-axis is reflected in the $x$-axis; maximum at $(2,9)$
+c> state the range of values ;; $0<k<9$
+C 4-8-5==-9
+Q Finding constants from asymptotes
+The graph of $y=\dfrac{ax^2+bx+1}{x-2}$ has the line $y=3x+4$ as an asymptote. Find the values of $a$ and $b$.
+A
+> divide or multiply out ;; $ax^2+bx+1=(3x+4)(x-2)+R$
+> expand ;; $3x^2-2x-8+R$
+> compare coefficients ;; $a=3$, $b=-2$
+C same(expand((3*x+4)*(x-2)), 3*x**2-2*x-8)
+Q Horizontal asymptote and range of a function
+A function is defined by $f(x)=\dfrac{2x^2}{x^2+3}$ for all real $x$.
+(a) Explain why the graph of $y=f(x)$ has no vertical asymptotes.
+(b) Find the equation of the horizontal asymptote.
+(c) Find the coordinates of the stationary point and hence state the range of $f$.
+A
+a> explain ;; $x^2+3\ge3$, so the denominator is never zero
+b> divide and state the asymptote ;; $f(x)=2-\dfrac{6}{x^2+3}$, so $y=2$
+c> differentiate ;; $f'(x)=\dfrac{12x}{(x^2+3)^2}$
+c> state the stationary point ;; $(0,0)$
+c> state the range ;; $0\le f(x)<2$
+C same(diff(2*x**2/(x**2+3),x), 12*x/(x**2+3)**2)
+Q Inverse of a function on a restricted domain
+The function $f(x)=x^2-6x+11$ is defined for $x\ge3$.
+(a) Explain why $f$ has an inverse on this domain.
+(b) Find an expression for $f^{-1}(x)$ and state its domain.
+A
+a> explain ;; $f(x)=(x-3)^2+2$ is strictly increasing for $x\ge3$, so it is one-to-one
+b> start to change the subject ;; $x=(y-3)^2+2$
+b> state the inverse with the correct root ;; $f^{-1}(x)=3+\sqrt{x-2}$
+b> state the domain ;; $x\ge2$
+C same((3+sqrt(x+2-2))**2-6*(3+sqrt(x+2-2))+11, x+2)
+Q Sketching a rational function
+The function $f$ is defined by $f(x)=\dfrac{x^2}{x+1}$, $x\neq-1$.
+(a) Find the equations of the asymptotes of the graph of $y=f(x)$.
+(b) Find the coordinates of the stationary points.
+(c) Sketch the graph of $y=f(x)$, showing the asymptotes and the stationary points.
+A
+a> state the vertical asymptote ;; $x=-1$
+a> find the other asymptote ;; $f(x)=x-1+\dfrac{1}{x+1}$, so $y=x-1$
+b> differentiate and solve ;; $f'(x)=\dfrac{x(x+2)}{(x+1)^2}=0$, $x=0,\ x=-2$
+b> state the coordinates ;; $(0,0)$ and $(-2,-4)$
+c> correct shape of both branches ;; left branch below $y=x-1$ with a maximum; right branch above it with a minimum
+c> annotate ;; both asymptotes and both stationary points shown
+PLOT -6 5 -9 6 ;; x*x/(x+1) ;; v -1 ;; l 1 -1 ;; pt 0 0 ;; pt -2 -4
+C same(diff(x**2/(x+1),x), x*(x+2)/(x+1)**2) and Rational(4,-1)==-4
+== m-binomial
+Q Full binomial expansion
+Use the binomial theorem to expand $\left(2x-\dfrac3x\right)^4$ and simplify your answer.
+A
+> substitute into the binomial theorem ;; $\dbinom40(2x)^4+\dbinom41(2x)^3\left(-\dfrac3x\right)+\dots$
+> find three correct terms ;; $16x^4-96x^2+216+\dots$
+> find the remaining terms ;; $\dots-\dfrac{216}{x^2}+\dfrac{81}{x^4}$
+C same(expand((2*x-3/x)**4), 16*x**4-96*x**2+216-216/x**2+81/x**4)
+Q General term and a specific coefficient
+(a) Write down and simplify the general term in the expansion of $\left(x^2+\dfrac2x\right)^9$.
+(b) Hence find the coefficient of $x^{6}$.
+A
+a> state the general term ;; $\dbinom9r(x^2)^{9-r}\left(\dfrac2x\right)^r$
+a> simplify the powers of $x$ ;; $\dbinom9r2^rx^{18-3r}$
+b> find $r$ ;; $18-3r=6$, $r=4$
+b> evaluate ;; $126\times16=2016$
+C expand((x**2+2/x)**9).coeff(x,6)==2016
+Q Term independent of x
+Find the term independent of $x$ in the expansion of $\left(3x-\dfrac{1}{x^2}\right)^6$.
+A
+> state the general term ;; $\dbinom6r(3x)^{6-r}\left(-\dfrac{1}{x^2}\right)^r$
+> simplify the powers of $x$ ;; $\dbinom6r3^{6-r}(-1)^rx^{6-3r}$
+> find $r$ ;; $r=2$
+> evaluate ;; $15\times81=1215$
+C expand((3*x-1/x**2)**6).coeff(x,0)==1215
+Q Finding an unknown constant
+In the expansion of $(1+ax)^7$, where $a>0$, the coefficient of $x^2$ is $189$. Find the value of $a$ and the coefficient of $x^3$.
+A
+> write down the coefficient of $x^2$ ;; $\dbinom72a^2=21a^2$
+> find $a$ ;; $a^2=9$, $a=3$
+> find the coefficient of $x^3$ ;; $\dbinom73(27)=945$
+C expand((1+3*x)**7).coeff(x,2)==189 and expand((1+3*x)**7).coeff(x,3)==945
+Q Product of two expansions
+Find the coefficient of $x^3$ in the expansion of $(1-2x)(2+x)^5$.
+A
+> find the coefficient of $x^3$ in $(2+x)^5$ ;; $\dbinom53(2)^2=40$
+> find the coefficient of $x^2$ in $(2+x)^5$ ;; $\dbinom52(2)^3=80$
+> combine the two contributions ;; $40+(-2)(80)$
+> evaluate ;; $-120$
+C expand((1-2*x)*(2+x)**5).coeff(x,3)==-120
+Q Solving an equation with binomial coefficients
+Solve $\dbinom{n}{2}+\dbinom{n+1}{2}=64$, where $n$ is a positive integer, $n\ge2$.
+A
+> express in factorial or product form ;; $\dfrac{n(n-1)}{2}+\dfrac{(n+1)n}{2}$
+> simplify ;; $n^2=64$
+> solve and reject the invalid solution ;; $n=8$ (since $n\ge2$)
+C 28+36==64
+Q Proving an identity for binomial coefficients
+Show that $\dbinom{n}{r}\times\dfrac{n-r}{r+1}=\dbinom{n}{r+1}$ for integers $0\le r<n$.
+A
+> write in factorial form ;; $\dfrac{n!}{r!(n-r)!}\times\dfrac{n-r}{r+1}$
+> simplify the factorials ;; $(n-r)!=(n-r)(n-r-1)!$ and $(r+1)r!=(r+1)!$
+> complete the proof ;; $\dfrac{n!}{(r+1)!(n-r-1)!}=\dbinom{n}{r+1}$
+C binomial(9,4)*Rational(5,5)==binomial(9,5) and binomial(8,2)*Rational(6,3)==binomial(8,3)
+Q Binomial expansion with surds
+Use the binomial theorem to express $\left(1+\sqrt3\right)^5$ in the form $a+b\sqrt3$, where $a$ and $b$ are integers.
+A
+> substitute into the binomial theorem ;; $1+5\sqrt3+10(\sqrt3)^2+10(\sqrt3)^3+5(\sqrt3)^4+(\sqrt3)^5$
+> simplify the powers of $\sqrt3$ ;; $1+5\sqrt3+30+30\sqrt3+45+9\sqrt3$
+> collect terms ;; $76+44\sqrt3$
+C expand((1+sqrt(3))**5)==76+44*sqrt(3)
+Q Approximation using the first terms of an expansion
+(a) Write down the expansion of $(1+x)^{8}$ as far as the term in $x^3$.
+(b) Hence find an approximation to $1.02^8$, giving your answer to five decimal places.
+(c) Explain why using these four terms gives a value smaller than the true value.
+A
+a> find the expansion ;; $1+8x+28x^2+56x^3+\dots$
+b> substitute $x=0.02$ ;; $1+0.16+0.0112+0.000448$
+b> evaluate ;; $1.17165$
+c> explain ;; all the terms left out are positive when $x=0.02$
+C near(1+0.16+0.0112+0.000448,1.17165,1e-5) and Float(1.02)**8>1.171648
+Q Two unknowns in an expansion
+The first three terms in the expansion of $(p+x)^n$, in ascending powers of $x$, are $64+192x+240x^2$, where $p>0$ and $n$ is a positive integer. Find the values of $p$ and $n$.
+A
+> write down the three coefficients ;; $p^n=64$, $\ np^{n-1}=192$, $\ \dfrac{n(n-1)}{2}p^{n-2}=240$
+> divide the second by the first ;; $\dfrac np=3$
+> divide the third by the second ;; $\dfrac{n-1}{2p}=\dfrac54$
+> solve ;; $n=6$, $p=2$
+C Poly(expand((2+x)**6),x).all_coeffs()[-3:]==[240,192,64]
+== m-sequences
+Q Arithmetic sequence from two terms
+The 4th term of an arithmetic sequence is $17$ and the 11th term is $52$.
+(a) Find the first term and the common difference.
+(b) Find the sum of the first $20$ terms.
+A
+a> set up two equations ;; $a+3d=17$, $a+10d=52$
+a> solve ;; $d=5$, $a=2$
+b> evaluate the sum ;; $S_{20}=\dfrac{20}{2}\left(2(2)+19(5)\right)=990$
+C 10*(4+95)==990 and 2+15==17 and 2+50==52
+Q Sum to infinity
+A geometric series has first term $54$ and fourth term $2$.
+(a) Find the common ratio.
+(b) Explain why the series has a sum to infinity, and find it.
+A
+a> set up an equation and solve ;; $54r^3=2$, $r=\dfrac13$
+b> explain ;; $-1<\dfrac13<1$
+b> evaluate ;; $\dfrac{54}{1-\frac13}=81$
+C 54*Rational(1,27)==2 and 54/(1-Rational(1,3))==81
+Q Least number of terms to pass a total
+An arithmetic series has first term $7$ and common difference $4$. Find the least number of terms for which the sum is greater than $1000$.
+A
+> state the sum of $n$ terms ;; $\dfrac n2\left(14+4(n-1)\right)$
+> set up the inequality ;; $2n^2+5n>1000$
+> solve ;; $n>21.1\dots$
+> state the conclusion ;; $22$ terms
+C 2*21**2+105<1000 and 2*22**2+110>1000
+Q Consecutive terms of a geometric sequence
+The first three terms of a geometric sequence are $x-2$, $x+1$ and $2x+2$, where $x\neq-1$.
+(a) Find the value of $x$.
+(b) Find the sum of the first $8$ terms.
+A
+a> use the common ratio to form an equation ;; $\dfrac{x+1}{x-2}=\dfrac{2x+2}{x+1}$
+a> solve ;; $x+1=2(x-2)$, $x=5$
+b> find the first term and the common ratio ;; $a=3$, $r=2$
+b> evaluate ;; $\dfrac{3(2^8-1)}{2-1}=765$
+C [5-2,5+1,2*5+2]==[3,6,12] and 3*255==765
+Q Range of values for a series to converge
+A geometric series is $1+\dfrac{x}{3}+\dfrac{x^2}{9}+\dots$
+(a) Find the range of values of $x$ for which the series has a sum to infinity.
+(b) Find the sum to infinity in terms of $x$.
+(c) Find the value of $x$ for which the sum to infinity is $\dfrac34$.
+A
+a> use the condition for convergence ;; $\left|\dfrac x3\right|<1$, so $-3<x<3$
+b> find the sum ;; $\dfrac{1}{1-\frac x3}=\dfrac{3}{3-x}$
+c> solve ;; $3-x=4$, $x=-1$
+C Rational(3,4)==Rational(3,3+1)
+Q Sum of a sequence from its formula
+The sum of the first $n$ terms of a series is $S_n=3n^2+2n$.
+(a) Find the first three terms.
+(b) Find an expression for the $n$th term and show that the series is arithmetic.
+A
+a> find the first term ;; $u_1=S_1=5$
+a> find the next two terms ;; $u_2=11$, $u_3=17$
+b> find $S_n-S_{n-1}$ ;; $3n^2+2n-\left(3(n-1)^2+2(n-1)\right)=6n-1$
+b> show that the difference is constant ;; $u_{n+1}-u_n=6$, so the series is arithmetic
+C same(3*n**2+2*n-3*(n-1)**2-2*(n-1), 6*n-1)
+Q Savings with regular interest
+At the start of each year a student pays $\pounds600$ into an account that adds interest of $4\%$ at the end of each year.
+(a) Show that the total in the account at the end of $3$ years is $600(1.04+1.04^2+1.04^3)$ pounds.
+(b) Find, to the nearest pound, the total at the end of $10$ years.
+A
+a> explain the value of each payment ;; the payments earn interest for $3$, $2$ and $1$ years: $600(1.04^3)+600(1.04^2)+600(1.04)$
+b> identify the geometric series ;; $a=624$, $r=1.04$, $n=10$
+b> substitute ;; $\dfrac{624(1.04^{10}-1)}{0.04}$
+b> evaluate ;; $\pounds7492$
+C near(624*(1.04**10-1)/0.04, 7491.81, 1e-5)
+Q Common terms of an arithmetic and a geometric sequence
+The first, second and fifth terms of an arithmetic sequence with first term $4$ and common difference $d$, $d\neq0$, are the first three terms of a geometric sequence.
+(a) Find the value of $d$.
+(b) Find the common ratio of the geometric sequence.
+A
+a> write down the three terms ;; $4,\ 4+d,\ 4+4d$
+a> use the common ratio ;; $(4+d)^2=4(4+4d)$
+a> solve ;; $d^2-8d=0$, $d=8$
+b> find the ratio ;; $\dfrac{12}{4}=3$
+C [4,4+8,4+32]==[4,12,36]
+Q Recurring decimal as a fraction
+Express $0.\overline{27}=0.272727\dots$ as a geometric series and hence write it as a fraction in its simplest form.
+A
+> write as a geometric series ;; $\dfrac{27}{100}+\dfrac{27}{100^2}+\dfrac{27}{100^3}+\dots$
+> use the sum to infinity ;; $\dfrac{\frac{27}{100}}{1-\frac{1}{100}}$
+> simplify ;; $\dfrac{27}{99}=\dfrac{3}{11}$
+C Rational(27,99)==Rational(3,11)
+Q Finding the ratio from two sums
+A geometric series has common ratio $r$, where $r>0$ and $r\neq1$. The sum of the first four terms is $10$ times the sum of the first two terms.
+(a) Show that $r=3$.
+(b) The sum of the first six terms is $1092$. Find the first term.
+A
+a> set up an equation ;; $\dfrac{a(1-r^4)}{1-r}=10\,\dfrac{a(1-r^2)}{1-r}$
+a> factorise and complete the proof ;; $1+r^2=10$, $r=3$ since $r>0$
+b> substitute ;; $\dfrac{a(3^6-1)}{2}=1092$
+b> solve ;; $a=3$
+C 3*(3**6-1)/2==1092 and 1+3+9+27==10*(1+3)
+== m-series
+Q Maclaurin series from the definition
+Find the Maclaurin expansion of $f(x)=e^{3x}\cos x$ as far as the term in $x^2$.
+A
+> find the first derivative ;; $f'(x)=3e^{3x}\cos x-e^{3x}\sin x$
+> find the second derivative ;; $f''(x)=8e^{3x}\cos x-6e^{3x}\sin x$
+> evaluate at $x=0$ ;; $f(0)=1$, $f'(0)=3$, $f''(0)=8$
+> state the expansion ;; $1+3x+4x^2+\dots$
+C series(exp(3*x)*cos(x),x,0,3).removeO()==1+3*x+4*x**2
+Q Summation using standard formulae
+(a) Find an expression for $\displaystyle\sum_{r=1}^{n}(6r^2-2r)$ in terms of $n$, in fully factorised form.
+(b) Hence evaluate $\displaystyle\sum_{r=11}^{20}(6r^2-2r)$.
+A
+a> use the standard formulae ;; $6\cdot\dfrac{n(n+1)(2n+1)}{6}-2\cdot\dfrac{n(n+1)}{2}$
+a> factorise ;; $2n^2(n+1)$
+b> state the difference of sums ;; $\displaystyle\sum_{r=1}^{20}-\sum_{r=1}^{10}$
+b> evaluate ;; $16800-2200=14600$
+C sum(6*j*j-2*j for j in range(11,21))==14600
+Q Product of standard Maclaurin series
+(a) Write down the Maclaurin expansions of $e^{x}$ and $\sin 2x$ as far as the terms in $x^3$.
+(b) Hence find the expansion of $e^x\sin2x$ as far as the term in $x^3$.
+A
+a> state the first expansion ;; $1+x+\dfrac{x^2}{2}+\dfrac{x^3}{6}+\dots$
+a> state the second expansion ;; $2x-\dfrac{4x^3}{3}+\dots$
+b> multiply out ;; $2x+2x^2+x^3-\dfrac43x^3+\dots$
+b> simplify ;; $2x+2x^2-\dfrac13x^3+\dots$
+C same(series(exp(x)*sin(2*x),x,0,4).removeO(), 2*x+2*x**2-x**3/3)
+Q Maclaurin series of a logarithm
+(a) Find the Maclaurin expansion of $\ln(1+x)$ as far as the term in $x^4$.
+(b) Hence find the expansion of $\ln\!\left((1+x)(1-2x)\right)$ as far as the term in $x^3$.
+A
+a> find the derivatives ;; $\dfrac{1}{1+x},\ \dfrac{-1}{(1+x)^2},\ \dfrac{2}{(1+x)^3},\ \dfrac{-6}{(1+x)^4}$
+a> evaluate at $x=0$ ;; $0,\,1,\,-1,\,2,\,-6$
+a> state the expansion ;; $x-\dfrac{x^2}{2}+\dfrac{x^3}{3}-\dfrac{x^4}{4}+\dots$
+b> replace $x$ by $-2x$ ;; $-2x-2x^2-\dfrac83x^3-\dots$
+b> add the expansions ;; $-x-\dfrac52x^2-\dfrac73x^3-\dots$
+C same(series(log((1+x)*(1-2*x)),x,0,4).removeO(), -x-Rational(5,2)*x**2-Rational(7,3)*x**3)
+Q Summation with cubes
+(a) Show that $\displaystyle\sum_{r=1}^{n}(4r^3+3r^2+r)=n(n+1)^3$.
+(b) Hence find the value of $\displaystyle\sum_{r=1}^{9}(4r^3+3r^2+r)$.
+A
+a> use the standard formulae ;; $n^2(n+1)^2+\dfrac{n(n+1)(2n+1)}{2}+\dfrac{n(n+1)}{2}$
+a> take out a common factor ;; $n(n+1)\left[n(n+1)+\dfrac{2n+1}{2}+\dfrac12\right]$
+a> complete the proof ;; $n(n+1)(n^2+2n+1)=n(n+1)^3$
+b> evaluate ;; $9000$
+C sum(4*j**3+3*j**2+j for j in range(1,10))==9000 and sum(4*j**3+3*j**2+j for j in range(1,5))==4*125
+Q Composite Maclaurin series
+Find the Maclaurin expansion of $e^{\sin x}$ as far as the term in $x^3$.
+A
+> state the expansion of $\sin x$ ;; $x-\dfrac{x^3}{6}+\dots$
+> substitute into the expansion of $e^x$ ;; $1+\left(x-\dfrac{x^3}{6}\right)+\dfrac12\left(x-\dots\right)^2+\dfrac16\left(x-\dots\right)^3$
+> expand ;; $1+x-\dfrac{x^3}{6}+\dfrac{x^2}{2}+\dfrac{x^3}{6}+\dots$
+> simplify ;; $1+x+\dfrac{x^2}{2}+0x^3+\dots$
+C same(series(exp(sin(x)),x,0,4).removeO(), 1+x+x**2/2)
+Q Maclaurin series from a differential equation
+A function $y=f(x)$ satisfies $\dfrac{dy}{dx}=x+y^2$ and $y=1$ when $x=0$. Find the Maclaurin expansion of $y$ as far as the term in $x^3$.
+A
+> evaluate the first derivative ;; $f'(0)=1$
+> differentiate implicitly and evaluate ;; $f''=1+2y\dfrac{dy}{dx}$, $f''(0)=3$
+> differentiate again and evaluate ;; $f'''=2\left(\dfrac{dy}{dx}\right)^2+2y\dfrac{d^2y}{dx^2}$, $f'''(0)=8$
+> state the expansion ;; $1+x+\dfrac32x^2+\dfrac43x^3+\dots$
+C 1+2==3 and 2+2*3==8 and Rational(8,6)==Rational(4,3)
+Q Finding n from a sum
+(a) Express $\displaystyle\sum_{r=1}^{n}(4r+1)$ in terms of $n$.
+(b) Find the value of $n$ for which $\displaystyle\sum_{r=1}^{n}(4r+1)=860$.
+A
+a> use the standard formula ;; $4\cdot\dfrac{n(n+1)}{2}+n$
+a> simplify ;; $2n^2+3n$
+b> set up a quadratic equation ;; $2n^2+3n-860=0$
+b> solve and reject the invalid solution ;; $(2n+43)(n-20)=0$, $n=20$
+C sum(4*j+1 for j in range(1,21))==860
+Q Maclaurin series of an inverse tangent
+(a) Given $f(x)=\tan^{-1}x$, use $f'(x)=\dfrac{1}{1+x^2}$ to find the Maclaurin expansion of $f(x)$ as far as the term in $x^5$.
+(b) Hence find an approximate value of $\tan^{-1}(0.2)$, correct to four decimal places.
+A
+a> expand $(1+x^2)^{-1}$ ;; $1-x^2+x^4-\dots$
+a> integrate and use $f(0)=0$ ;; $x-\dfrac{x^3}{3}+\dfrac{x^5}{5}-\dots$
+b> substitute ;; $0.2-\dfrac{0.008}{3}+\dfrac{0.00032}{5}$
+b> evaluate ;; $0.1974$
+C near(atan(0.2),0.1974,3e-4)
+Q Repeated application of the summation formulae
+(a) Show that $\displaystyle\sum_{r=1}^{n}r(r+1)=\frac{n(n+1)(n+2)}{3}$.
+(b) Hence find an expression for $\displaystyle\sum_{r=n+1}^{2n}r(r+1)$ in the form $\dfrac{n(an^2+bn+c)}{3}$.
+A
+a> use the standard formulae ;; $\dfrac{n(n+1)(2n+1)}{6}+\dfrac{n(n+1)}{2}$
+a> complete the proof ;; $\dfrac{n(n+1)(2n+4)}{6}=\dfrac{n(n+1)(n+2)}{3}$
+b> state the difference of sums ;; $\dfrac{2n(2n+1)(2n+2)}{3}-\dfrac{n(n+1)(n+2)}{3}$
+b> expand and simplify ;; $\dfrac{n(7n^2+9n+2)}{3}$
+C sum(j*(j+1) for j in range(6,11))==Rational(5*(7*25+45+2),3)
+== m-proof
+Q Proof by induction for a sum
+Prove by induction that $\displaystyle\sum_{r=1}^{n}(2r-1)=n^2$ for all positive integers $n$.
+A
+> show the result is true for $n=1$ ;; LHS $=1$, RHS $=1^2=1$
+> assume true for $n=k$ and consider $n=k+1$ ;; assume $\displaystyle\sum_{r=1}^{k}(2r-1)=k^2$; $\ \displaystyle\sum_{r=1}^{k+1}(2r-1)=\dots$
+> use the assumption ;; $k^2+2(k+1)-1$
+> complete the algebra ;; $k^2+2k+1=(k+1)^2$
+> state the conclusion ;; true for $n=1$, and if true for $n=k$ then true for $n=k+1$, so by induction true for all positive integers $n$
+C sum(2*j-1 for j in range(1,8))==49
+Q Proof by induction for divisibility
+Prove by induction that $7^n-1$ is divisible by $6$ for all positive integers $n$.
+A
+> show the result is true for $n=1$ ;; $7^1-1=6$, which is divisible by $6$
+> assume true for $n=k$ and consider $n=k+1$ ;; assume $7^k-1=6m$ for some integer $m$; consider $7^{k+1}-1$
+> use the assumption ;; $7(6m+1)-1$
+> write as a multiple of $6$ ;; $42m+6=6(7m+1)$
+> state the conclusion ;; true for $n=1$, and if true for $n=k$ then true for $n=k+1$, so by induction true for all positive integers $n$
+C all((7**j-1)%6==0 for j in range(1,9))
+Q Counterexamples
+For each statement, decide whether it is true or false. If false, give a counterexample; if true, give a proof.
+(a) If $n$ is a prime number then $n^2+4$ is prime.
+(b) If $m$ and $n$ are odd integers then $m^2-n^2$ is divisible by $4$.
+A
+a> give a counterexample ;; $n=2$: $2^2+4=8$, which is not prime, so false
+b> write in general form ;; $m=2a+1$, $n=2b+1$ for integers $a$, $b$
+b> expand ;; $4a^2+4a-4b^2-4b$
+b> complete the proof ;; $4(a^2+a-b^2-b)$ is a multiple of $4$, so true
+C 2**2+4==8
+Q Proof by contradiction that a root is irrational
+Prove by contradiction that $\sqrt5$ is irrational. You may use the fact that if $5$ divides $a^2$ then $5$ divides $a$, where $a$ is an integer.
+A
+> state the assumption ;; assume $\sqrt5=\dfrac ab$, where $a$, $b$ are integers with no common factor
+> square and use the given fact ;; $a^2=5b^2$, so $5$ divides $a$: $a=5c$
+> show that $5$ divides $b$ ;; $25c^2=5b^2\Rightarrow b^2=5c^2$, so $5$ divides $b$
+> state the contradiction and conclusion ;; $a$ and $b$ have a common factor of $5$, a contradiction, so $\sqrt5$ is irrational
+Q Proof by contrapositive
+Consider the statement: for any integer $n$, if $n^2+6n$ is even then $n$ is even.
+(a) Write down the contrapositive of the statement.
+(b) Use the contrapositive to prove the statement.
+A
+a> state the contrapositive ;; if $n$ is odd then $n^2+6n$ is odd
+b> write $n$ in general form and substitute ;; $n=2k+1$: $\ (2k+1)^2+6(2k+1)$
+b> expand and show it is odd ;; $4k^2+16k+7=2(2k^2+8k+3)+1$
+b> state the conclusion ;; the contrapositive is true, so the original statement is true
+C same((2*k+1)**2+6*(2*k+1), 2*(2*k**2+8*k+3)+1)
+Q Induction with powers and factorials
+Prove by induction that $\displaystyle\sum_{r=1}^{n}r\times r!=(n+1)!-1$ for all positive integers $n$.
+A
+> show the result is true for $n=1$ ;; LHS $=1\times1!=1$, RHS $=2!-1=1$
+> assume true for $n=k$ and consider $n=k+1$ ;; assume $\displaystyle\sum_{r=1}^{k}r\times r!=(k+1)!-1$
+> use the assumption ;; $(k+1)!-1+(k+1)(k+1)!$
+> complete the algebra ;; $(k+1)!\,(1+k+1)-1=(k+2)!-1$
+> state the conclusion ;; true for $n=1$, and if true for $n=k$ then true for $n=k+1$, so by induction true for all positive integers $n$
+C sum(j*factorial(j) for j in range(1,6))==factorial(6)-1
+Q Induction with a matrix power
+The matrix $A=\begin{pmatrix}1&3\\0&1\end{pmatrix}$. Prove by induction that $A^n=\begin{pmatrix}1&3n\\0&1\end{pmatrix}$ for all positive integers $n$.
+A
+> show the result is true for $n=1$ ;; $A^1=\begin{pmatrix}1&3\\0&1\end{pmatrix}$, as required
+> assume true for $n=k$ and consider $n=k+1$ ;; $A^{k+1}=A^kA=\begin{pmatrix}1&3k\\0&1\end{pmatrix}\begin{pmatrix}1&3\\0&1\end{pmatrix}$
+> multiply the matrices ;; $\begin{pmatrix}1&3+3k\\0&1\end{pmatrix}=\begin{pmatrix}1&3(k+1)\\0&1\end{pmatrix}$
+> state the conclusion ;; true for $n=1$, and if true for $n=k$ then true for $n=k+1$, so by induction true for all positive integers $n$
+C Matrix([[1,3],[0,1]])**5==Matrix([[1,15],[0,1]])
+Q Proof by induction for an inequality
+Prove by induction that $3^n>n^2$ for all positive integers $n$.
+A
+> show the result is true for $n=1$ and $n=2$ ;; $3>1$ and $9>4$
+> assume true for $n=k$, $k\ge2$, and consider $n=k+1$ ;; $3^{k+1}=3\times3^k>3k^2$
+> compare with $(k+1)^2$ ;; $3k^2-(k+1)^2=2k^2-2k-1$
+> show the difference is positive ;; $2k(k-1)-1\ge3>0$ for $k\ge2$, so $3^{k+1}>(k+1)^2$
+> state the conclusion ;; true for $n=1$ and $n=2$, and if true for $n=k$ ($k\ge2$) then true for $n=k+1$, so by induction true for all positive integers $n$
+C same(3*k**2-(k+1)**2, 2*k*(k-1)-1)
+Q Negation and direct proof
+(a) Write down the negation of the statement "for all real numbers $x$, $x^2>x$".
+(b) Show that the original statement is false.
+(c) Prove directly that the product of any three consecutive integers is divisible by $6$.
+A
+a> state the negation ;; there exists a real number $x$ such that $x^2\le x$
+b> give a counterexample ;; $x=\frac12$: $\frac14<\frac12$
+c> consider divisibility by $2$ ;; of $n$, $n+1$, $n+2$ at least one is even
+c> consider divisibility by $3$ and complete the proof ;; exactly one is a multiple of $3$, and $2$ and $3$ have no common factor, so the product is divisible by $6$
+C all(j*(j+1)*(j+2)%6==0 for j in range(-5,9))
+Q Induction for a derivative
+Given $f(x)=xe^{x}$, prove by induction that the $n$th derivative of $f$ is $f^{(n)}(x)=(x+n)e^x$ for all positive integers $n$.
+A
+> show the result is true for $n=1$ ;; $f'(x)=e^x+xe^x=(x+1)e^x$
+> assume true for $n=k$ and consider $n=k+1$ ;; $f^{(k+1)}(x)=\dfrac{d}{dx}\left[(x+k)e^x\right]$
+> differentiate ;; $e^x+(x+k)e^x$
+> complete the algebra ;; $(x+k+1)e^x$
+> state the conclusion ;; true for $n=1$, and if true for $n=k$ then true for $n=k+1$, so by induction true for all positive integers $n$
+C same(diff(x*exp(x),x,4), (x+4)*exp(x))
+== m-number-theory
+Q Euclidean algorithm and a linear combination
+Use the Euclidean algorithm to find integers $a$ and $b$ such that $231a+182b=7$.
+A
+> start the Euclidean algorithm ;; $231=1\times182+49$, $\ 182=3\times49+35$
+> show that the greatest common divisor is $7$ ;; $49=1\times35+14$, $\ 35=2\times14+7$, $\ 14=2\times7$
+> start back substitution ;; $7=35-2\times14=3\times35-2\times49$
+> continue ;; $3\times182-11\times49$
+> state the values ;; $7=14\times182-11\times231$, so $a=-11$, $b=14$
+C 231*-11+182*14==7
+Q Changing to another number base
+Use the division algorithm to express $1234_{10}$ in base $7$.
+A
+> start the division ;; $1234=7\times176+2$, $\ 176=7\times25+1$
+> complete the division ;; $25=7\times3+4$, $\ 3=7\times0+3$
+> state the answer ;; $3412_7$
+C 3*343+4*49+7+2==1234
+Q Converting between two bases
+Express $2143_5$ in base $8$.
+A
+> convert to base ten ;; $2\times125+1\times25+4\times5+3=298$
+> start the division by $8$ ;; $298=8\times37+2$, $\ 37=8\times4+5$
+> state the answer ;; $452_8$
+C 2*125+25+20+3==298 and 4*64+5*8+2==298
+Q General solution from a linear combination
+(a) Use the Euclidean algorithm to show that the greatest common divisor of $85$ and $34$ is $17$, and find integers $p$, $q$ with $85p+34q=17$.
+(b) Hence find integers $x$ and $y$ such that $85x+34y=102$.
+(c) Explain why there are no integers $x$ and $y$ with $85x+34y=100$.
+A
+a> apply the algorithm ;; $85=2\times34+17$, $\ 34=2\times17$
+a> state $p$ and $q$ ;; $p=1$, $q=-2$
+b> multiply by $6$ ;; $x=6$, $y=-12$
+c> explain ;; $17$ divides $85x+34y$ for all integers $x$, $y$, but $17$ does not divide $100$
+C 85-68==17 and 85*6-34*12==102 and 100%17!=0
+Q Finding an unknown base
+The number $234$ in base $n$ is equal to $1002$ in base $4$ plus $3$ in base ten. Find the value of $n$.
+A
+> convert the base $4$ number ;; $64+2=66$, so the total is $69$
+> form an equation ;; $2n^2+3n+4=69$
+> solve and reject the invalid solution ;; $(2n+13)(n-5)=0$, $n=5$
+C 2*25+15+4==69 and 64+2+3==69
+Q Showing that two numbers are coprime
+(a) Use the Euclidean algorithm to show that $97$ and $40$ are coprime.
+(b) Hence find integers $s$ and $t$ such that $97s+40t=1$.
+A
+a> start the algorithm ;; $97=2\times40+17$, $\ 40=2\times17+6$
+a> complete and state the conclusion ;; $17=2\times6+5$, $\ 6=1\times5+1$, so the greatest common divisor is $1$
+b> start back substitution ;; $1=6-5=3\times6-17$
+b> continue ;; $3\times40-7\times17$
+b> state the values ;; $1=17\times40-7\times97$, so $s=-7$, $t=17$
+C 17*40-7*97==1
+Q Arithmetic in base two and base sixteen
+(a) Express $181_{10}$ in base $2$.
+(b) By grouping digits, or otherwise, express $181_{10}$ in base $16$, using $A=10$, $B=11$ and so on.
+A
+a> start repeated division by $2$ ;; remainders $1,0,1,0,\dots$
+a> state the binary number ;; $10110101_2$
+b> group in fours and state the answer ;; $1011\,|\,0101$, so $B5_{16}$
+C int('10110101',2)==181 and int('B5',16)==181
+Q Greatest common divisor of large numbers in a context
+Two gears have $1428$ and $1155$ teeth marks on their drawings. A designer wants the largest whole number that divides both.
+(a) Find this number using the Euclidean algorithm.
+(b) Hence write $\dfrac{1155}{1428}$ in its simplest form.
+A
+a> start the algorithm ;; $1428=1\times1155+273$, $\ 1155=4\times273+63$
+a> continue ;; $273=4\times63+21$, $\ 63=3\times21$
+a> state the greatest common divisor ;; $21$
+b> simplify ;; $\dfrac{55}{68}$
+C gcd(1428,1155)==21 and Rational(1155,1428)==Rational(55,68)
+Q Divisibility from the digits
+A three-digit number in base ten has digits $a$, $b$, $c$, in that order.
+(a) Write the number in terms of $a$, $b$ and $c$.
+(b) Prove that if $a+b+c$ is divisible by $9$ then the number is divisible by $9$.
+A
+a> state the expression ;; $100a+10b+c$
+b> separate the digit sum ;; $99a+9b+(a+b+c)$
+b> complete the proof ;; $9(11a+b)+9m=9(11a+b+m)$, which is divisible by $9$
+C same(99*a+9*b+(a+b+c), 100*a+10*b+c)
+Q Linear combination with a choice of solution
+(a) Find integers $x$ and $y$ such that $29x+12y=1$.
+(b) Hence find a pair of positive integers $x$ and $y$ such that $29x-12y=1$.
+A
+a> start the Euclidean algorithm ;; $29=2\times12+5$, $\ 12=2\times5+2$, $\ 5=2\times2+1$
+a> start back substitution ;; $1=5-2\times2=5\times5-2\times12$
+a> state the values ;; $1=5\times29-12\times12$, so $x=5$, $y=-12$
+b> state a positive pair ;; $29(5)-12(12)=1$, so $x=5$, $y=12$
+C 29*5-12*12==1
+== m-gaussian
+Q System of three equations with a unique solution
+Use Gaussian elimination to solve the system of equations
+$$\begin{aligned}x+y+z&=6\\2x-y+3z&=9\\3x+2y-z&=4\end{aligned}$$
+A
+> set up the augmented matrix ;; $\left(\begin{array}{ccc|c}1&1&1&6\\2&-1&3&9\\3&2&-1&4\end{array}\right)$
+> obtain two zeros ;; $\left(\begin{array}{ccc|c}1&1&1&6\\0&-3&1&-3\\0&-1&-4&-14\end{array}\right)$
+> obtain the third zero ;; $\left(\begin{array}{ccc|c}1&1&1&6\\0&-3&1&-3\\0&0&-13&-39\end{array}\right)$
+> state the solution ;; $z=3$, $y=2$, $x=1$
+C Matrix([[1,1,1],[2,-1,3],[3,2,-1]])*V(1,2,3)==V(6,9,4)
+Q Value that gives infinitely many solutions
+A system of equations is
+$$\begin{aligned}x+2y-z&=3\\2x+5y+z&=8\\x+y-4z&=k\end{aligned}$$
+(a) Use Gaussian elimination to find the value of $k$ for which the system is redundant.
+(b) For this value of $k$, find an expression for the solutions in terms of $z=t$.
+A
+a> set up the augmented matrix ;; $\left(\begin{array}{ccc|c}1&2&-1&3\\2&5&1&8\\1&1&-4&k\end{array}\right)$
+a> obtain two zeros ;; $\left(\begin{array}{ccc|c}1&2&-1&3\\0&1&3&2\\0&-1&-3&k-3\end{array}\right)$
+a> obtain the third zero and state $k$ ;; $\left(\begin{array}{ccc|c}1&2&-1&3\\0&1&3&2\\0&0&0&k-1\end{array}\right)$, $k=1$
+b> find $y$ ;; $y=2-3t$
+b> find $x$ ;; $x=7t-1$
+C all(same(e,0) for e in [(7*t-1)+2*(2-3*t)-t-3, 2*(7*t-1)+5*(2-3*t)+t-8, (7*t-1)+(2-3*t)-4*t-1])
+Q Inconsistent system
+Show, using Gaussian elimination, that the system of equations
+$$\begin{aligned}x-y+2z&=4\\3x-2y+z&=7\\5x-4y+5z&=10\end{aligned}$$
+has no solutions.
+A
+> set up the augmented matrix ;; $\left(\begin{array}{ccc|c}1&-1&2&4\\3&-2&1&7\\5&-4&5&10\end{array}\right)$
+> obtain two zeros ;; $\left(\begin{array}{ccc|c}1&-1&2&4\\0&1&-5&-5\\0&1&-5&-10\end{array}\right)$
+> obtain the third zero ;; bottom row $\left(0\ \ 0\ \ 0\ |\,-5\right)$
+> interpret ;; $0=-5$ is impossible, so the system is inconsistent and has no solutions
+C Matrix([[1,-1,2],[3,-2,1],[5,-4,5]]).det()==0 and 10-20+(-(7-12))*1==-5
+Q Solution in terms of a parameter
+(a) Use Gaussian elimination to solve the following system in terms of $\lambda$.
+$$\begin{aligned}x+y+2z&=1\\x+3y+4z&=3\\2x+4y+\lambda z&=5\end{aligned}$$
+(b) State the value of $\lambda$ for which there is no solution.
+A
+a> set up the augmented matrix ;; $\left(\begin{array}{ccc|c}1&1&2&1\\1&3&4&3\\2&4&\lambda&5\end{array}\right)$
+a> obtain two zeros ;; $\left(\begin{array}{ccc|c}1&1&2&1\\0&2&2&2\\0&2&\lambda-4&3\end{array}\right)$
+a> obtain the third zero and find $z$ ;; $(\lambda-6)z=1$, $z=\dfrac{1}{\lambda-6}$
+a> find $x$ and $y$ ;; $y=1-\dfrac{1}{\lambda-6}=\dfrac{\lambda-7}{\lambda-6}$, $\ x=-\dfrac{1}{\lambda-6}$
+b> state the value ;; $\lambda=6$
+C all(same(e,0) for e in [-1/(k-6)+(k-7)/(k-6)+2/(k-6)-1, -1/(k-6)+3*(k-7)/(k-6)+4/(k-6)-3, -2/(k-6)+4*(k-7)/(k-6)+k/(k-6)-5])
+Q Ill-conditioned equations
+Two systems of equations are
+$$\text{A: }\begin{aligned}5x+4y&=9\\4x+3.2y&=7.21\end{aligned}\qquad\text{B: }\begin{aligned}5x+4y&=9\\4x+3.3y&=7.3\end{aligned}$$
+(a) Solve system B.
+(b) By considering the gradients of the lines, explain what is wrong with system A.
+(c) State what is meant by an ill-conditioned system.
+A
+a> eliminate one variable ;; $0.1y=0.1$
+a> state the solution ;; $y=1$, $x=1$
+b> explain ;; both lines have gradient $-1.25$ but different intercepts, so they are parallel and there is no solution
+c> state the meaning ;; a small change in the coefficients produces a large change in the solution
+C near(5/4,4/3.2,1e-9) and near(4+3.3,7.3,1e-9) and near(7.3-0.8*9,0.1,1e-6)
+Q Finding the equation of a parabola through three points
+The curve $y=ax^2+bx+c$ passes through the points $(1,4)$, $(2,9)$ and $(-1,6)$.
+(a) Write down a system of three equations in $a$, $b$ and $c$.
+(b) Use Gaussian elimination to find $a$, $b$ and $c$.
+A
+a> state the equations ;; $a+b+c=4$, $\ 4a+2b+c=9$, $\ a-b+c=6$
+b> obtain two zeros in the augmented matrix ;; $\left(\begin{array}{ccc|c}1&1&1&4\\0&-2&-3&-7\\0&-2&0&2\end{array}\right)$
+b> obtain the third zero ;; $\left(\begin{array}{ccc|c}1&1&1&4\\0&-2&-3&-7\\0&0&3&9\end{array}\right)$
+b> state the values ;; $c=3$, $b=-1$, $a=2$
+C [2*j*j-j+3 for j in (1,2,-1)]==[4,9,6]
+Q Inverse of a matrix by row operations
+Use elementary row operations to find the inverse of $A=\begin{pmatrix}1&0&2\\0&1&1\\1&1&4\end{pmatrix}$.
+A
+> set up the augmented matrix ;; $\left(\begin{array}{ccc|ccc}1&0&2&1&0&0\\0&1&1&0&1&0\\1&1&4&0&0&1\end{array}\right)$
+> obtain zeros below the diagonal ;; third row $\left(0\ \ 0\ \ 1\ |\,-1\ \ {-1}\ \ 1\right)$
+> obtain zeros above the diagonal ;; $R_1-2R_3$ and $R_2-R_3$
+> state the inverse ;; $A^{-1}=\begin{pmatrix}3&2&-2\\1&2&-1\\-1&-1&1\end{pmatrix}$
+C Matrix([[1,0,2],[0,1,1],[1,1,4]]).inv()==Matrix([[3,2,-2],[1,2,-1],[-1,-1,1]])
+Q Costs from three orders
+A cafe sells teas, coffees and cakes. Two teas, one coffee and one cake cost $\pounds8.50$. One tea, two coffees and three cakes cost $\pounds12.50$. Three teas and two coffees cost $\pounds12$.
+(a) Write down a system of equations for the prices $t$, $c$ and $k$, in pounds.
+(b) Use Gaussian elimination to find the price of each item.
+A
+a> state the equations ;; $2t+c+k=8.5$, $\ t+2c+3k=12.5$, $\ 3t+2c=12$
+b> obtain two zeros in the augmented matrix ;; $\left(\begin{array}{ccc|c}1&2&3&12.5\\0&-3&-5&-16.5\\0&-4&-9&-25.5\end{array}\right)$
+b> obtain the third zero ;; $\left(\begin{array}{ccc|c}1&2&3&12.5\\0&-3&-5&-16.5\\0&0&-7&-10.5\end{array}\right)$
+b> state the prices ;; cake $\pounds1.50$, coffee $\pounds3$, tea $\pounds2$
+C Matrix([[2,1,1],[1,2,3],[3,2,0]]).LUsolve(V(Rational(17,2),Rational(25,2),12))==V(2,3,Rational(3,2))
+Q Condition for a unique solution
+For the system of equations
+$$\begin{aligned}x+ky&=2\\2x+(k+3)y&=5\end{aligned}$$
+(a) Use elimination to find $y$ in terms of $k$.
+(b) State the value of $k$ for which the system has no solution, and describe the two lines in this case.
+A
+a> eliminate $x$ ;; $(3-k)y=1$
+a> state $y$ ;; $y=\dfrac{1}{3-k}$
+b> state the value ;; $k=3$
+b> describe the lines ;; the lines are parallel and distinct
+C same(k+3-2*k, 3-k)
+Q Zero on the diagonal and an exchange of rows
+Use Gaussian elimination to solve
+$$\begin{aligned}y+2z&=7\\x-y+z&=2\\2x+y-3z&=-5\end{aligned}$$
+A
+> set up the augmented matrix with rows exchanged ;; $\left(\begin{array}{ccc|c}1&-1&1&2\\0&1&2&7\\2&1&-3&-5\end{array}\right)$
+> obtain the second zero in the first column ;; third row $\left(0\ \ 3\ \ {-5}\ |\,-9\right)$
+> obtain the third zero ;; third row $\left(0\ \ 0\ \ {-11}\ |\,-30\right)$
+> state the solution ;; $z=\dfrac{30}{11}$, $y=\dfrac{17}{11}$, $x=\dfrac{9}{11}$
+C Matrix([[0,1,2],[1,-1,1],[2,1,-3]])*V(Rational(9,11),Rational(17,11),Rational(30,11))==V(7,2,-5)
+== m-matrices
+Q Determinant and inverse of a two by two matrix
+The matrix $A=\begin{pmatrix}4&k\\3&2\end{pmatrix}$.
+(a) Find the value of $k$ for which $A$ is singular.
+(b) Find $A^{-1}$ when $k=1$.
+A
+a> find the determinant ;; $8-3k$
+a> state the value ;; $k=\dfrac83$
+b> state the inverse ;; $\dfrac15\begin{pmatrix}2&-1\\-3&4\end{pmatrix}$
+C Matrix([[4,1],[3,2]]).inv()==Matrix([[2,-1],[-3,4]])/5
+Q Determinant of a three by three matrix
+The matrix $B=\begin{pmatrix}1&2&-1\\3&p&0\\2&1&4\end{pmatrix}$.
+(a) Find $\det B$ in terms of $p$.
+(b) Find the value of $p$ for which $B^{-1}$ does not exist.
+A
+a> start to expand ;; $1(4p-0)-2(12-0)+\dots$
+a> complete the expansion ;; $\dots-1(3-2p)$
+a> simplify ;; $6p-27$
+b> state the value ;; $p=\dfrac92$
+C same(Matrix([[1,2,-1],[3,p,0],[2,1,4]]).det(), 6*p-27)
+Q Matrix equation satisfied by a matrix
+The matrix $A=\begin{pmatrix}2&1\\3&-1\end{pmatrix}$.
+(a) Show that $A^2=A+5I$, where $I$ is the $2\times2$ identity matrix.
+(b) Hence express $A^{-1}$ in the form $pA+qI$.
+(c) Express $A^3$ in the form $rA+sI$.
+A
+a> find $A^2$ ;; $\begin{pmatrix}7&1\\3&4\end{pmatrix}$
+a> complete the proof ;; $\begin{pmatrix}2&1\\3&-1\end{pmatrix}+\begin{pmatrix}5&0\\0&5\end{pmatrix}=\begin{pmatrix}7&1\\3&4\end{pmatrix}$
+b> multiply by $A^{-1}$ ;; $A=I+5A^{-1}$
+b> state the answer ;; $A^{-1}=\dfrac15A-\dfrac15I$
+c> multiply by $A$ and substitute ;; $A^3=A^2+5A=6A+5I$
+C Matrix([[2,1],[3,-1]])**3==6*Matrix([[2,1],[3,-1]])+5*eye(2) and Matrix([[2,1],[3,-1]]).inv()==(Matrix([[2,1],[3,-1]])-eye(2))/5
+Q Transformation matrices combined
+(a) Write down the $2\times2$ matrix $P$ for an anticlockwise rotation of $90^\circ$ about the origin and the matrix $Q$ for a reflection in the $x$-axis.
+(b) Find the matrix for the rotation followed by the reflection.
+(c) Describe this single transformation.
+A
+a> state $P$ ;; $\begin{pmatrix}0&-1\\1&0\end{pmatrix}$
+a> state $Q$ ;; $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$
+b> multiply in the correct order ;; $QP=\begin{pmatrix}0&-1\\-1&0\end{pmatrix}$
+c> describe ;; reflection in the line $y=-x$
+C Matrix([[1,0],[0,-1]])*Matrix([[0,-1],[1,0]])==Matrix([[0,-1],[-1,0]])
+Q Rotation matrix with an exact angle
+(a) Write down the matrix, $R$, for an anticlockwise rotation of $\dfrac{\pi}{3}$ radians about the origin, using exact values.
+(b) Find the image of the point $(4,2)$ under this rotation.
+(c) State the smallest positive integer $n$ for which $R^n=I$.
+A
+a> state the matrix ;; $\begin{pmatrix}\frac12&-\frac{\sqrt3}{2}\\[2pt]\frac{\sqrt3}{2}&\frac12\end{pmatrix}$
+b> find the image ;; $\left(2-\sqrt3,\ 2\sqrt3+1\right)$
+c> state $n$ ;; $n=6$
+C same(2-sqrt(3), 4*cos(pi/3)-2*sin(pi/3)) and same(4*sin(pi/3)+2*cos(pi/3), 2*sqrt(3)+1)
+Q Transpose, symmetric and skew-symmetric matrices
+The matrix $M=\begin{pmatrix}2&5\\-1&3\end{pmatrix}$, and $M'$ is the transpose of $M$.
+(a) Find $M+M'$ and $M-M'$.
+(b) Show that for any square matrix $A$, the matrix $A+A'$ is symmetric.
+(c) Hence write $M$ as the sum of a symmetric matrix and a skew-symmetric matrix.
+A
+a> find both matrices ;; $\begin{pmatrix}4&4\\4&6\end{pmatrix}$ and $\begin{pmatrix}0&6\\-6&0\end{pmatrix}$
+b> use properties of the transpose ;; $(A+A')'=A'+(A')'=A'+A=A+A'$
+c> state the sum ;; $M=\begin{pmatrix}2&2\\2&3\end{pmatrix}+\begin{pmatrix}0&3\\-3&0\end{pmatrix}$
+C Matrix([[2,2],[2,3]])+Matrix([[0,3],[-3,0]])==Matrix([[2,5],[-1,3]])
+Q Orthogonal matrix
+(a) State the condition for a square matrix $A$ to be orthogonal.
+(b) Show that $A=\dfrac15\begin{pmatrix}3&-4\\4&3\end{pmatrix}$ is orthogonal.
+(c) Write down $A^{-1}$.
+A
+a> state the condition ;; $A'A=I$ (or $A^{-1}=A'$)
+b> multiply ;; $\dfrac{1}{25}\begin{pmatrix}3&4\\-4&3\end{pmatrix}\begin{pmatrix}3&-4\\4&3\end{pmatrix}$
+b> complete the proof ;; $\dfrac{1}{25}\begin{pmatrix}25&0\\0&25\end{pmatrix}=I$
+c> state the inverse ;; $\dfrac15\begin{pmatrix}3&4\\-4&3\end{pmatrix}$
+C Matrix([[3,4],[-4,3]])*Matrix([[3,-4],[4,3]])==25*eye(2)
+Q Solving a matrix equation
+The matrices $A=\begin{pmatrix}3&1\\5&2\end{pmatrix}$ and $B=\begin{pmatrix}4&-1\\7&0\end{pmatrix}$. Find the matrix $X$ such that $AX=B$.
+A
+> find $A^{-1}$ ;; $\begin{pmatrix}2&-1\\-5&3\end{pmatrix}$
+> multiply on the left by $A^{-1}$ ;; $X=A^{-1}B$
+> evaluate ;; $X=\begin{pmatrix}1&-2\\1&5\end{pmatrix}$
+C Matrix([[3,1],[5,2]])*Matrix([[1,-2],[1,5]])==Matrix([[4,-1],[7,0]])
+Q Properties of determinants
+$A$ and $B$ are $3\times3$ matrices with $\det A=4$ and $\det B=-2$. Find the value of:
+(a) $\det(AB)$
+(b) $\det(2A)$
+(c) $\det(A^{-1}B^2)$
+A
+a> multiply the determinants ;; $-8$
+b> use the size of the matrix ;; $2^3\times4=32$
+c> use $\det A^{-1}=\frac{1}{\det A}$ ;; $\dfrac14\times(-2)^2=1$
+C (diag(4,1,1)*diag(-2,1,1)).det()==-8 and (2*diag(4,1,1)).det()==32
+Q Invariant line of a transformation
+A transformation is given by the matrix $T=\begin{pmatrix}4&-2\\1&1\end{pmatrix}$.
+(a) Find the image of the point $(p,\,p)$ under $T$.
+(b) Hence describe the effect of $T$ on the line $y=x$.
+(c) Find the coordinates of the point whose image is $(8,5)$.
+A
+a> multiply ;; $(2p,\,2p)$
+b> describe ;; each point on the line maps to another point on the line, twice as far from the origin
+c> find the inverse ;; $T^{-1}=\dfrac16\begin{pmatrix}1&2\\-1&4\end{pmatrix}$
+c> find the point ;; $(3,2)$
+C Matrix([[4,-2],[1,1]])*V(3,2)==V(8,5)
+== m-vector-products
+Q Vector product and a perpendicular unit vector
+Vectors are given by $\mathbf a=2\mathbf i+\mathbf j-\mathbf k$ and $\mathbf b=\mathbf i-3\mathbf j+2\mathbf k$.
+(a) Find $\mathbf a\times\mathbf b$.
+(b) Hence find a unit vector perpendicular to both $\mathbf a$ and $\mathbf b$.
+A
+a> set up the determinant ;; $\begin{vmatrix}\mathbf i&\mathbf j&\mathbf k\\2&1&-1\\1&-3&2\end{vmatrix}$
+a> evaluate ;; $-\mathbf i-5\mathbf j-7\mathbf k$
+b> find the magnitude ;; $\sqrt{1+25+49}=5\sqrt3$
+b> state a unit vector ;; $\dfrac{1}{5\sqrt3}(\mathbf i+5\mathbf j+7\mathbf k)$ or its negative
+C V(2,1,-1).cross(V(1,-3,2))==V(-1,-5,-7) and same(sqrt(75),5*sqrt(3))
+Q Area of a triangle from a vector product
+The points $A(1,0,2)$, $B(3,1,1)$ and $C(2,4,0)$ are the vertices of a triangle. Find the exact area of triangle $ABC$.
+A
+> find two sides as vectors ;; $\overrightarrow{AB}=\begin{pmatrix}2\\1\\-1\end{pmatrix}$, $\overrightarrow{AC}=\begin{pmatrix}1\\4\\-2\end{pmatrix}$
+> find the vector product ;; $\begin{pmatrix}2\\3\\7\end{pmatrix}$
+> find the magnitude ;; $\sqrt{62}$
+> state the area ;; $\dfrac{\sqrt{62}}{2}$ square units
+C V(2,1,-1).cross(V(1,4,-2))==V(2,3,7)
+Q Scalar triple product and a volume
+A parallelepiped has edges given by $\mathbf u=\mathbf i+2\mathbf j$, $\mathbf v=3\mathbf i-\mathbf j+\mathbf k$ and $\mathbf w=2\mathbf j+4\mathbf k$. Find its volume.
+A
+> state the scalar triple product ;; $\mathbf u\cdot(\mathbf v\times\mathbf w)=\begin{vmatrix}1&2&0\\3&-1&1\\0&2&4\end{vmatrix}$
+> expand ;; $1(-4-2)-2(12-0)+0$
+> state the volume ;; $|-30|=30$ cubic units
+C Matrix([[1,2,0],[3,-1,1],[0,2,4]]).det()==-30
+Q Vectors that lie in one plane
+Find the value of $k$ for which the vectors $\begin{pmatrix}1\\2\\1\end{pmatrix}$, $\begin{pmatrix}3\\-1\\2\end{pmatrix}$ and $\begin{pmatrix}k\\1\\1\end{pmatrix}$ are coplanar.
+A
+> use the condition for coplanar vectors ;; the scalar triple product is zero
+> find the scalar triple product ;; $1(-1-2)-2(3-2k)+1(3+k)=5k-6$
+> state the value ;; $k=\dfrac65$
+C same(Matrix([[1,2,1],[3,-1,2],[k,1,1]]).det(), 5*k-6)
+Q Properties of the vector product
+(a) Explain why $\mathbf a\times\mathbf a=\mathbf 0$ for any vector $\mathbf a$.
+(b) Simplify $(2\mathbf a+\mathbf b)\times(\mathbf a-3\mathbf b)$, giving your answer in terms of $\mathbf a\times\mathbf b$.
+A
+a> explain ;; the angle between $\mathbf a$ and itself is $0$, and $\sin0=0$
+b> expand ;; $2\mathbf a\times\mathbf a-6\mathbf a\times\mathbf b+\mathbf b\times\mathbf a-3\mathbf b\times\mathbf b$
+b> use $\mathbf b\times\mathbf a=-\mathbf a\times\mathbf b$ and simplify ;; $-7\,\mathbf a\times\mathbf b$
+C (2*V(1,2,3)+V(4,0,1)).cross(V(1,2,3)-3*V(4,0,1))==-7*V(1,2,3).cross(V(4,0,1))
+Q Finding a component from a vector product
+Given that $\begin{pmatrix}2\\m\\1\end{pmatrix}\times\begin{pmatrix}1\\0\\3\end{pmatrix}=\begin{pmatrix}12\\-5\\n\end{pmatrix}$, find the values of $m$ and $n$.
+A
+> find the vector product in terms of $m$ ;; $\begin{pmatrix}3m\\-5\\-m\end{pmatrix}$
+> find $m$ ;; $m=4$
+> find $n$ ;; $n=-4$
+C V(2,4,1).cross(V(1,0,3))==V(12,-5,-4)
+Q Angle between vectors from both products
+Vectors $\mathbf p=\mathbf i+2\mathbf j+2\mathbf k$ and $\mathbf q=2\mathbf i+2\mathbf j+\mathbf k$ have an angle $\theta$ between them.
+(a) Find $\mathbf p\times\mathbf q$ and hence find the exact value of $\sin\theta$.
+(b) Use the scalar product to find $\cos\theta$, and check that $\sin^2\theta+\cos^2\theta=1$.
+A
+a> find the vector product ;; $-2\mathbf i+3\mathbf j-2\mathbf k$
+a> use the magnitudes ;; $\sin\theta=\dfrac{\sqrt{17}}{3\times3}=\dfrac{\sqrt{17}}{9}$
+b> use the scalar product ;; $\cos\theta=\dfrac{2+4+2}{9}=\dfrac89$
+b> check ;; $\dfrac{17}{81}+\dfrac{64}{81}=1$
+C V(1,2,2).cross(V(2,2,1))==V(-2,3,-2) and 17+64==81
+Q Area of a parallelogram with an unknown
+A parallelogram has adjacent sides given by $\mathbf a=t\mathbf i+\mathbf j$ and $\mathbf b=2\mathbf j+\mathbf k$, where $t>0$. The area of the parallelogram is $\sqrt{46}$ square units. Find the value of $t$.
+A
+> find the vector product ;; $\mathbf i-t\mathbf j+2t\mathbf k$
+> find the square of the magnitude ;; $1+5t^2$
+> solve ;; $5t^2=45$, $t=3$
+C V(t,1,0).cross(V(0,2,1))==V(1,-t,2*t)
+Q Volume of a tetrahedron
+The volume of a tetrahedron with edges $\mathbf a$, $\mathbf b$ and $\mathbf c$ meeting at one vertex is $\dfrac16\left|\mathbf a\cdot(\mathbf b\times\mathbf c)\right|$.
+Find the volume of the tetrahedron with vertices $O(0,0,0)$, $P(3,0,1)$, $Q(1,2,0)$ and $R(0,1,4)$.
+A
+> find a vector product ;; $\overrightarrow{OQ}\times\overrightarrow{OR}=\begin{pmatrix}8\\-4\\1\end{pmatrix}$
+> find the scalar triple product ;; $3(8)+0(-4)+1(1)=25$
+> state the volume ;; $\dfrac{25}{6}$ cubic units
+C V(1,2,0).cross(V(0,1,4))==V(8,-4,1) and V(3,0,1).dot(V(8,-4,1))==25
+Q Proving that a vector product is perpendicular
+The vectors $\mathbf u=\begin{pmatrix}a\\1\\0\end{pmatrix}$ and $\mathbf v=\begin{pmatrix}0\\a\\1\end{pmatrix}$, where $a$ is a real constant.
+(a) Find $\mathbf u\times\mathbf v$ in terms of $a$.
+(b) Verify that your answer to part (a) is perpendicular to $\mathbf u$.
+(c) Show that $|\mathbf u\times\mathbf v|^2=a^4+a^2+1$.
+A
+a> find the vector product ;; $\begin{pmatrix}1\\-a\\a^2\end{pmatrix}$
+b> use the scalar product ;; $a(1)+1(-a)+0(a^2)=0$, so the vectors are perpendicular
+c> complete the proof ;; $1^2+(-a)^2+(a^2)^2=a^4+a^2+1$
+C V(a,1,0).cross(V(0,a,1))==V(1,-a,a**2)
+== m-lines-planes
+Q Equation of a plane through three points
+Find the Cartesian equation of the plane that contains the points $A(1,1,0)$, $B(2,3,1)$ and $C(0,2,4)$.
+A
+> find two vectors in the plane ;; $\overrightarrow{AB}=\begin{pmatrix}1\\2\\1\end{pmatrix}$, $\overrightarrow{AC}=\begin{pmatrix}-1\\1\\4\end{pmatrix}$
+> set up the vector product ;; $\overrightarrow{AB}\times\overrightarrow{AC}$
+> find the normal ;; $\begin{pmatrix}7\\-5\\3\end{pmatrix}$
+> state the equation ;; $7x-5y+3z=2$
+C V(1,2,1).cross(V(-1,1,4))==V(7,-5,3) and 14-15+3==2 and -10+12==2
+Q Intersection of a line and a plane
+The line $L$ has equations $\dfrac{x-1}{2}=\dfrac{y+2}{1}=\dfrac{z-3}{-1}$ and the plane $\pi$ has equation $3x+y-z=16$.
+(a) Find the coordinates of the point where $L$ meets $\pi$.
+(b) Find the size of the acute angle between $L$ and $\pi$, to the nearest degree.
+A
+a> write the line in parametric form ;; $x=1+2t,\ y=-2+t,\ z=3-t$
+a> substitute and solve ;; $8t-2=16$, $t=\dfrac94$
+a> state the point ;; $\left(\dfrac{11}{2},\,\dfrac14,\,\dfrac34\right)$
+b> use the scalar product of the direction and the normal ;; $\cos\theta=\dfrac{8}{\sqrt6\sqrt{11}}$
+b> find the angle between the line and the plane ;; $\theta\approx10^\circ$, so the angle is $80^\circ$
+C 3*Rational(11,2)+Rational(1,4)-Rational(3,4)==16 and near(90-acos(8/sqrt(66))*180/pi,80,0.01)
+Q Angle between two planes
+Find the acute angle between the planes $x+2y-2z=5$ and $3x-y+z=4$, to one decimal place.
+A
+> identify both normals ;; $\begin{pmatrix}1\\2\\-2\end{pmatrix}$ and $\begin{pmatrix}3\\-1\\1\end{pmatrix}$
+> substitute into the scalar product formula ;; $\cos\theta=\dfrac{3-2-2}{3\sqrt{11}}$
+> find the acute angle ;; $\theta=95.8^\circ$, so the acute angle is $84.2^\circ$
+C near(acos(1/(3*sqrt(11)))*180/pi, 84.2, 0.001)
+Q Line of intersection of two planes
+Planes $\pi_1$ and $\pi_2$ have equations $x+y+z=4$ and $2x-y+3z=5$.
+Find parametric equations for the line in which the planes meet.
+A
+> find a direction vector ;; $\begin{pmatrix}1\\1\\1\end{pmatrix}\times\begin{pmatrix}2\\-1\\3\end{pmatrix}=\begin{pmatrix}4\\-1\\-3\end{pmatrix}$
+> start to find a point on both planes ;; let $z=0$: $x+y=4$, $2x-y=5$
+> find the point ;; $(3,1,0)$
+> state the equations ;; $x=3+4t,\ y=1-t,\ z=-3t$
+C same(3+4*t+1-t-3*t,4) and same(2*(3+4*t)-(1-t)-9*t,5)
+Q Intersection of two lines
+Two lines have equations
+$$L_1:\ x=1+s,\ y=2-s,\ z=3+2s\qquad L_2:\ x=4+t,\ y=1+t,\ z=5-2t$$
+(a) Show that the lines intersect and find the point of intersection.
+(b) Find the acute angle between the lines, to the nearest degree.
+A
+a> form two equations ;; $1+s=4+t$, $\ 2-s=1+t$
+a> solve ;; $s=2$, $t=-1$
+a> check the third equation ;; $3+2(2)=7$ and $5-2(-1)=7$, so the lines intersect
+a> state the point ;; $(3,0,7)$
+b> use the scalar product of the directions ;; $\cos\theta=\dfrac{1-1-4}{\sqrt6\sqrt6}=-\dfrac23$
+b> state the acute angle ;; $48^\circ$
+C V(1,-1,2).dot(V(1,1,-2))==-4 and near(acos(Rational(2,3))*180/pi,48.19,1e-3)
+Q Shortest distance from a point to a plane
+The plane $\pi$ has equation $2x-y+2z=9$ and $P$ is the point $(5,1,9)$.
+(a) Write down parametric equations for the line through $P$ perpendicular to $\pi$.
+(b) Find the point where this line meets $\pi$.
+(c) Hence find the shortest distance from $P$ to $\pi$.
+A
+a> state the equations ;; $x=5+2t,\ y=1-t,\ z=9+2t$
+b> substitute ;; $27+9t=9$
+b> find the point ;; $t=-2$: $(1,3,5)$
+c> find the distance ;; $\sqrt{16+4+16}=6$ units
+C 10-1+18==27 and 2-3+10==9
+Q Line parallel to a plane
+(a) Show that the line $\dfrac{x-2}{3}=\dfrac{y}{-1}=\dfrac{z+1}{2}$ is parallel to the plane $x+5y+z=7$.
+(b) Determine whether the line lies in the plane.
+A
+a> identify the direction and the normal ;; $\begin{pmatrix}3\\-1\\2\end{pmatrix}$ and $\begin{pmatrix}1\\5\\1\end{pmatrix}$
+a> show that they are perpendicular and conclude ;; $3-5+2=0$, so the line is parallel to the plane
+b> substitute a point of the line ;; $(2,0,-1)$: $2+0-1=1\neq7$, so the line does not lie in the plane
+C V(3,-1,2).dot(V(1,5,1))==0
+Q Plane containing a line and a point
+Find the Cartesian equation of the plane that contains the line $x=2t,\ y=1+t,\ z=3-t$ and the point $A(1,4,0)$.
+A
+> find a second vector in the plane ;; the line passes through $B(0,1,3)$, so $\overrightarrow{BA}=\begin{pmatrix}1\\3\\-3\end{pmatrix}$
+> set up the vector product with the direction of the line ;; $\begin{pmatrix}2\\1\\-1\end{pmatrix}\times\begin{pmatrix}1\\3\\-3\end{pmatrix}$
+> find the normal ;; $\begin{pmatrix}0\\5\\5\end{pmatrix}$
+> state the equation ;; $y+z=4$
+C V(2,1,-1).cross(V(1,3,-3))==V(0,5,5) and 1+3==4 and 4+0==4
+Q Three planes meeting in a line
+The planes $x+y-z=2$, $2x-y+4z=1$ and $x-2y+5z=-1$ are given.
+(a) Show that the three planes do not meet in a single point.
+(b) Find the equations of the line that is common to all three planes.
+A
+a> obtain two zeros in the augmented matrix ;; $\left(\begin{array}{ccc|c}1&1&-1&2\\0&-3&6&-3\\0&-3&6&-3\end{array}\right)$
+a> interpret ;; the last two rows are the same, so there are infinitely many common points
+b> let $z=t$ and find $y$ ;; $y=1+2t$
+b> state the equations ;; $x=1-t,\ y=1+2t,\ z=t$
+C same((1-t)+(1+2*t)-t,2) and same(2*(1-t)-(1+2*t)+4*t,1) and same((1-t)-2*(1+2*t)+5*t,-1)
+Q Reflection of a point in a plane
+The point $A(4,1,3)$ and the plane $\pi$ with equation $x+2y+2z=3$ are given. The point $B$ is the reflection of $A$ in $\pi$.
+(a) Find the coordinates of the point $M$ where the line through $A$ perpendicular to $\pi$ meets $\pi$.
+(b) Find the coordinates of $B$.
+A
+a> state the equations of the line ;; $x=4+t,\ y=1+2t,\ z=3+2t$
+a> substitute and solve ;; $12+9t=3$, $t=-1$
+a> state $M$ ;; $(3,-1,1)$
+b> use $\overrightarrow{AB}=2\overrightarrow{AM}$ ;; $B(2,-3,-1)$
+C 3-2+2==3 and V(4,1,3)+2*(V(3,-1,1)-V(4,1,3))==V(2,-3,-1)
+== m-complex-algebra
+Q Dividing complex numbers
+Given $z=3+4i$ and $w=1-2i$, express $\dfrac zw$ in the form $a+ib$, where $a$ and $b$ are real numbers.
+A
+> multiply by the conjugate of the denominator ;; $\dfrac{(3+4i)(1+2i)}{(1-2i)(1+2i)}$
+> expand ;; $\dfrac{3+10i-8}{5}$
+> state the answer ;; $-1+2i$
+C simplify((3+4*I)/(1-2*I))==-1+2*I
+Q Square roots of a complex number
+Find the two complex numbers $z=a+ib$, where $a$ and $b$ are real, such that $z^2=5-12i$.
+A
+> expand and compare real and imaginary parts ;; $a^2-b^2=5$, $\ 2ab=-12$
+> form an equation in one variable ;; $a^4-5a^2-36=0$
+> solve ;; $a^2=9$, $a=\pm3$
+> state both numbers ;; $3-2i$ and $-3+2i$
+C expand((3-2*I)**2)==5-12*I
+Q Roots of a cubic given one complex root
+Given that $z=2+i$ is a root of $z^3-7z^2+17z-15=0$, find the other two roots.
+A
+> state the conjugate root ;; $z=2-i$
+> find the quadratic factor ;; $z^2-4z+5$
+> divide or compare coefficients ;; $(z^2-4z+5)(z-3)$
+> state the third root ;; $z=3$
+C expand((z**2-4*z+5)*(z-3))==z**3-7*z**2+17*z-15
+Q Equation involving a conjugate
+Find the complex number $z$ that satisfies $2z+i\bar z=7+8i$.
+A
+> substitute $z=x+iy$ ;; $2(x+iy)+i(x-iy)$
+> collect real and imaginary parts ;; $(2x+y)+i(x+2y)$
+> form two equations ;; $2x+y=7$, $\ x+2y=8$
+> solve ;; $z=2+3i$
+C expand(2*(2+3*I)+I*(2-3*I))==7+8*I
+Q Quartic with two complex factors
+(a) Show that $z=3i$ is a root of $z^4-2z^3+14z^2-18z+45=0$.
+(b) Find all the other roots.
+A
+a> substitute and complete the proof ;; $81+54i-126-54i+45=0$
+b> state the conjugate root and quadratic factor ;; $z=-3i$, $\ z^2+9$
+b> find the second quadratic factor ;; $z^2-2z+5$
+b> solve ;; $z=1\pm2i$
+C expand((z**2+9)*(z**2-2*z+5))==z**4-2*z**3+14*z**2-18*z+45
+Q Powers of a complex number
+Given $z=1+2i$:
+(a) Find $z^2$ and $z^3$ in the form $a+ib$.
+(b) Hence find real numbers $p$ and $q$ such that $z^3+pz+q=0$.
+A
+a> find $z^2$ ;; $-3+4i$
+a> find $z^3$ ;; $-11-2i$
+b> compare imaginary parts ;; $-2+2p=0$, $p=1$
+b> compare real parts ;; $-11+p+q=0$, $q=10$
+C expand((1+2*I)**3)==-11-2*I and -11+1+10==0
+Q Modulus and conjugate
+(a) For the complex number $z=x+iy$, show that $z\bar z=|z|^2$.
+(b) Hence, or otherwise, find $|w|$ given that $w=\dfrac{(2+i)(3-i)}{1+i}$.
+A
+a> complete the proof ;; $(x+iy)(x-iy)=x^2+y^2=|z|^2$
+b> use properties of the modulus ;; $|w|=\dfrac{|2+i||3-i|}{|1+i|}=\dfrac{\sqrt5\sqrt{10}}{\sqrt2}$
+b> evaluate ;; $5$
+C simplify(Abs((2+I)*(3-I)/(1+I)))==5
+Q Finding coefficients from a complex root
+The equation $z^3+az^2+bz+20=0$, where $a$ and $b$ are real, has a root $z=1+3i$.
+(a) State another complex root.
+(b) Find the real root and the values of $a$ and $b$.
+A
+a> state the conjugate root ;; $z=1-3i$
+b> find the quadratic factor ;; $z^2-2z+10$
+b> find the real root ;; $(z^2-2z+10)(z+2)$, so $z=-2$
+b> expand to find $a$ and $b$ ;; $z^3+6z+20$, so $a=0$, $b=6$
+C expand((z**2-2*z+10)*(z+2))==z**3+6*z+20
+Q Making an expression real
+The complex number $w=\dfrac{k+2i}{1-i}$, where $k$ is real.
+(a) Express $w$ in the form $a+ib$ in terms of $k$.
+(b) Find the value of $k$ for which $w$ is real, and state the value of $w$.
+A
+a> multiply by the conjugate of the denominator ;; $\dfrac{(k+2i)(1+i)}{2}$
+a> collect real and imaginary parts ;; $\dfrac{k-2}{2}+\dfrac{k+2}{2}i$
+b> set the imaginary part to zero ;; $k=-2$
+b> state the value ;; $w=-2$
+C simplify((-2+2*I)/(1-I))==-2
+Q Simultaneous equations with complex numbers
+Solve the simultaneous equations
+$$\begin{aligned}z+w&=5+i\\iz-w&=-6+2i\end{aligned}$$
+giving $z$ and $w$ in the form $a+ib$.
+A
+> add the equations ;; $(1+i)z=-1+3i$
+> multiply by the conjugate ;; $z=\dfrac{(-1+3i)(1-i)}{2}$
+> find $z$ ;; $z=1+2i$
+> find $w$ ;; $w=4-i$
+C expand(I*(1+2*I)-(4-I))==-6+2*I
+== m-complex-polar
+Q Polar form and a power by de Moivre's theorem
+(a) Express $z=\sqrt3+i$ in polar form.
+(b) Hence use de Moivre's theorem to find $z^6$ in the form $a+ib$.
+A
+a> find the modulus ;; $2$
+a> find the argument and state the polar form ;; $2\left(\cos\dfrac{\pi}{6}+i\sin\dfrac{\pi}{6}\right)$
+b> apply de Moivre's theorem ;; $2^6(\cos\pi+i\sin\pi)$
+b> evaluate ;; $-64$
+C expand((sqrt(3)+I)**6)==-64
+Q Cube roots of a complex number
+Solve $z^3=8i$, giving your answers in polar form.
+A
+> write $8i$ in polar form ;; $8\left(\cos\dfrac{\pi}{2}+i\sin\dfrac{\pi}{2}\right)$
+> find one root ;; $2\left(\cos\dfrac{\pi}{6}+i\sin\dfrac{\pi}{6}\right)$
+> add multiples of $\frac{2\pi}{3}$ ;; $\dfrac{5\pi}{6}$ and $-\dfrac{\pi}{2}$ (or $\frac{3\pi}{2}$)
+> state all the roots ;; $2\left(\cos\theta+i\sin\theta\right)$ with $\theta=\dfrac{\pi}{6},\ \dfrac{5\pi}{6},\ -\dfrac{\pi}{2}$
+C all(simplify(expand((2*(cos(j)+I*sin(j)))**3))==8*I for j in (pi/6,5*pi/6,-pi/2))
+Q Circle in the complex plane
+The complex number $z=x+iy$ satisfies $|z-3+4i|=5$.
+(a) Find the Cartesian equation of the locus of $z$ and describe it.
+(b) Show that the locus passes through the origin.
+A
+a> substitute ;; $|(x-3)+i(y+4)|=5$
+a> state the equation ;; $(x-3)^2+(y+4)^2=25$
+a> describe ;; a circle with centre $(3,-4)$ and radius $5$
+b> substitute the origin ;; $9+16=25$
+C 9+16==25
+Q Straight line locus
+Find, in the form $ax+by+c=0$, the equation of the locus of points in the complex plane that satisfy $|z-2|=|z+4i|$, where $z=x+iy$. Describe the locus geometrically.
+A
+> substitute and square ;; $(x-2)^2+y^2=x^2+(y+4)^2$
+> expand and simplify ;; $-4x+4=8y+16$
+> state the equation ;; $x+2y+3=0$
+> describe ;; the perpendicular bisector of the line joining $(2,0)$ and $(0,-4)$
+C same((x-2)**2+y**2-x**2-(y+4)**2, -4*(x+2*y+3))
+Q Trigonometric identity from de Moivre's theorem
+(a) Use the binomial theorem to expand $(\cos\theta+i\sin\theta)^3$.
+(b) Hence use de Moivre's theorem to show that $\cos3\theta=4\cos^3\theta-3\cos\theta$.
+A
+a> expand ;; $\cos^3\theta+3i\cos^2\theta\sin\theta-3\cos\theta\sin^2\theta-i\sin^3\theta$
+b> apply de Moivre's theorem ;; $\cos3\theta+i\sin3\theta$
+b> compare real parts ;; $\cos3\theta=\cos^3\theta-3\cos\theta\sin^2\theta$
+b> complete the proof ;; $\cos^3\theta-3\cos\theta(1-\cos^2\theta)=4\cos^3\theta-3\cos\theta$
+C same(cos(3*theta), 4*cos(theta)**3-3*cos(theta))
+Q Quotient of complex numbers in polar form
+Given $z=6\left(\cos\dfrac{3\pi}{4}+i\sin\dfrac{3\pi}{4}\right)$ and $w=2\left(\cos\dfrac{\pi}{4}+i\sin\dfrac{\pi}{4}\right)$, find in the form $a+ib$:
+(a) $\dfrac zw$
+(b) $zw$
+A
+a> divide the moduli and subtract the arguments ;; $3\left(\cos\dfrac{\pi}{2}+i\sin\dfrac{\pi}{2}\right)$
+a> state the answer ;; $3i$
+b> multiply the moduli and add the arguments ;; $12(\cos\pi+i\sin\pi)$
+b> state the answer ;; $-12$
+C simplify(6*exp(3*pi*I/4)/(2*exp(pi*I/4)))==3*I and simplify(12*exp(pi*I))==-12
+Q Fourth roots shown on an Argand diagram
+(a) Express $-16$ in polar form.
+(b) Hence solve $z^4=-16$, giving your answers in the form $a+ib$ with exact values.
+(c) Describe the shape formed when the roots are joined in order on an Argand diagram.
+A
+a> state the polar form ;; $16(\cos\pi+i\sin\pi)$
+b> find one root ;; $2\left(\cos\dfrac{\pi}{4}+i\sin\dfrac{\pi}{4}\right)=\sqrt2+i\sqrt2$
+b> find the remaining arguments ;; $\dfrac{3\pi}{4},\ -\dfrac{\pi}{4},\ -\dfrac{3\pi}{4}$
+b> state all the roots ;; $\pm\sqrt2\pm i\sqrt2$ (all four combinations)
+c> describe ;; a square with its centre at the origin
+C expand((sqrt(2)+I*sqrt(2))**4)==-16 and expand((sqrt(2)-I*sqrt(2))**4)==-16
+Q Negative argument and a high power
+Given $z=1-i$:
+(a) Express $z$ in polar form.
+(b) Find the smallest positive integer $n$ for which $z^n$ is a positive real number, and state the value of $z^n$.
+A
+a> find the modulus ;; $\sqrt2$
+a> find the argument and state the polar form ;; $\sqrt2\left(\cos\left(-\dfrac{\pi}{4}\right)+i\sin\left(-\dfrac{\pi}{4}\right)\right)$
+b> use de Moivre's theorem to find $n$ ;; $-\dfrac{n\pi}{4}=-2\pi$, $n=8$
+b> state the value ;; $\left(\sqrt2\right)^8=16$
+C expand((1-I)**8)==16
+Q Region in the complex plane
+Points in the complex plane satisfy both $|z|\le4$ and $0\le\arg z\le\dfrac{\pi}{3}$.
+(a) Describe the region formed by these points.
+(b) Find the exact area and the exact perimeter of the region.
+A
+a> describe ;; a sector of the circle with centre the origin and radius $4$, between the positive real axis and the line at $\frac{\pi}{3}$
+b> find the area ;; $\dfrac12\times16\times\dfrac{\pi}{3}=\dfrac{8\pi}{3}$
+b> find the perimeter ;; $8+\dfrac{4\pi}{3}$
+C same(8*pi/3, 16*pi/6)
+Q Sum of the roots of unity
+(a) Find the solutions of $z^5=1$ in polar form.
+(b) By factorising $z^5-1$, show that the sum of the solutions is zero.
+(c) Hence show that $\cos\dfrac{2\pi}{5}+\cos\dfrac{4\pi}{5}=-\dfrac12$.
+A
+a> find one non-real root ;; $\cos\dfrac{2\pi}{5}+i\sin\dfrac{2\pi}{5}$
+a> state all the roots ;; $\cos\dfrac{2k\pi}{5}+i\sin\dfrac{2k\pi}{5}$ for $k=0,1,2,3,4$
+b> factorise and complete the proof ;; $z^5-1=(z-1)(1+z+z^2+z^3+z^4)$; with $w$ a non-real root, $1+w+w^2+w^3+w^4=0$ and these are the five roots
+c> take real parts ;; $1+2\cos\dfrac{2\pi}{5}+2\cos\dfrac{4\pi}{5}=0$
+c> complete the proof ;; $\cos\dfrac{2\pi}{5}+\cos\dfrac{4\pi}{5}=-\dfrac12$
+C near(cos(2*pi/5)+cos(4*pi/5), -0.5, 1e-9)

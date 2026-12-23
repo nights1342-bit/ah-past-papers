@@ -148,7 +148,8 @@ async function runScene(browser, server, def, { from = 0, total = 0, file = null
   await page.clock.pauseAt(new Date(NOW + 1000));
   await page.evaluate((o) => stage.setup(o), { accent: def.accent, w: def.w, h: def.h, from, total });
   await page.evaluate(() => new Promise((ok) => { const f = document.getElementById('site'); f.onload = ok; f.src = '/index.html'; }));
-  const site = page.frames().find((f) => f.url().endsWith('/index.html'));
+  let site = null; // on a busy computer the frame can take a moment to know its address
+  for (let i = 0; i < 100 && !site; i++) { site = page.frames().find((f) => f.url().endsWith('/index.html')); if (!site) await page.waitForTimeout(50); }
   for (let i = 0; i < 40 && !(await site.locator('#main-panel').count()); i++) { await page.clock.runFor(50); await page.waitForTimeout(50); }
   await page.clock.runFor(2000); // the launch fade
 

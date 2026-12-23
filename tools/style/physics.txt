@@ -1,0 +1,2083 @@
+== p-kinematics
+Q Velocity and acceleration from a displacement equation
+The displacement $s$, in metres, of a trolley at time $t$, in seconds, is given by $s=4.0t+1.5t^3$.
+(a) Use calculus methods to find the velocity of the trolley at $t=2.0$ s.
+(b) Find the acceleration of the trolley at $t=2.0$ s.
+A
+a> differentiate ;; $v=\dfrac{ds}{dt}=4.0+4.5t^2$
+a> substitute ;; $v=4.0+4.5\times2.0^2$
+a> answer with unit ;; $v=22\ \text{m s}^{-1}$
+b> differentiate again ;; $a=\dfrac{dv}{dt}=9.0t$
+b> answer with unit ;; $a=18\ \text{m s}^{-2}$
+C near(4+4.5*4,22) and 9*2==18
+Q Deriving an equation of motion with calculus
+An object moves in a straight line with constant acceleration $a$. Its velocity is $u$ and its displacement is zero at time $t=0$.
+(a) Starting from $a=\dfrac{dv}{dt}$, show that $v=u+at$.
+(b) Hence show that $s=ut+\frac12at^2$.
+A
+a> integrate ;; $\displaystyle\int_u^vdv=\int_0^ta\,dt$
+a> complete the derivation ;; $v-u=at\Rightarrow v=u+at$
+b> replace $v$ and integrate ;; $\displaystyle\int_0^sds=\int_0^t(u+at)\,dt$
+b> complete the derivation ;; $s=ut+\frac12at^2$
+Q Displacement from an acceleration that changes with time
+A rocket sled starts from rest. Its acceleration, in $\text{m s}^{-2}$, is given by $a=12-0.60t$ for the first $10$ s.
+(a) Show that its velocity is given by $v=12t-0.30t^2$.
+(b) Find the displacement of the sled at $t=10$ s.
+A
+a> integrate ;; $v=\displaystyle\int(12-0.60t)\,dt=12t-0.30t^2+c$
+a> use the initial condition ;; $v=0$ at $t=0$, so $c=0$
+b> integrate ;; $s=6.0t^2-0.10t^3$
+b> substitute ;; $s=6.0\times10^2-0.10\times10^3$
+b> answer with unit ;; $s=500\ \text{m}$
+C near(600-100,500)
+Q Interpreting a velocity-time graph
+A velocity-time graph for a lift is a curve that is steepest at $t=0$ and flattens until it is horizontal at $t=4.0$ s.
+(a) State the quantity represented by the gradient of the graph.
+(b) Describe how the acceleration of the lift changes from $t=0$ to $t=4.0$ s.
+(c) State the quantity represented by the area under the graph.
+A
+a> state the quantity ;; the (instantaneous) acceleration
+b> describe the change ;; it decreases, reaching zero at $t=4.0$ s
+c> state the quantity ;; the displacement
+Q Time when an object is at rest
+The displacement of a particle, in metres, is $s=2.0t^3-15t^2+24t$.
+(a) Find the times at which the particle is stationary.
+(b) Find the displacement of the particle when it is first stationary.
+A
+a> differentiate ;; $v=6.0t^2-30t+24$
+a> set equal to zero ;; $6.0(t-1.0)(t-4.0)=0$
+a> state both times ;; $t=1.0$ s and $t=4.0$ s
+b> substitute ;; $s=2.0-15+24$
+b> answer with unit ;; $s=11\ \text{m}$
+C 6-30+24==0 and 96-120+24==0 and 2-15+24==11
+Q Constant acceleration with v squared
+A car travelling at $26\ \text{m s}^{-1}$ brakes with a constant deceleration of $6.5\ \text{m s}^{-2}$.
+(a) Calculate the distance it travels before it stops.
+(b) Calculate its speed after it has travelled half of this distance.
+A
+a> select the relationship ;; $v^2=u^2+2as$
+a> substitute ;; $0=26^2+2\times(-6.5)\times s$
+a> answer with unit ;; $s=52\ \text{m}$
+b> substitute ;; $v^2=26^2+2\times(-6.5)\times26$
+b> answer with unit ;; $v=18\ \text{m s}^{-1}$
+C near(676/13,52) and near(sqrt(338),18.4,0.001)
+Q Velocity from an area under an acceleration-time graph
+The acceleration of a test vehicle increases uniformly from zero to $8.0\ \text{m s}^{-2}$ in $5.0$ s, then stays at $8.0\ \text{m s}^{-2}$ for a further $3.0$ s. The vehicle starts from rest.
+(a) Calculate the velocity of the vehicle at $t=5.0$ s.
+(b) Calculate its velocity at $t=8.0$ s.
+A
+a> use the area under the graph ;; $v=\frac12\times5.0\times8.0$
+a> answer with unit ;; $v=20\ \text{m s}^{-1}$
+b> add the area of the second section ;; $v=20+8.0\times3.0$
+b> answer with unit ;; $v=44\ \text{m s}^{-1}$
+C 0.5*5*8==20 and 20+24==44
+Q Finding the initial velocity from displacement data
+A ball is thrown vertically upwards. Its height above the ground, in metres, is given by $h=1.2+14t-4.9t^2$.
+(a) State the height from which the ball is thrown.
+(b) Show that its initial velocity is $14\ \text{m s}^{-1}$ upwards.
+(c) Calculate the greatest height reached by the ball.
+A
+a> state the height ;; $1.2\ \text{m}$
+b> differentiate and substitute $t=0$ ;; $v=14-9.8t=14\ \text{m s}^{-1}$
+c> find the time at the greatest height ;; $0=14-9.8t$, $t=1.43$ s
+c> substitute ;; $h=1.2+14\times1.43-4.9\times1.43^2$
+c> answer with unit ;; $h=11\ \text{m}$
+C near(1.2+14*14/9.8-4.9*(14/9.8)**2, 11.2, 0.001)
+Q Constants in an equation of motion
+The velocity of a drone is given by $v=pt+qt^2$, where $p$ and $q$ are constants. At $t=2.0$ s its velocity is $16\ \text{m s}^{-1}$ and its acceleration is $4.0\ \text{m s}^{-2}$.
+(a) Find the values of $p$ and $q$.
+(b) State the units of $q$.
+A
+a> use the velocity ;; $16=2.0p+4.0q$
+a> differentiate and use the acceleration ;; $a=p+2qt$, so $4.0=p+4.0q$
+a> solve ;; $p=12$, $q=-2.0$
+b> state the unit ;; $\text{m s}^{-3}$
+C 2*12-4*2==16 and 12-8==4
+Q Judging a statement about average and instantaneous velocity
+A student finds the velocity of a falling ball by dividing the distance it has fallen by the time taken.
+(a) Explain why this does not give the velocity of the ball at the end of the fall.
+(b) The ball falls from rest for $0.80$ s. Calculate the velocity that the student obtains and the true velocity at the end of the fall. Ignore air resistance.
+A
+a> explain ;; it gives the average velocity, but the ball is accelerating so its instantaneous velocity is increasing
+b> find the distance ;; $s=\frac12\times9.8\times0.80^2=3.1\ \text{m}$
+b> state the student's value ;; $3.9\ \text{m s}^{-1}$
+b> state the true value ;; $v=9.8\times0.80=7.8\ \text{m s}^{-1}$
+C near(0.5*9.8*0.64/0.8,3.92) and near(9.8*0.8,7.84)
+== p-angular-motion
+Q Angular acceleration of a turntable
+A turntable speeds up uniformly from rest to $33$ revolutions per minute in $1.5$ s.
+(a) Show that its final angular velocity is $3.5\ \text{rad s}^{-1}$.
+(b) Calculate its angular acceleration.
+(c) Calculate the angle, in radians, through which it turns in this time.
+A
+a> convert the units ;; $\omega=\dfrac{33\times2\pi}{60}=3.5\ \text{rad s}^{-1}$
+b> select the relationship ;; $\omega=\omega_o+\alpha t$
+b> substitute ;; $3.5=0+\alpha\times1.5$
+b> answer with unit ;; $\alpha=2.3\ \text{rad s}^{-2}$
+c> substitute ;; $\theta=\omega_ot+\frac12\alpha t^2=\frac12\times2.3\times1.5^2$
+c> answer with unit ;; $\theta=2.6\ \text{rad}$
+C near(33*2*pi/60,3.456,0.001) and near(3.5/1.5,2.33) and near(0.5*2.333*2.25,2.62)
+Q Centripetal force on a car at a roundabout
+A car of mass $1200$ kg travels round a level roundabout of radius $18$ m at a constant speed of $9.0\ \text{m s}^{-1}$.
+(a) Explain why the car is accelerating although its speed is constant.
+(b) Calculate the centripetal force on the car.
+(c) State what provides this force.
+A
+a> explain ;; its direction, and so its velocity, is changing
+b> select the relationship ;; $F=\dfrac{mv^2}{r}$
+b> substitute ;; $F=\dfrac{1200\times9.0^2}{18}$
+b> answer with unit ;; $F=5400\ \text{N}$
+c> state the source ;; friction between the tyres and the road
+C 1200*81/18==5400
+Q Radial and tangential acceleration
+A point on the rim of a wheel is $0.30$ m from the axle. The wheel has an angular velocity of $6.0\ \text{rad s}^{-1}$ and an angular acceleration of $25\ \text{rad s}^{-2}$. For this point calculate:
+(a) the tangential acceleration.
+(b) the radial acceleration.
+(c) the magnitude of the resultant acceleration.
+A
+a> select the relationship and substitute ;; $a_t=r\alpha=0.30\times25$
+a> answer with unit ;; $a_t=7.5\ \text{m s}^{-2}$
+b> select the relationship and substitute ;; $a_r=r\omega^2=0.30\times6.0^2$
+b> answer with unit ;; $a_r=11\ \text{m s}^{-2}$
+c> combine at right angles ;; $a=\sqrt{7.5^2+10.8^2}$
+c> answer with unit ;; $a=13\ \text{m s}^{-2}$
+C near(0.3*36,10.8) and near(sqrt(7.5**2+10.8**2),13.15)
+Q Conical pendulum
+A ball of mass $0.25$ kg on a string of length $0.80$ m moves in a horizontal circle. The string makes an angle of $30^\circ$ with the vertical.
+(a) Show that the tension in the string is $2.8$ N.
+(b) Calculate the speed of the ball.
+A
+a> resolve vertically ;; $T\cos30^\circ=mg$
+a> substitute and complete ;; $T=\dfrac{0.25\times9.8}{\cos30^\circ}=2.8\ \text{N}$
+b> find the radius ;; $r=0.80\sin30^\circ=0.40\ \text{m}$
+b> equate the horizontal component to the centripetal force ;; $T\sin30^\circ=\dfrac{mv^2}{r}$
+b> substitute ;; $2.8\sin30^\circ=\dfrac{0.25v^2}{0.40}$
+b> answer with unit ;; $v=1.5\ \text{m s}^{-1}$
+C near(0.25*9.8/cos(30*deg),2.83) and near(sqrt(2.829*0.5*0.4/0.25),1.504)
+Q Forces at the top and bottom of a vertical circle
+A bucket of water of total mass $1.6$ kg is swung in a vertical circle of radius $0.90$ m at a constant speed of $4.0\ \text{m s}^{-1}$.
+(a) Calculate the force exerted on the bucket by the rope at the top of the circle.
+(b) Calculate the force exerted on the bucket by the rope at the bottom of the circle.
+(c) Calculate the minimum speed at the top for the rope to stay tight.
+A
+a> state the relationship at the top ;; $T+mg=\dfrac{mv^2}{r}$
+a> answer with unit ;; $T=28.4-15.7=13\ \text{N}$
+b> state the relationship at the bottom ;; $T-mg=\dfrac{mv^2}{r}$
+b> answer with unit ;; $T=28.4+15.7=44\ \text{N}$
+c> set the tension to zero ;; $mg=\dfrac{mv^2}{r}$
+c> answer with unit ;; $v=\sqrt{9.8\times0.90}=3.0\ \text{m s}^{-1}$
+C near(1.6*16/0.9-1.6*9.8,12.76,0.001) and near(1.6*16/0.9+1.6*9.8,44.1) and near(sqrt(8.82),2.97)
+Q Number of revolutions while slowing down
+A grinding wheel rotating at $150\ \text{rad s}^{-1}$ is switched off. It comes to rest with a constant angular acceleration after turning through $480$ radians.
+(a) Calculate its angular acceleration.
+(b) Calculate the number of revolutions it makes while stopping.
+(c) Calculate the time it takes to stop.
+A
+a> select the relationship ;; $\omega^2=\omega_o^2+2\alpha\theta$
+a> substitute ;; $0=150^2+2\alpha\times480$
+a> answer with unit ;; $\alpha=-23\ \text{rad s}^{-2}$
+b> convert ;; $\dfrac{480}{2\pi}=76$ revolutions
+c> substitute ;; $0=150-23.4t$
+c> answer with unit ;; $t=6.4\ \text{s}$
+C near(22500/960,23.44) and near(480/(2*pi),76.4) and near(150/23.44,6.4)
+Q Angular velocity of the Earth
+(a) Calculate the angular velocity of the Earth about its axis. Take one day as $24$ hours.
+(b) Calculate the speed of a point on the equator due to this rotation.
+(c) State how the centripetal acceleration of a person in Scotland, due to this rotation, compares with that of a person at the equator. Justify your answer.
+A
+a> substitute ;; $\omega=\dfrac{2\pi}{T}=\dfrac{2\pi}{24\times60\times60}$
+a> answer with unit ;; $\omega=7.3\times10^{-5}\ \text{rad s}^{-1}$
+b> substitute ;; $v=r\omega=6.4\times10^6\times7.3\times10^{-5}$
+b> answer with unit ;; $v=470\ \text{m s}^{-1}$
+c> compare ;; it is smaller in Scotland
+c> justify ;; $a=r\omega^2$, with the same $\omega$ but a smaller distance from the axis
+C near(2*pi/86400,7.27e-5) and near(6.4e6*7.272e-5,465.4)
+Q Banked track
+A cyclist travels round a circular track of radius $25$ m banked at $20^\circ$ to the horizontal. At a certain speed there is no frictional force up or down the slope.
+(a) Show that this speed is given by $v=\sqrt{rg\tan\theta}$.
+(b) Calculate the speed.
+(c) State the direction of the frictional force along the slope if the cyclist goes faster than this.
+A
+a> resolve the normal reaction ;; $R\cos\theta=mg$, $\ R\sin\theta=\dfrac{mv^2}{r}$
+a> divide and complete the derivation ;; $\tan\theta=\dfrac{v^2}{rg}\Rightarrow v=\sqrt{rg\tan\theta}$
+b> substitute ;; $v=\sqrt{25\times9.8\times\tan20^\circ}$
+b> answer with unit ;; $v=9.4\ \text{m s}^{-1}$
+c> state the direction ;; down the slope
+C near(sqrt(25*9.8*tan(20*deg)),9.44)
+Q Calculus with an angular displacement
+The angular displacement of a rotating arm, in radians, is given by $\theta=3.0t+0.80t^2$.
+(a) Use calculus methods to find the angular velocity of the arm at $t=5.0$ s.
+(b) Show that its angular acceleration is constant.
+(c) The arm is $0.45$ m long. Calculate the speed of its tip at $t=5.0$ s.
+A
+a> differentiate ;; $\omega=\dfrac{d\theta}{dt}=3.0+1.6t$
+a> answer with unit ;; $\omega=11\ \text{rad s}^{-1}$
+b> differentiate again ;; $\alpha=\dfrac{d\omega}{dt}=1.6\ \text{rad s}^{-2}$, which does not depend on $t$
+c> substitute ;; $v=r\omega=0.45\times11$
+c> answer with unit ;; $v=5.0\ \text{m s}^{-1}$
+C near(3+8,11) and near(0.45*11,4.95)
+Q Explaining a spin dryer
+Wet clothes are placed in the drum of a spin dryer. The drum has holes in its wall. A student says that water is thrown outwards by a centrifugal force.
+(a) Explain, in terms of forces, why the water leaves the drum but the clothes do not.
+(b) The drum has a radius of $0.24$ m and turns at $1200$ revolutions per minute. Calculate the centripetal acceleration at the wall.
+A
+a> describe the force on the clothes ;; the wall of the drum pushes the clothes towards the centre, giving the centripetal force
+a> describe the water at a hole ;; there is no (or too small a) centripetal force on water at a hole, so it carries on along a tangent
+b> convert the units ;; $\omega=\dfrac{1200\times2\pi}{60}=126\ \text{rad s}^{-1}$
+b> substitute ;; $a=r\omega^2=0.24\times126^2$
+b> answer with unit ;; $a=3.8\times10^3\ \text{m s}^{-2}$
+C near(0.24*(40*pi)**2,3790)
+== p-rotational-dynamics
+Q Torque and angular acceleration of a flywheel
+A flywheel is a solid disc of mass $15$ kg and radius $0.20$ m. A tangential force of $12$ N is applied at its rim. Friction is negligible.
+(a) Show that the moment of inertia of the flywheel is $0.30\ \text{kg m}^2$.
+(b) Calculate the angular acceleration of the flywheel.
+A
+a> substitute ;; $I=\frac12mr^2=\frac12\times15\times0.20^2=0.30\ \text{kg m}^2$
+b> find the torque ;; $\tau=Fr=12\times0.20=2.4\ \text{N m}$
+b> select the relationship ;; $\tau=I\alpha$
+b> answer with unit ;; $\alpha=\dfrac{2.4}{0.30}=8.0\ \text{rad s}^{-2}$
+C near(0.5*15*0.04,0.3) and near(2.4/0.3,8)
+Q Conservation of angular momentum on a roundabout
+A playground roundabout has a moment of inertia of $240\ \text{kg m}^2$ and turns freely at $1.8\ \text{rad s}^{-1}$. A child of mass $30$ kg steps on to it at a distance of $1.5$ m from its axis.
+(a) State the law of conservation of angular momentum.
+(b) Calculate the new angular velocity.
+(c) Explain what happens to the angular velocity when the child moves towards the centre.
+A
+a> state the law ;; total angular momentum is constant when there is no external torque
+b> find the new moment of inertia ;; $I=240+30\times1.5^2=307.5\ \text{kg m}^2$
+b> substitute ;; $240\times1.8=307.5\times\omega$
+b> answer with unit ;; $\omega=1.4\ \text{rad s}^{-1}$
+c> state the effect ;; it increases
+c> explain ;; the moment of inertia falls and $I\omega$ is constant
+C near(240*1.8/307.5,1.405)
+Q Rotational kinetic energy of a rolling sphere
+A solid sphere of mass $2.0$ kg and radius $0.050$ m rolls without slipping from rest down a slope. It drops through a vertical height of $0.70$ m.
+(a) Show that its total kinetic energy at the bottom is $\frac{7}{10}mv^2$.
+(b) Calculate its speed at the bottom of the slope.
+A
+a> add both kinetic energies ;; $E_k=\frac12mv^2+\frac12I\omega^2$
+a> substitute for $I$ and $\omega$ and complete the derivation ;; $\frac12mv^2+\frac12\left(\frac25mr^2\right)\dfrac{v^2}{r^2}=\frac{7}{10}mv^2$
+b> use conservation of energy ;; $mgh=\frac{7}{10}mv^2$
+b> substitute ;; $9.8\times0.70=0.70v^2$
+b> answer with unit ;; $v=3.1\ \text{m s}^{-1}$
+C near(sqrt(9.8*0.7/0.7),3.13)
+Q Finding a frictional torque
+A wheel with a moment of inertia of $0.085\ \text{kg m}^2$ is spinning at $40\ \text{rad s}^{-1}$. It slows uniformly to rest in $16$ s.
+(a) Calculate its angular acceleration.
+(b) Calculate the frictional torque acting on the wheel.
+(c) Calculate the work done against friction.
+A
+a> substitute ;; $0=40+\alpha\times16$
+a> answer with unit ;; $\alpha=-2.5\ \text{rad s}^{-2}$
+b> substitute ;; $\tau=I\alpha=0.085\times(-2.5)$
+b> answer with unit ;; $\tau=-0.21\ \text{N m}$
+c> substitute ;; $W=\frac12I\omega^2=\frac12\times0.085\times40^2$
+c> answer with unit ;; $W=68\ \text{J}$
+C near(0.085*2.5,0.2125) and near(0.5*0.085*1600,68)
+Q Moment of inertia of a composite object
+A wheel is made from a hoop of mass $1.2$ kg and radius $0.35$ m with four thin rods as spokes. Each spoke has mass $0.15$ kg and length $0.35$ m, with one end at the axis.
+(a) Calculate the moment of inertia of the wheel about its axis.
+(b) Explain why most of the moment of inertia comes from the hoop.
+A
+a> find the moment of inertia of the hoop ;; $mr^2=1.2\times0.35^2=0.147\ \text{kg m}^2$
+a> find the moment of inertia of the spokes ;; $4\times\frac13ml^2=4\times\frac13\times0.15\times0.35^2=0.0245\ \text{kg m}^2$
+a> add, with unit ;; $I=0.17\ \text{kg m}^2$
+b> explain ;; more of its mass is further from the axis
+C near(1.2*0.1225+4/3*0.15*0.1225,0.1715)
+Q Falling mass that turns a drum
+A mass of $0.40$ kg hangs from a light string wrapped round a drum of radius $0.060$ m. The drum turns on a frictionless axle. When it is released, the mass falls with an acceleration of $2.8\ \text{m s}^{-2}$.
+(a) Calculate the tension in the string.
+(b) Calculate the angular acceleration of the drum.
+(c) Calculate the moment of inertia of the drum.
+A
+a> apply Newton's second law to the mass ;; $mg-T=ma$
+a> answer with unit ;; $T=0.40(9.8-2.8)=2.8\ \text{N}$
+b> answer with unit ;; $\alpha=\dfrac ar=\dfrac{2.8}{0.060}=47\ \text{rad s}^{-2}$
+c> substitute ;; $2.8\times0.060=I\times46.7$
+c> answer with unit ;; $I=3.6\times10^{-3}\ \text{kg m}^2$
+C near(0.4*7,2.8) and near(2.8/0.06,46.67) and near(2.8*0.06/46.67,0.0036)
+Q Comparing two cylinders rolling down a slope
+A solid cylinder and a hollow cylinder have the same mass and the same radius. They are released together from rest at the top of a slope and roll without slipping.
+(a) State which cylinder reaches the bottom first.
+(b) Justify your answer.
+(c) State how their total kinetic energies compare at the bottom of the slope.
+A
+a> state the cylinder ;; the solid cylinder
+b> compare the moments of inertia ;; the solid cylinder has a smaller moment of inertia
+b> relate to energy ;; so less of its energy becomes rotational and more becomes translational kinetic energy, giving a greater linear speed
+c> compare ;; they are the same (the same gravitational potential energy is lost)
+Q Angular momentum of a satellite
+A satellite of mass $420$ kg moves in a circular orbit of radius $7.2\times10^6$ m with an angular velocity of $1.03\times10^{-3}\ \text{rad s}^{-1}$. Treat it as a point mass.
+(a) Calculate its moment of inertia about the centre of the Earth.
+(b) Calculate its angular momentum.
+A
+a> substitute ;; $I=mr^2=420\times(7.2\times10^6)^2$
+a> answer with unit ;; $I=2.2\times10^{16}\ \text{kg m}^2$
+b> substitute ;; $L=I\omega=2.18\times10^{16}\times1.03\times10^{-3}$
+b> answer with unit ;; $L=2.2\times10^{13}\ \text{kg m}^2\,\text{s}^{-1}$
+C near(420*7.2e6**2,2.177e16) and near(2.177e16*1.03e-3,2.243e13)
+Q Two discs joined together
+Disc X has a moment of inertia of $0.040\ \text{kg m}^2$ and rotates freely at $25\ \text{rad s}^{-1}$. Disc Y has a moment of inertia of $0.060\ \text{kg m}^2$ and is at rest. Disc Y is dropped on to disc X and they turn together.
+(a) Calculate their common angular velocity.
+(b) Show, by calculation, that rotational kinetic energy is lost.
+(c) State what happens to this energy.
+A
+a> substitute ;; $0.040\times25=(0.040+0.060)\omega$
+a> answer with unit ;; $\omega=10\ \text{rad s}^{-1}$
+b> find the energy before ;; $\frac12\times0.040\times25^2=12.5\ \text{J}$
+b> find the energy after and compare ;; $\frac12\times0.100\times10^2=5.0\ \text{J}$, which is less
+c> state the change ;; it becomes heat (and sound) because of friction between the discs
+C near(1/0.1,10) and near(0.5*0.04*625,12.5) and near(0.5*0.1*100,5)
+Q Experiment to measure a moment of inertia
+In an experiment, different tangential forces are applied to the rim of a bicycle wheel of radius $0.32$ m and the angular acceleration is measured. A graph of torque ($y$-axis) against angular acceleration ($x$-axis) is a straight line with gradient $0.11$ and $y$-intercept $0.024$.
+(a) State the moment of inertia of the wheel.
+(b) State what the intercept represents.
+(c) Calculate the angular acceleration when the applied force is $1.5$ N.
+A
+a> use the gradient ;; $0.11\ \text{kg m}^2$
+b> interpret the intercept ;; the frictional torque, $0.024\ \text{N m}$
+c> find the unbalanced torque ;; $1.5\times0.32-0.024=0.456\ \text{N m}$
+c> substitute ;; $0.456=0.11\alpha$
+c> answer with unit ;; $\alpha=4.1\ \text{rad s}^{-2}$
+C near((1.5*0.32-0.024)/0.11,4.145)
+== p-gravitation
+Q Force between two masses and field strength
+(a) Calculate the gravitational force between the Earth and a satellite of mass $850$ kg that is $2.0\times10^6$ m above the surface of the Earth.
+(b) Calculate the gravitational field strength at this height.
+A
+a> find the separation ;; $r=6.4\times10^6+2.0\times10^6=8.4\times10^6\ \text{m}$
+a> substitute ;; $F=\dfrac{GMm}{r^2}=\dfrac{6.67\times10^{-11}\times6.0\times10^{24}\times850}{(8.4\times10^6)^2}$
+a> answer with unit ;; $F=4.8\times10^3\ \text{N}$
+b> substitute ;; $g=\dfrac Fm=\dfrac{4.8\times10^3}{850}$
+b> answer with unit ;; $g=5.7\ \text{N kg}^{-1}$
+C near(G*ME*850/8.4e6**2,4821) and near(G*ME/8.4e6**2,5.67)
+Q Escape velocity from the Moon
+(a) State what is meant by escape velocity.
+(b) Starting from conservation of energy, show that $v=\sqrt{\dfrac{2GM}{r}}$.
+(c) Calculate the escape velocity from the surface of the Moon, which has mass $7.3\times10^{22}$ kg and radius $1.7\times10^6$ m.
+A
+a> state the meaning ;; the minimum velocity needed for a mass to escape from the gravitational field, reaching infinity
+b> equate the energies ;; $\frac12mv^2-\dfrac{GMm}{r}=0$
+b> complete the derivation ;; $v^2=\dfrac{2GM}{r}\Rightarrow v=\sqrt{\dfrac{2GM}{r}}$
+c> substitute ;; $v=\sqrt{\dfrac{2\times6.67\times10^{-11}\times7.3\times10^{22}}{1.7\times10^6}}$
+c> answer with unit ;; $v=2.4\times10^3\ \text{m s}^{-1}$
+C near(sqrt(2*G*7.3e22/1.7e6),2393)
+Q Period of a geostationary satellite
+A geostationary satellite stays above the same point on the equator.
+(a) State the period of its orbit.
+(b) By equating the gravitational and centripetal forces, show that $r^3=\dfrac{GMT^2}{4\pi^2}$.
+(c) Calculate the height of the satellite above the surface of the Earth.
+A
+a> state the period ;; $24$ hours
+b> equate the forces ;; $\dfrac{GMm}{r^2}=mr\omega^2$
+b> use $\omega=\frac{2\pi}{T}$ and complete the derivation ;; $r^3=\dfrac{GMT^2}{4\pi^2}$
+c> substitute ;; $r^3=\dfrac{6.67\times10^{-11}\times6.0\times10^{24}\times86400^2}{4\pi^2}$
+c> find $r$ ;; $r=4.23\times10^7\ \text{m}$
+c> subtract the radius of the Earth ;; $3.6\times10^7\ \text{m}$
+C near((G*ME*86400**2/(4*pi**2))**(1/3),4.23e7) and near(4.23e7-6.4e6,3.59e7)
+Q Gravitational potential and potential energy
+A space probe of mass $1500$ kg is at a point where the gravitational potential due to a planet is $-2.4\times10^7\ \text{J kg}^{-1}$.
+(a) State what is meant by a gravitational potential of $-2.4\times10^7\ \text{J kg}^{-1}$.
+(b) Calculate the gravitational potential energy of the probe.
+(c) Calculate the energy needed to move the probe to a point where the potential is $-0.9\times10^7\ \text{J kg}^{-1}$.
+A
+a> state the meaning ;; $2.4\times10^7$ J of work is done by the field in bringing each kilogram from infinity to that point
+b> substitute ;; $E_p=Vm=-2.4\times10^7\times1500$
+b> answer with unit ;; $E_p=-3.6\times10^{10}\ \text{J}$
+c> find the change in potential ;; $\Delta V=1.5\times10^7\ \text{J kg}^{-1}$
+c> answer with unit ;; $E=2.3\times10^{10}\ \text{J}$
+C near(2.4e7*1500,3.6e10) and near(1.5e7*1500,2.25e10)
+Q Speed of a satellite in a circular orbit
+(a) Show that the speed of a satellite in a circular orbit of radius $r$ about a planet of mass $M$ is $v=\sqrt{\dfrac{GM}{r}}$.
+(b) Calculate the speed of a satellite in orbit $400$ km above the surface of the Earth.
+(c) Drag from the atmosphere slowly makes the orbit smaller. State what happens to the speed of the satellite.
+A
+a> equate the forces ;; $\dfrac{GMm}{r^2}=\dfrac{mv^2}{r}$
+a> complete the derivation ;; $v=\sqrt{\dfrac{GM}{r}}$
+b> substitute ;; $v=\sqrt{\dfrac{6.67\times10^{-11}\times6.0\times10^{24}}{6.8\times10^6}}$
+b> answer with unit ;; $v=7.7\times10^3\ \text{m s}^{-1}$
+c> state the effect ;; it increases
+C near(sqrt(G*ME/6.8e6),7671)
+Q Point where two gravitational fields cancel
+The Moon has mass $7.3\times10^{22}$ kg and its centre is $3.84\times10^8$ m from the centre of the Earth. At a point X, between them, the resultant gravitational field strength is zero.
+(a) Explain why there is a point where the field strength is zero but there is no point where the potential is zero.
+(b) Calculate the distance of X from the centre of the Earth.
+A
+a> explain the field strength ;; field strength is a vector, and the two fields are in opposite directions between the bodies
+a> explain the potential ;; potential is a scalar, and both potentials are negative so they cannot cancel
+b> equate the field strengths ;; $\dfrac{6.0\times10^{24}}{x^2}=\dfrac{7.3\times10^{22}}{(3.84\times10^8-x)^2}$
+b> take square roots ;; $\dfrac{x}{3.84\times10^8-x}=9.07$
+b> answer with unit ;; $x=3.5\times10^8\ \text{m}$
+C near(sqrt(6e24/7.3e22),9.066) and near(3.84e8*9.066/10.066,3.458e8)
+Q Mass of a planet from the orbit of its moon
+A moon moves in a circular orbit of radius $4.2\times10^8$ m about a planet. Its period is $1.5\times10^5$ s.
+(a) Calculate the mass of the planet.
+(b) A second moon has an orbital radius four times as large. Calculate its period.
+A
+a> equate the forces ;; $\dfrac{GMm}{r^2}=mr\left(\dfrac{2\pi}{T}\right)^2$
+a> substitute ;; $M=\dfrac{4\pi^2\times(4.2\times10^8)^3}{6.67\times10^{-11}\times(1.5\times10^5)^2}$
+a> answer with unit ;; $M=1.9\times10^{27}\ \text{kg}$
+b> use $T^2\propto r^3$ ;; $T=1.5\times10^5\times4^{3/2}$
+b> answer with unit ;; $T=1.2\times10^6\ \text{s}$
+C near(4*pi**2*4.2e8**3/(G*1.5e5**2),1.949e27) and near(1.5e5*8,1.2e6)
+Q Total energy of a satellite
+(a) Show that the total energy of a satellite of mass $m$ in a circular orbit of radius $r$ about a planet of mass $M$ is $-\dfrac{GMm}{2r}$.
+(b) Calculate the energy needed to move a satellite of mass $600$ kg from a circular orbit of radius $7.0\times10^6$ m to one of radius $9.0\times10^6$ m about the Earth.
+A
+a> find the kinetic energy ;; $\dfrac{mv^2}{r}=\dfrac{GMm}{r^2}\Rightarrow E_k=\dfrac{GMm}{2r}$
+a> add the potential energy ;; $E=\dfrac{GMm}{2r}-\dfrac{GMm}{r}=-\dfrac{GMm}{2r}$
+b> substitute ;; $\Delta E=\dfrac{6.67\times10^{-11}\times6.0\times10^{24}\times600}{2}$
+$\ \times\left(\dfrac{1}{7.0\times10^6}-\dfrac{1}{9.0\times10^6}\right)$
+b> answer with unit ;; $\Delta E=3.8\times10^9\ \text{J}$
+C near(G*ME*300*(1/7e6-1/9e6),3.811e9)
+Q Field lines and equipotentials
+(a) Describe the pattern of gravitational field lines around an isolated planet.
+(b) Describe the equipotential lines around the planet, and state the angle at which they meet the field lines.
+(c) State the work done in moving a satellite along an equipotential line. Justify your answer.
+A
+a> describe the field lines ;; radial lines, evenly spaced around the planet, with arrows pointing towards it
+b> describe the equipotentials ;; circles centred on the planet, closer together near it
+b> state the angle ;; $90^\circ$
+c> state and justify ;; zero, because there is no change in potential
+Q Projectile fired upwards from a planet without an atmosphere
+A small planet has mass $3.2\times10^{23}$ kg and radius $2.4\times10^6$ m, and no atmosphere. An object is fired vertically from its surface at $3.0\times10^3\ \text{m s}^{-1}$.
+(a) Show that this is less than the escape velocity.
+(b) Calculate the greatest distance from the centre of the planet that the object reaches.
+A
+a> calculate and compare ;; $v=\sqrt{\dfrac{2\times6.67\times10^{-11}\times3.2\times10^{23}}{2.4\times10^6}}=4.2\times10^3\ \text{m s}^{-1}$, which is greater
+b> use conservation of energy ;; $\frac12v^2-\dfrac{GM}{r_1}=-\dfrac{GM}{r_2}$
+b> substitute ;; $4.5\times10^6-8.89\times10^6=-\dfrac{2.13\times10^{13}}{r_2}$
+b> answer with unit ;; $r_2=4.9\times10^6\ \text{m}$
+C near(sqrt(2*G*3.2e23/2.4e6),4217) and near(G*3.2e23/(G*3.2e23/2.4e6-4.5e6),4.857e6)
+== p-general-relativity
+Q Schwarzschild radius of a star
+(a) State what is meant by the Schwarzschild radius (event horizon) of a black hole.
+(b) Calculate the Schwarzschild radius of a black hole of mass $12$ solar masses.
+A
+a> state the meaning ;; the distance from the centre at which the escape velocity equals the speed of light, so not even light can escape from inside it
+b> select the relationship ;; $r=\dfrac{2GM}{c^2}$
+b> substitute ;; $r=\dfrac{2\times6.67\times10^{-11}\times12\times2.0\times10^{30}}{(3.00\times10^8)^2}$
+b> answer with unit ;; $r=3.6\times10^4\ \text{m}$
+C near(2*G*24e30/9e16,3.557e4)
+Q Equivalence principle in an accelerating spacecraft
+A spacecraft far from any star accelerates at $9.8\ \text{m s}^{-2}$. An astronaut inside it releases a ball.
+(a) State the equivalence principle.
+(b) Describe the motion of the ball as seen by the astronaut.
+(c) A beam of light crosses the spacecraft at right angles to its acceleration. Describe the path of the light as seen by the astronaut, and state what this suggests about light in a gravitational field.
+A
+a> state the principle ;; it is not possible to tell the difference between the effects of a uniform gravitational field and of a uniform acceleration
+b> describe the motion ;; it accelerates towards the floor at $9.8\ \text{m s}^{-2}$, as it would on Earth
+c> describe the path ;; the light follows a curved path towards the floor
+c> state the conclusion ;; light is bent by a gravitational field
+Q Clocks at different heights
+Two identical atomic clocks are synchronised. One is kept at sea level and the other is placed at the top of a high mountain for a year.
+(a) State which clock runs faster.
+(b) Explain your answer.
+(c) Name one system in everyday use that must allow for this effect.
+A
+a> state the clock ;; the clock on the mountain
+b> explain ;; time runs more slowly in a stronger gravitational field, and the field is stronger at sea level
+c> name a system ;; the satellites of the Global Positioning System (GPS)
+Q Clocks in an accelerating rocket
+A rocket accelerates through space. Clock P is at the front (nose) of the rocket and clock Q is at the rear (tail).
+(a) State which clock appears to run more slowly to an observer in the rocket.
+(b) Explain how the equivalence principle leads to the same conclusion about clocks in a gravitational field.
+A
+a> state the clock ;; clock Q, at the rear
+b> link acceleration and gravity ;; the accelerating rocket is equivalent to a rocket at rest in a uniform gravitational field
+b> complete the explanation ;; so a clock lower in a gravitational field also runs more slowly than one higher up
+Q Spacetime diagrams
+A spacetime diagram has time on the vertical axis and distance on the horizontal axis.
+(a) Describe the world line of an object that is at rest.
+(b) Describe the world line of an object moving with constant speed.
+(c) Describe the world line of an object that is accelerating.
+(d) State the term for the path that is followed by an object in free fall in curved spacetime.
+A
+a> describe ;; a vertical straight line
+b> describe ;; a straight line at an angle to the vertical
+c> describe ;; a curved line
+d> state the term ;; a geodesic
+Q Gravitational lensing
+Light from a distant galaxy passes close to a massive cluster of galaxies on its way to the Earth. Astronomers see several images of the distant galaxy.
+(a) Explain, in terms of spacetime, why the light changes direction.
+(b) Explain why more than one image can be seen.
+(c) Suggest what astronomers can find out about the cluster from this effect.
+A
+a> describe the effect of mass ;; the mass of the cluster curves spacetime
+a> describe the path of the light ;; light follows the shortest path (a geodesic) through the curved spacetime
+b> explain ;; light that travels by different paths round the cluster reaches the Earth from different directions
+c> suggest ;; its mass (including dark matter)
+Q Comparing special and general relativity
+(a) State what is meant by an inertial frame of reference.
+(b) State which theory of relativity deals with non-inertial (accelerating) frames of reference.
+(c) A GPS satellite moves quickly and is high above the Earth. State the effect of each of these on its clock, compared with a clock on the ground.
+A
+a> state the meaning ;; one that is stationary or moving with constant velocity
+b> state the theory ;; general relativity
+c> state the effect of speed ;; its motion makes the clock run slow (special relativity)
+c> state the effect of height ;; the weaker gravitational field makes the clock run fast (general relativity)
+Q Density of matter needed for a black hole
+The Earth has a mass of $6.0\times10^{24}$ kg.
+(a) Calculate the radius to which the Earth would have to be compressed to become a black hole.
+(b) Calculate its density at this radius, assuming that it is a sphere.
+A
+a> substitute ;; $r=\dfrac{2\times6.67\times10^{-11}\times6.0\times10^{24}}{(3.00\times10^8)^2}$
+a> answer with unit ;; $r=8.9\times10^{-3}\ \text{m}$
+b> find the volume ;; $V=\frac43\pi r^3=2.95\times10^{-6}\ \text{m}^3$
+b> answer with unit ;; $\rho=\dfrac mV=2.0\times10^{30}\ \text{kg m}^{-3}$
+C near(2*G*ME/9e16,8.893e-3) and near(ME/(4/3*pi*8.893e-3**3),2.037e30)
+Q Evidence from the orbit of Mercury and a solar eclipse
+In 1919 astronomers measured the positions of stars that appeared close to the Sun during a total solar eclipse.
+(a) Explain why the measurement was made during an eclipse.
+(b) Describe the result that supported general relativity.
+(c) Name one other observation that supports general relativity.
+A
+a> explain ;; stars close to the Sun cannot normally be seen because the Sun is too bright
+b> describe ;; the stars appeared to have moved from their usual positions, because their light was bent by the Sun
+c> name an observation ;; the precession of the orbit of Mercury (or gravitational waves, or gravitational red shift, or clocks at different heights)
+Q Falling into a black hole seen from outside
+A probe that sends out one pulse of light every second falls towards a black hole. A distant observer receives the pulses.
+(a) Describe how the time between the pulses received by the observer changes as the probe approaches the event horizon.
+(b) Explain this change.
+(c) A black hole has a Schwarzschild radius of $1.2\times10^{10}$ m. Calculate its mass, in solar masses.
+A
+a> describe ;; the time between the pulses increases
+b> explain ;; time passes more slowly for the probe as the gravitational field gets stronger, compared with time for the observer
+c> substitute ;; $1.2\times10^{10}=\dfrac{2\times6.67\times10^{-11}\times M}{(3.00\times10^8)^2}$
+c> find the mass ;; $M=8.1\times10^{36}\ \text{kg}$
+c> convert ;; $4.0\times10^6$ solar masses
+C near(1.2e10*9e16/(2*G),8.096e36) and near(8.096e36/2e30,4.05e6)
+== p-stellar
+Q Luminosity of a star from its radius and temperature
+Star X has a radius of $1.4\times10^9$ m and a surface temperature of $7200$ K.
+(a) Calculate the luminosity of the star. Assume that it is a black body.
+(b) Star Y has the same radius and half the surface temperature. State its luminosity as a fraction of that of star X.
+A
+a> select the relationship ;; $L=4\pi r^2\sigma T^4$
+a> substitute ;; $L=4\pi\times(1.4\times10^9)^2\times5.67\times10^{-8}\times7200^4$
+a> answer with unit ;; $L=3.8\times10^{27}\ \text{W}$
+b> state the fraction ;; $\left(\dfrac12\right)^4=\dfrac{1}{16}$
+C near(4*pi*1.4e9**2*sb*7200**4,3.753e27)
+Q Apparent brightness and distance
+A star has a luminosity of $9.2\times10^{27}$ W. Its apparent brightness measured from the Earth is $4.6\times10^{-9}\ \text{W m}^{-2}$.
+(a) Calculate the distance to the star.
+(b) Express this distance in light years.
+A
+a> select the relationship ;; $b=\dfrac{L}{4\pi d^2}$
+a> substitute ;; $4.6\times10^{-9}=\dfrac{9.2\times10^{27}}{4\pi d^2}$
+a> answer with unit ;; $d=4.0\times10^{17}\ \text{m}$
+b> find one light year ;; $3.00\times10^8\times365\times24\times60\times60=9.46\times10^{15}\ \text{m}$
+b> convert ;; $42$ light years
+C near(sqrt(9.2e27/(4*pi*4.6e-9)),3.989e17) and near(3.989e17/(3e8*365*86400),42.2)
+Q Proton-proton chain
+In the core of the Sun, hydrogen is changed into helium by the proton-proton chain.
+(a) State the name of the process by which nuclei join together.
+(b) Copy and complete the first stage: $\ {}^1_1\text{H}+{}^1_1\text{H}\rightarrow{}^2_1\text{H}+\ldots+\ldots$
+(c) Explain why a very high temperature is needed.
+A
+a> state the process ;; nuclear fusion
+b> state the first particle ;; a positron, ${}^0_{1}\text{e}^+$
+b> state the second particle ;; a neutrino, $\nu_e$
+c> explain ;; the nuclei need enough kinetic energy to overcome their electrostatic repulsion and come close enough to fuse
+Q Position on the Hertzsprung-Russell diagram
+(a) State the quantities on the two axes of a Hertzsprung-Russell (H-R) diagram, and the direction in which temperature increases.
+(b) Name the region of the diagram where the Sun is found.
+(c) A star has a surface temperature of $3500$ K and a luminosity $10\,000$ times that of the Sun. State the type of star and explain how it can be so luminous although it is cool.
+A
+a> state the axes ;; luminosity and surface temperature
+a> state the direction ;; temperature increases from right to left
+b> name the region ;; the main sequence
+c> state the type ;; a red (super)giant
+c> explain ;; it has a very large radius, so a very large surface area
+Q Life cycle of a star like the Sun
+(a) Describe the two effects that are in balance in a main sequence star.
+(b) Describe what happens to the core and to the outer layers when hydrogen in the core runs out.
+(c) State the final stage of the life of a star like the Sun.
+A
+a> describe the balance ;; gravity pulling inwards is balanced by the outward pressure (thermal and radiation)
+b> describe the core ;; it contracts and gets hotter
+b> describe the outer layers ;; they expand and cool, and the star becomes a red giant
+c> state the stage ;; a white dwarf
+Q Mass and the fate of a star
+(a) State the property of a star that determines its lifetime on the main sequence.
+(b) Explain why a very massive star has a shorter main sequence lifetime than the Sun.
+(c) Name the event at the end of the life of a very massive star and state two possible objects that may be left behind.
+A
+a> state the property ;; its mass
+b> explain ;; its core is much hotter, so it uses its hydrogen at a much greater rate
+c> name the event ;; a supernova
+c> state both objects ;; a neutron star or a black hole
+Q Radius of a star from its brightness
+A star is $2.5\times10^{17}$ m from the Earth. Its apparent brightness is $2.7\times10^{-8}\ \text{W m}^{-2}$ and its surface temperature is $9900$ K.
+(a) Show that the luminosity of the star is $2.1\times10^{28}$ W.
+(b) Calculate the radius of the star.
+A
+a> select the relationship ;; $b=\dfrac{L}{4\pi d^2}$
+a> substitute and complete ;; $L=2.7\times10^{-8}\times4\pi\times(2.5\times10^{17})^2=2.1\times10^{28}\ \text{W}$
+b> substitute ;; $2.1\times10^{28}=4\pi r^2\times5.67\times10^{-8}\times9900^4$
+b> answer with unit ;; $r=1.8\times10^9\ \text{m}$
+C near(2.7e-8*4*pi*2.5e17**2,2.121e28) and near(sqrt(2.1e28/(4*pi*sb*9900**4)),1.752e9)
+Q Mass lost by the Sun
+The luminosity of the Sun is $3.8\times10^{26}$ W.
+(a) Calculate the mass that the Sun loses each second because of nuclear fusion.
+(b) Each complete proton-proton chain releases $4.3\times10^{-12}$ J. Calculate the number of chains completed each second.
+A
+a> substitute ;; $E=mc^2$: $\ 3.8\times10^{26}=m\times(3.00\times10^8)^2$
+a> answer with unit ;; $m=4.2\times10^9\ \text{kg}$
+b> divide ;; $N=\dfrac{3.8\times10^{26}}{4.3\times10^{-12}}$
+b> state the number ;; $8.8\times10^{37}$
+C near(3.8e26/9e16,4.222e9) and near(3.8e26/4.3e-12,8.837e37)
+Q Comparing two stars
+Star P has twice the radius of star Q and a surface temperature that is $1.5$ times as great.
+(a) Calculate the ratio of the luminosity of P to that of Q.
+(b) Both stars have the same apparent brightness from the Earth. Calculate the ratio of the distance of P to that of Q.
+A
+a> use proportion ;; $\dfrac{L_P}{L_Q}=2^2\times1.5^4$
+a> state the ratio ;; $20$
+b> use proportion ;; $d^2\propto L$ for the same $b$
+b> state the ratio ;; $\sqrt{20.25}=4.5$
+C near(4*1.5**4,20.25) and near(sqrt(20.25),4.5)
+Q Power per unit area and colour of stars
+(a) Calculate the power radiated per unit area from the surface of a star at $5800$ K.
+(b) Rigel looks blue and Betelgeuse looks red. State which star has the higher surface temperature.
+(c) A student says that Rigel must be nearer to us because it is hotter. Explain why this cannot be concluded from the temperature alone.
+A
+a> substitute ;; $\dfrac PA=\sigma T^4=5.67\times10^{-8}\times5800^4$
+a> answer with unit ;; $6.4\times10^7\ \text{W m}^{-2}$
+b> state the star ;; Rigel
+c> explain ;; the distance can only be found from the apparent brightness and the luminosity, and luminosity also depends on the radius
+C near(sb*5800**4,6.416e7)
+== p-quantum
+Q De Broglie wavelength of an electron
+An electron moves at $4.2\times10^6\ \text{m s}^{-1}$.
+(a) Calculate its de Broglie wavelength.
+(b) Explain whether these electrons could be diffracted by a crystal whose atoms are $2\times10^{-10}$ m apart.
+A
+a> select the relationship ;; $\lambda=\dfrac hp=\dfrac{h}{mv}$
+a> substitute ;; $\lambda=\dfrac{6.63\times10^{-34}}{9.11\times10^{-31}\times4.2\times10^6}$
+a> answer with unit ;; $\lambda=1.7\times10^{-10}\ \text{m}$
+b> explain ;; yes, because the wavelength is about the same size as the spacing of the atoms
+C near(hP/(me*4.2e6),1.733e-10)
+Q Bohr model and angular momentum
+In the Bohr model of the hydrogen atom, the angular momentum of the electron is quantised.
+(a) State what is meant by quantised.
+(b) An electron is in the $n=3$ orbit, which has a radius of $4.8\times10^{-10}$ m. Calculate its speed.
+A
+a> state the meaning ;; it can only have certain, discrete values
+b> select the relationship ;; $mvr=\dfrac{nh}{2\pi}$
+b> substitute ;; $9.11\times10^{-31}\times v\times4.8\times10^{-10}=\dfrac{3\times6.63\times10^{-34}}{2\pi}$
+b> answer with unit ;; $v=7.2\times10^5\ \text{m s}^{-1}$
+C near(3*hP/(2*pi*me*4.8e-10),7.239e5)
+Q Uncertainty in position and momentum
+The momentum of an electron is measured with an uncertainty of $\pm3.0\times10^{-26}\ \text{kg m s}^{-1}$.
+(a) Calculate the minimum uncertainty in its position.
+(b) State what happens to this uncertainty if the momentum is measured more precisely.
+A
+a> select the relationship ;; $\Delta x\Delta p_x\ge\dfrac{h}{4\pi}$
+a> substitute ;; $\Delta x_{\min}=\dfrac{6.63\times10^{-34}}{4\pi\times3.0\times10^{-26}}$
+a> answer with unit ;; $\pm1.8\times10^{-9}\ \text{m}$
+b> state the effect ;; the uncertainty in position increases
+C near(hP/(4*pi*3e-26),1.759e-9)
+Q Uncertainty in energy and lifetime
+An atom stays in an excited state for an average time of $1.2\times10^{-8}$ s before it emits a photon.
+(a) Calculate the minimum uncertainty in the energy of the excited state.
+(b) Explain why the spectral line produced is not perfectly sharp.
+A
+a> select the relationship ;; $\Delta E\Delta t\ge\dfrac{h}{4\pi}$
+a> substitute ;; $\Delta E_{\min}=\dfrac{6.63\times10^{-34}}{4\pi\times1.2\times10^{-8}}$
+a> answer with unit ;; $\pm4.4\times10^{-27}\ \text{J}$
+b> explain ;; the uncertainty in energy gives a small range of photon energies, and so of frequencies
+C near(hP/(4*pi*1.2e-8),4.397e-27)
+Q Evidence for wave and particle behaviour
+(a) State one piece of experimental evidence that electrons behave as waves.
+(b) State one piece of experimental evidence that electromagnetic radiation behaves as particles.
+(c) Electrons are sent one at a time through a double slit. Describe the pattern that builds up on the detector after a long time.
+A
+a> state evidence ;; electron diffraction (by a crystal or thin graphite), or electron interference at a double slit
+b> state evidence ;; the photoelectric effect (or Compton scattering)
+c> describe ;; an interference pattern of bright and dark fringes, although each electron arrives at a single point
+Q Classical physics cannot explain the black body curve
+(a) Describe how the intensity of radiation from a hot black body varies with wavelength.
+(b) State what classical theory predicted for very short wavelengths, and the name given to this problem.
+(c) State the idea that Planck introduced to solve the problem.
+A
+a> describe ;; it rises to a peak and then falls, towards zero at very short and very long wavelengths
+b> state the prediction ;; the intensity should increase without limit as the wavelength decreases
+b> name the problem ;; the ultraviolet catastrophe
+c> state the idea ;; energy is absorbed and emitted only in whole numbers of quanta, with $E=hf$
+Q Quantum tunnelling
+Alpha particles are emitted from a nucleus even though they do not have enough energy to get over the energy barrier around it.
+(a) State the name of this effect.
+(b) Explain the effect using the idea of the uncertainty in energy and time.
+(c) Name one practical use of the tunnelling of electrons.
+A
+a> name the effect ;; quantum tunnelling
+b> refer to the relationship ;; for a very short time $\Delta t$ there is a large uncertainty $\Delta E$ in the energy
+b> complete the explanation ;; so the particle can "borrow" enough energy to pass the barrier if it does so in a short enough time
+c> name a use ;; the scanning tunnelling microscope (or tunnel diode, or flash memory)
+Q Electron accelerated by a voltage
+An electron is accelerated from rest through a potential difference of $250$ V.
+(a) Show that its speed is $9.4\times10^6\ \text{m s}^{-1}$.
+(b) Calculate its de Broglie wavelength.
+(c) A proton is accelerated through the same potential difference. State how its wavelength compares with that of the electron. Justify your answer.
+A
+a> use conservation of energy ;; $QV=\frac12mv^2$
+a> substitute and complete ;; $1.60\times10^{-19}\times250=\frac12\times9.11\times10^{-31}\times v^2$, $\ v=9.4\times10^6\ \text{m s}^{-1}$
+b> substitute ;; $\lambda=\dfrac{6.63\times10^{-34}}{9.11\times10^{-31}\times9.4\times10^6}$
+b> answer with unit ;; $\lambda=7.7\times10^{-11}\ \text{m}$
+c> compare ;; it is shorter
+c> justify ;; both gain the same kinetic energy, but the proton has a much greater mass and so a greater momentum
+C near(sqrt(2*qe*250/me),9.371e6) and near(hP/(me*9.4e6),7.742e-11)
+Q Standing waves in the Bohr atom
+De Broglie suggested that the electron in a hydrogen atom behaves as a stationary wave round its orbit.
+(a) Show that the condition $n\lambda=2\pi r$ leads to $mvr=\dfrac{nh}{2\pi}$.
+(b) The radius of the $n=1$ orbit is $5.3\times10^{-11}$ m. Calculate the de Broglie wavelength of the electron in this orbit.
+A
+a> substitute the de Broglie wavelength ;; $\dfrac{nh}{mv}=2\pi r$
+a> complete the derivation ;; $mvr=\dfrac{nh}{2\pi}$
+b> substitute ;; $1\times\lambda=2\pi\times5.3\times10^{-11}$
+b> answer with unit ;; $\lambda=3.3\times10^{-10}\ \text{m}$
+C near(2*pi*5.3e-11,3.33e-10)
+Q Wavelength of an everyday object
+A golf ball of mass $0.046$ kg travels at $60\ \text{m s}^{-1}$.
+(a) Calculate the de Broglie wavelength of the ball.
+(b) Explain why the ball does not show wave behaviour when it passes through a gate.
+(c) State what quantum mechanics can and cannot tell us about the position of a particle such as an electron.
+A
+a> substitute ;; $\lambda=\dfrac{6.63\times10^{-34}}{0.046\times60}$
+a> answer with unit ;; $\lambda=2.4\times10^{-34}\ \text{m}$
+b> explain ;; the wavelength is far smaller than the gate, so diffraction is too small to detect
+c> state ;; it gives the probability of finding the particle at a point, not its exact position
+C near(hP/(0.046*60),2.402e-34)
+== p-particles-space
+Q Circular motion of a proton in a magnetic field
+A proton moving at $2.4\times10^6\ \text{m s}^{-1}$ enters a uniform magnetic field of induction $0.16$ T at right angles to the field.
+(a) Explain why the path of the proton in the field is circular.
+(b) Calculate the radius of the path.
+A
+a> explain ;; the magnetic force has constant size and is always at right angles to the velocity, so it acts as a centripetal force
+b> equate the forces ;; $qvB=\dfrac{mv^2}{r}$
+b> substitute ;; $r=\dfrac{mv}{qB}=\dfrac{1.673\times10^{-27}\times2.4\times10^6}{1.60\times10^{-19}\times0.16}$
+b> answer with unit ;; $r=0.16\ \text{m}$
+C near(mp*2.4e6/(qe*0.16),0.1568)
+Q Period of a charged particle does not depend on its speed
+(a) Show that the period of a particle of mass $m$ and charge $q$ moving in a circle at right angles to a magnetic field $B$ is $T=\dfrac{2\pi m}{qB}$.
+(b) Calculate the period for an electron in a field of $2.5\times10^{-3}$ T.
+(c) State how the period changes if the electron moves twice as fast.
+A
+a> equate the forces ;; $qvB=\dfrac{mv^2}{r}\Rightarrow\dfrac vr=\dfrac{qB}{m}$
+a> complete the derivation ;; $T=\dfrac{2\pi r}{v}=\dfrac{2\pi m}{qB}$
+b> substitute ;; $T=\dfrac{2\pi\times9.11\times10^{-31}}{1.60\times10^{-19}\times2.5\times10^{-3}}$
+b> answer with unit ;; $T=1.4\times10^{-8}\ \text{s}$
+c> state the effect ;; it does not change
+C near(2*pi*me/(qe*2.5e-3),1.431e-8)
+Q Helical path of a charged particle
+A proton enters a uniform magnetic field of $0.050$ T with a speed of $3.0\times10^5\ \text{m s}^{-1}$ at $60^\circ$ to the field lines.
+(a) Explain why its path is a helix.
+(b) Calculate the radius of the helix.
+(c) Calculate the pitch of the helix.
+A
+a> explain the circular motion ;; the component of velocity at right angles to the field gives circular motion
+a> explain the motion along the field ;; the component parallel to the field is constant because there is no force in that direction
+b> find the perpendicular component ;; $v\sin60^\circ=2.6\times10^5\ \text{m s}^{-1}$
+b> answer with unit ;; $r=\dfrac{mv\sin\theta}{qB}=0.054\ \text{m}$
+c> find the period ;; $T=\dfrac{2\pi m}{qB}=1.31\times10^{-6}\ \text{s}$
+c> answer with unit ;; $d=3.0\times10^5\cos60^\circ\times1.31\times10^{-6}=0.20\ \text{m}$
+C near(mp*3e5*sin(60*deg)/(qe*0.05),0.05433) and near(2*pi*mp/(qe*0.05),1.314e-6) and near(1.5e5*1.314e-6,0.197)
+Q Cosmic rays
+(a) State what is meant by cosmic rays.
+(b) State the particle that makes up most cosmic rays.
+(c) Describe what happens when a cosmic ray enters the atmosphere of the Earth.
+(d) Suggest why cosmic rays are studied using balloons and satellites.
+A
+a> state the meaning ;; high energy particles that arrive at the Earth from space
+b> state the particle ;; protons
+c> describe ;; it collides with nuclei in the air and produces a shower of secondary particles
+d> suggest ;; few of the original (primary) particles reach the ground
+Q The aurora
+Charged particles from the Sun produce the aurora near the poles of the Earth.
+(a) State the name given to the stream of charged particles from the Sun.
+(b) Explain why the particles reach the atmosphere mainly near the poles.
+(c) Explain how the light of the aurora is produced.
+A
+a> name the stream ;; the solar wind
+b> explain ;; they are trapped by the magnetic field and follow helical paths along the field lines, which meet the Earth near the poles
+c> describe the collisions ;; the particles collide with atoms and molecules in the atmosphere, raising them to excited states
+c> complete the explanation ;; light is emitted when the electrons fall back to lower energy levels
+Q Velocity selector
+A beam of ions passes undeflected through a region where an electric field of $4.5\times10^4\ \text{V m}^{-1}$ and a magnetic field of $0.15$ T are at right angles to each other and to the beam.
+(a) Show that the speed of the undeflected ions is given by $v=\dfrac EB$.
+(b) Calculate this speed.
+(c) Ions of charge $1.60\times10^{-19}$ C then enter a region with only the magnetic field and move in a circle of radius $0.42$ m. Calculate their mass.
+A
+a> equate the forces and complete the derivation ;; $qE=qvB\Rightarrow v=\dfrac EB$
+b> answer with unit ;; $v=\dfrac{4.5\times10^4}{0.15}=3.0\times10^5\ \text{m s}^{-1}$
+c> select the relationship ;; $qvB=\dfrac{mv^2}{r}$
+c> substitute ;; $m=\dfrac{1.60\times10^{-19}\times0.15\times0.42}{3.0\times10^5}$
+c> answer with unit ;; $m=3.4\times10^{-26}\ \text{kg}$
+C near(4.5e4/0.15,3e5) and near(qe*0.15*0.42/3e5,3.36e-26)
+Q Comparing an alpha particle and a proton
+An alpha particle and a proton move with the same speed at right angles to the same magnetic field. The alpha particle has four times the mass and twice the charge of the proton.
+(a) Calculate the ratio of the radius of the path of the alpha particle to that of the proton.
+(b) Calculate the ratio of the magnetic forces on them.
+A
+a> use proportion ;; $r=\dfrac{mv}{qB}\propto\dfrac mq$
+a> state the ratio ;; $\dfrac42=2$
+b> use proportion ;; $F=qvB\propto q$
+b> state the ratio ;; $2$
+C 4/2==2
+Q Solar flares and their effects
+(a) State what is meant by a solar flare.
+(b) Name two forms of radiation or particles released by a solar flare.
+(c) A flare releases protons that travel at $2.0\times10^7\ \text{m s}^{-1}$. Calculate, in hours, how long they take to travel $1.5\times10^{11}$ m to the Earth.
+(d) Suggest one harmful effect of a large flare.
+A
+a> state the meaning ;; a sudden explosive release of energy stored in the magnetic field at the surface of the Sun
+b> name two ;; any two of: X-rays, gamma rays, ultraviolet, radio waves, visible light, protons, electrons
+c> find the time ;; $t=\dfrac{1.5\times10^{11}}{2.0\times10^7}=7500\ \text{s}$
+c> convert ;; $2.1$ hours
+d> suggest an effect ;; damage to satellites, disruption of communications or power supplies, or danger to astronauts
+C near(1.5e11/2e7/3600,2.083)
+Q Magnetic force and kinetic energy
+A charged particle moves in a circle in a uniform magnetic field.
+(a) Explain why the magnetic force does not change the kinetic energy of the particle.
+(b) An electron moves in a circle of radius $0.035$ m in a field of $1.8\times10^{-3}$ T. Calculate its speed.
+(c) Calculate its kinetic energy.
+A
+a> explain ;; the force is always at right angles to the motion, so it does no work on the particle
+b> substitute ;; $v=\dfrac{qBr}{m}=\dfrac{1.60\times10^{-19}\times1.8\times10^{-3}\times0.035}{9.11\times10^{-31}}$
+b> answer with unit ;; $v=1.1\times10^7\ \text{m s}^{-1}$
+c> substitute ;; $E_k=\frac12\times9.11\times10^{-31}\times(1.11\times10^7)^2$
+c> answer with unit ;; $E_k=5.6\times10^{-17}\ \text{J}$
+C near(qe*1.8e-3*0.035/me,1.1065e7) and near(0.5*me*1.1065e7**2,5.577e-17)
+Q Directions of motion in a magnetic field
+A positively charged particle travels from left to right across the page and enters a magnetic field directed into the page.
+(a) State the direction of the magnetic force on the particle as it enters the field.
+(b) State the direction in which the particle moves round its circular path, clockwise or anticlockwise.
+(c) State two changes to the path if the particle is replaced by an electron with the same speed.
+A
+a> state the direction ;; towards the top of the page
+b> state the direction ;; anticlockwise
+c> state one change ;; it curves the opposite way (clockwise)
+c> state another change ;; the radius of the path is much smaller
+C V(1,0,0).cross(V(0,0,-1))==V(0,1,0)
+== p-shm
+Q Meaning of simple harmonic motion
+An object of mass $0.25$ kg moves with simple harmonic motion of amplitude $0.040$ m and frequency $3.0$ Hz.
+(a) State what is meant by simple harmonic motion.
+(b) Calculate the maximum acceleration of the object.
+(c) Calculate the maximum unbalanced force on it.
+A
+a> state the meaning ;; the acceleration (or unbalanced force) is proportional to the displacement and in the opposite direction
+b> find the angular frequency ;; $\omega=2\pi f=2\pi\times3.0=18.8\ \text{rad s}^{-1}$
+b> substitute ;; $a=(-)\omega^2y=18.8^2\times0.040$
+b> answer with unit ;; $a=14\ \text{m s}^{-2}$
+c> answer with unit ;; $F=ma=0.25\times14.2=3.6\ \text{N}$
+C near((6*pi)**2*0.04,14.21) and near(0.25*14.21,3.55)
+Q Showing that an expression is a solution
+The displacement of an oscillating object is given by $y=A\cos\omega t$.
+(a) Show that this is a solution of $\dfrac{d^2y}{dt^2}=-\omega^2y$.
+(b) Show that the speed of the object is given by $v=\pm\omega\sqrt{A^2-y^2}$.
+A
+a> differentiate ;; $\dfrac{dy}{dt}=-\omega A\sin\omega t$
+a> differentiate again and complete ;; $\dfrac{d^2y}{dt^2}=-\omega^2A\cos\omega t=-\omega^2y$
+b> square the speed ;; $v^2=\omega^2A^2\sin^2\omega t$
+b> use $\sin^2\omega t+\cos^2\omega t=1$ and complete ;; $v^2=\omega^2(A^2-A^2\cos^2\omega t)=\omega^2(A^2-y^2)$
+Q Mass on a spring
+A mass of $0.60$ kg hangs from a spring with a spring constant of $38\ \text{N m}^{-1}$. It is pulled down $0.050$ m and released. The angular frequency is given by $\omega=\sqrt{\dfrac km}$.
+(a) Calculate the period of the oscillation.
+(b) Calculate the maximum speed of the mass.
+(c) Write an equation for its displacement $y$ at time $t$, taking $t=0$ at the moment of release and downwards as positive.
+A
+a> find the angular frequency ;; $\omega=\sqrt{\dfrac{38}{0.60}}=7.96\ \text{rad s}^{-1}$
+a> answer with unit ;; $T=\dfrac{2\pi}{\omega}=0.79\ \text{s}$
+b> substitute ;; $v_{\max}=\omega A=7.96\times0.050$
+b> answer with unit ;; $v_{\max}=0.40\ \text{m s}^{-1}$
+c> state the equation ;; $y=0.050\cos(8.0t)$
+C near(2*pi/sqrt(38/0.6),0.7895) and near(sqrt(38/0.6)*0.05,0.398)
+Q Energy in simple harmonic motion
+A trolley of mass $1.5$ kg oscillates with angular frequency $4.0\ \text{rad s}^{-1}$ and amplitude $0.12$ m.
+(a) Calculate the total energy of the trolley.
+(b) Calculate its kinetic energy when the displacement is $0.080$ m.
+(c) Calculate its potential energy at this displacement.
+A
+a> substitute ;; $E=\frac12m\omega^2A^2=\frac12\times1.5\times4.0^2\times0.12^2$
+a> answer with unit ;; $E=0.17\ \text{J}$
+b> substitute ;; $E_k=\frac12m\omega^2(A^2-y^2)=\frac12\times1.5\times4.0^2\times(0.12^2-0.080^2)$
+b> answer with unit ;; $E_k=0.096\ \text{J}$
+c> answer with unit ;; $E_p=0.173-0.096=0.077\ \text{J}$
+C near(12*0.0144,0.1728) and near(12*0.008,0.096) and near(12*0.0064,0.0768)
+Q Damping
+(a) State what is meant by damping of an oscillating system.
+(b) Describe how the amplitude and the energy of a lightly damped oscillator change with time.
+(c) State what is meant by critical damping.
+(d) Give one example where heavy or critical damping is useful.
+A
+a> state the meaning ;; energy is removed from the system by friction or another resistive force
+b> describe ;; both the amplitude and the energy decrease with time
+c> state the meaning ;; the system returns to its rest position in the shortest possible time without oscillating
+d> give an example ;; car shock absorbers (or a door closer, or the needle of a meter)
+Q Pendulum used to measure g
+The period of a simple pendulum of length $l$ is given by $T=2\pi\sqrt{\dfrac lg}$ for small angles.
+(a) State the graph that should be plotted to obtain a straight line through the origin, and its gradient in terms of $g$.
+(b) A student obtains a gradient of $4.08\ \text{s}^2\,\text{m}^{-1}$. Calculate the value of $g$ given by this result.
+(c) Suggest why the student should time $20$ swings and not one swing.
+A
+a> state the graph ;; $T^2$ against $l$
+a> state the gradient ;; $\dfrac{4\pi^2}{g}$
+b> substitute ;; $4.08=\dfrac{4\pi^2}{g}$
+b> answer with unit ;; $g=9.68\ \text{m s}^{-2}$
+c> suggest ;; the uncertainty in the period is smaller, because the reaction time is shared over $20$ swings
+C near(4*pi**2/4.08,9.676)
+Q Finding quantities from an equation
+The displacement, in metres, of a point on a vibrating machine is given by $y=2.5\times10^{-3}\sin(310t)$.
+(a) State the amplitude of the vibration.
+(b) Calculate its frequency.
+(c) Calculate the speed of the point when its displacement is $1.5\times10^{-3}$ m.
+A
+a> state the amplitude ;; $2.5\times10^{-3}\ \text{m}$
+b> substitute ;; $310=2\pi f$
+b> answer with unit ;; $f=49\ \text{Hz}$
+c> substitute ;; $v=310\sqrt{(2.5\times10^{-3})^2-(1.5\times10^{-3})^2}$
+c> answer with unit ;; $v=0.62\ \text{m s}^{-1}$
+C near(310/(2*pi),49.34) and near(310*2e-3,0.62)
+Q Object on a vibrating platform
+A small coin rests on a horizontal platform that moves up and down with simple harmonic motion of amplitude $5.0$ mm. The frequency is slowly increased from zero.
+(a) State the position of the platform at which the coin first loses contact.
+(b) Explain why the coin loses contact.
+(c) Calculate the frequency at which this happens.
+A
+a> state the position ;; the highest point of the motion
+b> explain ;; the downward acceleration of the platform becomes greater than $g$, the greatest acceleration that gravity can give the coin
+c> equate the accelerations ;; $\omega^2A=g$
+c> substitute ;; $\omega=\sqrt{\dfrac{9.8}{5.0\times10^{-3}}}=44.3\ \text{rad s}^{-1}$
+c> answer with unit ;; $f=7.0\ \text{Hz}$
+C near(sqrt(9.8/5e-3)/(2*pi),7.046)
+Q Graphs of simple harmonic motion
+An object oscillates with simple harmonic motion and has its greatest displacement at $t=0$.
+(a) State the shape of its graph of acceleration against displacement and the significance of its gradient.
+(b) State the displacement at which the speed is greatest, and the displacement at which the acceleration is greatest.
+(c) State the phase difference between the displacement and the acceleration.
+A
+a> state the shape ;; a straight line through the origin with a negative gradient
+a> state the significance ;; the gradient is $-\omega^2$
+b> state both displacements ;; speed: zero displacement; acceleration: maximum displacement
+c> state the phase difference ;; $\pi$ radians
+Q Floating object
+A test tube loaded with sand floats upright in water. When it is pushed down by a distance $y$ and released, the unbalanced force on it is $F=-6.4y$, with $F$ in newtons and $y$ in metres. The mass of the test tube and sand is $0.090$ kg.
+(a) Explain why the motion is simple harmonic.
+(b) Calculate the angular frequency of the motion.
+(c) Calculate the number of oscillations made in $10$ s, ignoring damping.
+A
+a> explain ;; the unbalanced force is proportional to the displacement and acts in the opposite direction
+b> compare with $F=-m\omega^2y$ ;; $m\omega^2=6.4$
+b> answer with unit ;; $\omega=\sqrt{\dfrac{6.4}{0.090}}=8.4\ \text{rad s}^{-1}$
+c> find the frequency ;; $f=\dfrac{8.43}{2\pi}=1.34\ \text{Hz}$
+c> state the number ;; $13$ complete oscillations
+C near(sqrt(6.4/0.09),8.433) and near(8.433/(2*pi),1.342)
+== p-waves
+Q Quantities from a travelling wave equation
+A wave is represented by the equation $y=0.030\sin2\pi(12t-4.0x)$, where $x$ and $y$ are in metres and $t$ is in seconds. For this wave find:
+(a) the amplitude.
+(b) the frequency.
+(c) the wavelength.
+(d) the speed.
+A
+a> state the amplitude ;; $0.030\ \text{m}$
+b> compare with $y=A\sin2\pi\left(ft-\frac{x}{\lambda}\right)$ ;; $f=12\ \text{Hz}$
+c> state the wavelength ;; $\lambda=\dfrac{1}{4.0}=0.25\ \text{m}$
+d> substitute ;; $v=f\lambda=12\times0.25$
+d> answer with unit ;; $v=3.0\ \text{m s}^{-1}$
+C 12*0.25==3
+Q Phase difference between two points
+A wave of wavelength $0.80$ m travels along a rope. Two points on the rope are $0.30$ m apart.
+(a) State what is meant by two points being in phase.
+(b) Calculate the phase difference between the two points.
+(c) State the smallest separation of two points with a phase difference of $\pi$ radians.
+A
+a> state the meaning ;; they have the same displacement and move in the same direction at all times
+b> substitute ;; $\phi=\dfrac{2\pi x}{\lambda}=\dfrac{2\pi\times0.30}{0.80}$
+b> answer with unit ;; $\phi=2.4\ \text{rad}$
+c> state the separation ;; $0.40\ \text{m}$
+C near(2*pi*0.3/0.8,2.356)
+Q Intensity and amplitude
+The energy transferred by a wave is directly proportional to the square of its amplitude.
+(a) A wave of amplitude $6.0$ mm carries $1.8$ J of energy in a certain time. Calculate the energy carried in the same time when its amplitude has fallen to $2.0$ mm.
+(b) The wave equation at first is $y=6.0\times10^{-3}\sin2\pi(5.0t-2.0x)$. Write an equation for the wave with the smaller amplitude travelling in the opposite direction.
+A
+a> use proportion ;; $\dfrac{E_1}{A_1^2}=\dfrac{E_2}{A_2^2}$
+a> substitute ;; $\dfrac{1.8}{6.0^2}=\dfrac{E_2}{2.0^2}$
+a> answer with unit ;; $E_2=0.20\ \text{J}$
+b> change the amplitude ;; $2.0\times10^{-3}$
+b> change the sign ;; $y=2.0\times10^{-3}\sin2\pi(5.0t+2.0x)$
+C near(1.8*4/36,0.2)
+Q Stationary waves on a string
+A string is stretched between two fixed points $1.20$ m apart. A vibrator sets up a stationary wave with four equal loops.
+(a) Explain how a stationary wave is formed on the string.
+(b) State the distance between neighbouring nodes.
+(c) The frequency of the vibrator is $55$ Hz. Calculate the speed of the waves on the string.
+A
+a> explain ;; a wave is reflected at the end, and the two waves of the same frequency and speed travelling in opposite directions interfere
+b> state the distance ;; $\dfrac{1.20}{4}=0.30\ \text{m}$
+c> find the wavelength ;; $\lambda=2\times0.30=0.60\ \text{m}$
+c> substitute ;; $v=f\lambda=55\times0.60$
+c> answer with unit ;; $v=33\ \text{m s}^{-1}$
+C near(55*0.6,33)
+Q Comparing stationary and travelling waves
+(a) State how the amplitude varies along (i) a travelling wave with no energy loss and (ii) a stationary wave.
+(b) State the phase relationship between points in the same loop of a stationary wave.
+(c) State the difference in energy transfer between the two kinds of wave.
+A
+a> describe the travelling wave ;; the same amplitude at all points
+a> describe the stationary wave ;; from zero at the nodes to a maximum at the antinodes
+b> state the relationship ;; they are all in phase
+c> state the difference ;; a travelling wave transfers energy, but a stationary wave does not
+Q Speed of sound from a stationary wave
+A loudspeaker faces a wall and emits a note of frequency $1.70$ kHz. A microphone moved along the line between them detects minima that are evenly spaced. The distance from the first minimum to the eleventh minimum is $1.02$ m.
+(a) Explain why there are positions of minimum loudness.
+(b) Calculate the wavelength of the sound.
+(c) Calculate the speed of sound.
+A
+a> explain ;; the reflected wave and the incident wave interfere to give a stationary wave, with destructive interference at the nodes
+b> find the distance between nodes ;; $\dfrac{1.02}{10}=0.102\ \text{m}$
+b> answer with unit ;; $\lambda=2\times0.102=0.204\ \text{m}$
+c> substitute ;; $v=1.70\times10^3\times0.204$
+c> answer with unit ;; $v=347\ \text{m s}^{-1}$
+C near(1700*0.204,346.8)
+Q Writing a wave equation
+A travelling wave moves in the positive $x$-direction with a speed of $24\ \text{m s}^{-1}$. It has a frequency of $8.0$ Hz and an amplitude of $0.15$ m.
+(a) Calculate the wavelength.
+(b) Write the equation of the wave.
+(c) Calculate the displacement at $x=1.0$ m when $t=0.20$ s, assuming that $y=0$ at $x=0$, $t=0$.
+A
+a> answer with unit ;; $\lambda=\dfrac{24}{8.0}=3.0\ \text{m}$
+b> state the equation ;; $y=0.15\sin2\pi\left(8.0t-\dfrac{x}{3.0}\right)$
+c> substitute ;; $y=0.15\sin2\pi\left(1.6-0.333\right)$
+c> answer with unit ;; $y=0.15\ \text{m}$
+C near(0.15*sin(2*pi*(1.6-1/3)),0.1492)
+Q Maximum speed of a particle in a wave
+A transverse wave on a rope is described by $y=0.050\sin2\pi(4.0t-0.50x)$, in SI units.
+(a) Calculate the speed of the wave along the rope.
+(b) By considering one point of the rope, show that its maximum transverse speed is $1.3\ \text{m s}^{-1}$.
+(c) State why the answers to (a) and (b) are different.
+A
+a> find the wavelength ;; $\lambda=\dfrac{1}{0.50}=2.0\ \text{m}$
+a> answer with unit ;; $v=4.0\times2.0=8.0\ \text{m s}^{-1}$
+b> use simple harmonic motion ;; $v_{\max}=\omega A$
+b> substitute and complete ;; $2\pi\times4.0\times0.050=1.3\ \text{m s}^{-1}$
+c> explain ;; (a) is the speed at which energy moves along the rope; (b) is the speed of a point of the rope as it oscillates
+C near(8*pi*0.05,1.257)
+Q Harmonics of a guitar string
+A guitar string of length $0.65$ m has a fundamental frequency of $110$ Hz.
+(a) State the wavelength of the wave on the string at this frequency.
+(b) Calculate the frequency of the third harmonic.
+(c) The player shortens the vibrating length to $0.52$ m without changing the tension. Calculate the new fundamental frequency.
+A
+a> state the wavelength ;; $2\times0.65=1.3\ \text{m}$
+b> state the frequency ;; $3\times110=330\ \text{Hz}$
+c> use the constant wave speed ;; $v=110\times1.3=143\ \text{m s}^{-1}$
+c> answer with unit ;; $f=\dfrac{143}{1.04}=138\ \text{Hz}$
+C near(143/1.04,137.5)
+Q Path difference and phase difference
+Two loudspeakers connected to the same signal generator emit sound of wavelength $0.68$ m in phase.
+(a) A point P is $2.40$ m from one loudspeaker and $3.42$ m from the other. Calculate the phase difference between the waves arriving at P.
+(b) State, with a reason, whether the sound at P is loud or quiet.
+A
+a> find the path difference ;; $3.42-2.40=1.02\ \text{m}$
+a> substitute ;; $\phi=\dfrac{2\pi\times1.02}{0.68}$
+a> answer with unit ;; $\phi=9.4\ \text{rad}$ $(3\pi)$
+b> state with a reason ;; quiet, because the waves arrive exactly out of phase (path difference $1\frac12\lambda$)
+C near(1.02/0.68,1.5)
+== p-interference
+Q Coherence
+(a) State what is meant by two sources of light being coherent.
+(b) Explain why two separate filament lamps cannot be used to show interference.
+(c) Describe how two coherent sources are made from one source in (i) interference by division of wavefront and (ii) interference by division of amplitude.
+A
+a> state the meaning ;; they have a constant phase relationship (and the same frequency)
+b> explain ;; each lamp emits light in random bursts, so there is no constant phase relationship
+c> describe division of wavefront ;; light from one source passes through two slits (different parts of the same wavefront)
+c> describe division of amplitude ;; light is partly reflected and partly transmitted at a surface
+Q Fringe spacing in a double slit experiment
+Laser light passes through two slits $0.25$ mm apart. Bright fringes are seen on a screen $2.4$ m away. The distance across ten fringe spacings is $61$ mm.
+(a) Calculate the wavelength of the laser light.
+(b) State what happens to the fringe spacing if the slits are moved closer together.
+A
+a> find the fringe spacing ;; $\Delta x=6.1\times10^{-3}\ \text{m}$
+a> select the relationship ;; $\Delta x=\dfrac{\lambda D}{d}$
+a> substitute ;; $6.1\times10^{-3}=\dfrac{\lambda\times2.4}{0.25\times10^{-3}}$
+a> answer with unit ;; $\lambda=6.4\times10^{-7}\ \text{m}$
+b> state the effect ;; it increases
+C near(6.1e-3*0.25e-3/2.4,6.354e-7)
+Q Non-reflecting coating
+A glass lens of refractive index $1.52$ is coated with magnesium fluoride of refractive index $1.38$. The coating is designed for light of wavelength $550$ nm in air.
+(a) Explain why the coating reduces reflection.
+(b) Calculate the minimum thickness of the coating.
+(c) Explain why the lens looks purple in white light.
+A
+a> explain ;; light reflected from the front and back surfaces of the coating interferes destructively
+b> select the relationship ;; $d=\dfrac{\lambda}{4n}$
+b> substitute ;; $d=\dfrac{550\times10^{-9}}{4\times1.38}$
+b> answer with unit ;; $d=1.0\times10^{-7}\ \text{m}$
+c> explain ;; destructive interference is complete only for the middle (green) of the spectrum, so some red and blue light is reflected
+C near(550e-9/(4*1.38),9.964e-8)
+Q Thin air wedge
+Two flat glass plates $75$ mm long touch at one end. A thin wire separates them at the other end. Light of wavelength $589$ nm falls on the plates from above and dark fringes $0.45$ mm apart are seen.
+(a) State the type of interference that takes place.
+(b) Calculate the diameter of the wire.
+(c) State what happens to the fringe spacing if a thicker wire is used.
+A
+a> state the type ;; interference by division of amplitude
+b> select the relationship ;; $\Delta x=\dfrac{\lambda l}{2d}$
+b> substitute ;; $0.45\times10^{-3}=\dfrac{589\times10^{-9}\times75\times10^{-3}}{2d}$
+b> answer with unit ;; $d=4.9\times10^{-5}\ \text{m}$
+c> state the effect ;; the fringes are closer together
+C near(589e-9*75e-3/(2*0.45e-3),4.908e-5)
+Q Colours in a film of oil
+A thin film of oil of refractive index $1.45$ floats on water of refractive index $1.33$. White light falls on it at right angles. The film is $310$ nm thick.
+(a) State the phase change of the light on reflection at the top surface and at the bottom surface of the oil.
+(b) Show that constructive interference occurs when $2nt=\left(m+\frac12\right)\lambda$, where $m$ is a whole number or zero.
+(c) Calculate the wavelength of visible light for which reflection is strongest.
+A
+a> state both phase changes ;; $\pi$ radians at the top surface; no change at the bottom surface
+b> consider the optical path difference ;; the optical path difference is $2nt$, and the phase change is equivalent to an extra $\dfrac{\lambda}{2}$
+b> complete the derivation ;; $2nt+\dfrac{\lambda}{2}=m'\lambda\Rightarrow2nt=\left(m+\frac12\right)\lambda$
+c> substitute for different values of $m$ ;; $2\times1.45\times310=899\ \text{nm}$; $\ m=0$: $1798$ nm, $m=1$: $599$ nm, $m=2$: $360$ nm
+c> state the visible wavelength ;; $599\ \text{nm}$
+C near(899/1.5,599.3) and near(899/2.5,359.6)
+Q Optical path difference
+(a) State what is meant by optical path length.
+(b) A sheet of plastic of refractive index $1.49$ and thickness $0.012$ mm is placed in the path of one of two coherent beams of light of wavelength $633$ nm. Calculate the optical path difference that it introduces.
+(c) Calculate the phase difference between the beams caused by the plastic.
+A
+a> state the meaning ;; refractive index multiplied by the geometrical path length
+b> find the difference ;; $(n-1)t=0.49\times0.012\times10^{-3}$
+b> answer with unit ;; $5.9\times10^{-6}\ \text{m}$
+c> substitute ;; $\phi=\dfrac{2\pi}{\lambda}\times5.88\times10^{-6}$
+c> answer with unit ;; $\phi=58\ \text{rad}$
+C near(0.49*0.012e-3,5.88e-6) and near(2*pi*5.88e-6/633e-9,58.37)
+Q Reducing the uncertainty in a fringe measurement
+In a double slit experiment a student measures the width of one fringe spacing with a ruler as $(3\pm1)$ mm.
+(a) Calculate the percentage uncertainty in this measurement.
+(b) Describe a better way to measure the fringe spacing with the same ruler.
+(c) Suggest one change to the apparatus that would make the fringe spacing larger, and state a disadvantage of this change.
+A
+a> answer ;; $33\%$
+b> describe ;; measure across many fringe spacings and divide by the number of spacings
+c> suggest a change ;; move the screen further away (or use slits that are closer together)
+c> state a disadvantage ;; the fringes are dimmer (or less sharp)
+C near(100/3,33.3)
+Q Changing the light in a double slit experiment
+Red light of wavelength $650$ nm gives a fringe spacing of $4.0$ mm in a double slit experiment.
+(a) Calculate the fringe spacing when blue light of wavelength $450$ nm is used with the same apparatus.
+(b) Describe the pattern when white light is used.
+(c) The apparatus is placed in water. State and explain the effect on the fringe spacing.
+A
+a> use proportion ;; $\dfrac{\Delta x}{4.0}=\dfrac{450}{650}$
+a> answer with unit ;; $\Delta x=2.8\ \text{mm}$
+b> describe ;; a white central fringe with coloured fringes (spectra) on each side, blue nearer the centre
+c> state the effect ;; it decreases
+c> explain ;; the wavelength of the light is shorter in water
+C near(4*450/650,2.769)
+Q Testing a flat surface with interference fringes
+A glass plate is tested by laying it on a surface that is known to be perfectly flat, with a thin air wedge between them. Light of one wavelength falls on them from above.
+(a) Describe the fringes that are seen if the plate is perfectly flat.
+(b) State what is shown by fringes that are curved.
+(c) Explain why the fringe at the line of contact is dark.
+A
+a> describe ;; straight, parallel, evenly spaced fringes
+b> state the meaning ;; the thickness of the air gap is not constant along a line, so the plate is not flat
+c> consider the path difference ;; the path difference is zero at the line of contact
+c> consider the phase change ;; there is a phase change of $\pi$ at the reflection from the lower plate only, so the waves cancel
+Q Thickness of a soap film
+A vertical soap film of refractive index $1.33$ is lit by light of wavelength $532$ nm. Horizontal bright and dark bands are seen by reflected light, and the top of the film looks dark just before it bursts.
+(a) Explain why the film is thicker at the bottom than at the top.
+(b) Calculate the smallest thickness of the film that gives a bright band.
+(c) Explain why the top looks dark when it is very thin.
+A
+a> explain ;; the liquid drains downwards because of gravity
+b> state the condition for constructive interference ;; $2nt=\dfrac{\lambda}{2}$
+b> answer with unit ;; $t=\dfrac{532\times10^{-9}}{4\times1.33}=1.0\times10^{-7}\ \text{m}$
+c> explain ;; the path difference is almost zero, but there is a phase change of $\pi$ at the front surface only, so the reflections cancel
+C near(532e-9/(4*1.33),1e-7)
+== p-polarisation
+Q Plane polarised and unpolarised light
+(a) State the difference between unpolarised light and plane polarised light.
+(b) State why sound waves cannot be polarised.
+(c) Unpolarised light passes through a polariser and then through a second polariser (the analyser). Describe what is seen as the analyser is turned through $360^\circ$.
+A
+a> state the difference ;; the electric field of unpolarised light vibrates in many planes; that of plane polarised light vibrates in one plane only
+b> explain ;; sound is a longitudinal wave
+c> describe the change ;; the brightness changes between a maximum and zero
+c> complete the description ;; there are two maxima and two minima in each full turn
+Q Brewster's angle for glass
+(a) State what is meant by the Brewster angle.
+(b) Calculate the Brewster angle for glass of refractive index $1.52$ in air.
+(c) Calculate the angle of refraction in the glass at this angle of incidence.
+A
+a> state the meaning ;; the angle of incidence at which the reflected light is completely plane polarised
+b> select the relationship ;; $n=\tan i_p$
+b> answer with unit ;; $i_p=56.7^\circ$
+c> use the right angle between the rays ;; $r=90-56.7$
+c> answer with unit ;; $r=33.3^\circ$
+C near(atan(1.52)/deg,56.66,0.001)
+Q Deriving Brewster's law
+At the Brewster angle, the reflected and refracted rays are at right angles to each other.
+(a) Starting from Snell's law, show that $n=\tan i_p$.
+(b) State the direction in which the electric field of the reflected light vibrates.
+A
+a> state Snell's law ;; $n=\dfrac{\sin i_p}{\sin r}$
+a> use the right angle ;; $r=90^\circ-i_p$, so $\sin r=\cos i_p$
+a> complete the derivation ;; $n=\dfrac{\sin i_p}{\cos i_p}=\tan i_p$
+b> state the direction ;; parallel to the reflecting surface (at right angles to the plane of incidence)
+Q Polarising sunglasses
+An angler wears polarising sunglasses to see fish below the surface of a loch.
+(a) Explain how the sunglasses reduce the glare from the surface.
+(b) The refractive index of water is $1.33$. Calculate the angle of incidence at which the glare is removed completely.
+(c) State the direction of the transmission axis of the sunglasses.
+A
+a> describe the reflected light ;; light reflected from the water is (partly) plane polarised horizontally
+a> describe the effect of the sunglasses ;; the sunglasses absorb light polarised in this direction
+b> substitute ;; $\tan i_p=1.33$
+b> answer with unit ;; $i_p=53.1^\circ$
+c> state the direction ;; vertical
+C near(atan(1.33)/deg,53.06,0.001)
+Q Crossed polarisers and stress
+A piece of clear plastic is placed between two crossed polarisers and viewed with white light.
+(a) State what is seen before the plastic is put in place. Explain your answer.
+(b) Coloured patterns appear when the plastic is squeezed. State what this shows about the effect of the plastic on the light.
+(c) State one use of this effect in engineering.
+A
+a> state the observation ;; darkness
+a> explain ;; light polarised by the first polariser is absorbed by the second, because the transmission axes are at right angles
+b> state the effect ;; the stressed plastic rotates the plane of polarisation, by different amounts for different colours
+c> state a use ;; models of structures are made in plastic to find where the stress is greatest
+Q Liquid crystal display
+In a liquid crystal display, a liquid crystal is placed between two crossed polarisers, in front of a mirror.
+(a) Explain why the display looks bright when no voltage is applied across the liquid crystal.
+(b) Explain what happens when a voltage is applied.
+(c) A student looks at the display through a polariser. Describe what happens as the polariser is rotated.
+A
+a> explain ;; the liquid crystal rotates the plane of polarisation by $90^\circ$, so light passes through the second polariser and is reflected back
+b> state the effect on the crystal ;; the crystal no longer rotates the plane of polarisation
+b> state the effect on the light ;; light is absorbed by the second polariser and that part looks dark
+c> describe ;; the display goes dark every half turn, because its light is plane polarised
+Q Refractive index from a polarisation experiment
+In an experiment, light reflected from a block of plastic is viewed through an analyser. The reflected light disappears when the angle of incidence is $(55.5\pm0.5)^\circ$.
+(a) Calculate the refractive index of the plastic.
+(b) Use the greatest and least values of the angle to estimate the absolute uncertainty in the refractive index.
+A
+a> select the relationship ;; $n=\tan i_p$
+a> answer ;; $n=1.46$
+b> find both extreme values ;; $\tan56.0^\circ=1.483$, $\ \tan55.0^\circ=1.428$
+b> state the uncertainty ;; $\pm0.03$
+C near(tan(55.5*deg),1.455,0.001) and near(tan(56*deg),1.4826,0.001) and near(tan(55*deg),1.4281,0.001)
+Q Polarisation of microwaves
+A microwave transmitter is pointed at a receiver. A metal grid of parallel vertical wires is placed between them.
+(a) With the wires vertical, no signal is received. When the grid is turned through $90^\circ$, the signal is strong. State what this shows about the microwaves.
+(b) State the direction of the electric field of the microwaves. Explain your answer.
+(c) Predict the effect of removing the grid and rotating the receiver through $90^\circ$ about the line joining it to the transmitter.
+A
+a> state the conclusion ;; the microwaves are plane polarised (and so are transverse)
+b> state the direction ;; vertical
+b> explain ;; a vertical electric field makes electrons move along the vertical wires, so the energy is absorbed or reflected
+c> predict ;; the signal falls to (almost) zero
+Q Brewster angle between two materials
+Light travels in water of refractive index $1.33$ and is reflected from a block of glass of refractive index $1.60$ under the water.
+(a) Calculate the refractive index of the glass relative to the water.
+(b) Calculate the Brewster angle for light in the water striking the glass.
+(c) State whether this angle is larger or smaller than the Brewster angle for the glass in air.
+A
+a> answer ;; $\dfrac{1.60}{1.33}=1.20$
+b> substitute ;; $\tan i_p=1.20$
+b> answer with unit ;; $i_p=50.3^\circ$
+c> compare ;; smaller (in air it is $58.0^\circ$)
+C near(atan(1.6/1.33)/deg,50.27,0.001) and near(atan(1.6)/deg,57.99,0.001)
+Q Light reflected at other angles
+Unpolarised light is reflected from a polished table. A student looks at the reflection through a polarising filter and rotates the filter.
+(a) Describe what the student sees when the angle of incidence is equal to the Brewster angle.
+(b) Describe what the student sees when the angle of incidence is slightly greater than the Brewster angle.
+(c) Explain why the light transmitted into the varnish is never completely plane polarised.
+A
+a> describe ;; the reflection disappears completely at one position of the filter
+b> describe ;; the reflection becomes dimmer but does not disappear
+c> explain ;; only some of the light polarised parallel to the surface is reflected, so the transmitted light still contains vibrations in both directions
+== p-fields
+Q Electric field strength and potential of a point charge
+A small sphere has a charge of $+4.5$ nC. Point P is $0.12$ m from its centre.
+(a) Calculate the electric field strength at P.
+(b) Calculate the electrical potential at P.
+A
+a> select the relationship ;; $E=\dfrac{1}{4\pi\varepsilon_0}\dfrac{Q}{r^2}$
+a> substitute ;; $E=\dfrac{4.5\times10^{-9}}{4\pi\times8.85\times10^{-12}\times0.12^2}$
+a> answer with unit ;; $E=2.8\times10^3\ \text{N C}^{-1}$
+b> substitute ;; $V=\dfrac{4.5\times10^{-9}}{4\pi\times8.85\times10^{-12}\times0.12}$
+b> answer with unit ;; $V=340\ \text{V}$
+C near(4.5e-9/(4*pi*e0*0.0144),2810) and near(4.5e-9/(4*pi*e0*0.12),337.2)
+Q Force between two charges
+Two point charges of $+6.0\ \mu\text{C}$ and $-2.5\ \mu\text{C}$ are $0.30$ m apart in a vacuum.
+(a) Calculate the size of the electrostatic force between them.
+(b) State whether the force is attractive or repulsive.
+(c) State the effect on the force if the distance between the charges is halved.
+A
+a> select the relationship ;; $F=\dfrac{Q_1Q_2}{4\pi\varepsilon_0r^2}$
+a> substitute ;; $F=\dfrac{6.0\times10^{-6}\times2.5\times10^{-6}}{4\pi\times8.85\times10^{-12}\times0.30^2}$
+a> answer with unit ;; $F=1.5\ \text{N}$
+b> state the direction ;; attractive
+c> state the effect ;; it is four times as large
+C near(15e-12/(4*pi*e0*0.09),1.4987)
+Q Charged oil drop between plates
+In Millikan's experiment an oil drop of mass $2.6\times10^{-15}$ kg is held stationary between horizontal plates $8.0$ mm apart. The potential difference between the plates is $640$ V.
+(a) Calculate the electric field strength between the plates.
+(b) Calculate the charge on the drop.
+(c) State the number of excess electrons on the drop and the conclusion that Millikan reached about charge.
+A
+a> answer with unit ;; $E=\dfrac Vd=\dfrac{640}{8.0\times10^{-3}}=8.0\times10^4\ \text{V m}^{-1}$
+b> balance the forces ;; $QE=mg$
+b> substitute ;; $Q=\dfrac{2.6\times10^{-15}\times9.8}{8.0\times10^4}$
+b> answer with unit ;; $Q=3.2\times10^{-19}\ \text{C}$
+c> state the number ;; $2$
+c> state the conclusion ;; charge is quantised (always a whole number multiple of $1.60\times10^{-19}$ C)
+C near(2.6e-15*9.8/8e4,3.185e-19)
+Q Electron deflected by parallel plates
+An electron enters midway between two horizontal plates at $1.8\times10^7\ \text{m s}^{-1}$, parallel to the plates. The plates are $0.050$ m long and the electric field strength between them is $1.2\times10^4\ \text{V m}^{-1}$.
+(a) Calculate the acceleration of the electron.
+(b) Calculate its deflection as it leaves the plates.
+(c) Describe its path after it leaves the plates.
+A
+a> substitute ;; $a=\dfrac{QE}{m}=\dfrac{1.60\times10^{-19}\times1.2\times10^4}{9.11\times10^{-31}}$
+a> answer with unit ;; $a=2.1\times10^{15}\ \text{m s}^{-2}$
+b> find the time ;; $t=\dfrac{0.050}{1.8\times10^7}=2.78\times10^{-9}\ \text{s}$
+b> substitute ;; $s=\frac12at^2=\frac12\times2.1\times10^{15}\times(2.78\times10^{-9})^2$
+b> answer with unit ;; $s=8.1\times10^{-3}\ \text{m}$
+c> describe ;; a straight line at an angle to its original direction
+C near(qe*1.2e4/me,2.108e15) and near(0.5*2.108e15*(0.05/1.8e7)**2,8.13e-3)
+Q Closest approach of an alpha particle
+An alpha particle with $7.7\times10^{-13}$ J of kinetic energy moves directly towards a gold nucleus, which has a charge of $79e$. The charge on an alpha particle is $2e$.
+(a) Describe the energy change as the alpha particle approaches the nucleus.
+(b) Calculate the distance of closest approach.
+A
+a> describe ;; kinetic energy is changed to electrical potential energy
+b> equate the energies ;; $E_k=\dfrac{qQ}{4\pi\varepsilon_0r}$
+b> substitute ;; $7.7\times10^{-13}=\dfrac{2\times79\times(1.60\times10^{-19})^2}{4\pi\times8.85\times10^{-12}\times r}$
+b> answer with unit ;; $r=4.7\times10^{-14}\ \text{m}$
+C near(158*qe**2/(4*pi*e0*7.7e-13),4.723e-14)
+Q Magnetic field round a straight wire
+A long straight wire carries a current of $8.0$ A.
+(a) Describe the shape of the magnetic field around the wire.
+(b) Calculate the magnetic induction at a distance of $25$ mm from the wire.
+(c) A second wire, parallel to the first and $25$ mm from it, carries a current of $5.0$ A in the same direction. Calculate the force on each metre of the second wire and state its direction.
+A
+a> describe ;; circles centred on the wire
+b> substitute ;; $B=\dfrac{\mu_0I}{2\pi r}=\dfrac{4\pi\times10^{-7}\times8.0}{2\pi\times0.025}$
+b> answer with unit ;; $B=6.4\times10^{-5}\ \text{T}$
+c> substitute ;; $F=BIl=6.4\times10^{-5}\times5.0\times1.0$
+c> answer with unit ;; $F=3.2\times10^{-4}\ \text{N}$
+c> state the direction ;; towards the first wire
+C near(mu0*8/(2*pi*0.025),6.4e-5) and near(6.4e-5*5,3.2e-4)
+Q Force on a wire at an angle to a field
+A straight wire of length $0.15$ m carries a current of $3.2$ A in a uniform magnetic field of $0.28$ T. The wire is at $40^\circ$ to the field lines.
+(a) Calculate the force on the wire.
+(b) State the direction of the force relative to the wire and the field.
+(c) State the angle between the wire and the field for which the force is greatest.
+A
+a> select the relationship ;; $F=BIl\sin\theta$
+a> substitute ;; $F=0.28\times3.2\times0.15\times\sin40^\circ$
+a> answer with unit ;; $F=0.086\ \text{N}$
+b> state the direction ;; at right angles to both
+c> state the angle ;; $90^\circ$
+C near(0.28*3.2*0.15*sin(40*deg),0.0864)
+Q Potential and field inside a hollow sphere
+A hollow conducting sphere of radius $0.10$ m has a charge of $+2.0\times10^{-8}$ C.
+(a) Calculate the potential at the surface of the sphere.
+(b) State the potential at the centre of the sphere.
+(c) State the electric field strength inside the sphere. Justify your answer.
+A
+a> substitute ;; $V=\dfrac{2.0\times10^{-8}}{4\pi\times8.85\times10^{-12}\times0.10}$
+a> answer with unit ;; $V=1.8\times10^3\ \text{V}$
+b> state the potential ;; $1.8\times10^3\ \text{V}$
+c> state the field strength ;; zero
+c> justify ;; the potential inside is constant, so there is no potential gradient
+C near(2e-8/(4*pi*e0*0.1),1798)
+Q Potential energy of two charges and work done
+Point A is $0.20$ m and point B is $0.50$ m from a fixed point charge of $+3.0\ \mu\text{C}$.
+(a) State what is meant by the electrical potential at a point.
+(b) Calculate the potential difference between A and B.
+(c) Calculate the work done in moving a charge of $+1.5$ nC from B to A.
+A
+a> state the meaning ;; the work done in bringing unit positive charge from infinity to the point
+b> find both potentials ;; $V_A=1.35\times10^5\ \text{V}$, $\ V_B=5.40\times10^4\ \text{V}$
+b> subtract, with unit ;; $8.1\times10^4\ \text{V}$
+c> substitute ;; $W=QV=1.5\times10^{-9}\times8.1\times10^4$
+c> answer with unit ;; $W=1.2\times10^{-4}\ \text{J}$
+C near(3e-6/(4*pi*e0)*(5-2),8.093e4) and near(1.5e-9*8.093e4,1.214e-4)
+Q Ferromagnetism and comparing forces
+(a) State what is meant by a ferromagnetic material and name one example.
+(b) Name the four fundamental forces.
+(c) The electrostatic force between a proton and an electron is about $2\times10^{39}$ times the gravitational force between them. Explain why gravity, not electrostatic force, controls the motion of the planets.
+A
+a> state the meaning ;; a material whose magnetic dipoles (domains) can be made to line up, so that it becomes magnetised
+a> name an example ;; iron, nickel or cobalt
+b> name all four ;; strong nuclear, weak nuclear, electromagnetic, gravitational
+c> explain ;; planets are electrically neutral overall, but their masses are very large and gravity always attracts
+C near(qe**2/(4*pi*e0)/(G*mp*me),2.27e39,0.01)
+== p-circuits
+Q Time constant of a capacitor and resistor
+A $470\ \mu\text{F}$ capacitor is charged from a $12$ V supply through a $15\ \text{k}\Omega$ resistor.
+(a) Calculate the time constant of the circuit.
+(b) State what is meant by the time constant when a capacitor is charging.
+(c) State the potential difference across the capacitor after one time constant.
+A
+a> substitute ;; $t=RC=15\times10^3\times470\times10^{-6}$
+a> answer with unit ;; $t=7.1\ \text{s}$
+b> state the meaning ;; the time for the charge (or p.d.) to increase to $63\%$ of its final value
+c> answer with unit ;; $0.63\times12=7.6\ \text{V}$
+C near(15e3*470e-6,7.05) and near(0.63*12,7.56)
+Q Reactance of a capacitor
+A capacitor is connected to an a.c. supply of $6.0$ V r.m.s. and frequency $50$ Hz. The current is $0.019$ A r.m.s.
+(a) Calculate the reactance of the capacitor.
+(b) Calculate its capacitance.
+(c) State and explain what happens to the current when the frequency is increased.
+A
+a> substitute and answer with unit ;; $X_C=\dfrac VI=\dfrac{6.0}{0.019}=320\ \Omega$
+b> select the relationship ;; $X_C=\dfrac{1}{2\pi fC}$
+b> substitute ;; $316=\dfrac{1}{2\pi\times50\times C}$
+b> answer with unit ;; $C=1.0\times10^{-5}\ \text{F}$
+c> state the effect ;; the current increases
+c> explain ;; reactance falls as frequency increases
+C near(6/0.019,315.8) and near(1/(2*pi*50*315.8),1.008e-5)
+Q Growth of current in an inductor
+An inductor of inductance $2.4$ H and negligible resistance is connected in series with a $30\ \Omega$ resistor, a $9.0$ V battery and a switch.
+(a) Explain why the current does not reach its maximum value as soon as the switch is closed.
+(b) Calculate the maximum current.
+(c) Calculate the initial rate of change of current.
+A
+a> describe the changing field ;; the increasing current produces a changing magnetic field in the inductor
+a> complete the explanation ;; this induces a back e.m.f. that opposes the increase in current
+b> answer with unit ;; $I=\dfrac{9.0}{30}=0.30\ \text{A}$
+c> substitute ;; $\mathcal E=-L\dfrac{dI}{dt}$: $\ -9.0=-2.4\dfrac{dI}{dt}$
+c> answer with unit ;; $\dfrac{dI}{dt}=3.8\ \text{A s}^{-1}$
+C near(9/2.4,3.75)
+Q Energy stored in an inductor
+An inductor of inductance $0.65$ H has a resistance of $12\ \Omega$ and is connected to an $18$ V d.c. supply of negligible internal resistance.
+(a) State what is meant by an inductance of $1$ henry.
+(b) Calculate the maximum energy stored in the magnetic field of the inductor.
+(c) A neon lamp that needs $80$ V to light is connected across the inductor. Explain why it flashes when the supply is switched off.
+A
+a> state the meaning ;; an e.m.f. of $1$ V is induced when the current changes at a rate of $1$ ampere per second
+b> find the current ;; $I=\dfrac{18}{12}=1.5\ \text{A}$
+b> substitute ;; $E=\frac12LI^2=\frac12\times0.65\times1.5^2$
+b> answer with unit ;; $E=0.73\ \text{J}$
+c> explain ;; the current falls very quickly, so the magnetic field collapses and a large e.m.f. (over $80$ V) is induced
+C near(0.5*0.65*2.25,0.7313)
+Q Reactance of an inductor and frequency
+An inductor of inductance $0.32$ H and negligible resistance is connected to a signal generator with a constant output of $4.0$ V r.m.s.
+(a) Calculate the current when the frequency is $150$ Hz.
+(b) State the graph that should be drawn to show that reactance is directly proportional to frequency, and describe it.
+(c) State one use of an inductor in an a.c. circuit.
+A
+a> find the reactance ;; $X_L=2\pi fL=2\pi\times150\times0.32=302\ \Omega$
+a> substitute ;; $4.0=I\times302$
+a> answer with unit ;; $I=0.013\ \text{A}$
+b> state and describe ;; reactance (or $V/I$) against frequency: a straight line through the origin
+c> state a use ;; to block high frequencies and pass low frequencies (a filter), or in tuning circuits or transformers
+C near(2*pi*150*0.32,301.6) and near(4/301.6,0.01326)
+Q Discharging a capacitor
+A $2200\ \mu\text{F}$ capacitor charged to $9.0$ V is discharged through a resistor. The p.d. falls to $3.3$ V in $26$ s.
+(a) Show that the time taken is one time constant.
+(b) Calculate the resistance of the resistor.
+(c) Calculate the initial discharge current.
+(d) Calculate the energy stored in the capacitor at the start.
+A
+a> compare the values ;; $\dfrac{3.3}{9.0}=0.37$, so the p.d. has fallen to $37\%$ of its initial value
+b> substitute ;; $26=R\times2200\times10^{-6}$
+b> answer with unit ;; $R=1.2\times10^4\ \Omega$
+c> answer with unit ;; $I=\dfrac{9.0}{1.2\times10^4}=7.6\times10^{-4}\ \text{A}$
+d> answer with unit ;; $E=\frac12CV^2=\frac12\times2200\times10^{-6}\times9.0^2=0.089\ \text{J}$
+C near(3.3/9,0.3667) and near(26/2200e-6,11818) and near(9/11818,7.615e-4) and near(0.5*2200e-6*81,0.0891)
+Q Resonance in a series circuit
+A resistor, a capacitor of $4.7\ \mu\text{F}$ and an inductor of $0.054$ H are connected in series with a signal generator. At one frequency the current is a maximum. This happens when the reactances of the capacitor and the inductor are equal.
+(a) Show that this frequency is given by $f_o=\dfrac{1}{2\pi\sqrt{LC}}$.
+(b) Calculate this frequency.
+A
+a> equate the reactances ;; $2\pi f_oL=\dfrac{1}{2\pi f_oC}$
+a> complete the derivation ;; $f_o^2=\dfrac{1}{4\pi^2LC}\Rightarrow f_o=\dfrac{1}{2\pi\sqrt{LC}}$
+b> substitute ;; $f_o=\dfrac{1}{2\pi\sqrt{0.054\times4.7\times10^{-6}}}$
+b> answer with unit ;; $f_o=320\ \text{Hz}$
+C near(1/(2*pi*sqrt(0.054*4.7e-6)),315.9)
+Q Finding inductance from a graph of current and time
+A coil is connected to a $6.0$ V d.c. supply of negligible internal resistance. A graph of current against time has an initial gradient of $40\ \text{A s}^{-1}$ and becomes horizontal at a current of $0.25$ A.
+(a) Calculate the inductance of the coil.
+(b) Calculate the resistance of the coil.
+(c) An iron core is placed in the coil and the experiment is repeated. Describe two features of the new graph, compared with the first.
+A
+a> substitute ;; $6.0=L\times40$
+a> answer with unit ;; $L=0.15\ \text{H}$
+b> answer with unit ;; $R=\dfrac{6.0}{0.25}=24\ \Omega$
+c> describe the initial gradient ;; it is less steep (the current takes longer to reach its maximum)
+c> describe the final current ;; it reaches the same maximum value
+C near(6/40,0.15) and near(6/0.25,24)
+Q Lenz's law
+A bar magnet is dropped through a long vertical copper tube. It falls much more slowly than an unmagnetised bar of the same size and mass.
+(a) State Lenz's law.
+(b) Explain why the magnet falls slowly.
+(c) The tube is replaced by one with a slit cut along its whole length. Predict the effect on the time taken to fall.
+A
+a> state the law ;; the direction of an induced e.m.f. (or current) is such that it opposes the change producing it
+b> describe the induced current ;; the moving magnet induces currents in the copper tube
+b> complete the explanation ;; the magnetic field of these currents opposes the motion of the magnet, giving an upward force
+c> predict ;; it falls in a shorter time, because the currents cannot flow all the way round the tube
+Q Separating signals with a capacitor and an inductor
+A signal containing low and high frequencies is fed to two loudspeakers in parallel. Loudspeaker P is in series with an inductor and loudspeaker Q is in series with a capacitor.
+(a) State which loudspeaker gives out mainly low frequency sound. Explain your answer.
+(b) The capacitor has a capacitance of $8.0\ \mu\text{F}$. Calculate its reactance at $2.0$ kHz.
+(c) Calculate the inductance needed to give the same reactance at this frequency.
+A
+a> state the loudspeaker ;; P
+a> explain ;; the reactance of the inductor is small at low frequencies and large at high frequencies
+b> answer with unit ;; $X_C=\dfrac{1}{2\pi\times2000\times8.0\times10^{-6}}=9.9\ \Omega$
+c> substitute ;; $9.95=2\pi\times2000\times L$
+c> answer with unit ;; $L=7.9\times10^{-4}\ \text{H}$
+C near(1/(2*pi*2000*8e-6),9.947) and near(9.947/(2*pi*2000),7.916e-4)
+== p-em-radiation
+Q Speed of light from the constants
+(a) State the relationship between the speed of light, the permittivity of free space and the permeability of free space.
+(b) Use the values on the data sheet to show that this gives $3.00\times10^8\ \text{m s}^{-1}$.
+(c) Explain why this result was important evidence about the nature of light.
+A
+a> state the relationship ;; $c=\dfrac{1}{\sqrt{\varepsilon_0\mu_0}}$
+b> substitute ;; $c=\dfrac{1}{\sqrt{8.85\times10^{-12}\times4\pi\times10^{-7}}}$
+b> complete ;; $3.00\times10^8\ \text{m s}^{-1}$
+c> explain ;; it suggested that light is an electromagnetic wave
+C near(1/sqrt(e0*mu0),3e8,0.001)
+Q Nature of electromagnetic waves
+(a) Describe an electromagnetic wave in terms of electric and magnetic fields.
+(b) State the phase relationship between the two fields.
+(c) State the angle between the directions of the two fields, and between each field and the direction in which the wave travels.
+A
+a> describe ;; it is made up of oscillating electric and magnetic fields
+b> state the relationship ;; they are in phase
+c> state the angle between the fields ;; $90^\circ$
+c> state the angle to the direction of travel ;; $90^\circ$ (it is a transverse wave)
+Q Permittivity from an experiment
+In an experiment with a parallel plate capacitor a student obtains $\varepsilon_0=(8.7\pm0.4)\times10^{-12}\ \text{F m}^{-1}$. In a second experiment the student obtains $\mu_0=(1.27\pm0.03)\times10^{-6}\ \text{H m}^{-1}$.
+(a) Use these results to calculate a value for the speed of light.
+(b) Calculate the percentage uncertainty in each measurement.
+(c) State whether the accepted value of $c$ is consistent with these results. The absolute uncertainty in the calculated value is $\pm0.08\times10^8\ \text{m s}^{-1}$.
+A
+a> substitute ;; $c=\dfrac{1}{\sqrt{8.7\times10^{-12}\times1.27\times10^{-6}}}$
+a> answer with unit ;; $c=3.01\times10^8\ \text{m s}^{-1}$
+b> state both percentages ;; $4.6\%$ and $2.4\%$
+c> compare ;; yes, $3.00\times10^8$ lies within $(3.01\pm0.08)\times10^8\ \text{m s}^{-1}$
+C near(1/sqrt(8.7e-12*1.27e-6),3.0084e8) and near(40/8.7,4.598) and near(3/1.27,2.362) and near(3.0084*sqrt(4.598**2+2.362**2)/200,0.0778)
+Q Electric and magnetic field strengths in a wave
+In an electromagnetic wave in a vacuum the electric field strength $E$ and the magnetic induction $B$ are related by $E=cB$.
+(a) The maximum electric field strength in a radio wave is $0.045\ \text{V m}^{-1}$. Calculate the maximum magnetic induction.
+(b) Show that the unit of $cB$ is the same as the unit of electric field strength.
+A
+a> substitute ;; $0.045=3.00\times10^8\times B$
+a> answer with unit ;; $B=1.5\times10^{-10}\ \text{T}$
+b> express the tesla in other units ;; $F=qvB$, so $1\ \text{T}=1\ \text{N s C}^{-1}\,\text{m}^{-1}$
+b> complete the proof ;; $\text{m s}^{-1}\times\text{N s C}^{-1}\,\text{m}^{-1}=\text{N C}^{-1}$
+C near(0.045/3e8,1.5e-10)
+Q Wavelength and frequency across the spectrum
+(a) Calculate the frequency of an electromagnetic wave with a wavelength of $12$ cm in air.
+(b) State the part of the electromagnetic spectrum to which it belongs.
+(c) State two properties that are the same for all electromagnetic waves in a vacuum.
+A
+a> substitute ;; $3.00\times10^8=f\times0.12$
+a> answer with unit ;; $f=2.5\times10^9\ \text{Hz}$
+b> state the part ;; microwaves
+c> state one property ;; they travel at the same speed, $3.00\times10^8\ \text{m s}^{-1}$
+c> state another property ;; they are transverse (or can be polarised, or transfer energy)
+C near(3e8/0.12,2.5e9)
+Q Unification of electricity and magnetism
+(a) Name the physicist who showed by theory that light is an electromagnetic wave.
+(b) State what is meant by the unification of electricity and magnetism.
+(c) Give one observation that shows a link between electricity and magnetism.
+A
+a> name the physicist ;; James Clerk Maxwell
+b> state the meaning ;; both can be described by a single theory, as two parts of the same (electromagnetic) force
+c> give an observation ;; a current in a wire deflects a compass needle, or a changing magnetic field induces a current
+Q Speed of light in a material
+The speed of an electromagnetic wave in a material is $v=\dfrac{1}{\sqrt{\varepsilon\mu_0}}$, where $\varepsilon$ is the permittivity of the material.
+(a) For a type of plastic $\varepsilon=2.25\varepsilon_0$. Show that the speed in the plastic is $\frac23c$.
+(b) State the refractive index of the plastic.
+(c) A pulse of radiation passes through $1.8$ m of the plastic. Calculate how much longer it takes than a pulse that travels $1.8$ m in air.
+A
+a> substitute ;; $v=\dfrac{1}{\sqrt{2.25\varepsilon_0\mu_0}}$
+a> complete ;; $v=\dfrac{c}{1.5}=\frac23c$
+b> state the refractive index ;; $1.5$
+c> find both times ;; $9.0\times10^{-9}\ \text{s}$ and $6.0\times10^{-9}\ \text{s}$
+c> answer with unit ;; $3.0\times10^{-9}\ \text{s}$
+C near(1.8/2e8,9e-9) and near(1.8/3e8,6e-9)
+Q Distance measured with a radio pulse
+A pulse of radio waves is sent from the Earth to a spacecraft, which sends a pulse back as soon as it receives the first. The total time from sending to receiving is $42$ minutes.
+(a) Calculate the distance to the spacecraft.
+(b) Express this distance in astronomical units, where $1$ AU is $1.5\times10^{11}$ m.
+(c) State why the answer does not depend on the frequency of the radio waves.
+A
+a> find the time for one journey ;; $21\times60=1260\ \text{s}$
+a> substitute ;; $d=3.00\times10^8\times1260$
+a> answer with unit ;; $d=3.8\times10^{11}\ \text{m}$
+b> convert ;; $2.5$ AU
+c> explain ;; all electromagnetic waves travel at the same speed in a vacuum
+C near(3e8*1260,3.78e11) and near(3.78/1.5,2.52)
+Q Intensity of light and amplitude of the fields
+The intensity of an electromagnetic wave is given by $I=\frac12c\varepsilon_0E_0^2$, where $E_0$ is the maximum electric field strength.
+(a) Calculate $E_0$ for sunlight of intensity $1.0\times10^3\ \text{W m}^{-2}$.
+(b) State the effect on $E_0$ if the intensity falls to a quarter of this value.
+A
+a> substitute ;; $1.0\times10^3=\frac12\times3.00\times10^8\times8.85\times10^{-12}\times E_0^2$
+a> rearrange ;; $E_0^2=7.53\times10^5$
+a> answer with unit ;; $E_0=870\ \text{V m}^{-1}$
+b> state the effect ;; it is halved
+C near(sqrt(2000/(3e8*e0)),867.9)
+Q Permeability found from the field of a wire
+A student measures the magnetic induction $B$ at different distances $r$ from a long straight wire that carries a current of $10.0$ A. A graph of $B$ against $\dfrac1r$ is a straight line with a gradient of $2.05\times10^{-6}\ \text{T m}$.
+(a) Use the gradient to calculate a value for the permeability of free space.
+(b) Combine this with $\varepsilon_0=8.85\times10^{-12}\ \text{F m}^{-1}$ to calculate a value for the speed of light.
+A
+a> relate the gradient to $\mu_0$ ;; $\text{gradient}=\dfrac{\mu_0I}{2\pi}$
+a> substitute ;; $2.05\times10^{-6}=\dfrac{\mu_0\times10.0}{2\pi}$
+a> answer with unit ;; $\mu_0=1.29\times10^{-6}\ \text{H m}^{-1}$
+b> substitute ;; $c=\dfrac{1}{\sqrt{8.85\times10^{-12}\times1.29\times10^{-6}}}$
+b> answer with unit ;; $c=2.96\times10^8\ \text{m s}^{-1}$
+C near(2.05e-6*2*pi/10,1.288e-6) and near(1/sqrt(e0*1.29e-6),2.96e8,0.001)
+== p-units
+Q Prefixes and scientific notation
+Express each of the following in the unit shown, using scientific notation.
+(a) $47\ \mu\text{F}$ in farads
+(b) $620$ nm in metres
+(c) $3.5$ GHz in hertz
+(d) $0.080\ \text{mm}^2$ in square metres
+A
+a> convert ;; $4.7\times10^{-5}\ \text{F}$
+b> convert ;; $6.20\times10^{-7}\ \text{m}$
+c> convert ;; $3.5\times10^9\ \text{Hz}$
+d> convert ;; $8.0\times10^{-8}\ \text{m}^2$
+C near(0.08e-6,8e-8)
+Q Checking a relationship with units
+The period of a mass $m$ on a spring of spring constant $k$ is given by $T=2\pi\sqrt{\dfrac mk}$.
+(a) Express the unit of spring constant, $\text{N m}^{-1}$, in SI base units.
+(b) Show that the relationship is consistent in terms of units.
+A
+a> replace the newton ;; $1\ \text{N}=1\ \text{kg m s}^{-2}$
+a> state the base units ;; $\text{kg s}^{-2}$
+b> substitute the units ;; $\sqrt{\dfrac{\text{kg}}{\text{kg s}^{-2}}}$
+b> complete ;; $\sqrt{\text{s}^2}=\text{s}$, the unit of period
+Q Significant figures in a calculation
+A resistor has a current of $0.0340$ A when the p.d. across it is $5.2$ V.
+(a) State the number of significant figures in each measurement.
+(b) Calculate the resistance, giving your answer to an appropriate number of significant figures.
+(c) A student writes the answer as $152.9411765\ \Omega$. Explain what is wrong with this.
+A
+a> state both ;; three (for $0.0340$) and two (for $5.2$)
+b> calculate ;; $\dfrac{5.2}{0.0340}=152.9\ \Omega$
+b> round ;; $150\ \Omega$ ($1.5\times10^2\ \Omega$)
+c> explain ;; it claims far more precision than the least precise measurement ($2$ significant figures) allows
+C near(5.2/0.034,152.94)
+Q Units of a constant
+The drag force on a small sphere is given by $F=6\pi\eta rv$, where $r$ is its radius and $v$ its speed.
+(a) Find the unit of $\eta$ in terms of the newton, metre and second.
+(b) Express this unit in SI base units.
+A
+a> rearrange ;; $\eta=\dfrac{F}{6\pi rv}$
+a> state the unit ;; $\text{N s m}^{-2}$
+b> replace the newton ;; $\text{kg m s}^{-2}\times\text{s m}^{-2}$
+b> state the base units ;; $\text{kg m}^{-1}\,\text{s}^{-1}$
+Q Converting between electronvolts and joules
+One electronvolt (eV) is the energy gained by an electron accelerated through $1$ V.
+(a) Show that $1\ \text{eV}=1.60\times10^{-19}$ J.
+(b) Express $13.6$ eV in joules.
+(c) Express $4.8\times10^{-13}$ J in MeV.
+A
+a> substitute and complete ;; $E=QV=1.60\times10^{-19}\times1=1.60\times10^{-19}\ \text{J}$
+b> answer with unit ;; $2.18\times10^{-18}\ \text{J}$
+c> divide ;; $\dfrac{4.8\times10^{-13}}{1.60\times10^{-19}}=3.0\times10^6\ \text{eV}$
+c> convert ;; $3.0\ \text{MeV}$
+C near(13.6*qe,2.176e-18) and near(4.8e-13/qe,3e6)
+Q Units of time, distance and speed
+(a) A satellite takes $94$ minutes to orbit the Earth. Express this time in seconds in scientific notation.
+(b) The radius of its orbit is $6880$ km. Express this in metres in scientific notation.
+(c) Calculate the speed of the satellite, giving your answer to an appropriate number of significant figures.
+A
+a> convert ;; $5.64\times10^3\ \text{s}$
+b> convert ;; $6.880\times10^6\ \text{m}$
+c> substitute ;; $v=\dfrac{2\pi\times6.880\times10^6}{5.64\times10^3}$
+c> answer with unit and appropriate figures ;; $7.7\times10^3\ \text{m s}^{-1}$
+C near(2*pi*6.88e6/5640,7665)
+Q Finding powers by comparing units
+The speed $v$ of waves on a string depends on the tension $F$ and the mass per unit length $\mu$ according to $v=kF^a\mu^b$, where $k$ has no units.
+(a) Write down the SI base units of $F$ and $\mu$.
+(b) By comparing units, find the values of $a$ and $b$.
+A
+a> state both ;; $F$: $\text{kg m s}^{-2}$; $\ \mu$: $\text{kg m}^{-1}$
+b> compare the powers of the second ;; $-1=-2a$, so $a=\frac12$
+b> compare the powers of the kilogram ;; $0=a+b$, so $b=-\frac12$
+b> check the metre ;; $1=a-b=\frac12+\frac12$
+C Rational(1,2)-Rational(-1,2)==1
+Q Estimating an order of magnitude
+(a) State what is meant by the order of magnitude of a quantity.
+(b) The mass of a proton is $1.673\times10^{-27}$ kg and the mass of a person is about $70$ kg. Estimate, to the nearest order of magnitude, the number of protons and neutrons in a person.
+(c) The diameter of an atom is about $10^{-10}$ m and that of its nucleus is about $10^{-15}$ m. State how many orders of magnitude larger the atom is.
+A
+a> state the meaning ;; its value to the nearest power of ten
+b> divide ;; $\dfrac{70}{1.673\times10^{-27}}=4.2\times10^{28}$
+b> state the order of magnitude ;; $10^{29}$ (accept $10^{28}$)
+c> state the difference ;; $5$ orders of magnitude
+C near(70/mp,4.184e28)
+Q Units of permittivity
+Coulomb's law is $F=\dfrac{Q_1Q_2}{4\pi\varepsilon_0r^2}$.
+(a) Use this relationship to find the unit of $\varepsilon_0$ in terms of the coulomb, newton and metre.
+(b) The unit is usually written as $\text{F m}^{-1}$. Given that $1\ \text{F}=1\ \text{C V}^{-1}$ and $1\ \text{V}=1\ \text{J C}^{-1}$, show that the two units are the same.
+A
+a> rearrange ;; $\varepsilon_0=\dfrac{Q_1Q_2}{4\pi Fr^2}$
+a> state the unit ;; $\text{C}^2\,\text{N}^{-1}\,\text{m}^{-2}$
+b> replace the farad and the volt ;; $\text{C}\times\dfrac{\text{C}}{\text{J}}\times\text{m}^{-1}$
+b> replace the joule and complete ;; $\text{C}^2\,(\text{N m})^{-1}\,\text{m}^{-1}=\text{C}^2\,\text{N}^{-1}\,\text{m}^{-2}$
+Q Density with mixed units
+A copper wire is $2.50$ m long and has a diameter of $0.46$ mm. Its mass is $3.7$ g.
+(a) Calculate the cross-sectional area of the wire in square metres.
+(b) Calculate the density of copper, in $\text{kg m}^{-3}$, to an appropriate number of significant figures.
+A
+a> substitute ;; $A=\pi\left(\dfrac{0.46\times10^{-3}}{2}\right)^2$
+a> answer with unit ;; $A=1.7\times10^{-7}\ \text{m}^2$
+b> substitute with consistent units ;; $\rho=\dfrac{3.7\times10^{-3}}{1.66\times10^{-7}\times2.50}$
+b> answer with unit and appropriate figures ;; $\rho=8.9\times10^3\ \text{kg m}^{-3}$
+C near(pi*(0.23e-3)**2,1.662e-7) and near(3.7e-3/(1.662e-7*2.5),8905)
+== p-uncertainties
+Q Random uncertainty in a mean
+A student measures the period of an oscillator six times.
+T Attempt ;; 1 ;; 2 ;; 3 ;; 4 ;; 5 ;; 6
+T Period (s) ;; 1.42 ;; 1.38 ;; 1.45 ;; 1.40 ;; 1.41 ;; 1.40
+(a) Calculate the mean period.
+(b) Calculate the approximate random uncertainty in the mean.
+(c) State one way to reduce the random uncertainty.
+A
+a> answer with unit ;; $1.41\ \text{s}$
+b> substitute ;; $\dfrac{1.45-1.38}{6}$
+b> answer with unit ;; $\pm0.01\ \text{s}$
+c> state a way ;; take more repeated measurements
+C near((1.42+1.38+1.45+1.40+1.41+1.40)/6,1.41) and near(0.07/6,0.0117)
+Q Combining scale reading, calibration and random uncertainties
+A length is measured with a metre stick. The scale reading uncertainty is $\pm0.5$ mm, the calibration uncertainty is $\pm0.2$ mm and the random uncertainty in the mean is $\pm0.9$ mm. The mean length is $246.0$ mm.
+(a) Calculate the absolute uncertainty in the length.
+(b) Express the length and its uncertainty correctly.
+(c) State which uncertainty could be ignored, and explain why.
+A
+a> select the method ;; $\Delta W=\sqrt{0.5^2+0.2^2+0.9^2}$
+a> answer with unit ;; $\pm1\ \text{mm}$
+b> state the result ;; $(246\pm1)\ \text{mm}$
+c> state and explain ;; the calibration uncertainty, because it is less than one third of the largest uncertainty
+C near(sqrt(0.25+0.04+0.81),1.0488)
+Q Percentage uncertainty in a calculated resistance
+The p.d. across a resistor is $(6.40\pm0.05)$ V and the current in it is $(0.250\pm0.005)$ A.
+(a) Calculate the resistance.
+(b) Calculate the percentage uncertainty in each measurement.
+(c) Calculate the absolute uncertainty in the resistance.
+A
+a> answer with unit ;; $R=\dfrac{6.40}{0.250}=25.6\ \Omega$
+b> state both ;; $0.78\%$ and $2.0\%$
+c> combine the percentage uncertainties ;; $\sqrt{0.78^2+2.0^2}=2.1\%$
+c> answer with unit ;; $\pm0.5\ \Omega$
+C near(6.4/0.25,25.6) and near(sqrt((5/6.4)**2+4),2.147) and near(25.6*0.02147,0.5497)
+Q Uncertainty in a quantity that is squared
+The diameter of a metal sphere is $(24.0\pm0.3)$ mm.
+(a) Calculate the volume of the sphere in cubic metres.
+(b) Calculate the percentage uncertainty in the diameter.
+(c) Calculate the absolute uncertainty in the volume.
+A
+a> substitute ;; $V=\frac43\pi r^3=\frac43\pi\times(12.0\times10^{-3})^3$
+a> answer with unit ;; $V=7.24\times10^{-6}\ \text{m}^3$
+b> answer ;; $1.25\%$
+c> multiply by the power ;; $3\times1.25\%=3.75\%$
+c> answer with unit ;; $\pm0.3\times10^{-6}\ \text{m}^3$
+C near(4/3*pi*0.012**3,7.238e-6) and near(7.238e-6*0.0375,2.714e-7)
+Q Adding and subtracting measurements
+The mass of an empty beaker is $(52.4\pm0.1)$ g. The mass of the beaker with some oil is $(118.9\pm0.2)$ g.
+(a) Calculate the mass of the oil.
+(b) Calculate the absolute uncertainty in the mass of the oil.
+(c) Calculate the percentage uncertainty in the mass of the oil.
+A
+a> answer with unit ;; $66.5\ \text{g}$
+b> combine the absolute uncertainties ;; $\sqrt{0.1^2+0.2^2}$
+b> answer with unit ;; $\pm0.2\ \text{g}$
+c> answer ;; $0.3\%$
+C near(118.9-52.4,66.5) and near(sqrt(0.05),0.2236) and near(22.36/66.5,0.336)
+Q Scale reading uncertainties
+State the scale reading uncertainty in each reading.
+(a) A digital voltmeter that shows $3.27$ V.
+(b) An analogue ammeter with a scale division of $0.1$ A.
+(c) A length found from the two ends of a metal rod with a ruler that has millimetre divisions.
+(d) Explain why repeating a measurement does not reduce the scale reading uncertainty.
+A
+a> state the uncertainty ;; $\pm0.01\ \text{V}$
+b> state the uncertainty ;; $\pm0.05\ \text{A}$
+c> state the uncertainty ;; $\pm1\ \text{mm}$ ($\pm0.5$ mm at each end)
+d> explain ;; it depends on the instrument, not on chance variations between readings
+Q Calibration uncertainty of a meter
+The calibration uncertainty of a digital voltmeter is $0.5\%$ of the reading $+$ $1$ digit. The meter reads $8.64$ V.
+(a) Calculate the calibration uncertainty in this reading.
+(b) The scale reading uncertainty is $\pm0.01$ V. Calculate the total absolute uncertainty.
+(c) Express the reading with its uncertainty.
+A
+a> substitute ;; $0.005\times8.64+0.01$
+a> answer with unit ;; $\pm0.05\ \text{V}$
+b> combine ;; $\sqrt{0.053^2+0.01^2}=\pm0.05\ \text{V}$
+c> state the reading ;; $(8.64\pm0.05)\ \text{V}$
+C near(0.005*8.64+0.01,0.0532)
+Q Finding which measurement matters most
+The density of a rectangular block is found from its mass and its three dimensions. The percentage uncertainties are: mass $0.4\%$, length $0.5\%$, width $0.9\%$, thickness $4.2\%$.
+(a) Calculate the percentage uncertainty in the density.
+(b) State which measurement should be improved first. Explain your answer.
+(c) Suggest a suitable instrument for this measurement.
+A
+a> state which uncertainties can be ignored or combine all four ;; $\sqrt{0.4^2+0.5^2+0.9^2+4.2^2}$
+a> answer ;; $4.3\%$ (accept $4.2\%$ from the thickness alone)
+b> state and explain ;; thickness, because its percentage uncertainty is much larger than the others
+c> suggest ;; a micrometer or vernier callipers
+C near(sqrt(0.16+0.25+0.81+17.64),4.343)
+Q Uncertainty in the acceleration due to gravity
+A student uses a simple pendulum to find $g$ from $g=\dfrac{4\pi^2l}{T^2}$. The length is $(0.800\pm0.002)$ m and the period is $(1.80\pm0.01)$ s.
+(a) Calculate the value of $g$.
+(b) Calculate the percentage uncertainty in $T^2$.
+(c) Calculate the absolute uncertainty in $g$ and express the final result.
+A
+a> substitute ;; $g=\dfrac{4\pi^2\times0.800}{1.80^2}$
+a> answer with unit ;; $g=9.75\ \text{m s}^{-2}$
+b> answer ;; $2\times0.56\%=1.1\%$
+c> combine the uncertainties ;; $\sqrt{0.25^2+1.1^2}=1.1\%$
+c> state the final result ;; $g=(9.7\pm0.1)\ \text{m s}^{-2}$
+C near(4*pi**2*0.8/3.24,9.748) and near(100/180*2,1.111) and near(9.748*0.0114,0.111)
+Q Systematic and random effects
+A student measures the speed of sound five times and obtains values that are close together, but all are about $15\ \text{m s}^{-1}$ larger than the accepted value.
+(a) State whether the measurements are precise, accurate, both or neither. Explain your answer.
+(b) State the type of effect that causes this difference.
+(c) Suggest one possible cause.
+(d) Explain why taking the mean of more readings will not remove the difference.
+A
+a> state and explain ;; precise (the values are close together) but not accurate (they are not close to the accepted value)
+b> state the type ;; a systematic effect
+c> suggest a cause ;; a distance measured from the wrong point, or a timer with a constant error
+d> explain ;; the effect changes every reading by a similar amount in the same direction
+== p-data-analysis
+Q Choosing a straight line graph
+For each relationship, state the graph that should be plotted to obtain a straight line through the origin, and state what its gradient represents.
+(a) $F=\dfrac{mv^2}{r}$, where $v$ is varied and $F$ is measured.
+(b) $T=2\pi\sqrt{\dfrac mk}$, where $m$ is varied and $T$ is measured.
+(c) $E=\dfrac{Q}{4\pi\varepsilon_0r^2}$, where $r$ is varied and $E$ is measured.
+A
+a> state the graph ;; $F$ against $v^2$
+a> state the gradient ;; $\dfrac mr$
+b> state the graph ;; $T^2$ against $m$
+b> state the gradient ;; $\dfrac{4\pi^2}{k}$
+c> state the graph ;; $E$ against $\dfrac{1}{r^2}$
+c> state the gradient ;; $\dfrac{Q}{4\pi\varepsilon_0}$
+Q Gradient and intercept of a line of best fit
+An experiment gives the results below for a trolley that accelerates uniformly.
+T Time $t$ (s) ;; 1.0 ;; 2.0 ;; 3.0 ;; 4.0 ;; 5.0
+T Speed $v$ ($\text{m s}^{-1}$) ;; 1.9 ;; 2.6 ;; 3.3 ;; 4.0 ;; 4.7
+(a) Show that the results fit a straight line and find its gradient.
+(b) Find the intercept of the line on the speed axis.
+(c) State the physical meaning of the gradient and of the intercept.
+A
+a> show that the changes are equal ;; $v$ increases by $0.7\ \text{m s}^{-1}$ each second
+a> state the gradient ;; $0.70\ \text{m s}^{-2}$
+b> state the intercept ;; $1.2\ \text{m s}^{-1}$
+c> interpret the gradient ;; the acceleration of the trolley
+c> interpret the intercept ;; its initial speed (at $t=0$)
+C near((4.7-1.9)/4,0.7) and near(1.9-0.7,1.2)
+Q Finding Planck's constant from a graph
+In a photoelectric experiment, a graph of maximum kinetic energy against frequency is a straight line. It passes through the points $(6.0\times10^{14}\ \text{Hz},\,0.60\times10^{-19}\ \text{J})$ and $(10.0\times10^{14}\ \text{Hz},\,3.24\times10^{-19}\ \text{J})$.
+(a) Calculate the gradient of the line.
+(b) Use $E_k=hf-hf_o$ to state the quantity that the gradient represents.
+(c) Calculate the threshold frequency.
+A
+a> substitute ;; $\dfrac{(3.24-0.60)\times10^{-19}}{(10.0-6.0)\times10^{14}}$
+a> answer with unit ;; $6.6\times10^{-34}\ \text{J s}$
+b> state the quantity ;; Planck's constant
+c> substitute ;; $0=6.6\times10^{-34}f_o-c$: $\ f_o=6.0\times10^{14}-\dfrac{0.60\times10^{-19}}{6.6\times10^{-34}}$
+c> answer with unit ;; $f_o=5.1\times10^{14}\ \text{Hz}$
+C near(2.64e-19/4e14,6.6e-34) and near(6e14-0.6e-19/6.6e-34,5.091e14)
+Q Testing an inverse square relationship
+The intensity of light from a small lamp is measured at different distances.
+T Distance $d$ (m) ;; 0.50 ;; 0.75 ;; 1.00 ;; 1.50
+T Intensity $I$ ($\text{W m}^{-2}$) ;; 7.2 ;; 3.2 ;; 1.8 ;; 0.80
+(a) Use all of the data to show that $I$ is inversely proportional to $d^2$.
+(b) Predict the intensity at a distance of $2.00$ m.
+A
+a> state the test ;; $Id^2$ should be constant
+a> calculate all values ;; $1.8,\ 1.8,\ 1.8,\ 1.8$
+a> state the conclusion ;; $Id^2$ is constant, so $I\propto\dfrac{1}{d^2}$
+b> substitute ;; $I\times2.00^2=1.8$
+b> answer with unit ;; $I=0.45\ \text{W m}^{-2}$
+C all(near(j*l*l,1.8) for j,l in [(7.2,.5),(3.2,.75),(1.8,1),(0.8,1.5)])
+Q Uncertainty in the gradient of a graph
+A student uses software to draw a line of best fit for a graph of force against extension of a spring. The software gives a gradient of $24.6\ \text{N m}^{-1}$ with an uncertainty of $\pm0.4\ \text{N m}^{-1}$, and an intercept of $(0.05\pm0.08)$ N.
+(a) State the spring constant with its uncertainty.
+(b) State whether the line can be said to pass through the origin. Justify your answer.
+(c) Calculate the percentage uncertainty in the spring constant.
+A
+a> state the value ;; $(24.6\pm0.4)\ \text{N m}^{-1}$
+b> state and justify ;; yes, because zero lies within the uncertainty in the intercept ($-0.03$ N to $0.13$ N)
+c> answer ;; $1.6\%$
+C near(40/24.6,1.626)
+Q Outliers and drawing a graph
+A student plots five points and draws a straight line that passes through the first point and the last point. One of the middle points is far from the line.
+(a) Describe how the line of best fit should have been drawn.
+(b) State what the student should do about the point that is far from the line.
+(c) State two features that every graph of experimental results should have.
+A
+a> describe ;; a straight line that passes as close as possible to all the points, with about the same number on each side
+b> state the action ;; repeat that measurement, and leave it out of the line of best fit if it is shown to be a mistake
+c> state one feature ;; axes labelled with quantities and units
+c> state another feature ;; suitable scales that make good use of the paper (or error bars, or accurately plotted points)
+Q Moment of inertia from an energy graph
+A flywheel is driven by a falling mass. A student plots the rotational kinetic energy $E$ against the square of the angular velocity $\omega^2$. The graph is a straight line through the origin and passes through $(400\ \text{rad}^2\,\text{s}^{-2},\,5.6\ \text{J})$.
+(a) State the relationship between $E$ and $\omega$.
+(b) State what the gradient represents.
+(c) Calculate the moment of inertia of the flywheel.
+A
+a> state the relationship ;; $E=\frac12I\omega^2$
+b> state the meaning ;; $\frac12I$
+c> calculate the gradient ;; $\dfrac{5.6}{400}=0.014$
+c> answer with unit ;; $I=0.028\ \text{kg m}^2$
+C near(5.6/400*2,0.028)
+Q Capacitor discharge data
+A capacitor discharges through a $22\ \text{k}\Omega$ resistor. The p.d. is recorded.
+T Time (s) ;; 0 ;; 5 ;; 10 ;; 15 ;; 20
+T P.d. (V) ;; 12.0 ;; 7.3 ;; 4.4 ;; 2.7 ;; 1.6
+(a) Show that the p.d. falls by the same fraction in each $5$ s interval.
+(b) Explain why the time constant is close to $10$ s.
+(c) Calculate the capacitance of the capacitor.
+A
+a> calculate the ratios ;; $\dfrac{7.3}{12.0}=0.61,\ \dfrac{4.4}{7.3}=0.60,\ \dfrac{2.7}{4.4}=0.61,\ \dfrac{1.6}{2.7}=0.59$
+a> state the conclusion ;; the fraction is constant within the uncertainty of the readings
+b> explain ;; at $10$ s the p.d. is $\dfrac{4.4}{12.0}=37\%$ of its initial value
+c> substitute ;; $10=22\times10^3\times C$
+c> answer with unit ;; $C=4.5\times10^{-4}\ \text{F}$
+C near(4.4/12,0.3667) and near(10/22e3,4.545e-4)
+Q Linearising an equation with an intercept
+The e.m.f. $E$ and internal resistance $r$ of a cell are found by changing the load resistance $R$ and measuring the current $I$. The relationship is $E=I(R+r)$.
+(a) Show that a graph of $R$ against $\dfrac1I$ is a straight line.
+(b) State what the gradient and the intercept on the $R$-axis represent.
+(c) The graph has a gradient of $1.52$ V and an intercept of $-0.80\ \Omega$. State the e.m.f. and the internal resistance.
+A
+a> rearrange ;; $R=\dfrac EI-r$
+a> compare with $y=mx+c$ ;; $y=R$, $x=\dfrac1I$, with constant $m$ and $c$
+b> state both ;; gradient $=E$; intercept $=-r$
+c> state both values with units ;; $E=1.52\ \text{V}$, $r=0.80\ \Omega$
+Q Using a graph to find the speed of light in glass
+Light passes from air into a glass block. A graph of $\sin\theta_{\text{air}}$ against $\sin\theta_{\text{glass}}$ is a straight line through the origin. One point on the line is $(0.500,\,0.755)$.
+(a) Calculate the refractive index of the glass.
+(b) Calculate the speed of light in the glass.
+(c) Explain why it is better to use the gradient of the line than to use a single pair of readings.
+A
+a> use the gradient ;; $n=\dfrac{0.755}{0.500}=1.51$
+b> substitute ;; $v=\dfrac cn=\dfrac{3.00\times10^8}{1.51}$
+b> answer with unit ;; $v=1.99\times10^8\ \text{m s}^{-1}$
+c> explain ;; the line of best fit averages all the readings, which reduces the effect of random uncertainties and shows up mistakes
+C near(0.755/0.5,1.51) and near(3e8/1.51,1.987e8)
+== p-evaluation
+Q Comparing a result with an accepted value
+A student measures the acceleration due to gravity as $(9.6\pm0.3)\ \text{m s}^{-2}$. The accepted value is $9.8\ \text{m s}^{-2}$.
+(a) State whether the result agrees with the accepted value. Justify your answer.
+(b) A second student obtains $(9.71\pm0.05)\ \text{m s}^{-2}$. State which result is more precise and which is more accurate.
+(c) State what the second student's result suggests about the method.
+A
+a> state and justify ;; yes, because $9.8$ lies between $9.3$ and $9.9$
+b> compare the precision ;; the second result is more precise (smaller uncertainty)
+b> compare the accuracy ;; the second result is more accurate (closer to $9.8$)
+c> interpret ;; there may be a systematic effect, because the accepted value is outside the range $9.66$ to $9.76$
+C 9.3<9.8<9.9 and 9.76<9.8
+Q Improving a pendulum experiment
+A student measures the time of one swing of a pendulum with a stopwatch and calculates $g$. The percentage uncertainties are: time $12\%$, length $0.3\%$.
+(a) State which measurement has the greater effect on the uncertainty in $g$. Give two reasons.
+(b) Describe an improvement to the measurement of time.
+(c) Explain why measuring the length with a better instrument would not make the result noticeably more precise.
+A
+a> state the measurement with one reason ;; time, because its percentage uncertainty is larger
+a> give a second reason ;; $T$ is squared in the relationship, so its percentage uncertainty is doubled
+b> describe ;; time $20$ or more swings and divide (or use a light gate and timer)
+c> explain ;; its uncertainty is already so small compared with that of the time that it can be ignored
+Q Evaluating a double slit experiment
+In a double slit experiment, the percentage uncertainties are: slit separation $5.0\%$, distance to the screen $0.1\%$, fringe spacing $2.0\%$. The wavelength obtained is $655$ nm. The accepted value is $633$ nm.
+(a) Calculate the absolute uncertainty in the wavelength.
+(b) State whether the result is consistent with the accepted value.
+(c) Suggest how the measurement of the slit separation could be improved.
+A
+a> combine the percentages ;; $\sqrt{5.0^2+2.0^2}=5.4\%$ (the distance can be ignored)
+a> answer with unit ;; $\pm35\ \text{nm}$
+b> state and justify ;; yes, $633$ nm lies between $620$ nm and $690$ nm
+c> suggest ;; use a travelling microscope (instead of a ruler or the maker's value)
+C near(sqrt(29),5.385) and near(655*0.05385,35.3)
+Q Evaluating the design of an experiment
+A student investigates how the force on a wire in a magnetic field depends on the current. The student uses currents of $1.0$ A, $1.1$ A and $1.2$ A and takes one reading for each.
+(a) State two weaknesses of this experiment.
+(b) Suggest an improvement for each weakness.
+A
+a> state one weakness ;; the range of currents is very small (or too few values)
+a> state another weakness ;; the readings are not repeated
+b> improve the first ;; use at least five values over a wide range, such as $0$ to $5$ A
+b> improve the second ;; repeat each reading and find the mean, which also gives the random uncertainty
+Q A line that misses the origin
+Theory predicts that a graph of the force on a trolley against its acceleration passes through the origin. A student's graph is a straight line that crosses the force axis at $+0.35$ N.
+(a) State what the intercept suggests about the experiment.
+(b) State whether the gradient can still be used to find the mass of the trolley. Explain your answer.
+(c) Suggest how the experiment could be changed to remove the intercept.
+A
+a> interpret ;; a constant frictional force of $0.35$ N acts on the trolley (a systematic effect)
+b> state and explain ;; yes, because the constant force moves the line up but does not change its gradient
+c> suggest ;; tilt the track to compensate for friction, or use an air track
+Q Writing a conclusion
+The aim of an experiment is "to find how the period of a mass on a spring depends on the mass". A graph of $T^2$ against $m$ is a straight line through the origin.
+(a) Write a conclusion for the experiment.
+(b) A classmate writes "The experiment worked well and the graph was a straight line." Give two reasons why this is not a good conclusion.
+A
+a> state the relationship ;; the square of the period is directly proportional to the mass
+b> give one reason ;; it does not answer the aim (it does not give the relationship between period and mass)
+b> give another reason ;; it does not refer to the quantities plotted, or to the line passing through the origin
+Q Judging whether two results agree
+Two methods are used to find the moment of inertia of the same flywheel. Method 1 gives $(0.142\pm0.006)\ \text{kg m}^2$ and method 2 gives $(0.151\pm0.002)\ \text{kg m}^2$.
+(a) Show whether the two results agree within their uncertainties.
+(b) State which method is more precise. Justify your answer with percentages.
+(c) Friction was ignored in method 2, which uses the acceleration produced by a known torque. State and explain the effect that this has on the result.
+A
+a> compare the ranges ;; $0.136$ to $0.148$ and $0.149$ to $0.153$ do not overlap, so they do not agree
+b> calculate both percentages and state the method ;; $4.2\%$ and $1.3\%$, so method 2
+c> state the effect ;; the result is too large
+c> explain ;; the true unbalanced torque is smaller than the applied torque, and $I=\dfrac{\tau}{\alpha}$
+C near(600/142,4.225) and near(200/151,1.325) and 0.148<0.149
+Q Deciding how to reduce the total uncertainty
+A capacitance is found from $C=\dfrac{t}{R}$, where $t$ is the measured time constant. The results are $t=(8.4\pm0.5)$ s and $R=(18.0\pm0.2)\ \text{k}\Omega$.
+(a) Calculate the capacitance and its absolute uncertainty.
+(b) Suggest a change of component value that would reduce the percentage uncertainty in the time. Explain your answer.
+A
+a> find the capacitance ;; $C=\dfrac{8.4}{18.0\times10^3}=4.7\times10^{-4}\ \text{F}$
+a> combine the percentages ;; $\sqrt{6.0^2+1.1^2}=6.1\%$
+a> answer with unit ;; $\pm0.3\times10^{-4}\ \text{F}$
+b> suggest ;; use a larger resistance
+b> explain ;; the time constant is longer, so the same uncertainty in timing is a smaller percentage
+C near(8.4/18e3,4.667e-4) and near(sqrt((50/8.4)**2+(20/18)**2),6.055) and near(4.667e-4*0.06055,2.826e-5)
+Q Reliability of a secondary source
+A student is writing a project report and wants an accepted value for the density of brass. A blog gives $8.9\times10^3\ \text{kg m}^{-3}$ with no source and a data book from a university publisher gives $8.4\times10^3$ to $8.7\times10^3\ \text{kg m}^{-3}$.
+(a) State which source is more reliable, with a reason.
+(b) Suggest why the data book gives a range of values.
+(c) The student's own result is $(8.3\pm0.2)\times10^3\ \text{kg m}^{-3}$. Comment on this result.
+A
+a> state with a reason ;; the data book, because it is checked before it is published and its values can be traced
+b> suggest ;; brass is a mixture of copper and zinc, and the proportions vary
+c> comment ;; it is consistent with the data book, because $8.1$ to $8.5$ overlaps with $8.4$ to $8.7$
+Q Evaluating a measurement of the speed of sound
+A student uses a stationary wave to find the speed of sound. Single minima are located to $\pm4$ mm. The distance between two neighbouring minima is $68$ mm.
+(a) Calculate the percentage uncertainty when one spacing is measured, taking the uncertainty in the spacing as $\pm6$ mm.
+(b) The student now measures the distance across $12$ spacings, with the same absolute uncertainty. Calculate the new percentage uncertainty.
+(c) Explain why the second method is better, although the same ruler is used.
+A
+a> answer ;; $\dfrac{6}{68}\times100=8.8\%$
+b> find the distance ;; $12\times68=816\ \text{mm}$
+b> answer ;; $0.74\%$
+c> explain ;; the same absolute uncertainty is divided by a much larger measurement
+C near(600/68,8.824) and near(600/816,0.7353)
