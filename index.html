@@ -9539,7 +9539,7 @@ const WHATS_NEW = [
   {
     version: '1.24', date: '2026-12-22',
     changes: [
-      'Flashcards. There are 646 of them, covering every topic in Maths, Physics and Mechanics. Look at the front, say the answer, then turn the card over and say how well you knew it.',
+      'Flashcards. There are 661 of them, covering every topic in Maths, Physics and Mechanics. Look at the front, say the answer, then turn the card over and say how well you knew it.',
       'Every card tells you whether the formula is on the sheet you get in the exam, or whether you have to memorise it.',
       'Cards you miss come back in the same session. Cards you know wait longer each time, and every card comes round again before your exam.',
       'Write your own cards in any topic. Buttons put in fractions, powers, roots and Greek letters for you, and a preview shows how the card will look.',
@@ -11189,6 +11189,10 @@ $$e^{2x}+2x\,e^{2x}$$
 ~ $y=(5x-2)^4$
 $\dfrac{dy}{dx}=20(5x-2)^3$
 = **Right.** $4(5x-2)^3\times5$.
+~ $y=\dfrac{3x+1}{\cos x}$
+$\dfrac{dy}{dx}=\dfrac{3\cos x-(3x+1)\sin x}{\cos^2x}$
+= **Wrong.** $g'=-\sin x$, and the rule takes it away, so the two minus signs make a plus:
+$$\frac{3\cos x+(3x+1)\sin x}{\cos^2x}$$
 ? stationary-frac first !2022_P1_Q4c | $\dfrac{dy}{dx}=\dfrac{x^2-9}{(x+1)^2}$. Where is it zero?
 = Set the **top** equal to zero: $x^2-9=0$.
 ~ $\dfrac{dy}{dx}=\dfrac{1-\ln x}{x^2}$. Where is it zero?
@@ -11267,6 +11271,15 @@ $$\sqrt{\left(\frac{dx}{dt}\right)^2+\left(\frac{dy}{dt}\right)^2}$$
 = At an angle $\theta$ to the $x$-axis, where
 $$\tan\theta=\frac{dy}{dt}\div\frac{dx}{dt}$$
 Sketch the two parts to see which way it points. For the direction of the **acceleration**, use the second derivatives.
+? direction-first first | A ball's velocity is $\begin{pmatrix}10\\-30\end{pmatrix}$ as it lands. Which way is it moving?
+= Sketch it: right and **down**. $\tan^{-1}\dfrac{30}{10}=71.6\degree$, so it moves at $71.6\degree$ **below** the horizontal.
+~ A point's velocity is $\begin{pmatrix}-3\\4\end{pmatrix}$. What angle does it make with the positive $x$-axis?
+= Sketch it: left and up. $\tan^{-1}\dfrac43=53.1\degree$, so the angle is $180\degree-53.1\degree=126.9\degree$.
+~ A point's velocity is $\begin{pmatrix}-5\\-5\end{pmatrix}$. What angle does it make with the positive $x$-axis?
+= Sketch it: left and down. $\tan^{-1}1=45\degree$, so the angle is $180\degree+45\degree=225\degree$.
+~ A point's velocity is $\begin{pmatrix}6\\2\end{pmatrix}$. What angle does it make with the positive $x$-axis?
+= Sketch it: right and up. It is just $\tan^{-1}\dfrac26=18.4\degree$.
+& **Remember:** two directions have the same $\tan\theta$. The signs of the two parts tell you which one it is.
 ? tangent | The three steps to find the equation of a tangent
 = 1. **Point:** find both coordinates, $(a,b)$.
 2. **Gradient:** put them into $\dfrac{dy}{dx}$ to get $m$.
@@ -11326,6 +11339,17 @@ $$x^{\sin x}\left(\cos x\ln x+\frac{\sin x}{x}\right)$$
 ? motion | Displacement, velocity and acceleration: how do you get from one to the next?
 = $$v=\frac{ds}{dt}\qquad a=\frac{dv}{dt}=\frac{d^2s}{dt^2}$$
 To go back, integrate and find the constant.
+? motion-words first | A ball is at height $y=30t-5t^2$. When does it hit the ground?
+= "Hits the ground" means $y=0$. Solve for $t$, and reject $t=0$.
+~ A ball is at height $y=30t-5t^2$. What is its greatest height?
+= "Greatest height" means $\dfrac{dy}{dt}=0$. Solve for $t$, then put it into $y$.
+~ $s=t^3-6t^2+9t$. When is the particle at rest?
+= "At rest" means $v=0$. Differentiate and solve $3t^2-12t+9=0$.
+~ $a=6t$, and the particle starts from rest at the origin. Find $s$
+= "From rest at the origin" means $v=0$ **and** $s=0$ when $t=0$. Integrate twice, and find a constant each time.
+~ $x=10t$ and $y=30t-5t^2$. How fast is the ball going when it lands?
+= Find **when** it lands first: $y=0$ gives $t=6$. Then put $t=6$ into $\dfrac{dx}{dt}$ and $\dfrac{dy}{dt}$ to get the speed.
+& **Remember:** turn the words into an equation for $t$ before you do anything else.
 ? solids | The volume of a sphere, a cone and a cylinder
 = $$\tfrac43\pi r^3\qquad\tfrac13\pi r^2h\qquad\pi r^2h$$
 ? surfaces | The surface area of a sphere, and the curved surface areas of a cylinder and a cone
@@ -11395,6 +11419,9 @@ $$\frac1a\sin(ax+b)+c$$
 ? ff | $$\int\frac{f'(x)}{f(x)}\,dx$$
 = $$\ln|f(x)|+c$$
 The top is the derivative of the bottom.
+? ln-facts | $\ln1$, $\ln e$ and $\ln|-x|$
+= $$\ln1=0\qquad\ln e=1\qquad\ln|-x|=\ln|x|$$
+So $\ln|-11|=\ln11$.
 ? fff | $$\int f'(x)\,f(x)\,dx$$
 = $$\tfrac12\big(f(x)\big)^2+c$$
 ? double | $\sin2x$, and the two ways to write $\cos2x$ that get rid of a square
@@ -11455,20 +11482,36 @@ $$\tfrac16\tan^{-1}\!\left(\frac{3x}{2}\right)+c$$
 = **Right.** The top is the derivative of the bottom.
 ~ !2026_P2_Q16b | "Find the exact value." The answer given is $1.099$.
 = **Wrong.** Leave it as $\ln3$. Keep logs, roots, $e$ and $\pi$ in an exact answer.
+~ $\tfrac14\ln|x-1|-\tfrac14\ln|x-3|=\dfrac14\,\dfrac{\ln|x-1|}{\ln|x-3|}$
+= **Wrong.** You divide **inside** the log:
+$$\frac14\ln\left|\frac{x-1}{x-3}\right|$$
+~ $\displaystyle\int_{-2}^{1}\frac{1}{4x-3}\,dx=\Big[\tfrac14\ln|4x-3|\Big]_{-2}^{1}$
+= **Wrong.** The function does not exist at $x=\tfrac34$, which is between the limits. You cannot integrate across a vertical asymptote.
 
 # m-int-methods
 ? parts | Integration by parts: $\displaystyle\int f'g\,dx$
 = $$\int f'g\,dx=fg-\int fg'\,dx$$
 $f'$ is the one you integrate. $g$ is the one you differentiate.
-? choose | In integration by parts, which function do you differentiate?
-= The one that gets simpler: a power of $x$.
-$\ln x$ and $\tan^{-1}x$ always go first, because you cannot integrate them straight away.
-Integrate $e^x$, $\sin x$ and $\cos x$.
+? choose | In integration by parts, how do you choose $g$, the one you differentiate?
+= Go down this list and let $g$ be the first kind you find:
+1. **Logs**
+2. **Inverse trig**
+3. **Algebra** (powers of $x$)
+4. **Trig**
+5. **Exponentials**
+The other function is $f'$, the one you integrate.
 ? sub-steps | The four things to change when you integrate by substitution
 = 1. Differentiate the substitution, to replace $dx$.
 2. Replace everything with $x$ in it.
 3. Change the limits.
 4. If an $x$ is left over, rearrange the substitution to get rid of it.
+? choose-u | You are not given a substitution. Where do you look for $u$?
+= Look for an "inside" function:
+in a bracket with a power, $\;(\;)^n$
+under a root, $\;\sqrt{(\;)}$
+in the power of $e$
+on the bottom of a fraction
+Its derivative should be there too, apart from a number.
 ? trigsub | What does $x=a\sin\theta$ do to $\sqrt{a^2-x^2}$?
 = $$\sqrt{a^2-a^2\sin^2\theta}=a\cos\theta$$
 and $dx=a\cos\theta\,d\theta$.
@@ -11516,6 +11559,9 @@ $\displaystyle\int x\sqrt{x+3}\,dx=\int x\sqrt u\,du$
 "So it cannot be done."
 = **Wrong.** Call the integral $I$, collect the two $I$ terms on one side, and solve for $I$.
 **Where marks go:** in 2025 some people wrote that there was no solution.
+~ $\displaystyle\int\frac{\ln x}{x^3}\,dx=\frac{\ln x}{2x^2}-\int\frac{1}{2x^3}\,dx$
+= **Wrong.** $f'=x^{-3}$ gives $f=-\tfrac12x^{-2}$, with a minus sign. So both signs change:
+$$-\frac{\ln x}{2x^2}+\int\frac{1}{2x^3}\,dx$$
 
 # m-int-applications
 ? vol-x | The volume when a region is rotated about the $x$-axis
@@ -11644,6 +11690,9 @@ A quadratic that will not factorise:
 $$\frac{Ax+B}{x^2+k}$$
 ? irreducible | How do you show that a quadratic will not factorise?
 = Show that $b^2-4ac<0$.
+? divide-stop | You are doing algebraic long division. When do you stop?
+= When the degree of the remainder is **smaller than the degree of the divisor**.
+Then write: $\;\text{quotient}+\dfrac{\text{remainder}}{\text{divisor}}$.
 ? template first | $\dfrac{3x+1}{x(x+2)^2}$. What is the template?
 = $$\frac Ax+\frac{B}{x+2}+\frac{C}{(x+2)^2}$$
 A repeated factor needs two fractions.
@@ -11689,6 +11738,36 @@ Odd: $f(-x)=-f(x)$. The graph has half-turn symmetry about the origin.
 = Keep everything above the $x$-axis. Reflect the parts below it in the $x$-axis.
 ? inverse | How do you draw $y=f^{-1}(x)$ from $y=f(x)$?
 = Reflect it in the line $y=x$. Swap the coordinates of every point, so $(2,5)$ becomes $(5,2)$. An asymptote $x=a$ becomes $y=a$.
+? transforms | What does each one do to the graph of $y=f(x)$? $\;f(x)+a$, $\;f(x+a)$, $\;-f(x)$, $\;f(-x)$, $\;af(x)$, $\;f(ax)$
+= $f(x)+a$: up by $a$
+$f(x+a)$: **left** by $a$
+$-f(x)$: reflect in the $x$-axis
+$f(-x)$: reflect in the $y$-axis
+$af(x)$: multiply the heights by $a$
+$f(ax)$: **divide** the $x$ values by $a$
+? sketch-steps | The three steps to sketch $y=\dfrac{f(x)}{g(x)}$
+= 1. Where it crosses the axes: $y=0$, then $x=0$.
+2. The stationary points, and their nature.
+3. The asymptotes, and what the curve does near each one.
+? concavity | What do concave up and concave down mean?
+= Concave up: $f''(x)>0$. It bends like a cup.
+Concave down: $f''(x)<0$. It bends like a hill.
+It changes from one to the other at a point of inflection.
+? side first | $y=x-7+\dfrac{16}{x+1}$. Is the curve above or below $y=x-7$ when $x$ is large?
+= Look at the sign of $\dfrac{16}{x+1}$.
+$x\to\infty$: positive, so **above**.
+$x\to-\infty$: negative, so **below**.
+~ $y=x+3-\dfrac{4}{x-2}$. Is the curve above or below $y=x+3$ when $x$ is large?
+= Look at the sign of $-\dfrac{4}{x-2}$.
+$x\to\infty$: negative, so **below**.
+$x\to-\infty$: positive, so **above**.
+~ $y=2+\dfrac{5}{x^2+1}$. Is the curve above or below $y=2$ when $x$ is large?
+= $\dfrac{5}{x^2+1}$ is always positive, so the curve is **above** at both ends.
+~ $y=\dfrac{16}{x+1}$. What does the curve do on each side of $x=-1$?
+= Try a number just either side.
+Just right of $-1$: $x+1$ is small and positive, so $y\to\infty$.
+Just left of $-1$: $x+1$ is small and negative, so $y\to-\infty$.
+& **Remember:** what is left over after the division tells you which side of the asymptote the curve is on.
 ? parity first !2024_P1_Q5a | Is $f(x)=x^5+3x$ odd, even or neither?
 = Find $f(-x)=-x^5-3x$. That is $-f(x)$, so it is **odd**.
 ~ Is $f(x)=2x^2-x$ odd, even or neither?
@@ -11736,6 +11815,8 @@ Split the fraction: $y=x+\dfrac1x$, so the other asymptote is $y=x$.
 ~ $(3,-4)$ is on $y=f(x)$.
 "So $(3,4)$ is on $y=|f(x)|$, and $(-4,3)$ is on $y=f^{-1}(x)$."
 = **Right.** The modulus makes the height positive. The inverse swaps the coordinates.
+~ $f(x)=2x^2-x$, so $f(-x)=(-2x)^2+x$
+= **Wrong.** Only the $x$ becomes $-x$, and then it is squared: $2(-x)^2-(-x)=2x^2+x$.
 
 # m-binomial
 ? factorial | What does $n!$ mean, and what is $0!$?
@@ -11851,6 +11932,9 @@ $S_\infty=\dfrac{3}{1-2}=-3$
 $(3x+2)-(x+5)=2x-3$
 "So it is arithmetic."
 = **Not finished.** Check the next pair too: $(5x-1)-(3x+2)=2x-3$.
+~ $1+\tfrac12+\tfrac14+\ldots$
+$S_{10}=2$
+= **Wrong.** 2 is $S_\infty$, which it gets closer and closer to. $S_{10}=\dfrac{1023}{512}$.
 
 # m-series
 ? sum-one | $$\sum_{r=1}^{n}1$$
@@ -11869,7 +11953,10 @@ So a constant $b$ added $n$ times is $bn$. This is the one sum that is **not** o
 = $$1-\frac{x^2}{2!}+\frac{x^4}{4!}-\cdots$$
 ? log | The Maclaurin series for $\ln(1+x)$
 = $$x-\frac{x^2}{2}+\frac{x^3}{3}-\cdots$$
-No factorials here.
+No factorials here. It only works for $-1<x\le1$.
+? atan | The Maclaurin series for $\tan^{-1}x$
+= $$x-\frac{x^3}{3}+\frac{x^5}{5}-\cdots$$
+Odd powers like $\sin x$, but with no factorials. It only works for $-1\le x\le1$.
 ? mac-steps | The four steps to find a Maclaurin series by differentiating
 = 1. Differentiate as many times as you need.
 2. Put $x=0$ into $f$ and into each derivative.
@@ -11923,6 +12010,17 @@ $f(x)=1+2x+6x^2+\ldots$
 = Even: $2k$. Odd: $2k+1$. Multiple of 3: $3k$. Each needs "$k\in\mathbb Z$".
 Rational: $\dfrac mn$, where $m,n\in\mathbb Z$ and $n\ne0$.
 **Where marks go:** few people said what $k$ was.
+? sets | What are $\mathbb N$, $\mathbb Z$, $\mathbb Q$ and $\mathbb R$?
+= $\mathbb N$: natural numbers, $1,2,3,\ldots$
+$\mathbb Z$: integers, $\ldots,-1,0,1,\ldots$
+$\mathbb Q$: rational numbers, which can be written as fractions
+$\mathbb R$: real numbers, every number on the number line
+? symbols | What do $\forall$, $\exists$, $\in$, $\Rightarrow$ and $\Leftrightarrow$ mean?
+= $\forall$: for all
+$\exists$: there exists
+$\in$: is in the set
+$\Rightarrow$: implies (if … then)
+$\Leftrightarrow$: implies both ways (if and only if)
 ? contrapos !2026_P2_Q15a | What is the contrapositive of "if $P$ then $Q$"?
 = If **not** $Q$, then **not** $P$.
 It is true exactly when the original is true. The converse, "if $Q$ then $P$", might not be.
@@ -11956,7 +12054,20 @@ It is true exactly when the original is true. The converse, "if $Q$ then $P$", m
 = If $a<5$ **and** $b<5$, then $a+b<9$. The "or" turns into "and".
 ~ Write the contrapositive: "if $mn$ is even, then at least one of $m$ and $n$ is even"
 = If $m$ and $n$ are **both odd**, then $mn$ is **odd**.
+~ Write the contrapositive: "if $x^2-6x+5$ is even, then $x$ is odd"
+= If $x$ is **even**, then $x^2-6x+5$ is **odd**.
 & **Where marks go:** swap the two parts **and** make both negative. Many people did only one of these in 2026.
+? negate first | Write the negation: "if $m^2$ is odd, then $m$ is odd"
+= "$m^2$ is odd **and** $m$ is even." This is what you assume in a proof by contradiction.
+~ Write the negation: "$n^2+n$ is even for **all** $n\in\mathbb N$"
+= "**There is** an $n\in\mathbb N$ for which $n^2+n$ is odd."
+~ Write the negation: "**there is** a real $x$ with $x^2=-1$"
+= "For **all** real $x$, $x^2\ne-1$."
+~ Write the negation: "$m$ and $n$ are both even"
+= "**At least one** of $m$ and $n$ is odd." It is not "both are odd".
+~ Write the negation: "if $x$ is irrational, then $\sqrt x$ is irrational"
+= "$x$ is irrational **and** $\sqrt x$ is rational."
+& **Remember:** the negation of "if $P$ then $Q$" is "$P$ **and not** $Q$". It has no "if" in it, and it is not the contrapositive.
 ? proof-first first | Prove by contradiction that $\sqrt2$ is irrational
 = "Assume $\sqrt2$ is rational. Then $\sqrt2=\dfrac mn$, where $m,n\in\mathbb Z$ have no common factor."
 ~ Prove by contradiction that if $mn$ is even, then at least one of $m$ and $n$ is even
@@ -12003,6 +12114,12 @@ $q$ is how many times $b$ goes in, and $r$ is the remainder.
 = It is the **last remainder that is not zero**.
 ? coprime | What does "coprime" mean?
 = The greatest common divisor is 1.
+? prime | What is a prime number?
+= A whole number **greater than 1** whose **only** factors are 1 and itself. So 1 is not prime, and 2 is the only even prime.
+? digits | Which digits do you use in binary, octal and hexadecimal?
+= Binary (base 2): 0 and 1
+Octal (base 8): 0 to 7
+Hexadecimal (base 16): 0 to 9, then A to F for 10 to 15
 ? back-steps | How do you work backwards through the Euclidean algorithm?
 = 1. Rearrange every line to make its remainder the subject.
 2. Start with the line that gives the GCD.
@@ -12139,6 +12256,8 @@ Then make $B^{-1}$ the subject.
 = $\theta=-90\degree$ (or $270\degree$). The matrix on the formulae list turns anticlockwise.
 ~ Reflect in $y=\sqrt3x$. What do you put in the reflection matrix?
 = $\tan\theta=\sqrt3$, so $\theta=60\degree$. The matrix uses $2\theta=120\degree$.
+~ Reflect in $y=3x$. How do you get the matrix without rounding?
+= Do not work out $\theta$. Draw a right-angled triangle with $\tan\theta=3$, so $\cos\theta=\dfrac1{\sqrt{10}}$ and $\sin\theta=\dfrac3{\sqrt{10}}$. Then the double angle formulas give $\cos2\theta=-\tfrac45$ and $\sin2\theta=\tfrac35$.
 ? power-rot method !2023_P1_Q9c | $R$ is a rotation of $\dfrac\pi6$. What is the smallest $n$ with $R^n=I$?
 = $n=12$, because $12\times\dfrac\pi6=2\pi$. Do not multiply it out.
 ~ $R$ is a rotation of $\dfrac{2\pi}5$. What is the smallest $n$ with $R^n=I$?
@@ -12165,6 +12284,8 @@ Then make $B^{-1}$ the subject.
 ~ @2023_P2_Q3 | $\det A=4x^2+8$
 "So $A$ always has an inverse, because $4x^2+8\ge8$ and is never 0."
 = **Right.** That is the reason to give.
+~ $\det\begin{pmatrix}3&4\\6&8\end{pmatrix}=3\times4-6\times8$
+= **Wrong.** Multiply along the diagonals, not along the rows: $3\times8-4\times6=0$, so it is singular.
 
 # m-vector-products
 ? magnitude | The magnitude of $\mathbf a=\begin{pmatrix}a_1\\a_2\\a_3\end{pmatrix}$, and the unit vector in its direction
@@ -12373,6 +12494,8 @@ $z^2=16(\cos300\degree+i\sin300\degree)=16(\cos60\degree-i\sin60\degree)$
 = **Right.** $300\degree-360\degree=-60\degree$. Then $\cos(-60\degree)=\cos60\degree$ and $\sin(-60\degree)=-\sin60\degree$.
 ~ $6(\cos80\degree+i\sin80\degree)\div2(\cos20\degree+i\sin20\degree)=3(\cos4\degree+i\sin4\degree)$
 = **Wrong.** Subtract the arguments, do not divide them: $3(\cos60\degree+i\sin60\degree)$.
+~ $\cos4\theta=(\cos\theta+i\sin\theta)^4$
+= **Wrong.** The right side is $\cos4\theta+i\sin4\theta$. $\cos4\theta$ is only its **real part**.
 
 # p-kinematics
 ? defs given | Define velocity and acceleration using calculus
