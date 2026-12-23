@@ -6,6 +6,16 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-23 (PR 61)
+
+### A tutorial video, shown once to everyone
+
+- **A video of about three minutes shows how to use every part of the site**: the home page, search, past papers, answering a question, the timer and formula sheet, Questions by Topic, the textbook, the worksheet builder, the sketch pad, Notes, Tracker, Failed, accounts and using the site on a phone. It has no sound; everything is written on the screen.
+- **It opens by itself, once.** Closing it is what is remembered, on that device, so it comes back only if the page is left with the video still open. The What's new window waits until the video is closed, and both wait for the entry password.
+- **The Tutorial tab in the sidebar** has the video to watch again, with a list of its parts to jump to.
+- Flashcards are not in the video, because only the owner copy has them.
+- The video is made from the real site by `tools/tutorial/render.mjs`, so it can be drawn again when the site changes. See `tools/tutorial/README.md`.
+
 ## 2026-12-23 (PR 60)
 
 ### Every flashcard can be changed or deleted, on the owner copy only

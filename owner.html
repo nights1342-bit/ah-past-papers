@@ -829,6 +829,26 @@ body[data-subject="whatsnew"] { --accent: var(--whatsnew); }
 .release-more .link-btn { min-height: 0; padding: 0; font-size: inherit; }
 html:has(.whatsnew-dialog[open]) { overflow: hidden; }
 
+/* ---------- Tutorial ---------- */
+:root { --tutorial: #7dd3fc; }
+body[data-subject="tutorial"] { --accent: var(--tutorial); }
+.tab[data-tab="tutorial"] { --tab-accent: var(--tutorial); }
+.tutorial h1 { font-size: 1.35rem; font-weight: 700; }
+.tutorial .intro { margin: 0.35rem 0 1rem; color: var(--muted); }
+.tutorial-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #05060a; border: 1px solid var(--line); border-radius: var(--radius); }
+.tutorial-video:fullscreen { border: 0; border-radius: 0; }
+.tutorial-page { max-width: 64rem; }
+.tutorial-page h2 { margin: 1.4rem 0 0.7rem; font-size: 1.05rem; }
+.tutorial-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.tutorial-part { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.75rem; width: 100%; height: 100%; align-content: start; padding: 0.75rem 0.9rem; font: inherit; text-align: left; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; }
+.tutorial-part:hover, .tutorial-part[aria-current="true"] { border-color: var(--accent); }
+.tutorial-time { font-variant-numeric: tabular-nums; color: var(--accent); }
+.tutorial-text { grid-column: 2; font-size: 0.9rem; color: var(--muted); }
+.tutorial-problem { margin: 0.6rem 0 0; }
+.tutorial-dialog { width: min(60rem, calc(100vw - 2rem), calc((100vh - 11rem) * 16 / 9)); }
+html:has(.tutorial-dialog[open]) { overflow: hidden; }
+@media (max-width: 640px) { .tutorial-dialog { width: calc(100vw - 1rem); } .tutorial-dialog .formulae-body { padding: 0.8rem; } }
+
 .brand { display: inline-flex; align-items: center; gap: 0.5rem; margin-right: 0.75rem; padding: 0.3rem 0; color: var(--text); font-weight: 800; letter-spacing: -0.01em; text-decoration: none; white-space: nowrap; }
 .brand[hidden] { display: none; }
 .owner-pill { padding: 0.1rem 0.5rem; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: #07080d; background: var(--sketch); border-radius: 999px; }
@@ -9821,6 +9841,13 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
+    version: '1.27', date: '2026-12-23',
+    changes: [
+      'There is a video that shows you how to use the site. It opens once by itself, and you can watch it again any time in the new Tutorial tab.',
+      'Under the video in the Tutorial tab is a list of its parts. Press one to jump straight to it.',
+    ],
+  },
+  {
     version: '1.26', date: '2026-12-23',
     changes: [
       'On a phone, the whole question now fits the width of the screen. Before, it was cut off at the sides. Press the question to enlarge it.',
@@ -10144,6 +10171,100 @@ function announceNewRelease({ storage = deviceStorage(), openTab = (id) => selec
   return dlg;
 }
 
+// ---- site/src/tutorial.js
+/* The tutorial: a video of the site being used. It opens once in a window, before the What's new window, for everyone who has not closed it
+   yet, and stays in the Tutorial tab. The video is made from the site itself by tools/tutorial (its README says how); render.mjs writes
+   the list of parts below, so the times always match the video. It shows only what the student copy has. It has no sound. */
+const TUTORIAL_VIDEO = 'tutorial/tutorial.mp4';
+const TUTORIAL_POSTER = 'tutorial/poster.jpg';
+// [seconds from the start, name, what the part says]
+const TUTORIAL_PARTS = [
+  [0, "Welcome", "What this video covers."],
+  [4.7, "Home", "The bookshelf, your exam countdown, today’s target, your streak and the topics that need work."],
+  [23.8, "Finding your way", "The sidebar, and the search box that finds any topic, paper or question."],
+  [35.3, "Subject pages", "Everything there is for Maths, Physics or Mechanics on one page."],
+  [40.9, "Past papers", "Every paper on the site, with its marking instructions and course report. Filter by year or difficulty."],
+  [59.2, "Answering a question", "Write your working under the question, check the answer, mark yourself and leave a note."],
+  [82.2, "Timer and formula sheet", "Time yourself against a real paper, and open the formula sheet beside any question."],
+  [94.2, "Questions by topic", "Past paper questions sorted by topic, with filters, answers and a list of what is left."],
+  [108.1, "Maths textbook", "The Zeta Maths textbook, chapter by chapter."],
+  [113.2, "Worksheet builder", "Pick topics and years, add the questions you want and make a PDF with solutions."],
+  [126.8, "More practice", "The daily question, extra question PDFs, topic stats and exam information."],
+  [137.4, "Sketch pad", "A big page for rough working, with shapes, a ruler and keyboard shortcuts."],
+  [145.6, "Notes", "Typed notes, whiteboards, and your own pictures and PDFs, sorted by subject."],
+  [160.2, "Tracker and Failed", "Type your mark to get your percentage and grade, and redo the questions you got wrong."],
+  [173, "Your account", "Log in to keep your marks, working and notes on every device."],
+  [177.6, "On your phone", "Add the site to your home screen and save it for use without internet."],
+  [186.1, "Watch this again", "The Tutorial tab, and What’s new for changes to the site."],
+];
+const TUTORIAL_SEEN_KEY = 'ah-tutorial-seen-v1';
+
+const tutorialTime = (seconds) => `${Math.floor(seconds / 60)}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`;
+// Which part is playing at a time in seconds.
+function tutorialPartAt(parts, seconds) {
+  let at = 0;
+  parts.forEach(([start], i) => { if (seconds >= start) at = i; });
+  return at;
+}
+
+function tutorialPlayer() {
+  const video = h('video', { class: 'tutorial-video', controls: true, playsinline: true, preload: 'metadata', poster: TUTORIAL_POSTER, src: TUTORIAL_VIDEO, 'aria-label': 'Tutorial video: how to use the site' });
+  video.muted = true; // there is no sound; browsers only start a video by themselves when it is muted
+  const problem = h('p', { class: 'tutorial-problem', role: 'alert', hidden: true }, 'The video could not be loaded. Check your connection, then open this page again.');
+  video.addEventListener('error', () => { problem.hidden = false; });
+  video.addEventListener('loadeddata', () => { problem.hidden = true; });
+  const play = () => { const p = video.play(); if (p) p.catch(() => { /* the browser wants a press on Play first */ }); };
+  return { video, problem, play };
+}
+
+function tutorialPanel() {
+  const { video, problem, play } = tutorialPlayer();
+  const buttons = TUTORIAL_PARTS.map(([start, name, text]) => h('button', { type: 'button', class: 'tutorial-part', onclick: () => { video.currentTime = start; play(); video.scrollIntoView({ block: 'nearest', behavior: calmMotion() ? 'auto' : 'smooth' }); } },
+    h('span', { class: 'tutorial-time' }, tutorialTime(start)), h('strong', {}, name), h('span', { class: 'tutorial-text' }, text)));
+  video.addEventListener('timeupdate', () => {
+    const at = tutorialPartAt(TUTORIAL_PARTS, video.currentTime);
+    buttons.forEach((b, i) => { if (i === at) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+  });
+  return h('div', { class: 'tutorial tutorial-page' },
+    h('h1', { tabindex: '-1' }, 'Tutorial'),
+    h('p', { class: 'intro' }, 'How to use the site, from start to finish. The video has no sound: everything is written on the screen.'),
+    video, problem,
+    h('h2', {}, 'Jump to a part'),
+    h('ul', { class: 'tutorial-parts' }, buttons.map((b) => h('li', {}, b))));
+}
+
+// Opens the video in a window for someone who has not closed it before, and calls then() once it is closed. With nothing to show, then()
+// is called at once. Like the What's new window, only closing it is remembered, on this device.
+function showTutorialOnce({ storage = deviceStorage(), then = () => {} } = {}) {
+  let seen = null;
+  try { seen = storage ? storage.getItem(TUTORIAL_SEEN_KEY) : null; } catch (e) { seen = null; }
+  if (seen) { then(); return null; }
+  const titleId = uid('tutorial-title');
+  const dlg = h('dialog', { class: 'formulae-dialog tutorial-dialog', 'aria-labelledby': titleId });
+  const { video, problem, play } = tutorialPlayer();
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    try { if (storage) storage.setItem(TUTORIAL_SEEN_KEY, '1'); } catch (e) { /* it shows again next time, which is harmless */ }
+    video.pause();
+    dlg.remove();
+    then();
+  };
+  const closeWindow = () => { if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); finish(); } };
+  dlg.addEventListener('close', finish);
+  dlg.addEventListener('click', (e) => { if (e.target === dlg) closeWindow(); });
+  const heading = h('h2', { id: titleId, tabindex: '-1' }, 'How to use the site');
+  dlg.append(h('div', { class: 'formulae-body' },
+    heading, video, problem,
+    h('p', { class: 'release-more' }, 'You can watch this again any time in the Tutorial tab.'),
+    h('div', { class: 'formulae-actions' }, h('button', { type: 'button', class: 'btn primary', onclick: closeWindow }, 'Close'))));
+  document.body.append(dlg);
+  if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+  heading.focus();
+  if (!calmMotion()) play();
+  return dlg;
+}
 // ---- site/src/extraQuestions.js
 /* Extra Questions: PDF question sets, booklets and revision notes kept apart from the past paper questions, sorted into categories. The list is written into this file by
    tools/build-extra.mjs from the manifest tools/extra/<subject>.json, which also copies the PDFs into extra/ (tools/extra/README.md says how);
@@ -11053,7 +11174,7 @@ function hideSidebar(on) {
   document.body.classList.toggle('side-hidden', on);
   writeDevice(SIDE_KEY, { hidden: on });
 }
-const TAB_ICONS = { home: 'home', sketch: 'sketch', notes: 'note', flashcards: 'cards', tracker: 'stats', failed: 'repeat', whatsnew: 'spark' };
+const TAB_ICONS = { home: 'home', sketch: 'sketch', notes: 'note', flashcards: 'cards', tracker: 'stats', failed: 'repeat', tutorial: 'play', whatsnew: 'spark' };
 // On a computer the tools come first and the subjects follow as a library, in the order they are read down the sidebar.
 const tabItems = () => (wideScreen.matches
   ? [...TAB_ITEMS.filter(([id]) => !SUBJECTS[id]), ...TAB_ITEMS.filter(([id]) => SUBJECTS[id])] : TAB_ITEMS);
@@ -16612,7 +16733,7 @@ const SUBJECTS = {
   physics: { label: 'Physics', short: 'Advanced Higher Physics', long: 'Advanced Higher Physics' },
   mechanics: { label: 'Mechanics', short: 'Advanced Higher Mechanics', long: 'Advanced Higher Mathematics of Mechanics' },
 };
-const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['sketch', 'Sketch'], ['notes', 'Notes'], ...(CARDS_ON ? [['flashcards', 'Flashcards']] : []), ['tracker', 'Tracker'], ['failed', 'Failed'], ['whatsnew', 'What\'s new']];
+const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['sketch', 'Sketch'], ['notes', 'Notes'], ...(CARDS_ON ? [['flashcards', 'Flashcards']] : []), ['tracker', 'Tracker'], ['failed', 'Failed'], ['tutorial', 'Tutorial'], ['whatsnew', 'What\'s new']];
 // The sections of a subject, in the order the subject's navigation lists them. 'hub' is the subject's own page (the grid of cards).
 // 'sketch' and 'flashcards' are not pages of the subject: they open the sketch pad and the subject's cards on the Flashcards tab.
 const SECTIONS = [
@@ -17691,6 +17812,7 @@ const ICON_PATHS = {
   home: ['M4 11l8-7 8 7v9h-5v-6H9v6H4z'],
   note: ['M5 4h14v11l-5 5H5z', 'M14 20v-5h5', 'M9 9h6'],
   repeat: ['M4 11a7 7 0 0 1 12-4l3 3', 'M19 5v5h-5', 'M20 13a7 7 0 0 1-12 4l-3-3', 'M5 19v-5h5'],
+  play: ['M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18z', 'M10 8.5l5.5 3.5-5.5 3.5z'],
   spark: ['M12 3l2.6 5.9 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20.1l1.4-6.3L3 9.5l6.4-.6z'],
   chevron: ['M9 5l7 7-7 7'],
   back: ['M15 5l-7 7 7 7'],
@@ -20338,6 +20460,7 @@ function renderPanel() {
   else if (state.tab === 'flashcards') view = flashcardsPanel();
   else if (state.tab === 'tracker') view = h('div', { class: 'page' }, toolTop(), trackerPanel());
   else if (state.tab === 'failed') view = h('div', { class: 'page' }, toolTop(), failedPanel());
+  else if (state.tab === 'tutorial') view = h('div', { class: 'page' }, toolTop(), tutorialPanel());
   else if (state.tab === 'whatsnew') view = h('div', { class: 'page' }, toolTop(), whatsNewPanel());
   else view = renderSubject(state.tab);
   const panel = h('div', { role: 'tabpanel', id: 'main-panel', 'aria-labelledby': `tab-${state.tab}` }, view);
@@ -20346,14 +20469,14 @@ function renderPanel() {
 
 /* ---------- where the page is: the address after the # ---------- */
 
-// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/papers/<paper id>, #maths/topics/<topic id>, #maths/practice/<paper or topic id>/<question>, #maths/extra/<category id>, #maths/textbook/<chapter> (owner copy), #sketch, #notes, #tracker, #failed, #whatsnew,
+// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/papers/<paper id>, #maths/topics/<topic id>, #maths/practice/<paper or topic id>/<question>, #maths/extra/<category id>, #maths/textbook/<chapter> (owner copy), #sketch, #notes, #tracker, #failed, #tutorial, #whatsnew,
 // #flashcards, #flashcards/<subject or topic id>, #flashcards/study/<the same> (what is due) and #flashcards/all/<the same> (every card).
 // #maths/finder is the old name of #maths/topics.
 function parseRoute(hash) {
   const parts = String(hash || '').replace(/^#/, '').split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
   const [head, second, third, fourth] = parts;
   if (!head || head === 'home') return { tab: 'home' };
-  if (head === 'sketch' || head === 'notes' || head === 'tracker' || head === 'failed' || head === 'whatsnew') return { tab: head };
+  if (head === 'sketch' || head === 'notes' || head === 'tracker' || head === 'failed' || head === 'tutorial' || head === 'whatsnew') return { tab: head };
   if (head === 'flashcards') return CARDS_ON ? parseCardRoute(parts) : null;
   if (!SUBJECTS[head]) return null;
   const sub = second === 'finder' ? 'topics' : second;
@@ -20527,7 +20650,8 @@ function startSite() {
   window.addEventListener('hashchange', followAddress);
   window.addEventListener('popstate', followAddress);
   watchQuoteDay();
-  announceNewRelease(); // after the password page, if there is one: the newest release, until the visitor closes it
+  // After the password page, if there is one: the tutorial until the visitor closes it, then the newest release until they close that.
+  showTutorialOnce({ then: () => announceNewRelease() });
 }
 
 removeLaunchFade();
