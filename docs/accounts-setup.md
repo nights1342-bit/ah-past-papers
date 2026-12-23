@@ -68,9 +68,13 @@ Until this is done, the Notes tab still works: students' notes are saved on thei
 
 Whiteboards, imported pictures and PDFs, and units and categories need a second file, `supabase/notes-v2.sql`, run the same way after `notes.sql`. It is described, with the limits and the checks to do, in `docs/notes-setup.md`.
 
+### Working, question notes and daily counts
+
+Run `supabase/working.sql` the same way. It makes one table, `user_work`, with a row for each question a student has written on and one row for their daily counts and last set. Limits: 4 MB a question, 60 MB and 5,000 rows a student. Until it is run, working stays on the device and the question page says "Saved on this device".
+
 ## 3. The flashcards table
 
-Flashcard progress, and cards a student writes, live in one more small table.
+Flashcard progress, and cards a student writes, live in one more small table. For now only the owner copy of the site shows flashcards.
 
 1. Supabase dashboard → **SQL Editor → New query**.
 2. Paste the whole of `supabase/flashcards.sql` and press **Run**. It is safe to run again, and it does not touch the notes or the tracker.

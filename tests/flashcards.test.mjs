@@ -37,7 +37,10 @@ await test('every formula on every card draws without an error, and no dollar si
   }
 });
 
-await test('the number of cards in What\'s new is right', () => assert.match(html, new RegExp(`There are ${cards.length} of them`)));
+await test('What\'s new says nothing about flashcards while students do not have them, and the right number once they do', () => {
+  const news = html.slice(html.indexOf('const WHATS_NEW = ['), html.indexOf('\n];', html.indexOf('const WHATS_NEW = [')));
+  if (/const CARDS_ON = OWNER_COPY;/.test(html)) assert.doesNotMatch(news, /flashcard/i); else assert.match(news, new RegExp(`There are ${cards.length} of them`));
+});
 
 await test('KaTeX: the files the page names are there, and so is every font its style sheet asks for first', () => {
   const dir = path.join(root, path.dirname(katexPath[1]));

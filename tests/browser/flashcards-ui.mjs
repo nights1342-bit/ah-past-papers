@@ -11,7 +11,7 @@ let passed = 0;
 let failed = 0;
 async function test(name, options, fn) {
   const fake = options.fake || fakeAccounts();
-  const s = await openSite(browser, site, fake, { goToNotes: false, viewport: { width: 1360, height: 850 }, ...options });
+  const s = await openSite(browser, site, fake, { goToNotes: false, viewport: { width: 1360, height: 850 }, path: '/owner.html', whoami: { status: 403, body: { error: 'owner_only', owner: false } }, ...options });
   await s.page.emulateMedia({ reducedMotion: 'reduce' });
   try { await fn(s.page, fake, s); assert.deepEqual(s.errors, []); assert.deepEqual(fake.db.refused, []); passed++; console.log(`ok   ${name}`); } catch (e) { failed++; console.log(`FAIL ${name}\n     ${e.stack}`); }
   await s.close();
@@ -19,6 +19,19 @@ async function test(name, options, fn) {
 const go = async (page, hash) => { await page.evaluate((h) => { window.location.hash = h; }, hash); await page.waitForFunction((h) => window.location.hash === h, hash); await page.waitForTimeout(120); };
 const text = (page, sel) => page.locator(sel).first().innerText();
 const progress = (page) => text(page, '.study-count');
+
+await test('the student copy has no flashcards: not in the menu, the pages or search, and an old link opens Home', { path: '/index.html', whoami: undefined }, async (page) => {
+  for (const hash of ['#home', '#maths', '#maths/topics/m-matrices', '#maths/about', '#whatsnew']) {
+    await go(page, hash);
+    assert.equal(await page.locator('a[href*="flashcards"], [data-tab="flashcards"]').count(), 0, hash);
+    assert.doesNotMatch(await page.locator('body').innerText(), /flashcard/i, hash);
+  }
+  await page.fill('.top-search-input', 'flashcards');
+  assert.match(await page.locator('.top-search-list').textContent(), /Nothing matches/);
+  await page.evaluate(() => { window.location.hash = '#flashcards/study/m-matrices'; });
+  await page.waitForTimeout(200);
+  assert.equal(await page.locator('.deck-hero, .flip').count(), 0);
+});
 
 await test('a card turns over, is graded, and Undo brings it back', {}, async (page) => {
   await go(page, '#flashcards/study/m-matrices');

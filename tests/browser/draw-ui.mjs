@@ -1,5 +1,5 @@
-// The drawing tools of the whiteboard and the sketch pad in a real browser (headless Chromium): both have the same tools (pen, eraser, shapes,
-// ruler, hand), the same colour grid with a hex box instead of coloured circles, no highlighter, and the sketch pad draws shapes, uses the
+// The drawing tools of the whiteboard and the sketch pad in a real browser (headless Chromium): both have the same tools (pen, highlighter, eraser,
+// shapes, ruler, hand) on the same black page, the same colours, and the sketch pad draws shapes, uses the
 // ruler, redoes, and has paper like the whiteboard. The keyboard shortcuts of the sketch pad are checked too.
 // Needs Playwright (npm i playwright, or the Claude Code on the web image). Run with:  node tests/browser/draw-ui.mjs
 // ONLY="shapes" node tests/browser/draw-ui.mjs runs just the checks whose name contains that text. Skips with a message when Playwright is not
@@ -28,6 +28,7 @@ async function openBoard(opts = {}) {
   await s.page.click('#note-new-board');
   await s.page.waitForSelector('.board-ink');
   await s.page.waitForFunction(() => { const c = document.querySelector('.board-ink'); return c && c.width > 0; });
+  await s.page.click('[data-action="more"]'); // every colour, the hex box and the sizes
   return s;
 }
 async function openSketch(opts = {}) {
@@ -36,6 +37,7 @@ async function openSketch(opts = {}) {
   await s.page.waitForSelector('#sketch-canvas');
   await s.page.waitForSelector('#sketch-root .board-bar');
   await s.page.waitForFunction(() => { const c = document.querySelector('#sketch-canvas'); return c && c.width > 0; });
+  await s.page.click('[data-action="more"]');
   return s;
 }
 
@@ -85,25 +87,27 @@ async function drag(page, sel, from, to, steps = 12, hold = null) {
   if (hold) await hold();
   await page.mouse.up();
 }
+const TOOLS = ['pen', 'hi', 'er', 'shape', 'ruler', 'hand'];
+const TOOL_NAMES = ['Pen', 'Highlighter', 'Eraser', 'Shapes', 'Ruler', 'Hand (scrolls the page)'];
+const paperNow = (page) => page.locator('#sketch-root [data-action="paper"]').getAttribute('data-paper');
+async function pickPaper(page, want) { for (let i = 0; i < 3 && (await paperNow(page)) !== want; i++) await page.click('#sketch-root [data-action="paper"]'); assert.equal(await paperNow(page), want); }
 const tool = (page, name) => page.click(`[data-tool="${name}"]`);
 const pressed = (page, sel) => page.locator(sel).getAttribute('aria-pressed');
 const squares = (page, root) => page.locator(`${root} .colour-square`);
 const square = (page, root, name) => page.locator(`${root} .colour-square[aria-label="${name}"]`);
 const hexBox = (page, root) => page.locator(`${root} input.colour-hex`);
-const RED = [198, 40, 40];
-const BLUE = [29, 78, 216];
+const RED = [255, 92, 122];
+const BLUE = [95, 176, 255];
 const near = (got, want, what, tol = 6) => assert.ok(got[3] > 200 && want.every((v, i) => Math.abs(got[i] - v) <= tol), `${what}: got rgba(${got.join(', ')}), wanted rgb(${want.join(', ')})`);
 
 try {
   // ---------------------------------------------------------------- the toolbar
-  await test('whiteboard: the tools are Pen, Eraser, Shapes, Ruler and Hand and there is no highlighter', async () => {
+  await test('whiteboard: the tools are Pen, Highlighter, Eraser, Shapes, Ruler and Hand', async () => {
     const s = await openBoard();
     try {
       const { page } = s;
-      assert.deepEqual(await page.locator('.board-bar [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool)), ['pen', 'er', 'shape', 'ruler', 'hand']);
-      assert.deepEqual(await page.locator('.board-bar [data-tool]').allTextContents(), ['Pen', 'Eraser', 'Shapes', 'Ruler', 'Hand']);
-      assert.equal(await page.locator('.board-bar', { hasText: /highlight/i }).count(), 0, 'nothing in the toolbar mentions a highlighter');
-      assert.equal(await page.locator('.board-bar [aria-label*="ighlight" i], .board-bar [title*="ighlight" i]').count(), 0);
+      assert.deepEqual(await page.locator('.board-bar [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool)), TOOLS);
+      assert.deepEqual(await page.locator('.board-bar [data-tool]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))), TOOL_NAMES);
       noErrors(s);
     } finally { await s.close(); }
   });
@@ -112,27 +116,24 @@ try {
     const s = await openSketch();
     try {
       const { page } = s;
-      assert.deepEqual(await page.locator('#sketch-root .board-bar [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool)), ['pen', 'er', 'shape', 'ruler', 'hand']);
-      assert.deepEqual(await page.locator('#sketch-root .board-bar [data-tool]').allTextContents(), ['Pen', 'Eraser', 'Shapes', 'Ruler', 'Hand']);
+      assert.deepEqual(await page.locator('#sketch-root .board-bar [data-tool]').evaluateAll((els) => els.map((e) => e.dataset.tool)), TOOLS);
+      assert.deepEqual(await page.locator('#sketch-root .board-bar [data-tool]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label'))), TOOL_NAMES);
       assert.equal(await pressed(page, '[data-tool="pen"]'), 'true');
-      assert.ok(await page.locator('#sketch-root .board-bar').evaluate((el) => el.classList.contains('sketch-bar')), 'it is the same toolbar class as the whiteboard');
-      for (const sel of ['select[aria-label="Paper"]', '[data-action="undo"]', '[data-action="redo"]', '[data-action="clear"]', '[data-action="save-png"]', 'input[aria-label="Line width"]', 'button:text-is("Full screen")']) {
+      assert.ok(await page.locator('#sketch-root .board-bar').evaluate((el) => el.classList.contains('pad-bar')), 'it is the same toolbar class as the whiteboard');
+      for (const sel of ['[data-action="paper"]', '[data-action="fingers"]', '[data-action="undo"]', '[data-action="redo"]', '[data-action="clear"]', '[data-action="save-png"]', 'input[aria-label="Line width"]', '[data-action="fullscreen"]']) {
         assert.equal(await page.locator(`#sketch-root .board-bar ${sel}`).count(), 1, sel);
       }
-      assert.equal(await page.locator('#sketch-root .board-bar button:has-text("Finger input")').count(), 1);
-      assert.equal(await page.locator('#sketch-root .board-bar', { hasText: /highlight/i }).count(), 0, 'no highlighter');
       assert.equal(await page.locator('#sketch-root .board-bar select[aria-label="Shape"]').isVisible(), false, 'the shape list shows when Shapes is chosen');
-      assert.equal(await page.locator('#sketch-root .board-bar button:text-is("Hide ruler")').isVisible(), false);
+      assert.equal(await page.locator('#sketch-root .board-bar [data-action="hide-ruler"]').isVisible(), false);
       assert.equal(await page.locator('#sketch-root .board-bar input[aria-label="Eraser size"]').isVisible(), false);
       await tool(page, 'shape');
       assert.equal(await page.locator('#sketch-root select[aria-label="Shape"]').isVisible(), true);
       assert.deepEqual(await page.locator('#sketch-root select[aria-label="Shape"] option').allTextContents(), ['Line', 'Arrow', 'Rectangle', 'Oval', 'Triangle']);
-      assert.equal(await page.locator('#sketch-root button:text-is("Snap")').isVisible(), true);
+      assert.equal(await page.locator('#sketch-root [data-action="snap"]').isVisible(), true);
       await tool(page, 'er');
       assert.equal(await page.locator('#sketch-root input[aria-label="Eraser size"]').isVisible(), true);
       assert.equal(await page.locator('#sketch-root input[aria-label="Line width"]').isVisible(), false);
       assert.equal(await page.locator('#sketch-root button:has-text("Keyboard shortcuts")').count(), 1, 'the pad keeps its own extras');
-      assert.equal(await page.locator('#sketch-root button:has-text("Save PNG")').count(), 1);
       noErrors(s);
     } finally { await s.close(); }
   });
@@ -145,12 +146,12 @@ try {
         const { page } = s;
         assert.equal(await page.locator(`${T.root} .swatch`).count(), 0, 'no coloured circles are left');
         assert.equal(await squares(page, T.root).count(), 24);
-        assert.deepEqual(await squares(page, T.root).evaluateAll((els) => els.slice(0, 5).map((e) => e.getAttribute('aria-label'))), ['Black', 'Blue', 'Red', 'Green', 'Orange']);
+        assert.deepEqual(await squares(page, T.root).evaluateAll((els) => els.slice(0, 5).map((e) => e.getAttribute('aria-label'))), ['White', 'Blue', 'Red', 'Green', 'Yellow']);
         assert.equal(await page.locator(`${T.root} .colour-picker[role="group"]`).count(), 1);
         assert.equal(await hexBox(page, T.root).count(), 1);
         assert.equal(await hexBox(page, T.root).getAttribute('aria-label'), 'Colour as a hex code');
-        assert.equal(await hexBox(page, T.root).inputValue(), '#111111', 'it starts on black');
-        assert.equal(await pressed(page, `${T.root} .colour-square[aria-label="Black"]`), 'true');
+        assert.equal(await hexBox(page, T.root).inputValue(), '#f5f5f7', 'it starts on white');
+        assert.equal(await pressed(page, `${T.root} .colour-square[aria-label="White"]`), 'true');
         // the squares are real squares, big enough to hit
         const b = await squares(page, T.root).first().boundingBox();
         assert.ok(Math.abs(b.width - b.height) < 1 && b.width >= 20, `a square of ${b.width} by ${b.height}`);
@@ -158,24 +159,24 @@ try {
         assert.equal(new Set(colours.map((c) => c[0])).size, 24);
         // the keyboard: one Tab stop for the whole grid, arrow keys move inside it, Enter chooses
         assert.equal(await page.locator(`${T.root} .colour-square[tabindex="0"]`).count(), 1, 'one Tab stop, not 24');
-        assert.equal(await square(page, T.root, 'Black').getAttribute('tabindex'), '0', 'on the colour in use');
-        await square(page, T.root, 'Black').focus();
+        assert.equal(await square(page, T.root, 'White').getAttribute('tabindex'), '0', 'on the colour in use');
+        await square(page, T.root, 'White').focus();
         await page.keyboard.press('ArrowRight');
         assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Blue');
         await page.keyboard.press('ArrowDown');
-        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Navy', 'down is the next row');
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Sky blue', 'down is the next row');
         for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft');
         assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Teal', 'left from the start of a row goes on to the end of the row above');
         await page.keyboard.press('ArrowUp');
         assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Teal', 'up from the top row stays where it is');
         await page.keyboard.press('End');
-        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Rose');
+        assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Orange');
         await page.keyboard.press('Home');
         await page.keyboard.press('ArrowDown');
         await page.keyboard.press('ArrowRight');
         await page.keyboard.press('Enter');
-        assert.equal(await hexBox(page, T.root).inputValue(), '#1e3a8a', 'Enter on Navy chooses it');
-        assert.equal(await square(page, T.root, 'Navy').getAttribute('tabindex'), '0', 'and the Tab stop follows the colour');
+        assert.equal(await hexBox(page, T.root).inputValue(), '#7dd3fc', 'Enter on Sky blue chooses it');
+        assert.equal(await square(page, T.root, 'Sky blue').getAttribute('tabindex'), '0', 'and the Tab stop follows the colour');
         assert.equal(await page.locator(`${T.root} .colour-square[tabindex="0"]`).count(), 1);
         noErrors(s);
       } finally { await s.close(); }
@@ -187,8 +188,8 @@ try {
         const { page } = s;
         await square(page, T.root, 'Red').click();
         assert.equal(await pressed(page, `${T.root} .colour-square[aria-label="Red"]`), 'true');
-        assert.equal(await pressed(page, `${T.root} .colour-square[aria-label="Black"]`), 'false');
-        assert.equal(await hexBox(page, T.root).inputValue(), '#c62828');
+        assert.equal(await pressed(page, `${T.root} .colour-square[aria-label="White"]`), 'false');
+        assert.equal(await hexBox(page, T.root).inputValue(), '#ff5c7a');
         await drag(page, T.ink, [100, 120], [300, 120]);
         near(await colourNear(page, T.ink, 200, 120), RED, 'a stroke in the colour that was chosen');
         await square(page, T.root, 'Blue').click();
@@ -210,14 +211,14 @@ try {
         await drag(page, T.ink, [100, 120], [300, 120]);
         near(await colourNear(page, T.ink, 200, 120), [0, 255, 0], 'the typed colour');
         // without the #, and in capitals
-        await box.fill('1D4ED8');
+        await box.fill('5FB0FF');
         await drag(page, T.ink, [100, 160], [300, 160]);
         near(await colourNear(page, T.ink, 200, 160), BLUE, 'without the #');
         assert.equal(await pressed(page, `${T.root} .colour-square[aria-label="Blue"]`), 'true', 'a typed colour that is in the grid presses its square');
         // a short code waits for Enter (while it is typed it might be the start of a longer one)
         const sample = () => page.locator(`${T.root} .colour-sample`).evaluate((e) => getComputedStyle(e).backgroundColor);
         await box.fill('f0f');
-        assert.equal(await sample(), 'rgb(29, 78, 216)', 'f0f is not used yet: it might be the start of a longer code');
+        assert.equal(await sample(), 'rgb(95, 176, 255)', 'f0f is not used yet: it might be the start of a longer code');
         await box.press('Enter');
         assert.equal(await box.inputValue(), '#ff00ff', 'the box shows the six digits');
         assert.equal(await sample(), 'rgb(255, 0, 255)');
@@ -235,7 +236,7 @@ try {
         assert.equal(await box.getAttribute('aria-invalid'), 'true');
         await drag(page, T.ink, [100, 280], [300, 280]);
         near(await colourNear(page, T.ink, 200, 280), [170, 187, 204], 'the colour did not change');
-        await page.locator(`${T.root} .colour-square[aria-label="Black"]`).focus();
+        await page.locator(`${T.root} .colour-square[aria-label="White"]`).focus();
         assert.equal(await box.inputValue(), '#aabbcc', 'the wrong text is put right when the box is left');
         assert.equal(await box.getAttribute('aria-invalid'), 'false');
         // clicking into the box and out again with nothing changed must not change the tool
@@ -266,8 +267,8 @@ try {
       await page.keyboard.press('2');
       assert.equal(await pressed(page, '[data-tool="pen"]'), 'true', 'a colour key goes back to drawing');
       assert.equal(await pressed(page, '#sketch-root .colour-square[aria-label="Blue"]'), 'true');
-      const hints = await page.locator('#sketch-root .colour-square[data-key]').evaluateAll((els) => els.map((e) => `${e.getAttribute('aria-label')}=${e.dataset.key}`));
-      assert.deepEqual(hints, ['Black=1', 'Blue=2', 'Red=3', 'Green=4', 'Orange=5'], 'the first five squares show their key');
+      const hints = await page.locator('#sketch-root .ink-colour[data-key]').evaluateAll((els) => els.map((e) => `${e.getAttribute('aria-label')}=${e.dataset.key}`));
+      assert.deepEqual(hints, ['White=1', 'Blue=2', 'Red=3', 'Green=4', 'Yellow=5'], 'the five colours on the toolbar show their key');
       // typing a hex code is typing, not shortcuts: e and the digits stay in the box, the tool does not change
       await hexBox(page, '#sketch-root').fill('');
       await hexBox(page, '#sketch-root').focus();
@@ -327,8 +328,8 @@ try {
       const slanted = await bounds(page, ink);
       assert.ok(slanted.maxY - slanted.minY > 12, 'a slanted line stays slanted');
       await page.click('[data-action="undo"]');
-      await page.click('#sketch-root button:text-is("Snap")');
-      assert.equal(await pressed(page, '#sketch-root button:text-is("Snap")'), 'true');
+      await page.click('#sketch-root [data-action="snap"]');
+      assert.equal(await pressed(page, '#sketch-root [data-action="snap"]'), 'true');
       await drag(page, ink, [100, 100], [300, 118], 6);
       const snapped = await bounds(page, ink);
       assert.ok(snapped.maxY - snapped.minY < 9, `Snap turns it to the nearest 15 degrees, so it is flat (${snapped.maxY - snapped.minY}px)`);
@@ -349,10 +350,10 @@ try {
       await square(page, '#sketch-root', 'Red').click();
       await tool(page, 'shape');
       await page.selectOption('#sketch-root select[aria-label="Shape"]', 'rect');
-      await page.locator('#sketch-root input[aria-label="Line width"]').fill('10');
+      await page.locator('#sketch-root input[aria-label="Line width"]').fill('10'); // 0.0088 of the width of the pad
       await drag(page, ink, [100, 100], [300, 220]);
       near(await colourNear(page, ink, 200, 100, 1), RED, 'red shape');
-      assert.ok(await inkNear(page, ink, 200, 103.5, 1), 'ten pixels wide: the edge is inked nearly five pixels below its middle (a three pixel line would not be)');
+      assert.ok(await inkNear(page, ink, 200, 103.2, 1), 'the edge is inked more than three pixels below its middle (a medium line would not be)');
       assert.equal(await pressed(page, '[data-tool="shape"]'), 'true', 'choosing a colour keeps the Shapes tool');
       await tool(page, 'er');
       await drag(page, ink, [200, 60], [200, 140], 10);
@@ -406,7 +407,7 @@ try {
       assert.equal((await bounds(page, ink)).n, 0, 'moving and turning the ruler draws nothing');
       assert.equal(await page.locator('[data-action="undo"]').isDisabled(), true, 'and is not a step of Undo');
       // the Ruler button again, and Hide ruler, both take it away
-      await page.click('#sketch-root button:text-is("Hide ruler")');
+      await page.click('#sketch-root [data-action="hide-ruler"]');
       assert.equal((await bounds(page, '.pad-over')).n, 0);
       assert.equal(await page.locator('#sketch-root .board-hint').textContent(), '');
       assert.equal(await pressed(page, '[data-tool="pen"]'), 'true', 'the pen is back');
@@ -419,7 +420,7 @@ try {
   });
 
   // ---------------------------------------------------------------- undo and redo, clear
-  await test('sketch pad: Undo and Redo, with the buttons and with Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z; drawing something new ends the Redo; Clear wipes the sheet for good', async () => {
+  await test('sketch pad: Undo and Redo, with the buttons and with Ctrl+Z, Ctrl+Y and Ctrl+Shift+Z; drawing something new ends the Redo; Clear wipes the sheet and can be undone', async () => {
     const s = await openSketch();
     try {
       const { page } = s;
@@ -452,13 +453,14 @@ try {
       await page.keyboard.press('Control+Z');
       await drag(page, ink, [100, 300], [300, 300]);
       assert.equal(await redo.isDisabled(), true, 'a new stroke ends the Redo');
-      // Clear: two presses, and then there is nothing to undo or redo
+      // Clear
       await page.click('[data-action="clear"]');
-      assert.match(await page.locator('[data-action="clear"]').textContent(), /again/i);
-      await page.click('[data-action="clear"]');
-      assert.equal((await bounds(page, ink)).n, 0);
-      assert.equal(await undo.isDisabled(), true);
+      assert.equal((await bounds(page, ink)).n, 0, 'one press wipes it');
       assert.equal(await redo.isDisabled(), true);
+      await undo.click();
+      assert.ok(await inkNear(page, ink, 200, 100), 'and Undo brings it back');
+      await undo.click();
+      assert.ok(await inkNear(page, ink, 200, 100) && !(await inkNear(page, ink, 200, 300)), 'then goes on one stroke at a time');
       noErrors(s);
     } finally { await s.close(); }
   });
@@ -468,26 +470,27 @@ try {
     const s = await openSketch();
     try {
       const { page } = s;
-      assert.equal(await page.locator('#sketch-root select[aria-label="Paper"]').inputValue(), 'plain');
-      assert.deepEqual(await page.locator('#sketch-root select[aria-label="Paper"] option').allTextContents(), ['Plain paper', 'Squared paper', 'Lined paper']);
-      const paper = '.pad-paper'; // the paper layer is see-through except for its lines, the page behind it is white
+      assert.equal(await paperNow(page), 'lined');
+      await pickPaper(page, 'plain');
+      await frames(page);
+      const paper = '.pad-paper'; // the paper layer is see-through except for its lines, the page behind it is black
       const lit = async () => (await bounds(page, paper)).n;
       const whiteOrClear = await lit();
       assert.equal(whiteOrClear, 0, 'plain paper has no lines');
-      await page.selectOption('#sketch-root select[aria-label="Paper"]', 'grid');
+      await pickPaper(page, 'grid');
       await frames(page);
       const grid = await lit();
       assert.ok(grid > whiteOrClear + 500, `squared paper has lines (${grid} marked pixels against ${whiteOrClear})`);
       assert.equal((await bounds(page, '#sketch-canvas')).n, 0, 'the paper is not part of the drawing, so the eraser cannot rub it out');
-      await page.selectOption('#sketch-root select[aria-label="Paper"]', 'lined');
+      await pickPaper(page, 'lined');
       await frames(page);
       const lined = await lit();
       assert.ok(lined > whiteOrClear && lined !== grid, 'lined paper has fewer lines than squared paper');
-      await page.selectOption('#sketch-root select[aria-label="Paper"]', 'plain');
+      await pickPaper(page, 'plain');
       await frames(page);
       assert.equal(await lit(), whiteOrClear, 'plain paper is blank again');
       // the saved picture has the paper in it
-      await page.selectOption('#sketch-root select[aria-label="Paper"]', 'grid');
+      await pickPaper(page, 'grid');
       await drag(page, '#sketch-canvas', [100, 100], [300, 100]);
       const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="save-png"]')]);
       const bytes = (await import('node:fs')).readFileSync(await download.path());
@@ -525,7 +528,7 @@ try {
       await page.waitForSelector('#sketch-root .q-image');
       await page.waitForFunction(() => { const c = document.querySelector('#sketch-canvas'); return c && c.width > 0; });
       // on the question's sheet: squared paper, a ruler, a rectangle, and one stroke taken back
-      await page.selectOption('#sketch-root select[aria-label="Paper"]', 'grid');
+      await pickPaper(page, 'grid');
       await tool(page, 'shape');
       await page.selectOption('#sketch-root select[aria-label="Shape"]', 'rect');
       await drag(page, ink, [100, 500], [300, 620]);
@@ -537,16 +540,15 @@ try {
       assert.ok(await page.locator('#sketch-root .q-image').count() === 1, 'the picture of the question is on the sheet');
       // the free sketch has none of it
       await page.click('#sketch-root .tray-btn:has-text("Free sketch")');
-      assert.equal(await page.locator('#sketch-root select[aria-label="Paper"]').inputValue(), 'plain');
+      assert.equal(await paperNow(page), 'lined');
       assert.equal((await bounds(page, '.pad-over')).n, 0, 'no ruler on the free sketch');
-      assert.equal((await bounds(page, '.pad-paper')).n, 0, 'plain paper');
       assert.equal((await bounds(page, ink)).n, 0);
       assert.equal(await page.locator('[data-action="redo"]').isDisabled(), true, 'and nothing to redo');
-      assert.equal(await page.locator('#sketch-root .board-bar button:text-is("Hide ruler")').isVisible(), false);
+      assert.equal(await page.locator('#sketch-root .board-bar [data-action="hide-ruler"]').isVisible(), false);
       assert.equal(await page.locator('#sketch-root .q-image').count(), 0, 'the picture belongs to the question’s sheet');
       // back again: everything as it was left
       await page.click('#sketch-root .tray-btn:has-text("Q1")');
-      assert.equal(await page.locator('#sketch-root select[aria-label="Paper"]').inputValue(), 'grid');
+      assert.equal(await paperNow(page), 'grid');
       assert.ok((await bounds(page, '.pad-over')).n > 1000, 'the ruler is back');
       assert.ok((await bounds(page, '.pad-paper')).n > 500, 'and the squares');
       assert.ok(await inkNear(page, ink, 200, 500), 'and the first rectangle');
@@ -586,7 +588,7 @@ try {
       await page.click('#sketch-root button:has-text("Keyboard shortcuts")');
       await page.waitForSelector('.keys-dialog[open]');
       const rows = await page.locator('.keys-dialog .keys-label').allTextContents();
-      for (const want of ['Shapes', 'Ruler (show or hide it)', 'Redo', 'Colour 1 (Black)', 'Colour 5 (Orange)']) assert.ok(rows.includes(want), `${want} is listed (${rows.join(' | ')})`);
+      for (const want of ['Shapes', 'Ruler (show or hide it)', 'Redo', 'Colour 1 (White)', 'Colour 5 (Yellow)']) assert.ok(rows.includes(want), `${want} is listed (${rows.join(' | ')})`);
       const groups = await page.locator('.keys-dialog .keys-group').allTextContents();
       assert.ok(groups.includes('Colour') && !groups.includes('Pen colour'), groups.join(', '));
       noErrors(s);
@@ -640,7 +642,7 @@ try {
       try {
         const { page } = s;
         const help = page.locator('#sketch-root > .pad-help');
-        const fullButton = page.locator('#sketch-root button', { hasText: /^(Exit )?[Ff]ull screen$/ });
+        const fullButton = page.locator('#sketch-root [data-action="fullscreen"]');
         assert.equal(await help.count(), 1);
         if (touch) await page.waitForFunction(() => document.documentElement.classList.contains('pad-full')); // a touch screen opens it in full screen by itself
         else { assert.equal(await help.isVisible(), true, 'with a mouse the pad opens on the page, and the box is there'); await fullButton.click(); }
@@ -651,6 +653,154 @@ try {
         noErrors(s);
       } finally { await s.close(); }
     }
+  });
+
+  // ---------------------------------------------------------------- the question page, and one pad everywhere
+  const openQuestion = async (opts = {}) => {
+    const s = await openSite(browser, site, fake, { viewport: { width: 1100, height: 1500 }, goToNotes: false, ...opts });
+    await s.page.evaluate(() => { window.location.hash = '#maths/practice/maths-2025-p2/3'; });
+    await s.page.waitForSelector('.q-card .q-canvas');
+    await s.page.waitForFunction(() => /Saves|Saved/.test(document.querySelector('.ink-saved').textContent));
+    return s;
+  };
+
+  await test('one pad: the question page, the Sketch tab and a whiteboard have the same tools in the same order on a black page, and share the pen', async () => {
+    const s = await openQuestion();
+    try {
+      const { page } = s;
+      const look = () => page.evaluate(() => [...document.querySelectorAll('.pad-main > button')].map((b) => b.dataset.action || b.getAttribute('aria-label')));
+      const question = await look();
+      assert.ok(question.length >= 22, question.join(', '));
+      await page.click('.ink-colour[aria-label="Green"]');
+      await tool(page, 'hi');
+      await page.evaluate(() => { window.location.hash = '#sketch'; });
+      await page.waitForSelector('#sketch-canvas');
+      assert.deepEqual(await look(), question, 'the Sketch tab');
+      assert.equal(await pressed(page, '.ink-colour[aria-label="Green"]'), 'true', 'the colour picked on the question page');
+      assert.equal(await pressed(page, '[data-tool="hi"]'), 'true', 'and the tool');
+      assert.equal(await page.locator('.pad-layer').evaluate((el) => getComputedStyle(el).backgroundColor), 'rgb(10, 10, 12)');
+      await page.evaluate(() => { window.location.hash = '#notes'; });
+      await page.click('#note-new-board');
+      await page.waitForFunction(() => { const c = document.querySelector('.board-ink'); return c && c.width > 0; });
+      assert.deepEqual(await look(), question, 'a whiteboard');
+      assert.deepEqual((await pixel(page, '.board-paper', 5, 5)), [10, 10, 12, 255], 'a black page');
+      assert.equal(await page.locator('.mark-card').count(), 0, 'the student copy has no marking');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('question page: shapes, the ruler, the highlighter, the hand, full screen and saving a picture', async () => {
+    const s = await openQuestion();
+    try {
+      const { page } = s;
+      const ink = '.ink-canvas';
+      await tool(page, 'shape');
+      await page.selectOption('.pad-bar select[aria-label="Shape"]', 'rect');
+      await drag(page, ink, [100, 60], [300, 160]);
+      assert.ok(await inkNear(page, ink, 200, 60) && await inkNear(page, ink, 300, 110), 'a rectangle');
+      assert.equal(await inkNear(page, ink, 200, 110), false);
+      await page.click('[data-action="undo"]');
+      assert.equal((await bounds(page, ink)).n, 0);
+      await tool(page, 'ruler');
+      const r = await bounds(page, ink);
+      assert.ok(r.n > 1000, 'the ruler is out');
+      await tool(page, 'pen');
+      await drag(page, ink, [r.minX + 80, r.minY + 2], [r.maxX - 120, r.minY + 60]);
+      await page.click('[data-action="hide-ruler"]');
+      const line = await bounds(page, ink);
+      assert.ok(line.n > 0 && line.maxY - line.minY < 9, 'a pen on its edge is straight, and the ruler itself is not part of the working');
+      await page.click('[data-action="undo"]');
+      await tool(page, 'hi');
+      await drag(page, ink, [100, 60], [300, 60]);
+      const see = await colourNear(page, ink, 200, 60);
+      assert.ok(see[3] > 60 && see[3] < 120, `see-through (${see[3]})`);
+      await tool(page, 'hand');
+      const y = await page.evaluate(() => window.scrollY);
+      await drag(page, ink, [100, 200], [100, 120]);
+      assert.ok(await page.evaluate(() => window.scrollY) >= y, 'the hand scrolls');
+      await page.click('[data-action="fullscreen"]');
+      await tool(page, 'pen');
+      const box = await page.locator('.q-work').boundingBox();
+      assert.deepEqual([box.x, box.y, box.width, box.height], [0, 0, 1100, 1500]);
+      const canvas = await page.locator(ink).boundingBox();
+      await drag(page, ink, [100, canvas.height - 40], [300, canvas.height - 40]);
+      assert.ok(await inkNear(page, ink, 200, canvas.height - 40), 'it can be written on to the bottom of the screen');
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.q-work.is-full').count(), 0);
+      const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="save-png"]')]);
+      assert.equal(download.suggestedFilename(), 'working-maths-2025-p2-q3.png');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('owner copy: Mark my working is under every pad, reads the white pen as dark ink on white, and sends the picture of the question', async () => {
+    const s = await openQuestion({ path: '/owner.html', signedInAs: 'owner-1', whoami: { status: 200, body: { owner: true, provider: 'workers-ai' } } });
+    try {
+      const { page } = s;
+      const sent = [];
+      await page.route(/workers\.dev\/mark$/, (route) => {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+        sent.push(JSON.parse(route.request().postData()));
+        return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: `${JSON.stringify({ t: 'text', d: sent.length % 2 ? 'x = 1' : 'Marks: 3 out of 3' })}\n{"t":"done"}\n` });
+      });
+      // how much of a sent picture is white, and how dark its darkest pixel is
+      const look = (img) => page.evaluate(async (i) => {
+        const data = i.data || i.source?.data;
+        const bmp = await createImageBitmap(await (await fetch(`data:${i.media_type || i.mediaType || i.type || 'image/png'};base64,${data}`)).blob());
+        const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+        const g = c.getContext('2d'); g.drawImage(bmp, 0, 0);
+        const d = g.getImageData(0, 0, c.width, c.height).data;
+        let white = 0; let dark = 255;
+        for (let k = 0; k < d.length; k += 4) { if (d[k] > 245) white++; dark = Math.min(dark, d[k]); }
+        return { white: white / (d.length / 4), dark };
+      }, img);
+      const mark = async (ink, card, images) => {
+        await page.waitForSelector(`${card} .mark-card:visible`);
+        await tool(page, 'pen');
+        await page.click('.ink-colour[aria-label="White"]');
+        await drag(page, ink, [100, 260], [300, 300]);
+        const before = sent.length;
+        await page.click('[data-action="to-marking"]');
+        await page.click('.mark-card .btn.primary:text-is("Mark my working")');
+        await page.click('.mark-card .btn.primary:text-is("Yes, mark it")');
+        await page.waitForFunction(() => /3 out of 3/.test(document.querySelector('.mark-out').textContent));
+        assert.equal(sent.length, before + 2, 'the handwriting check, then the marking');
+        const got = sent[sent.length - 1].images;
+        assert.equal(got.length, images);
+        const working = await look(got[got.length - 1]);
+        assert.ok(working.white > 0.9 && working.dark < 60, `dark ink on a white page (${JSON.stringify(working)})`);
+        return sent[sent.length - 1];
+      };
+      const asked = await mark('.ink-canvas', '.practice', 2);
+      assert.match(JSON.stringify(asked.turns), /question 3|Question 3|question number.{0,6}3/i, 'it says which question');
+      const pad = await page.locator('.ink-sheet').boundingBox();
+      const card = await page.locator('.mark-card').boundingBox();
+      assert.ok(card.y >= pad.y + pad.height && card.y - pad.y - pad.height < 40, 'straight under the pad');
+      await page.keyboard.press('Escape');
+      await page.evaluate(() => document.activeElement.blur());
+      await page.keyboard.press('ArrowRight');
+      assert.equal(await page.locator('.mark-out').isVisible(), false, 'the next question has no feedback');
+      await page.keyboard.press('ArrowLeft');
+      await page.waitForFunction(() => /3 out of 3/.test(document.querySelector('.mark-out').textContent) && !document.querySelector('.mark-out').hidden);
+      // the free sketch and a whiteboard: the question is typed
+      await page.evaluate(() => { window.location.hash = '#sketch'; });
+      await page.waitForFunction(() => { const c = document.querySelector('#sketch-canvas'); return c && c.width > 0; });
+      await page.waitForSelector('#sketch-root .mark-card:visible');
+      await page.locator('.mark-card textarea').first().fill('Differentiate x squared');
+      await mark('#sketch-canvas', '#sketch-root', 1);
+      await page.evaluate(() => { window.location.hash = '#notes'; });
+      await page.click('#note-new-board');
+      await page.waitForFunction(() => { const c = document.querySelector('.board-ink'); return c && c.width > 0; });
+      await page.waitForSelector('.board-editor .mark-card:visible');
+      await page.locator('.mark-card textarea').first().fill('Differentiate x squared');
+      await mark('.board-ink', '.board-editor', 1);
+      // from full screen the button leads out to the card
+      await page.click('[data-action="fullscreen"]');
+      assert.equal(await page.locator('.mark-card').isVisible(), false);
+      await page.click('[data-action="to-marking"]');
+      assert.equal(await page.locator('.mark-card').isVisible(), true);
+      noErrors(s);
+    } finally { await s.close(); }
   });
 } finally {
   await browser.close();

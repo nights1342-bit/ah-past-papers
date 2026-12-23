@@ -257,15 +257,16 @@ html:has(.q-zoom-dialog[open]) { overflow: hidden; }
 .q-zoom-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; background: #ffffff; }
 .q-zoom-canvas { display: block; width: max(100%, 640px); max-width: 1000px; height: auto; margin: 0 auto; }
 .q-zoom-wait { margin: 0; padding: 1rem; }
-.sketch-bar .btn[hidden] { display: none; }
 /* the sketch pad's keyboard shortcuts: a small key label on each button, and the window that changes them */
 @media (hover: hover) and (pointer: fine) {
   @supports (content: "a" / "b") {
-    .sketch-bar .btn[data-key]::after { content: attr(data-key) / ""; display: inline-block; margin-left: 0.45rem; padding: 0 0.3rem; font-size: 0.72rem; line-height: 1.35; border: 1px solid currentColor; border-radius: 4px; opacity: 0.8; vertical-align: 0.05em; }
-    .sketch-bar .colour-square[data-key]::after { content: attr(data-key) / ""; display: block; color: #ffffff; font-size: 0.8rem; font-weight: 700; line-height: 1; text-shadow: 0 0 2px rgba(0, 0, 0, 0.6); }
+    .pad-bar .ink-btn[data-hint] { position: relative; }
+    .pad-bar .ink-btn[data-hint]::after { content: attr(data-hint) / ""; position: absolute; right: 2px; bottom: 1px; font-size: 0.56rem; font-weight: 600; line-height: 1; color: var(--muted); }
+    .pad-bar .ink-btn[data-hint][aria-pressed="true"]:not(.ink-colour)::after { color: inherit; opacity: 0.6; }
+    .pad-bar .ink-small[data-hint]::after { content: attr(data-hint) / ""; font-size: 0.66rem; color: var(--muted); }
   }
 }
-@media (hover: none) and (pointer: coarse) { .sketch-bar .keys-open { display: none; } }
+@media (hover: none) and (pointer: coarse) { .pad-bar .keys-open { display: none; } }
 .keys-dialog { width: min(40rem, calc(100vw - 1.5rem)); max-height: min(44rem, calc(100vh - 2rem)); max-height: min(44rem, calc(100dvh - 2rem)); padding: 0; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .keys-dialog:not([open]) { display: none; }
 .keys-dialog::backdrop { background: rgba(10, 14, 28, 0.55); }
@@ -316,9 +317,8 @@ html.pad-full, html.pad-full body { height: 100%; overflow: hidden; overscroll-b
 html.pad-full #sketch-root { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.5rem; padding: 0.5rem; overflow: hidden; background: var(--bg); touch-action: pan-x pan-y; }
 html.pad-full #sketch-root > .subject-head, html.pad-full #sketch-root > .pad-card, html.pad-full #sketch-root > .image-bar, html.pad-full #sketch-root > .mark-card, html.pad-full #sketch-root > .pad-hint, html.pad-full #sketch-root > .pad-help, html.pad-full #sketch-root > .preview { display: none; }
 html.pad-full #sketch-root > .pad-status { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); }
-html.pad-full .tray, html.pad-full .sketch-bar { flex: 0 0 auto; margin: 0; }
-html.pad-full .sketch-bar { padding: 0.4rem 0.5rem; }
-html.pad-full #sketch-root > .board-bar { margin: 0; max-height: 45vh; overflow: auto; overscroll-behavior: contain; }
+html.pad-full .tray { flex: 0 0 auto; margin: 0; }
+html.pad-full #sketch-root > .board-bar { flex: 0 0 auto; margin: 0; max-height: 45vh; overflow: auto; overscroll-behavior: contain; }
 html.pad-full #sketch-root > .board-hint { display: none; }
 html.pad-full #sketch-root > .board-foot { flex: 0 0 auto; margin: 0; }
 html.pad-full .workspace { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 0.5rem; }
@@ -326,7 +326,7 @@ html.pad-full .workspace .image-pane { position: static; flex: 0 1 40%; max-heig
 html.pad-full .pad { flex: 1 1 auto; min-height: 0; max-width: none; margin: 0; display: flex; flex-direction: column; }
 html.pad-full .pad-body { flex: 1 1 auto; min-height: 0; }
 html.pad-full .pad-scroll { flex: 1 1 auto; min-height: 0; height: auto !important; }
-html.pad-full .pad-grip { display: none; }
+html.pad-full .pad .ink-foot, .board-editor.is-full .ink-foot, .q-work.is-full .ink-foot { display: none; }
 @media (min-width: 52rem) {
   html.pad-full .workspace.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
   html.pad-full .workspace.split .image-pane { max-height: none; }
@@ -335,9 +335,8 @@ html.pad-full .pad-grip { display: none; }
 .pad-toast { position: fixed; left: 50%; bottom: 1rem; z-index: 70; transform: translateX(-50%); display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem; max-width: min(40rem, calc(100vw - 1.5rem)); padding: 0.6rem 0.9rem; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .pad-toast[hidden] { display: none; }
 .pad-toast span { flex: 1 1 14rem; }
-.sketch-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; padding: 0.75rem; margin-bottom: 0.75rem; }
 .group { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
-/* The colour grid of the whiteboard and the sketch pad: 24 squares in three rows of eight, and a box for a hex code. */
+/* The colour grid of every pad: 24 squares in three rows of eight, and a box for a hex code. */
 .colour-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; }
 .colour-grid { display: grid; grid-template-columns: repeat(8, 1.7rem); gap: 4px; padding: 4px; }
 .colour-square { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; width: 1.7rem; height: 1.7rem; padding: 0; border: 2px solid rgba(0, 0, 0, 0.25); border-radius: 5px; cursor: pointer; }
@@ -356,8 +355,8 @@ html.pad-full .pad-grip { display: none; }
 .width-field[hidden] { display: none; }
 .width-field input { width: 8rem; min-height: 44px; accent-color: var(--accent); }
 /* A fixed square keeps the drawing in proportion when the window is resized or the phone is turned. */
-.pad { position: relative; width: 100%; max-width: 64rem; margin: 0 auto; background: #ffffff; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
-.pad-scroll { position: relative; width: 100%; height: 70vh; min-height: 240px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #ffffff; }
+.pad { position: relative; width: 100%; max-width: 68rem; margin: 0 auto; background: #0a0a0c; border: 1px solid var(--line); border-radius: 15px; box-shadow: var(--shadow); overflow: hidden; }
+.pad-scroll { position: relative; width: 100%; height: 70vh; min-height: 240px; overflow-y: auto; overflow-x: hidden; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; background: #0a0a0c; }
 .pad-sheet { position: relative; width: 100%; }
 /* The scroll bar beside a pad: the pad's own bar is hidden, this one is wide enough for a finger and stands next to the drawing area, not on it. */
 .pad-body { display: flex; align-items: stretch; min-width: 0; }
@@ -375,16 +374,14 @@ html.pad-full .pad-grip { display: none; }
   .side-scroll { width: 2.75rem; }
   .side-thumb { left: 6px; right: 6px; }
 }
-.pad-layer { position: sticky; top: 0; width: 100%; overflow: hidden; background: #ffffff; }
+.pad-layer { position: sticky; top: 0; width: 100%; overflow: hidden; background: #0a0a0c; }
 #sketch-canvas { position: relative; z-index: 1; display: block; width: 100%; height: 100%; touch-action: none; cursor: crosshair; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 #sketch-canvas:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .pad-paper, .pad-over { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
 .pad-paper { z-index: 0; }
 .pad-over { z-index: 2; }
 #sketch-root > .board-bar { margin-bottom: 0.75rem; }
-.pad-grip { position: relative; height: 22px; display: flex; align-items: center; justify-content: center; border-top: 1px solid var(--line); background: var(--surface-2); cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
-.pad-grip::before { content: ""; width: 3.5rem; height: 4px; border-radius: 4px; background: var(--muted); opacity: 0.7; }
-.pad-grip:hover::before, .pad-grip:focus-visible::before { opacity: 1; background: var(--accent); }
+.pad-grip:hover i, .pad-grip:focus-visible i { background: var(--accent); }
 .pad-grip:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .preview { margin-top: 0.75rem; text-align: center; }
 .png-preview { max-width: min(100%, 20rem); border: 1px solid var(--line); background: #ffffff; border-radius: 8px; }
@@ -411,7 +408,7 @@ html.pad-full .pad-grip { display: none; }
   * { transition: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .tabs-wrap, .filters, .sketch-bar, .skip { display: none; }
+  .tabs-wrap, .filters, .skip { display: none; }
 }
 
 /* sketch pad sheets and the add-to-pad button */
@@ -434,7 +431,7 @@ html.pad-full .pad-grip { display: none; }
 .image-bar { display: flex; flex-wrap: wrap; gap: 0.5rem 0.75rem; align-items: center; padding: 0.75rem; margin-bottom: 0.75rem; }
 .image-bar p { margin: 0; flex: 1 1 18rem; }
 .image-bar[hidden] { display: none; }
-.q-image { display: block; background: #ffffff; }
+.q-image { display: block; background: #ffffff; filter: invert(0.93) hue-rotate(180deg); } /* light on dark, like the questions on the rest of the site */
 .workspace { position: relative; }
 .image-pane { display: flex; flex-direction: column; min-height: 0; max-height: 40vh; margin-bottom: 0.75rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); overflow: hidden; }
 .image-pane[hidden] { display: none; }
@@ -442,7 +439,7 @@ html.pad-full .pad-grip { display: none; }
 .zoom { display: inline-flex; align-items: center; gap: 0.4rem; }
 .zoom-btn { min-width: 44px; padding-left: 0; padding-right: 0; font-size: 1.2rem; }
 .zoom-text { min-width: 3.2rem; text-align: center; font-size: 0.9rem; }
-.image-pane-body { flex: 1 1 auto; min-height: 0; overflow: auto; background: #ffffff; overscroll-behavior: contain; }
+.image-pane-body { flex: 1 1 auto; min-height: 0; overflow: auto; background: #121212; overscroll-behavior: contain; }
 .image-pane-body:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 .image-pane-body .q-image { max-width: none; height: auto; }
 /* Narrow screens: the picture sits above the pad and stays in view while the page scrolls. */
@@ -957,7 +954,7 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .board-editor { display: grid; gap: 0.6rem; min-width: 0; }
 .board-bar { margin-bottom: 0; }
 .board-bar [hidden] { display: none; }
-.board-bar select { width: auto; max-width: 100%; min-height: 44px; }
+.board-bar select { width: auto; max-width: 100%; min-height: 34px; padding: 0.2rem 0.5rem; }
 .notes-meta > summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; overflow-wrap: anywhere; }
 .notes-meta[open] > summary { margin-bottom: 0.5rem; }
 .board-pad { max-width: none; margin: 0; }
@@ -970,17 +967,16 @@ body.locked .site-header, body.locked main, body.locked .site-footer, body.locke
 .board-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; min-height: 1.6rem; } /* a fixed height, so the words that come and go do not resize the drawing area */
 .board-readout, .board-hint { margin: 0; }
 .board-readout:empty, .board-hint:empty { display: none; }
-.board-confirm[hidden] { display: none; }
 html.board-full, html.board-full body { height: 100%; overflow: hidden; overscroll-behavior: none; }
 /* In full screen the board/sketch root covers the window; the fixed desktop sidebar must get out of its way. */
 html.board-full .site-header, html.pad-full .site-header { display: none; }
 .board-editor.is-full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.4rem; padding: 0.5rem; overflow: hidden; background: var(--bg); touch-action: pan-x pan-y; }
-.board-editor.is-full .board-hint { display: none; }
+.board-editor.is-full .board-hint, .board-editor.is-full .mark-card { display: none; }
 .board-editor.is-full .board-bar { flex: 0 0 auto; margin: 0; padding: 0.4rem 0.5rem; max-height: 45vh; overflow: auto; overscroll-behavior: contain; }
-.board-editor.is-full .board-confirm, .board-editor.is-full .board-foot, .board-editor.is-full .board-pdfnote { flex: 0 0 auto; }
+.board-editor.is-full .board-foot, .board-editor.is-full .board-pdfnote { flex: 0 0 auto; }
 .board-editor.is-full .board-pad { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
 .board-editor.is-full .board-pad .pad-body { flex: 1 1 auto; min-height: 0; }
-.board-editor.is-full .board-pad .pad-scroll { flex: 1 1 auto; min-height: 0; height: auto; max-height: none; }
+.board-editor.is-full .board-pad .pad-scroll { flex: 1 1 auto; min-height: 0; height: auto !important; max-height: none; }
 .notes-body { width: 100%; min-height: 50vh; padding: 0.7rem; font: inherit; line-height: 1.55; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .note-symbols { display: flex; flex-wrap: wrap; gap: 0.3rem; }
 .note-symbol { min-width: 40px; min-height: 40px; padding: 0 0.4rem; font: inherit; font-size: 1.05rem; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
@@ -1318,8 +1314,27 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .q-strip .is-w { color: #ff8496; }
 .q-strip .is-r { color: #ffdc7a; }
 .q-strip button[aria-current] { color: #08080c; background: #fff; }
-.ink-bar { position: sticky; top: 4.1rem; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; padding: 0.3rem 0.45rem; background: #0c0c0f; border: 1px solid var(--line); border-radius: 13px; }
-.ink-bar > i { width: 1px; height: 1.2rem; margin: 0 0.35rem; background: var(--line); }
+.practice .ink-bar { position: sticky; top: 4.1rem; z-index: 20; }
+.pad-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.75rem; padding: 0.35rem 0.2rem 0.15rem; }
+.pad-row[hidden], .pad-bar [hidden] { display: none; }
+.pad-more { border-top: 1px solid var(--line); }
+.pad-extras { margin-top: 0.3rem; border-top: 1px solid var(--line); gap: 0.4rem; }
+.pad-extras .formulae-btn { min-height: 32px; padding: 0.2rem 0.7rem; font-size: 0.76rem; font-weight: 600; border-radius: 9px; }
+.pad-row .width-field input { min-height: 34px; }
+.pad-row .ink-small[aria-pressed="true"] { color: #08080c; background: #fff; }
+.ink-small:disabled { opacity: 0.35; cursor: default; }
+.ink-tip { margin: 0; }
+.ink-tip:empty { display: none; }
+.board-save { margin-left: auto; padding-right: 0.4rem; }
+.q-work.is-full { position: fixed; inset: 0; z-index: 60; display: flex; flex-direction: column; gap: 0.5rem; max-width: none; padding: 0.5rem; overflow: hidden; background: var(--bg); overscroll-behavior: none; touch-action: pan-x pan-y; }
+.q-work.is-full > * { flex: 0 0 auto; }
+.q-work.is-full .ink-bar { position: static; }
+.q-work.is-full .q-card { max-height: 34vh; padding: 0.5rem; overflow: auto; }
+.q-work.is-full .ink-sheet { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.no-ink .mark-card { display: none !important; }
+.pad-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
+.ink-bar { padding: 0.3rem 0.45rem; background: #0c0c0f; border: 1px solid var(--line); border-radius: 13px; }
+.pad-main > i { width: 1px; height: 1.2rem; margin: 0 0.35rem; background: var(--line); }
 .ink-btn { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; font: inherit; color: #c9c9d2; background: none; border: 0; border-radius: 9px; cursor: pointer; }
 .ink-btn:hover { background: rgba(255, 255, 255, 0.09); }
 .ink-btn[aria-pressed="true"] { color: #08080c; background: #fff; }
@@ -1349,7 +1364,13 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .ink-small:hover, .q-mark:hover { color: #fff; background: rgba(255, 255, 255, 0.1); }
 .ink-grip { flex: 1 1 auto; display: grid; justify-items: center; gap: 0.25rem; font-size: 0.7rem; color: var(--muted); cursor: ns-resize; touch-action: none; user-select: none; -webkit-user-select: none; }
 .ink-grip i { width: 4rem; height: 4px; background: rgba(255, 255, 255, 0.24); border-radius: 4px; }
-.no-ink .ink-bar, .no-ink .ink-sheet { display: none; }
+.no-ink .ink-bar, .no-ink .ink-tip, .no-ink .ink-sheet { display: none; }
+@media (pointer: coarse) {
+  .ink-btn { width: 40px; height: 40px; }
+  .ink-colour { width: 36px; }
+  .ink-paper { width: auto; }
+  .ink-small { min-height: 40px; }
+}
 .q-bar { position: sticky; bottom: 0; z-index: 21; display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; padding: 0.5rem; background: #0c0c0f; border: 1px solid var(--line); border-radius: 14px; }
 .q-mark { min-height: 38px; padding: 0.3rem 0.8rem; font-size: 0.82rem; }
 .q-mark:disabled { opacity: 0.35; cursor: default; }
@@ -1561,7 +1582,7 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
   .hero-copy { flex-basis: 9rem; }
   .hero-action { flex: 1 1 100%; }
   .page-top { position: relative; top: 0; }
-  .ink-bar { top: 0.4rem; }
+  .practice .ink-bar { top: 0.4rem; }
 }
 @media (max-width: 40rem) {
   .page, .dash { padding: 0.6rem 0.9rem 2.5rem; }
@@ -1591,8 +1612,8 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
   .q-bar { gap: 0.35rem; }
   .q-mark { flex: 1 1 auto; justify-content: center; padding: 0.3rem 0.5rem; }
   .q-bar .btn { flex: 1 1 auto; }
-  .ink-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-  .ink-bar > * { flex: none; }
+  .pad-main { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .pad-main > * { flex: none; }
   .ink-grip { font-size: 0; }
   .days { gap: 0.2rem; }
   .due { grid-template-columns: minmax(0, 1fr) auto; }
@@ -1630,7 +1651,7 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
     <p><strong>Credit.</strong> The past papers and marking instructions are produced by Qualifications Scotland (formerly SQA). This site links to them. For every Maths, Mechanics and Physics question it also shows a cropped picture of the question taken from the published paper, so you can work on it on the sketch pad; if a picture cannot be loaded the site draws a summary card instead. Every paper remains the work of Qualifications Scotland.</p>
     <p><strong>Extra Questions.</strong> The PDFs under Extra Questions are not produced by Qualifications Scotland. Each one is the work of its own author.</p>
     <p><strong>Official and archive links.</strong> A link marked Official goes to a Qualifications Scotland or SQA web address. A link marked Archive goes to a school, teacher or other site that keeps older papers; it is not official and may move or disappear.</p>
-    <p><strong>Check the details.</strong> Topic labels, question summaries and flashcards were written for this site, and may contain mistakes. Marks are shown only where they could be confirmed. Always check the paper itself and the official course page.</p>
+    <p><strong>Check the details.</strong> Topic labels and question summaries were written for this site by reading each paper, and may contain mistakes. Marks are shown only where they could be confirmed. Always check the paper itself and the official course page.</p>
     <p class="muted" id="data-note"></p>
   </div>
 </footer>
@@ -1925,14 +1946,20 @@ function addStroke(h, s) {
   const ys = points.map((p) => p.y);
   // straight: drawn as it is, point to point (a ruler line or a shape), where a hand-drawn line is smoothed and would round off the corners
   h.strokes.push({
-    colour: s.colour, width: s.width, erase: Boolean(s.erase), straight: Boolean(s.straight), points,
+    colour: s.colour, width: s.width, erase: Boolean(s.erase), hi: Boolean(s.hi), straight: Boolean(s.straight), points,
     minY: Math.min(...ys), maxY: Math.max(...ys),
   });
   undoneOf(h).length = 0; // drawing something new ends the Redo
+  h.cleared = null;
 }
 
 function undo(h) {
-  if (h.strokes.length === 0) return false;
+  if (h.strokes.length === 0) {
+    if (!h.cleared) return false;
+    h.strokes.push(...h.cleared); // Undo straight after Clear brings the sheet back
+    h.cleared = null;
+    return true;
+  }
   undoneOf(h).push(h.strokes.pop());
   return true;
 }
@@ -1945,9 +1972,11 @@ function redo(h) {
   return true;
 }
 
+const canUndo = (h) => h.strokes.length > 0 || Boolean(h.cleared);
 const canRedo = (h) => undoneOf(h).length > 0;
 
 function clear(h) {
+  if (h.strokes.length) h.cleared = h.strokes.slice();
   h.strokes.length = 0;
   undoneOf(h).length = 0;
 }
@@ -1998,7 +2027,7 @@ const MAX_QUESTION_SHEETS = 20;
 // One entry per sheet, kept in the order they were added. 'free' is the plain sketch and is always there.
 function newSheet(id, question) {
   // paper is 'plain', 'grid' or 'lined'; ruler is the ruler on the sheet ({ x, y, angle, length, thickness } in sheet units) or null. feedback is the last marking Claude gave for this sheet (lastMark keeps what a re-check needs); markIn is what the student typed for it (kept per sheet).
-  return { id, question, history: createHistory(), paper: 'plain', ruler: null, sheetUnits: 0, scrollUnits: 0, image: null, pictureState: 'none', pictureNote: '', pictureTask: null, feedback: '', lastMark: null, markIn: { questionText: '', markingText: '', marks: '' } };
+  return { id, question, history: createHistory(), paper: 'lined', ruler: null, sheetUnits: 0, scrollUnits: 0, image: null, pictureState: 'none', pictureNote: '', pictureTask: null, feedback: '', lastMark: null, markIn: { questionText: '', markingText: '', marks: '' } };
 }
 
 function createSheets() {
@@ -3555,7 +3584,8 @@ function startProgress() {
   if (ownerMarker) ownerMarker.subscribe(setOwnerFileAllowance); // the owner's bigger file allowance for Notes (the student copy has no marker, so never gets it)
   progress = makeProgressStore(acc);
   progress.subscribe(onProgress);
-  startCards(acc); // the flashcards' own store
+  if (CARDS_ON) startCards(acc); // the flashcards' own store
+  startWork(acc); // written working and the daily counts
   startNotes(acc); // the Notes tab's own store: it keeps notes apart from the marks
   if (!acc) return;
   // Logging in or out starts a new store, so marks never carry over from one person to the next.
@@ -3641,7 +3671,7 @@ function savingDetails() {
   if (DATA.accounts) {
     return h('details', { class: 'callout' },
       h('summary', {}, 'How saving works'),
-      h('p', {}, 'When you are logged in, your marks and failed questions are saved to your account and follow you to any device you log in on.'),
+      h('p', {}, 'When you are logged in, your marks, failed questions, and the working and notes you write under a question are saved to your account and follow you to any device you log in on.'),
       h('p', {}, 'When you are not logged in, they are saved in this browser on this device only. They are not tied to you, so on a shared computer the next person using this browser could see them. After you log in you can choose to add them to your account or discard them.'),
       h('p', {}, 'Sketch pad drawings are never saved. They are cleared when you close or reload the page.'));
   }
@@ -4252,7 +4282,7 @@ function mountAccountBar(acc) {
       return { title: 'Your account', nodes: [
         extra && extra.note ? h('p', { class: 'account-note', role: 'status' }, extra.note) : null,
         h('p', {}, 'Logged in as ', h('strong', {}, st.email || ''), '.'),
-        h('p', { class: 'small muted' }, 'Your tracker marks, failed questions and notes are saved to this account, and you will see them on any device you log in on. Sketch pad drawings are never saved.'),
+        h('p', { class: 'small muted' }, 'Your marks, failed questions, notes, written working and daily counts are saved to this account, and you will see them on any device you log in on. Sketch pad drawings are never saved.'),
         h('div', { class: 'formulae-actions' },
           h('button', { type: 'button', class: 'btn primary', onclick: async () => { closeDialog(); await acc.logOut(); } }, 'Log out'),
           h('button', { type: 'button', class: 'btn', onclick: () => show('deleteConfirm') }, 'Delete my account'),
@@ -4269,7 +4299,7 @@ function mountAccountBar(acc) {
         if (r.ok) closeDialog(); else error.textContent = r.error || '';
       });
       return { title: 'Delete your account?', nodes: [
-        h('p', {}, 'This permanently deletes your account and every tracker mark, failed question and note saved in it. It cannot be undone.'), error,
+        h('p', {}, 'This permanently deletes your account and every mark, failed question, note and piece of working saved in it. It cannot be undone.'), error,
         h('div', { class: 'formulae-actions' }, yes, h('button', { type: 'button', class: 'btn primary', onclick: () => show('account') }, 'Keep my account'))] };
     },
   };
@@ -5211,6 +5241,7 @@ function worksheetPanel(subject) {
 // marker, and keeps them from running up the Claude bill, is the service itself (it checks the login on every request, see worker/README.md).
 const SITE_VARIANT = 'student'; // 'student' or 'owner'
 const OWNER_COPY = SITE_VARIANT === 'owner';
+const CARDS_ON = OWNER_COPY; // the flashcards are on the owner copy only for now; make this true to give them to students as well
 
 // The address of the small server program (the Worker, worker/README.md): it holds the entry password check for everybody and the
 // owner-only marker. With no slash at the end, for example 'https://marker-api.example.workers.dev'. Empty turns both off.
@@ -5714,20 +5745,21 @@ const SKETCH_KEYS_STORAGE = 'ah-sketch-keys-v1';
 // Every action a shortcut can run, in the order the settings window lists them. key is the shortcut it starts with.
 const SKETCH_KEY_ACTIONS = [
   { id: 'pen', label: 'Pen', group: 'Tools', key: 'P' },
+  { id: 'highlighter', label: 'Highlighter', group: 'Tools', key: 'I' },
   { id: 'eraser', label: 'Eraser', group: 'Tools', key: 'E' },
   { id: 'shape', label: 'Shapes', group: 'Tools', key: 'L' },
   { id: 'ruler', label: 'Ruler (show or hide it)', group: 'Tools', key: 'R' },
   { id: 'hand', label: 'Hand (scrolls the sheet)', group: 'Tools', key: 'H' },
-  { id: 'colour0', label: 'Colour 1 (Black)', group: 'Colour', key: '1' },
+  { id: 'colour0', label: 'Colour 1 (White)', group: 'Colour', key: '1' },
   { id: 'colour1', label: 'Colour 2 (Blue)', group: 'Colour', key: '2' },
   { id: 'colour2', label: 'Colour 3 (Red)', group: 'Colour', key: '3' },
   { id: 'colour3', label: 'Colour 4 (Green)', group: 'Colour', key: '4' },
-  { id: 'colour4', label: 'Colour 5 (Orange)', group: 'Colour', key: '5' },
+  { id: 'colour4', label: 'Colour 5 (Yellow)', group: 'Colour', key: '5' },
   { id: 'thinner', label: 'Thinner line, or smaller eraser', group: 'Size', key: '[' },
   { id: 'thicker', label: 'Thicker line, or bigger eraser', group: 'Size', key: ']' },
   { id: 'undo', label: 'Undo', group: 'Sheet', key: 'Ctrl+Z' },
   { id: 'redo', label: 'Redo', group: 'Sheet', key: 'Ctrl+Y' },
-  { id: 'clear', label: 'Clear the sheet (press twice)', group: 'Sheet', key: '' },
+  { id: 'clear', label: 'Clear the sheet', group: 'Sheet', key: '' },
   { id: 'save', label: 'Save PNG', group: 'Sheet', key: '' },
   { id: 'solution', label: 'Show or hide the solution', group: 'Sheet', key: 'S' },
   { id: 'fullscreen', label: 'Full screen', group: 'View', key: 'F' },
@@ -6642,7 +6674,7 @@ function createNotesStore({
 
    The saved drawing is one small JSON text:
      { "v": 1, "paper": "plain"|"grid"|"lined", "items": [ item, ... ] }
-   A pen stroke:  { "t": "p", "k": "pen"|"hi"|"er", "c": "#rrggbb", "w": width, "p": [x0, y0, x1, y1, ...] }   (er = eraser; hi = highlighter, which is no longer a tool, but a drawing made with it still opens and shows it)
+   A pen stroke:  { "t": "p", "k": "pen"|"hi"|"er", "c": "#rrggbb", "w": width, "p": [x0, y0, x1, y1, ...] }   (er = eraser; hi = highlighter)
    A shape:       { "t": "l"|"a"|"r"|"o"|"g", "c": "#rrggbb", "w": width, "a": [x1, y1, x2, y2] }   (line, arrow, rectangle, oval, triangle)
    Numbers are rounded to four decimals. What a drawing may hold is limited (BOARD_LIMITS), so a damaged or hostile file cannot make
    the page slow or run out of memory. Items are drawn in order, so an eraser stroke removes what was drawn before it and not what comes after. */
@@ -6651,11 +6683,12 @@ const BOARD_VERSION = 1;
 const BOARD_MAX_UNITS = 24; // the longest the board can grow, in board widths
 const BOARD_LIMITS = { items: 4000, pointsPerStroke: 3000, totalPoints: 200000 };
 const BOARD_PAPERS = ['plain', 'grid', 'lined'];
-// The colour grid shared by the whiteboard and the sketch pad: three rows of eight. The first five are the pen colours the keys 1 to 5 pick.
+// The colour grid shared by every pad: three rows of eight, all of them easy to see on the black page. The first five are the ones on the toolbar and the
+// colours the keys 1 to 5 pick.
 const DRAW_COLOURS = [
-  ['Black', '#111111'], ['Blue', '#1d4ed8'], ['Red', '#c62828'], ['Green', '#15803d'], ['Orange', '#c2410c'], ['Purple', '#7e22ce'], ['Teal', '#0f766e'], ['Pink', '#be185d'],
-  ['Dark grey', '#4b5563'], ['Navy', '#1e3a8a'], ['Maroon', '#7f1d1d'], ['Dark green', '#14532d'], ['Brown', '#78350f'], ['Indigo', '#4c1d95'], ['Dark teal', '#134e4a'], ['Magenta', '#86198f'],
-  ['Grey', '#9ca3af'], ['Sky blue', '#0ea5e9'], ['Light red', '#ef4444'], ['Light green', '#22c55e'], ['Amber', '#f59e0b'], ['Violet', '#a78bfa'], ['Cyan', '#06b6d4'], ['Rose', '#f472b6'],
+  ['White', '#f5f5f7'], ['Blue', '#5fb0ff'], ['Red', '#ff5c7a'], ['Green', '#4ade80'], ['Yellow', '#ffd84d'], ['Purple', '#c4a2fa'], ['Teal', '#2dd4bf'], ['Pink', '#f472b6'],
+  ['Light grey', '#c9c9d2'], ['Sky blue', '#7dd3fc'], ['Coral', '#ff8593'], ['Lime', '#a3e635'], ['Amber', '#ffb85c'], ['Lavender', '#ddd6fe'], ['Cyan', '#22d3ee'], ['Magenta', '#e879f9'],
+  ['Grey', '#92929e'], ['Pale blue', '#bfdbfe'], ['Pale pink', '#fecdd3'], ['Pale green', '#bbf7d0'], ['Cream', '#fef3c7'], ['Violet', '#a78bfa'], ['Aqua', '#a5f3fc'], ['Orange', '#fb923c'],
 ];
 const BOARD_SHAPES = [['line', 'l', 'Line'], ['arrow', 'a', 'Arrow'], ['rect', 'r', 'Rectangle'], ['oval', 'o', 'Oval'], ['triangle', 'g', 'Triangle']];
 const BOARD_STROKE_KINDS = { pen: 'pen', hi: 'hi', er: 'er' };
@@ -6667,6 +6700,43 @@ const COLOUR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 // The line width sliders (pen 1 to 16, eraser 1 to 18) as board widths, so a line is as thick on a phone as on a big screen.
 const boardPenWidth = (slider) => boardWidth(0.0008 + Math.min(16, Math.max(1, Math.round(Number(slider) || 1))) * 0.0008);
 const boardEraserWidth = (slider) => boardWidth(0.006 + (Math.min(18, Math.max(1, Math.round(Number(slider) || 1))) - 1) * 0.0014);
+
+/* Every pad is black. A drawing keeps the colour it was made in, and two rules decide how that colour is shown: on the screen a colour too dark for the
+   black page is shown lighter (drawings made when the page was white used black ink), and on a white page (a saved picture, the pictures sent for
+   marking) a colour too light for it is shown darker. */
+const PAD_BLACK = '#0a0a0c';
+const inkLuminance = (rgb) => { const [r, g, b] = rgb.map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+function inkWithLightness([r, g, b], next) {
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+  const sat = max === min ? 0 : (max - min) / (1 - Math.abs(2 * l - 1));
+  const to = next(l);
+  const c = (1 - Math.abs(2 * to - 1)) * sat;
+  return [r, g, b].map((v) => (max === min ? to : to - c / 2 + (c * (v - min)) / (max - min)));
+}
+const inkRgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+const inkHex = (rgb) => `#${rgb.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('')}`;
+const inkMemo = new Map();
+function inkShown(hex, onWhite) {
+  if (typeof hex !== 'string' || !COLOUR_PATTERN.test(hex)) return hex;
+  const key = `${hex}${onWhite ? 'w' : 'b'}`;
+  if (inkMemo.has(key)) return inkMemo.get(key);
+  const good = (rgb) => (onWhite ? 1.05 / (inkLuminance(rgb) + 0.05) >= 4.5 : (inkLuminance(rgb) + 0.05) / 0.05 >= 6);
+  const start = inkRgb(hex);
+  let out = hex;
+  if (!good(start)) {
+    let l = 0;
+    let rgb = inkWithLightness(start, (was) => { l = onWhite ? Math.min(1 - was, 0.45) : Math.max(1 - was, 0.6); return l; });
+    while (!good(rgb) && l > 0 && l < 1) { l = Math.min(1, Math.max(0, l + (onWhite ? -0.03 : 0.03))); rgb = inkWithLightness(start, () => l); }
+    out = inkHex(rgb);
+  }
+  if (inkMemo.size > 500) inkMemo.clear();
+  inkMemo.set(key, out);
+  return out;
+}
+const screenInk = (hex) => inkShown(hex, false);
+const printInk = (hex) => inkShown(hex, true);
 
 const boardRound = (n) => Math.round(n * 10000) / 10000;
 const boardClampX = (n) => Math.min(1, Math.max(0, n));
@@ -7055,7 +7125,8 @@ function paperLines(paper, W, H, offsetY) {
   if (paper === 'grid') for (let i = 1; i < 20; i++) lines.push({ x1: i * cell, y1: 0, x2: i * cell, y2: H, major: i % 5 === 0 });
   return lines;
 }
-function drawPaper(ctx, paper, W, H, offsetY) {
+// dark: for the black page on the screen; without it the lines are for a white page.
+function drawPaper(ctx, paper, W, H, offsetY, dark = false) {
   const lines = paperLines(paper, W, H, offsetY);
   if (!lines.length) return;
   ctx.save();
@@ -7063,7 +7134,7 @@ function drawPaper(ctx, paper, W, H, offsetY) {
   for (const major of [false, true]) {
     ctx.beginPath();
     for (const l of lines) if (l.major === major) { ctx.moveTo(l.x1, l.y1); ctx.lineTo(l.x2, l.y2); }
-    ctx.strokeStyle = major ? '#b5c3e6' : '#d6def2';
+    ctx.strokeStyle = dark ? (major ? 'rgba(255, 255, 255, 0.15)' : 'rgba(255, 255, 255, 0.08)') : (major ? '#b5c3e6' : '#d6def2');
     ctx.lineWidth = major ? 1.2 : 1;
     ctx.stroke();
   }
@@ -7074,12 +7145,14 @@ function drawPaper(ctx, paper, W, H, offsetY) {
 
 // Draws one item. W is the board's width in pixels and offsetY how far the top of the strip is below the top of the page, in pixels.
 // Eraser strokes remove what is already on the layer, so the layer must be transparent paper-free ink; the paper is drawn apart from it.
-function drawBoardItem(ctx, it, W, offsetY) {
+// onWhite: for a white page (a saved picture) instead of the black one on the screen. A highlighter keeps its colour there, as it is see-through.
+function drawBoardItem(ctx, it, W, offsetY, onWhite = false) {
+  const ink = !onWhite ? screenInk(it.c) : it.t === 'p' && it.k === 'hi' ? it.c : printInk(it.c);
   ctx.save();
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  ctx.strokeStyle = it.c;
-  ctx.fillStyle = it.c;
+  ctx.strokeStyle = ink;
+  ctx.fillStyle = ink;
   ctx.lineWidth = it.w * W * (it.t === 'p' && it.k === 'hi' ? 3 : 1);
   ctx.globalAlpha = it.t === 'p' && it.k === 'hi' ? 0.35 : 1;
   ctx.globalCompositeOperation = it.t === 'p' && it.k === 'er' ? 'destination-out' : 'source-over';
@@ -7948,13 +8021,13 @@ function createSideScroll(scroller, label, { holding = () => false } = {}) {
 }
 
 // ---- site/src/colourPick.js
-/* The colour grid of the whiteboard and the sketch pad: 24 colour squares (DRAW_COLOURS) and a box to type a hex code in. Uses h() from app.js and
+/* The colour grid behind More on every pad's toolbar (padBar.js): 24 colour squares (DRAW_COLOURS) and a box to type a hex code in. Uses h() from app.js and
    DRAW_COLOURS and normaliseHex() from whiteboard.js. It keeps no colour of its own: get() says which colour is in use and set(hex) is called when
    a person picks another, so the whiteboard and the pad each keep theirs where they always did. */
 
 const COLOUR_TEXTS = {
   box: 'Colour as a hex code',
-  boxTitle: 'Type a colour as a hex code, like #1d4ed8 or #f00, and press Enter.',
+  boxTitle: 'Type a colour as a hex code, like #5fb0ff or #f00, and press Enter. A very dark colour is shown lighter, so it can be seen on the black page.',
   grid: 'Colours',
 };
 // Whether text could still become a hex code if more were typed: only # and the digits 0 to 9 and letters A to F, at most six of them.
@@ -7970,7 +8043,7 @@ function blurTextEntry() {
 }
 
 /* createColourPicker({ get, set }) -> { el, squares, refresh(active = true) }
-   squares are the 24 buttons in the order of DRAW_COLOURS (the sketch pad puts the key hints of 1 to 5 on the first five). refresh() makes the grid,
+   squares are the 24 buttons in the order of DRAW_COLOURS. refresh() makes the grid,
    the sample and the box show get() again: call it whenever the colour may have changed. With active false (the tool in use does not draw) no square
    looks chosen. The box is only rewritten when it is not being typed in, so a change made elsewhere never takes the text out from under a person. */
 function createColourPicker({ get, set }) {
@@ -7995,7 +8068,7 @@ function createColourPicker({ get, set }) {
     for (const q of squares) q.setAttribute('aria-pressed', String(active && q.dataset.colour === now));
     if (tab < 0) tab = 0;
     squares.forEach((q, i) => q.setAttribute('tabindex', i === tab ? '0' : '-1')); // one stop in the grid for Tab; the arrow keys move inside it
-    sample.style.background = now;
+    sample.style.background = screenInk(now); // as it will be drawn: a very dark colour is shown lighter on the black page
     if (force || document.activeElement !== box) { box.value = now; mark(false); }
   }
   // What was typed is taken when the box is left or Enter is pressed: a good code is used, a wrong one is put right. Leaving the box with the
@@ -8032,15 +8105,218 @@ function createColourPicker({ get, set }) {
   };
 }
 
+// ---- site/src/padBar.js
+/* The toolbar and the bar under the pad, shared by every place to draw on the site: the question page (practice.js), the Sketch tab (app.js)
+   and the whiteboards and PDFs in Notes (boardUi.js). All of them have the same tools in the same order, the same colours, sizes and black
+   page, and one set of choices (boardPrefs), so the pen picked on one pad is the pen on the next. A pad only says what its buttons do and
+   which extra buttons of its own it has. Uses h(), icon() and select() from app.js. */
+
+const boardPrefs = {
+  tool: 'pen', shape: 'line', snap: false, colour: DRAW_COLOURS[0][1], width: 3, eraser: 8, // width is 1 to 16 and eraser 1 to 18
+  fingers: true, // whether a finger may draw; turns itself off the first time a stylus is seen
+  leftFull: false, // Exit full screen was pressed, so a touch screen stops opening pads in full screen
+};
+const PAD_TOOL_LIST = [['pen', 'sketch', 'Pen'], ['hi', 'marker', 'Highlighter'], ['er', 'eraser', 'Eraser'], ['shape', 'shapes', 'Shapes'], ['ruler', 'ruler', 'Ruler'], ['hand', 'move', 'Hand (scrolls the page)']];
+const PAD_SIZES = [['Thin', 'Small', 1, 3], ['Medium', 'Medium', 3, 8], ['Thick', 'Big', 6, 16]]; // name for a line, name for the eraser, width, eraser
+const PAD_QUICK_COLOURS = 5;
+const PAD_PAPERS = [['lined', 'Lines'], ['grid', 'Squares'], ['plain', 'Plain']];
+const PAD_DRAWS = ['pen', 'hi', 'shape'];
+
+// How wide the tool in use draws, in pad widths. A narrow pad gets a wider line, or a phone's would be too thin to read.
+function padToolWidth(W, tool = boardPrefs.tool) {
+  const k = Math.max(1, 900 / Math.max(1, W));
+  if (tool === 'er') return Math.min(BOARD_WIDTH_RANGE.max, boardEraserWidth(boardPrefs.eraser) * k);
+  return Math.min(BOARD_WIDTH_RANGE.max, boardPenWidth(boardPrefs.width) * k * (tool === 'hi' ? 2.4 : 1));
+}
+// One step thinner (-1) or thicker (1), for the tool in use.
+function padStepSize(dir) {
+  if (boardPrefs.tool === 'er') boardPrefs.eraser = Math.min(18, Math.max(1, boardPrefs.eraser + dir));
+  else boardPrefs.width = Math.min(16, Math.max(1, boardPrefs.width + dir));
+}
+
+/* createPadBar({ label, on, extras, status }) -> { el, tools, colours, buttons, paint(state) }
+   on holds what the buttons do: tool(name), changed(), undo(), redo(), clear(), paper(name), fingers(), full(), png(), hideRuler(), marking().
+   extras are the pad's own buttons (on a second row) and status goes at the end of the first row. paint() shows boardPrefs and the state it is given:
+   { undo, redo, ink, paper, ruler, full, png, marking }: whether there is something to undo, redo or clear, the paper, whether the ruler is out,
+   whether the pad is full screen, whether Save PNG makes sense, and whether the marking card is there. */
+function createPadBar({ label, on, extras = [], status = null }) {
+  const tool = (name, text, press, cls = '', data = {}) => {
+    const b = h('button', { type: 'button', class: `ink-btn ${cls}`.trim(), 'aria-label': text, title: text, onclick: press }, name ? icon(name, 17) : null);
+    Object.assign(b.dataset, data);
+    return b;
+  };
+  let paper = 'lined';
+  const change = () => { on.changed(); };
+  const pickColour = (hex) => { boardPrefs.colour = hex; if (!PAD_DRAWS.includes(boardPrefs.tool)) on.tool('pen'); change(); };
+  const tools = new Map(PAD_TOOL_LIST.map(([name, ic, text]) => [name, tool(ic, text, () => on.tool(name), '', { tool: name })]));
+  const colours = DRAW_COLOURS.slice(0, PAD_QUICK_COLOURS).map(([name, hex]) => { const b = tool(null, name, () => pickColour(hex), 'ink-colour', { colour: hex }); b.style.setProperty('--c', hex); return b; });
+  const sizes = PAD_SIZES.map(([, , width, eraser], i) => {
+    const b = tool(null, '', () => { if (boardPrefs.tool === 'er') boardPrefs.eraser = eraser; else boardPrefs.width = width; change(); }, 'ink-width', { size: String(i) });
+    b.style.setProperty('--w', `${1.5 + i * 1.5}px`);
+    return b;
+  });
+  const buttons = {
+    more: tool('sliders', 'More colours and sizes', () => { more.hidden = !more.hidden; buttons.more.setAttribute('aria-expanded', String(!more.hidden)); }, '', { action: 'more' }),
+    undo: tool('undo', 'Undo', on.undo, '', { action: 'undo' }),
+    redo: tool('redo', 'Redo', on.redo, '', { action: 'redo' }),
+    clear: tool('trash', 'Clear the writing (Undo brings it back)', on.clear, '', { action: 'clear' }),
+    fingers: tool('hand', 'Draw with a finger', on.fingers, '', { action: 'fingers' }),
+    paper: h('button', { type: 'button', class: 'ink-btn ink-paper', 'data-action': 'paper', onclick: () => on.paper(PAD_PAPERS[(PAD_PAPERS.findIndex(([v]) => v === paper) + 1) % PAD_PAPERS.length][0]) }),
+    png: tool('download', 'Save as a picture (PNG)', on.png, '', { action: 'save-png' }),
+    full: tool('expand', 'Full screen', on.full, '', { action: 'fullscreen' }),
+    marking: h('button', { type: 'button', class: 'ink-small', 'data-action': 'to-marking', title: 'Go to the marking card under the pad', onclick: on.marking }, icon('check', 14), 'Go to marking'),
+  };
+  buttons.more.setAttribute('aria-expanded', 'false');
+
+  // the row that opens: every colour, a hex code, and the sizes between the three quick ones
+  const picker = createColourPicker({ get: () => boardPrefs.colour, set: pickColour });
+  const slider = (text, key, max) => {
+    const input = h('input', { type: 'range', min: '1', max: String(max), step: '1', 'aria-label': text });
+    const out = h('output', {});
+    input.addEventListener('input', () => { boardPrefs[key] = Number(input.value); change(); });
+    return { field: h('label', { class: 'width-field' }, text, input, out), show: () => { input.value = String(boardPrefs[key]); out.textContent = String(boardPrefs[key]); } };
+  };
+  const width = slider('Line width', 'width', 16);
+  const eraser = slider('Eraser size', 'eraser', 18);
+  const more = h('div', { class: 'pad-row pad-more', hidden: true }, picker.el, width.field, eraser.field);
+
+  // the row under it: which shape, or putting the ruler away, for the tool in use, and the pad's own buttons
+  const shapePick = select(BOARD_SHAPES.map(([name, , text]) => [name, text]), boardPrefs.shape, (v) => { boardPrefs.shape = v; change(); });
+  shapePick.setAttribute('aria-label', 'Shape');
+  const snap = h('button', { type: 'button', class: 'ink-small', 'data-action': 'snap', title: 'Lines turn to the nearest 15 degrees; rectangles and ovals become squares and circles', onclick: () => { boardPrefs.snap = !boardPrefs.snap; change(); } }, 'Snap');
+  const hideRuler = h('button', { type: 'button', class: 'ink-small', 'data-action': 'hide-ruler', onclick: on.hideRuler }, 'Hide ruler');
+  const own = h('div', { class: 'pad-row pad-extras' }, shapePick, snap, hideRuler, buttons.marking, extras);
+
+  const el = h('div', { class: 'ink-bar pad-bar board-bar', role: 'group', 'aria-label': label },
+    h('div', { class: 'pad-main' }, [...tools.values()], h('i'), colours, buttons.more, h('i'), sizes, h('i'), buttons.undo, buttons.redo, buttons.clear, h('i'), buttons.fingers, buttons.paper, h('i'), buttons.png, buttons.full, status),
+    more, own);
+
+  function paint(s) {
+    const t = boardPrefs.tool;
+    const erasing = t === 'er';
+    paper = s.paper;
+    for (const [name, b] of tools) b.setAttribute('aria-pressed', String(name === t));
+    for (const b of colours) b.setAttribute('aria-pressed', String(PAD_DRAWS.includes(t) && b.dataset.colour === boardPrefs.colour));
+    sizes.forEach((b, i) => {
+      const [line, rubber, w, e] = PAD_SIZES[i];
+      b.setAttribute('aria-pressed', String(erasing ? boardPrefs.eraser === e : boardPrefs.width === w));
+      b.title = erasing ? `${rubber} eraser` : `${line} line`;
+      b.setAttribute('aria-label', b.title);
+    });
+    width.show();
+    eraser.show();
+    width.field.hidden = erasing;
+    eraser.field.hidden = !erasing;
+    picker.refresh(PAD_DRAWS.includes(t));
+    shapePick.value = boardPrefs.shape;
+    shapePick.hidden = t !== 'shape';
+    snap.hidden = t !== 'shape';
+    snap.setAttribute('aria-pressed', String(boardPrefs.snap));
+    hideRuler.hidden = !s.ruler;
+    buttons.undo.disabled = !s.undo;
+    buttons.redo.disabled = !s.redo;
+    buttons.clear.disabled = !s.ink;
+    buttons.png.disabled = !s.ink;
+    buttons.png.hidden = s.png === false;
+    buttons.fingers.setAttribute('aria-pressed', String(boardPrefs.fingers));
+    buttons.paper.textContent = (PAD_PAPERS.find(([v]) => v === paper) || PAD_PAPERS[0])[1];
+    buttons.paper.dataset.paper = paper;
+    buttons.paper.setAttribute('aria-label', `Paper: ${buttons.paper.textContent}. Press to change.`);
+    buttons.full.setAttribute('aria-pressed', String(Boolean(s.full)));
+    if (Boolean(s.full) !== (buttons.full.dataset.full === 'on')) {
+      buttons.full.dataset.full = s.full ? 'on' : '';
+      buttons.full.replaceChildren(icon(s.full ? 'shrink' : 'expand', 17));
+    }
+    buttons.full.title = s.full ? 'Exit full screen' : 'Full screen';
+    buttons.full.setAttribute('aria-label', buttons.full.title);
+    buttons.marking.hidden = !s.marking;
+    own.hidden = [...own.children].every((x) => x.hidden);
+  }
+  return { el, tools, colours, buttons, paint };
+}
+
+/* The bar under every pad: Fit to writing, a grip to drag, and More space. get() is the pad's height in CSS pixels, set(px) changes it (and keeps it in
+   range), fit() is the height that just holds the writing, normal() the height a double click goes back to, range() the shortest and tallest. */
+function createPadFoot({ get, set, fit, normal, range, step = 320 }) {
+  const grip = h('div', {
+    class: 'ink-grip pad-grip', role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal',
+    'aria-label': 'Pad height. Drag, or press the Up and Down arrow keys, to make the pad shorter or taller. Double click to reset.',
+  }, h('i'), 'Drag for more or less space');
+  const go = (px) => { set(px); paint(); };
+  function paint() {
+    const [min, max] = range();
+    for (const [k, v] of [['min', min], ['max', max], ['now', get()]]) grip.setAttribute(`aria-value${k}`, String(Math.round(v)));
+  }
+  let drag = null;
+  grip.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    e.preventDefault();
+    try { grip.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
+    drag = { id: e.pointerId, y: e.clientY, from: get() };
+  });
+  grip.addEventListener('pointermove', (e) => { if (drag && e.pointerId === drag.id) go(drag.from + e.clientY - drag.y); });
+  const stop = (e) => { if (drag && e.pointerId === drag.id) drag = null; };
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) grip.addEventListener(type, stop);
+  grip.addEventListener('dblclick', () => go(normal()));
+  grip.addEventListener('keydown', (e) => {
+    const [min, max] = range();
+    const next = { ArrowUp: get() - 40, ArrowDown: get() + 40, PageUp: get() - 200, PageDown: get() + 200, Home: min, End: max }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    go(next);
+  });
+  const el = h('div', { class: 'ink-foot' },
+    h('button', { type: 'button', class: 'ink-small', onclick: () => go(fit()) }, 'Fit to writing'), grip,
+    h('button', { type: 'button', class: 'ink-small', onclick: () => go(get() + step) }, '+ More space'));
+  return { el, grip, paint };
+}
+
+// A drawing as a picture to keep: dark ink on a white page, so it prints. picture is a canvas to put above the working (the question), or null.
+async function padPng({ items, paper, picture = null, width = 1400 }) {
+  const units = Math.min(BOARD_MAX_UNITS, Math.max(0.4, items.reduce((m, it) => Math.max(m, it.maxY), 0) + 0.03));
+  const size = exportSize(units, width, { maxArea: 8_000_000 });
+  const band = picture ? Math.round(size.width * (picture.height / picture.width)) : 0;
+  const out = h('canvas', { width: size.width, height: size.height + band });
+  const ctx = out.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, out.width, out.height);
+  if (picture) ctx.drawImage(picture, 0, 0, size.width, band);
+  ctx.translate(0, band);
+  drawPaper(ctx, paper, size.width, size.height, 0);
+  const ink = h('canvas', { width: size.width, height: size.height });
+  const ictx = ink.getContext('2d');
+  for (const it of items) drawBoardItem(ictx, it, size.width, 0, true);
+  ctx.drawImage(ink, 0, 0);
+  return canvasBlob(out, 'image/png');
+}
+
+/* Marking reads strokes the way the Sketch tab keeps them. This gives the items of a board in that form, moved up by dy, and always the same object for
+   the same item, so the marking card can tell whether the working changed. */
+const markStrokeCache = new WeakMap();
+function boardMarkStrokes(items, dy = 0) {
+  return items.map((it) => {
+    const had = markStrokeCache.get(it);
+    if (had && had.dy === dy) return had.stroke;
+    let points = [];
+    if (it.t === 'p') for (let i = 0; i < it.p.length; i += 2) points.push({ x: it.p[i], y: it.p[i + 1] - dy });
+    else points = (shapePolyline((BOARD_SHAPES.find(([, t]) => t === it.t) || BOARD_SHAPES[0])[0], { x: it.a[0], y: it.a[1] - dy }, { x: it.a[2], y: it.a[3] - dy }, it.w) || []);
+    const ys = points.map((p) => p.y);
+    const hi = it.t === 'p' && it.k === 'hi';
+    const stroke = { colour: it.c, width: it.w * (hi ? 3 : 1), erase: it.t === 'p' && it.k === 'er', hi, straight: it.t !== 'p', points, minY: Math.min(...ys), maxY: Math.max(...ys) };
+    markStrokeCache.set(it, { dy, stroke });
+    return stroke;
+  });
+}
+// What the marking card needs to know about a pad that is not a sheet of the Sketch tab.
+const newMarkSheet = (question, label = '') => ({ question, label, history: { strokes: [] }, image: null, feedback: '', lastMark: null, markIn: { questionText: '', markingText: '', marks: '' } });
+
 // ---- site/src/boardUi.js
-/* The whiteboard of a whiteboard note: a white page that grows downwards, with pen, eraser, shapes, a ruler, a colour grid and undo. The drawing
+/* The whiteboard of a whiteboard note: a black page that grows downwards, with the tools every pad has (padBar.js). The drawing
    model and the maths are in whiteboard.js; the file is kept by the notes store (notes.js). Uses h() and select() from app.js, exportSize()
-   and sheetHeightFor() from the sketch pad's helpers, and canvasBlob(). Three canvases are stacked: the paper (white and its lines), the ink
+   and sheetHeightFor() from the sketch pad's helpers, and canvasBlob(). Three canvases are stacked: the paper (black and its lines), the ink
    (strokes and shapes, so the eraser removes ink and never the paper) and an overlay (the ruler and the guide of the shape being drawn). Only
    the part of the page that is on screen is drawn, so a long board costs no more than a short one. */
 
-const boardPrefs = { tool: 'pen', shape: 'line', colour: '#111111', width: 4, eraser: 8, snap: false, leftFull: false }; // kept while the page is open; leftFull: Exit full screen was pressed, so a touch screen stops opening boards full screen
-const BOARD_TOOL_LIST = [['pen', 'Pen'], ['er', 'Eraser'], ['shape', 'Shapes'], ['ruler', 'Ruler'], ['hand', 'Hand']]; // no highlighter: a drawing made with one before it was taken out still opens and shows it
 const BOARD_SAVE_MS = 700;
 const BOARD_TEXTS = {
   loading: 'Opening your whiteboard…',
@@ -8053,7 +8329,7 @@ const BOARD_TEXTS = {
   saved: 'Saved.',
   saving: 'Saving…',
   unsaved: 'Not saved yet…',
-  penSeen: 'A stylus was detected, so fingers are off: a resting hand cannot draw or scroll. Two fingers still do nothing here; use the Hand tool, or press Fingers to turn them back on.',
+  penSeen: 'A stylus was detected, so fingers are off: a resting hand cannot draw or scroll. Two fingers still do nothing here; use the Hand tool, or press Draw with a finger to turn them back on.',
   fingersOn: 'Fingers are on: one finger draws and two fingers scroll the page.',
   fingersOff: 'Fingers are off. The Hand tool still scrolls with a finger.',
   fullOn: 'Full screen: nothing behind the whiteboard can scroll or zoom, so a pen, a hand or a sleeve cannot move the page. Press Exit full screen, or the Escape key, when you are done.',
@@ -8097,15 +8373,15 @@ function drawBoardRuler(ctx, r, W, top) {
   ctx.save();
   ctx.translate(r.x * W, r.y * W - top);
   ctx.rotate(r.angle);
-  ctx.fillStyle = 'rgba(255, 228, 120, 0.55)';
-  ctx.strokeStyle = '#8a6d00';
+  ctx.fillStyle = 'rgba(255, 220, 122, 0.2)';
+  ctx.strokeStyle = '#ffdc7a';
   ctx.lineWidth = 1.5;
   ctx.beginPath();
   ctx.rect(-L / 2, -T / 2, L, T);
   ctx.fill();
   ctx.stroke();
-  ctx.fillStyle = '#5c4800';
-  ctx.strokeStyle = '#5c4800';
+  ctx.fillStyle = '#ffe9a8';
+  ctx.strokeStyle = '#ffe9a8';
   ctx.lineWidth = 1;
   ctx.font = `${Math.max(9, Math.round(T * 0.26))}px system-ui, sans-serif`;
   ctx.textAlign = 'center';
@@ -8148,7 +8424,6 @@ function mountBoard({ note, store, say }) {
   let board = null;
   let ruler = null; // the ruler on show, or null
   let act = null; // what the pointer is doing right now
-  let fingers = true;
   let penNoticed = false;
   let sheetUnits = 0;
   let cssW = 0;
@@ -8177,7 +8452,15 @@ function mountBoard({ note, store, say }) {
   const sheet = h('div', { class: 'pad-sheet' }, layer);
   const scroller = h('div', { class: 'pad-scroll board-scroll' }, sheet);
   const rail = createSideScroll(scroller, 'Scroll the whiteboard', { holding: () => act !== null && act.mode !== 'pan' && act.mode !== 'pan2' }); // locked to fingers while writing, not while the board itself is being scrolled
-  const pad = h('div', { class: 'pad board-pad' }, h('div', { class: 'pad-body' }, scroller, rail.el));
+  const padHeights = () => [240, Math.max(340, Math.min(2000, Math.round(window.innerHeight * 1.5)))];
+  const foot = createPadFoot({
+    get: () => scroller.clientHeight,
+    set: (px) => { const [min, max] = padHeights(); scroller.style.height = `${Math.round(clampPadHeight(px, min, max))}px`; scroller.style.maxHeight = 'none'; resize(); },
+    fit: () => boardUsedHeight(board) * cssW + 40, normal: () => window.innerHeight * 0.68, range: padHeights,
+  });
+  const pad = h('div', { class: 'pad board-pad' }, h('div', { class: 'pad-body' }, scroller, rail.el), foot.el);
+  let marking = null; // the Mark my working card, on the owner's copy
+  const markSheets = new Map();
   const paperCtx = paperCanvas.getContext('2d');
   const inkCtx = inkCanvas.getContext('2d');
   const overCtx = overCanvas.getContext('2d');
@@ -8209,9 +8492,9 @@ function mountBoard({ note, store, say }) {
     const top = scroller.scrollTop;
     if (board.pdf) drawPdfPaper(top);
     else {
-      paperCtx.fillStyle = '#ffffff';
+      paperCtx.fillStyle = PAD_BLACK;
       paperCtx.fillRect(0, 0, cssW, cssH);
-      drawPaper(paperCtx, board.paper, cssW, cssH, top);
+      drawPaper(paperCtx, board.paper, cssW, cssH, top, true);
     }
     inkCtx.clearRect(0, 0, cssW, cssH);
     for (const it of boardItemsInView(board, top / cssW, (top + cssH) / cssW)) drawBoardItem(inkCtx, it, cssW, top);
@@ -8229,6 +8512,7 @@ function mountBoard({ note, store, say }) {
     pdfSource.render(n, cssW, pdfDpr()).then((canvas) => {
       pdfPending.delete(key);
       if (torn) { canvas.width = 0; return; }
+      darkenPage(canvas);
       pdfBitmaps.set(key, canvas);
       while (pdfBitmaps.size > 5) { const [oldKey, old] = pdfBitmaps.entries().next().value; old.width = 0; pdfBitmaps.delete(oldKey); }
       queue();
@@ -8241,9 +8525,25 @@ function mountBoard({ note, store, say }) {
     wantPdfPage(n, key);
     return null;
   }
-  // The pages on a grey desk: a PDF page's picture, or a blank sheet with its own paper, or a placeholder while the picture is made or if it cannot be.
+  // A page of a PDF, light on dark like every other page: turned inside out, then given its own hues back (red stays red).
+  function darkenPage(canvas) {
+    const copy = h('canvas', { width: canvas.width, height: canvas.height });
+    copy.getContext('2d').drawImage(canvas, 0, 0);
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'difference';
+    ctx.fillStyle = '#f2f2f4';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.globalCompositeOperation = 'color';
+    ctx.drawImage(copy, 0, 0);
+    ctx.restore();
+    copy.width = 0;
+  }
+  // The pages on a dark grey desk: a PDF page's picture, or a blank sheet with its own paper, or a placeholder while the picture is made or if it cannot be.
   function drawPdfPaper(top) {
-    paperCtx.fillStyle = '#d3d9e8';
+    paperCtx.fillStyle = '#26262d';
     paperCtx.fillRect(0, 0, cssW, cssH);
     const pages = board.pdf.pages;
     for (let i = Math.max(0, pdfPageAt(layout, top / cssW) - 1); i < pages.length; i++) {
@@ -8252,7 +8552,7 @@ function mountBoard({ note, store, say }) {
       if (y > cssH) break;
       const sheetH = pg.a * cssW;
       if (y + sheetH < 0) continue;
-      paperCtx.fillStyle = '#ffffff';
+      paperCtx.fillStyle = PAD_BLACK;
       paperCtx.fillRect(0, y, cssW, sheetH);
       if (pg.s === 'b') {
         paperCtx.save();
@@ -8260,19 +8560,19 @@ function mountBoard({ note, store, say }) {
         paperCtx.rect(0, y, cssW, sheetH);
         paperCtx.clip();
         paperCtx.translate(0, y);
-        drawPaper(paperCtx, pg.paper, cssW, sheetH, 0);
+        drawPaper(paperCtx, pg.paper, cssW, sheetH, 0, true);
         paperCtx.restore();
       } else {
         const picture = pdfBitmap(pg.n);
         if (picture) paperCtx.drawImage(picture, 0, y, cssW, sheetH);
         else {
-          paperCtx.fillStyle = '#7a8499';
+          paperCtx.fillStyle = '#92929e';
           paperCtx.font = '15px system-ui, sans-serif';
           paperCtx.textAlign = 'center';
           paperCtx.fillText(pdfBroken.has(pg.n) ? `Page ${pg.n} of the PDF could not be drawn` : pdfState === 'failed' ? `Page ${pg.n} of the PDF is not available` : `Page ${pg.n}…`, cssW / 2, Math.min(Math.max(y + sheetH / 2, 28), cssH - 14));
         }
       }
-      paperCtx.strokeStyle = '#9aa5bd';
+      paperCtx.strokeStyle = '#3a3a43';
       paperCtx.lineWidth = 1;
       paperCtx.strokeRect(0.5, y + 0.5, cssW - 1, sheetH - 1);
     }
@@ -8283,7 +8583,9 @@ function mountBoard({ note, store, say }) {
   }
   function updatePageInfo() {
     const text = !board || !board.pdf || !board.pdf.pages.length || !cssW ? '' : `Page ${pdfPageAt(layout, (scroller.scrollTop + cssH / 3) / cssW) + 1} of ${board.pdf.pages.length}`;
-    if (pageInfo.textContent !== text) pageInfo.textContent = text;
+    if (pageInfo.textContent === text) return;
+    pageInfo.textContent = text;
+    if (marking) marking.sync(); // another page is another piece of working
   }
   const relayout = () => { layout = pdfBoardLayout(board.pdf.pages); };
   // What the PDF note holds is fetched through the notes store (this device or the account) and opened for its pages.
@@ -8403,6 +8705,24 @@ function mountBoard({ note, store, say }) {
     future.length = 0;
     changed();
   }
+  /* ----- marking: the whole whiteboard, or the page of a PDF that is on show, with that page as the picture of the question ----- */
+  function markSheet() {
+    const pages = board && board.pdf ? board.pdf.pages : [];
+    const at = pages.length && cssW ? pdfPageAt(layout, (scroller.scrollTop + cssH / 3) / cssW) : -1;
+    const from = pages.slice(0, at + 1).findLast((p) => p.s !== 'b'); // working on a blank page belongs to the PDF page before it
+    const key = at < 0 ? 'all' : pages[at].s === 'b' ? `blank ${at} ${from ? from.n : 0}` : `page ${pages[at].n}`;
+    let sh = markSheets.get(key);
+    if (!sh) {
+      sh = newMarkSheet(null, at < 0 ? 'the working on this whiteboard. Say which question it answers below.' : `the working on page ${at + 1}.${from ? ` Page ${from.n} of the PDF is sent with it as the question; say below which question on the page it answers.` : ' Say which question it answers below.'}`);
+      if (from) sh.image = { generated: false, make: async () => { if (!pdfSource) throw { code: 'image_rejected' }; return pdfSource.render(from.n, 900, 1); } };
+      markSheets.set(key, sh);
+    }
+    const row = at < 0 ? null : layout.rows[at];
+    const items = !board ? [] : !row ? board.items : board.items.filter((it) => { const mid = (it.minY + it.maxY) / 2; return mid >= row.top && mid < row.bottom + PDF_BOARD.gap; });
+    sh.history = { strokes: boardMarkStrokes(items, row ? row.top : 0) };
+    return sh;
+  }
+
   function undo() {
     const op = past.pop();
     if (!op) return;
@@ -8442,13 +8762,13 @@ function mountBoard({ note, store, say }) {
     const side = tool === 'er' || !ruler ? 0 : rulerEdgeNear(ruler, p);
     const start = side ? rulerSnapPoint(ruler, p, side) : p;
     const base = { id: e.pointerId, kind: e.pointerType, side, colour: boardPrefs.colour };
-    if (tool === 'shape') act = { ...base, mode: 'shape', shape: boardPrefs.shape, from: start, to: start, width: boardPenWidth(boardPrefs.width) };
-    else act = { ...base, mode: 'stroke', skind: tool, pts: [start], width: tool === 'er' ? boardEraserWidth(boardPrefs.eraser) : boardPenWidth(boardPrefs.width) };
+    if (tool === 'shape') act = { ...base, mode: 'shape', shape: boardPrefs.shape, from: start, to: start, width: padToolWidth(cssW) };
+    else act = { ...base, mode: 'stroke', skind: tool, pts: [start], width: padToolWidth(cssW) };
     queue();
   }
   function touchDown(e) {
     if (boardPrefs.tool === 'hand') { if (!act) begin(e); return; } // the Hand tool is the sure way to scroll with one finger
-    if (!fingers) return;
+    if (!boardPrefs.fingers) return;
     if ([...touches.values()].some((t) => t.ignore)) { touches.set(e.pointerId, { x: e.clientX, y: e.clientY, ignore: true }); return; }
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY, ignore: false });
     if (touches.size === 1) { if (!act) begin(e); return; }
@@ -8470,8 +8790,8 @@ function mountBoard({ note, store, say }) {
     rail.stylusSeen();
     if (penNoticed) return;
     penNoticed = true;
-    if (!fingers) return;
-    fingers = false;
+    if (!boardPrefs.fingers) return;
+    boardPrefs.fingers = false;
     dropTouches();
     refreshBar();
     say(BOARD_TEXTS.penSeen);
@@ -8546,46 +8866,30 @@ function mountBoard({ note, store, say }) {
   const rulerReadout = () => rulerReadoutText(ruler);
 
   /* ----- the toolbar ----- */
-  const toolButtons = new Map(BOARD_TOOL_LIST.map(([name, label]) => [name, h('button', { type: 'button', class: 'btn', 'data-tool': name, onclick: () => setTool(name) }, label)]));
-  const shapePick = select(BOARD_SHAPES.map(([name, , label]) => [name, label]), boardPrefs.shape, (v) => { boardPrefs.shape = v; boardPrefs.tool = 'shape'; refreshBar(); });
-  shapePick.setAttribute('aria-label', 'Shape');
-  const picker = createColourPicker({ get: () => boardPrefs.colour, set: (hex) => { boardPrefs.colour = hex; if (boardPrefs.tool === 'er' || boardPrefs.tool === 'hand' || boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen'; refreshBar(); } });
-  const widthOut = h('output', {}, String(boardPrefs.width));
-  const widthInput = h('input', { type: 'range', min: '1', max: '16', step: '1', value: String(boardPrefs.width), 'aria-label': 'Line width' });
-  widthInput.addEventListener('input', () => { boardPrefs.width = Number(widthInput.value); widthOut.textContent = widthInput.value; });
-  const eraserOut = h('output', {}, String(boardPrefs.eraser));
-  const eraserInput = h('input', { type: 'range', min: '1', max: '18', step: '1', value: String(boardPrefs.eraser), 'aria-label': 'Eraser size' });
-  eraserInput.addEventListener('input', () => { boardPrefs.eraser = Number(eraserInput.value); eraserOut.textContent = eraserInput.value; });
-  const widthField = h('label', { class: 'width-field' }, 'Line width', widthInput, widthOut);
-  const eraserField = h('label', { class: 'width-field' }, 'Eraser size', eraserInput, eraserOut);
-  const paperPick = select([['plain', 'Plain paper'], ['grid', 'Squared paper'], ['lined', 'Lined paper']], 'plain', (v) => { board.paper = v; changed(); });
-  paperPick.setAttribute('aria-label', 'Paper');
-  const snapBtn = h('button', { type: 'button', class: 'btn', onclick: () => { boardPrefs.snap = !boardPrefs.snap; refreshBar(); } }, 'Snap');
-  snapBtn.title = 'Lines turn to the nearest 15 degrees; rectangles and ovals become squares and circles';
-  const fingerBtn = h('button', { type: 'button', class: 'btn', title: 'Let a finger draw (two fingers scroll). Turned off by itself when a stylus is used.', onclick: () => { fingers = !fingers; if (!fingers) dropTouches(); refreshBar(); say(fingers ? BOARD_TEXTS.fingersOn : BOARD_TEXTS.fingersOff); } }, 'Fingers');
-  const hideRulerBtn = h('button', { type: 'button', class: 'btn', onclick: () => { ruler = null; if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen'; hint.textContent = ''; refreshBar(); queue(); } }, 'Hide ruler');
-  const undoBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'undo', onclick: undo }, 'Undo');
-  const redoBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'redo', onclick: redo }, 'Redo');
-  const clearBtn = h('button', { type: 'button', class: 'btn', onclick: () => confirmClear(true) }, 'Clear');
-  const pngBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'save-png', onclick: savePng }, 'Save PNG');
-  const addPageBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'add-page', title: 'A blank page at the end of the PDF, for more handwriting', onclick: () => addPage(true) }, 'Add page');
-  const insertPageBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'insert-page', title: 'A blank page after the page you are looking at', onclick: () => addPage(false) }, 'Insert page here');
-  const fullBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'fullscreen', onclick: () => { if (full) boardPrefs.leftFull = true; setFull(!full); } }, 'Full screen');
-  fullBtn.title = 'The whiteboard fills the screen and the page behind it cannot scroll or zoom. Escape leaves it.';
-  const saveBtn = h('button', { type: 'button', class: 'btn primary', 'data-action': 'save', onclick: () => { dirty = true; save(); } }, 'Save now');
-  const confirmBar = h('div', { class: 'formulae-actions board-confirm', hidden: true });
-  function confirmClear(on) {
-    if (!on) { confirmBar.hidden = true; confirmBar.replaceChildren(); return; }
-    if (!board.items.length) return;
-    confirmBar.hidden = false;
-    confirmBar.replaceChildren(
-      h('span', { class: 'notes-confirm-text', role: 'alert' }, 'Clear the whole whiteboard? You can still undo it.'),
-      h('button', { type: 'button', class: 'btn danger', 'data-action': 'confirm-clear', onclick: () => { clearAll(); confirmClear(false); } }, 'Yes, clear it'),
-      h('button', { type: 'button', class: 'btn', onclick: () => confirmClear(false) }, 'Keep it'));
+  const addPageBtn = h('button', { type: 'button', class: 'ink-small', 'data-action': 'add-page', title: 'A blank page at the end of the PDF, for more handwriting', onclick: () => addPage(true) }, 'Add page');
+  const insertPageBtn = h('button', { type: 'button', class: 'ink-small', 'data-action': 'insert-page', title: 'A blank page after the page you are looking at', onclick: () => addPage(false) }, 'Insert page here');
+  const saveBtn = h('button', { type: 'button', class: 'ink-small', 'data-action': 'save', onclick: () => { dirty = true; save(); } }, 'Save now');
+  function hideRuler() {
+    ruler = null;
+    if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen';
+    hint.textContent = '';
+    readout.textContent = '';
+    refreshBar();
+    queue();
   }
+  const bar = createPadBar({
+    label: 'Whiteboard tools', extras: [addPageBtn, insertPageBtn, saveBtn], status: saveLine,
+    on: {
+      tool: (name) => setTool(name), changed: () => refreshBar(), undo, redo, clear: clearAll, png: savePng, hideRuler,
+      paper: (v) => { board.paper = v; changed(); },
+      fingers: () => { boardPrefs.fingers = !boardPrefs.fingers; if (!boardPrefs.fingers) dropTouches(); refreshBar(); say(boardPrefs.fingers ? BOARD_TEXTS.fingersOn : BOARD_TEXTS.fingersOff); },
+      full: () => { if (full) boardPrefs.leftFull = true; setFull(!full); },
+      marking: () => { setFull(false); marking.reveal(); },
+    },
+  });
   function setTool(name) {
     if (name === 'ruler') {
-      if (ruler && boardPrefs.tool === 'ruler') { hideRulerBtn.click(); return; }
+      if (ruler && boardPrefs.tool === 'ruler') { hideRuler(); return; }
       if (!ruler) {
         const top = cssW ? scroller.scrollTop / cssW : 0;
         ruler = rulerClamp({ ...RULER_DEFAULT, y: top + (cssH && cssW ? (cssH / cssW) * 0.4 : RULER_DEFAULT.y) }, board.maxUnits);
@@ -8598,28 +8902,12 @@ function mountBoard({ note, store, say }) {
   }
   function refreshBar() {
     const tool = boardPrefs.tool;
-    for (const [name, b] of toolButtons) b.setAttribute('aria-pressed', String(name === tool));
-    const drawing = tool === 'pen' || tool === 'shape';
-    shapePick.hidden = tool !== 'shape';
-    shapePick.value = boardPrefs.shape;
-    widthField.hidden = !drawing;
-    eraserField.hidden = tool !== 'er';
-    snapBtn.hidden = tool !== 'shape';
-    snapBtn.setAttribute('aria-pressed', String(boardPrefs.snap));
-    fingerBtn.setAttribute('aria-pressed', String(fingers));
-    fullBtn.textContent = full ? 'Exit full screen' : 'Full screen';
-    fullBtn.setAttribute('aria-pressed', String(full));
-    hideRulerBtn.hidden = !ruler;
-    picker.refresh(drawing);
-    undoBtn.disabled = past.length === 0;
-    redoBtn.disabled = future.length === 0;
-    clearBtn.disabled = !board || board.items.length === 0;
     const onPdf = Boolean(board && board.pdf);
     addPageBtn.hidden = !onPdf || !board.pdf.pages.length;
     insertPageBtn.hidden = addPageBtn.hidden;
-    pngBtn.hidden = onPdf; // the picture would leave the PDF out
-    paperPick.setAttribute('aria-label', onPdf ? 'Paper for new pages' : 'Paper');
-    if (board) paperPick.value = board.paper;
+    // no Save as a picture on a PDF: it would leave the PDF out
+    bar.paint({ undo: past.length > 0, redo: future.length > 0, ink: Boolean(board && board.items.length), paper: board ? board.paper : 'lined', ruler: Boolean(ruler), full, png: !onPdf, marking: Boolean(marking && marking.isShown()) });
+    if (marking && board) marking.syncButton();
     inkCanvas.style.cursor = tool === 'hand' ? 'grab' : tool === 'ruler' ? 'move' : 'crosshair';
   }
 
@@ -8652,22 +8940,7 @@ function mountBoard({ note, store, say }) {
   /* ----- the picture of the whole board ----- */
   async function savePng() {
     if (!board) return;
-    const units = Math.min(BOARD_MAX_UNITS, Math.max(0.6, boardUsedHeight(board) + 0.03));
-    const size = exportSize(units, 1400, { maxArea: 8_000_000 });
-    const out = h('canvas');
-    out.width = size.width;
-    out.height = size.height;
-    const ctx = out.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, size.width, size.height);
-    drawPaper(ctx, board.paper, size.width, size.height, 0);
-    const ink = h('canvas');
-    ink.width = size.width;
-    ink.height = size.height;
-    const ictx = ink.getContext('2d');
-    for (const it of board.items) drawBoardItem(ictx, it, size.width, 0);
-    ctx.drawImage(ink, 0, 0);
-    const blob = await canvasBlob(out, 'image/png');
+    const blob = await padPng({ items: board.items, paper: board.paper });
     if (!blob) { say('This browser could not make the picture. Try a shorter whiteboard.'); return; }
     const n = store.get(id);
     saveBlobAs(blob, `${noteFileName(n || { title: '', body: '', kind: 'board', file: null }).replace(/\.txt$/, '')}.png`);
@@ -8680,27 +8953,21 @@ function mountBoard({ note, store, say }) {
   function start(loaded) {
     board = loaded;
     layout = board.pdf ? pdfBoardLayout(board.pdf.pages) : null;
-    host.replaceChildren(
-      h('div', { class: 'sketch-bar board-bar', role: 'group', 'aria-label': 'Whiteboard tools' },
-        h('div', { class: 'group' }, [...toolButtons.values()], shapePick, snapBtn, hideRulerBtn),
-        picker.el,
-        h('div', { class: 'group' }, widthField, eraserField),
-        h('div', { class: 'group' }, paperPick, fingerBtn, fullBtn),
-        h('div', { class: 'group' }, undoBtn, redoBtn, clearBtn, addPageBtn, insertPageBtn, pngBtn, saveBtn)),
-      confirmBar, hint, pdfNote, pad,
-      h('div', { class: 'board-foot' }, readout, pageInfo, saveLine));
+    if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen'; // the ruler belongs to the pad it was put out on
+    if (ownerMarker) marking = createMarkingCard(markSheet, refreshBar);
+    host.replaceChildren(...[bar.el, hint, pdfNote, pad, h('div', { class: 'board-foot' }, readout, pageInfo), marking ? marking.el : null].filter(Boolean));
     refreshBar();
     if (typeof ResizeObserver === 'function') { observer = new ResizeObserver(() => resize()); observer.observe(scroller); }
-    requestAnimationFrame(() => resize());
+    requestAnimationFrame(() => { resize(); foot.paint(); if (marking && !torn) marking.sync(); });
     if (!boardPrefs.leftFull && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) setFull(true); // as the sketch pad does
   }
   async function load() {
-    if (!note.file) { start(createBoard()); return; }
+    if (!note.file) { start({ ...createBoard(), paper: 'lined' }); return; }
     showMessage(BOARD_TEXTS.loading);
     const got = await store.getFile(id);
     if (torn) return;
     const retry = h('button', { type: 'button', class: 'btn primary', onclick: load }, 'Try again');
-    const blank = h('button', { type: 'button', class: 'btn', onclick: () => { start(createBoard()); dirty = true; changed(); } }, 'Start on a blank page');
+    const blank = h('button', { type: 'button', class: 'btn', onclick: () => { start({ ...createBoard(), paper: 'lined' }); dirty = true; changed(); } }, 'Start on a blank page');
     if (!got.ok) { showMessage(BOARD_TEXTS[got.error] || BOARD_TEXTS.error, got.error === 'missing' ? [blank] : [retry]); return; }
     let text = '';
     try { text = await got.blob.text(); } catch { text = ''; }
@@ -8723,6 +8990,7 @@ function mountBoard({ note, store, say }) {
     cancelAnimationFrame(frame);
     clearTimeout(saveTimer);
     if (observer) observer.disconnect();
+    if (marking) marking.abort();
     rail.destroy();
     if (pdfSource) { pdfSource.destroy(); pdfSource = null; }
     for (const picture of pdfBitmaps.values()) picture.width = 0;
@@ -9537,13 +9805,20 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
+    version: '1.25', date: '2026-12-22',
+    changes: [
+      'Every place to draw is now the same black pad: the question pages, the Sketch tab, and whiteboards in Notes. They have the same tools in the same order, and the pen you pick on one is the pen on the next.',
+      'The question pages gain shapes, a ruler, more colours, full screen and saving your working as a picture.',
+      'The Sketch tab and whiteboards gain a highlighter, and Clear can be undone everywhere.',
+      'Drawings made on white paper are kept. Their dark ink is shown light so you can read it on black, and a saved picture is still dark ink on a white page, ready to print.',
+    ],
+  },
+  {
     version: '1.24', date: '2026-12-22',
     changes: [
-      'Flashcards. There are 668 of them, covering every topic in Maths, Physics and Mechanics. Look at the front, say the answer, then turn the card over and say how well you knew it.',
-      'Every card tells you whether the formula is on the sheet you get in the exam, or whether you have to memorise it.',
-      'Cards you miss come back in the same session. Cards you know wait longer each time, and every card comes round again before your exam.',
-      'Write your own cards in any topic. Buttons put in fractions, powers, roots and Greek letters for you, and a preview shows how the card will look.',
-      'Find them under Flashcards in the menu, on the home page and on every topic page. The home page shows how many are due today.',
+      'Log in, and the working and notes you write under a question follow you to your other devices. If you write on the same question on two devices, both lots of writing are kept.',
+      'Your daily counts, your streak and the place you left off follow your account too.',
+      'Working you did before logging in stays on the device until you choose to add it to your account.',
     ],
   },
   {
@@ -10154,11 +10429,352 @@ function extraGroups(subject) {
   return groups;
 }
 
+// ---- site/src/workSync.js
+/* Keeps the question page's working and notes, the day-by-day counts and the last set opened, and follows the account with them. No DOM in
+   the store, so tests/worksync.test.mjs runs it as it is.
+
+   Each question is one item, named by its key (questionDoneKey), whose content is a text: '' for nothing, or the JSON the question page
+   saves ({ v, height, note, paper, board }). The counts and the last set are one more item, HOME_ITEM.
+   - Not logged in: in this browser only. A question is a file named by its key in the file store 'ah-practice-v1'.
+   - Logged in: a copy in this browser (files named '<user id>/<key>', holding { body, rev, base }), and one row an item in the account's
+     table user_work (supabase/working.sql makes it). Until that table exists everything stays on the device.
+   - Two devices: a save names the revision it was made from (rev), and the account turns it down if there is a newer one. The two are then
+     joined against the text they both came from (base): strokes added on either are kept, strokes rubbed out on either go. */
+
+const HOME_ITEM = 'home';
+const ACTIVITY_KEY = 'ah-activity-v1';
+const LAST_SET_KEY = 'ah-last-set-v1';
+const WORK_DIRTY_KEY = 'ah-work-unsent-v1';
+const WORK_LEFT_KEY = 'ah-work-left-v1';
+
+const parseWork = (body) => {
+  let d = null;
+  try { d = body ? JSON.parse(body) : null; } catch { d = null; }
+  if (!d || typeof d !== 'object') d = {};
+  let board = null;
+  try { board = JSON.parse(d.board); } catch { board = null; }
+  return { height: Number(d.height) || 0, note: typeof d.note === 'string' ? d.note : '', paper: d.paper || 'lines', board, items: board && Array.isArray(board.items) ? board.items : [] };
+};
+
+// Joins two versions of one question's working that both came from `base`.
+function mergeWork(base, ours, theirs) {
+  if (ours === theirs || theirs === base) return ours;
+  if (ours === base) return theirs;
+  const [b, o, t] = [base, ours, theirs].map(parseWork);
+  const names = (x) => new Set(x.items.map((it) => JSON.stringify(it)));
+  const [inB, inO, inT] = [names(b), names(o), names(t)];
+  const items = [
+    ...t.items.filter((it) => { const s = JSON.stringify(it); return inO.has(s) || !inB.has(s); }),
+    ...o.items.filter((it) => { const s = JSON.stringify(it); return !inT.has(s) && !inB.has(s); }),
+  ];
+  const note = o.note === t.note || t.note === b.note ? o.note : o.note === b.note ? t.note
+    : o.note.includes(t.note) ? o.note : t.note.includes(o.note) ? t.note : `${t.note}\n${o.note}`;
+  if (!items.length && !note.trim()) return '';
+  return JSON.stringify({ v: 1, height: Math.max(o.height, t.height), note, paper: o.paper !== b.paper ? o.paper : t.paper, board: JSON.stringify({ ...(t.board || o.board), items }) });
+}
+
+const isDayKey = (d) => /^\d{4}-\d{2}-\d{2}$/.test(d);
+// The home item, checked piece by piece and written in one fixed order, so that equal contents are equal texts.
+function homeText(raw) {
+  const r = raw && typeof raw === 'object' ? raw : {};
+  const days = {};
+  for (const d of Object.keys(r.days && typeof r.days === 'object' ? r.days : {}).filter(isDayKey).sort().slice(-400)) {
+    const n = Math.floor(Number(r.days[d]));
+    if (n > 0) days[d] = Math.min(n, 100000);
+  }
+  const today = typeof r.today === 'string' && isDayKey(r.today) ? r.today : '';
+  const keys = today && Array.isArray(r.keys) ? [...new Set(r.keys.filter((k) => typeof k === 'string' && k.length <= 100))].sort() : [];
+  const l = r.last;
+  const last = l && typeof l === 'object' && typeof l.subject === 'string' && typeof l.id === 'string'
+    ? { subject: l.subject.slice(0, 20), id: l.id.slice(0, 100), i: Math.max(0, Math.floor(Number(l.i)) || 0), t: Number(l.t) > 0 ? Number(l.t) : 0 } : null;
+  if (!Object.keys(days).length && !last) return '';
+  return JSON.stringify({ days, today, keys, last });
+}
+const parseHome = (body) => { try { return JSON.parse(homeText(JSON.parse(body))) || {}; } catch { return {}; } };
+
+// The same answer whichever way round the two are given. A question marked on both devices today counts once.
+function mergeHome(one, two) {
+  const [a, b] = [parseHome(one), parseHome(two)];
+  const days = { ...(a.days || {}) };
+  for (const [d, n] of Object.entries(b.days || {})) days[d] = Math.max(days[d] || 0, n);
+  const today = (a.today || '') > (b.today || '') ? a.today : b.today || '';
+  const keys = [...new Set([...(a.today === today ? a.keys || [] : []), ...(b.today === today ? b.keys || [] : [])])];
+  if (today && keys.length) days[today] = Math.max(days[today] || 0, keys.length);
+  const newer = (x, y) => (!x ? y : !y ? x : x.t !== y.t ? (x.t > y.t ? x : y) : JSON.stringify(x) > JSON.stringify(y) ? x : y);
+  return homeText({ days, today, keys, last: newer(a.last, b.last) });
+}
+
+// The calls made on the account. rest is acc.rest from accounts.js.
+function createWorkRemote({ rest, userId }) {
+  const path = '/rest/v1/user_work';
+  const mine = (item) => ({ user_id: `eq.${userId}`, item: `eq.${item}` });
+  return {
+    // The row, or null when there is none (or, with `not`, when the account still has that revision).
+    async load(item, not = 0) {
+      const { data } = await rest('GET', path, { query: { select: 'body,rev', ...mine(item), ...(not ? { rev: `neq.${not}` } : {}) } });
+      const row = Array.isArray(data) ? data[0] : null;
+      return row && typeof row.body === 'string' && Number.isInteger(row.rev) ? { body: row.body, rev: row.rev } : null;
+    },
+    // Saves over revision `rev` (0: there is no row yet). false: the account has something newer.
+    async save(item, body, rev) {
+      const row = { body, rev: rev + 1, updated_at: new Date().toISOString() };
+      if (rev) {
+        const { data } = await rest('PATCH', path, { query: { ...mine(item), rev: `eq.${rev}`, select: 'rev' }, headers: { Prefer: 'return=representation' }, body: row });
+        return Array.isArray(data) && data.length > 0;
+      }
+      try {
+        await rest('POST', path, { headers: { Prefer: 'return=minimal' }, body: { user_id: userId, item, ...row } });
+        return true;
+      } catch (e) {
+        if (e && e.status === 409) return false;
+        throw e;
+      }
+    },
+  };
+}
+
+// status: 'device' (not logged in), 'saving', 'saved', 'offline', 'notSetUp', 'error' or 'signedOut'.
+function createWorkStore({
+  storage = null, files, userId = null, remote = null, now = Date.now, pushDelayMs = 3000,
+  timers = { set: (fn, ms) => setTimeout(fn, ms), clear: (id) => clearTimeout(id) },
+} = {}) {
+  const account = Boolean(userId && remote);
+  const local = (key) => (account ? `${key}:${userId}` : key);
+  const fileName = (item) => (account ? `${userId}/${item}` : item);
+  const held = new Map(); // item -> { body, rev, base }: what this page has read or written, newer than the file until the file is written
+  const subs = new Set();
+  let closed = false;
+  let status = account ? 'saved' : 'device';
+  let timer = null;
+  let chain = Promise.resolve();
+  let onDevice = { questions: 0, counts: false }; // what was done here before logging in
+
+  const readJson = (key) => { try { return storage ? JSON.parse(storage.getItem(key)) : null; } catch { return null; } };
+  const writeJson = (key, value) => { try { if (storage) storage.setItem(key, JSON.stringify(value)); } catch { /* kept for this visit only */ } };
+  const unsent = new Set(account ? [].concat(readJson(local(WORK_DIRTY_KEY)) || []).filter((x) => typeof x === 'string') : []);
+  const keepUnsent = () => writeJson(local(WORK_DIRTY_KEY), [...unsent]);
+  const emit = (changed = null) => { if (!closed) for (const fn of [...subs]) fn({ status, changed }); };
+  const setStatus = (s) => { if (s !== status) { status = s; emit(); } };
+  const exclusive = (fn) => { const run = chain.then(fn, fn); chain = run.catch(() => {}); return run; };
+
+  const readFile = async (name) => { const blob = await files.get(name); return blob ? blob.text() : ''; };
+  const writeFile = (name, text) => (text ? files.put(name, new Blob([text], { type: 'application/json' })) : files.delete(name));
+
+  /* ---------- the counts and the last set, read straight from localStorage because the home page asks for them while it is drawn ---------- */
+
+  const homeBody = (key = local) => homeText({ ...(readJson(key(ACTIVITY_KEY)) || {}), last: readJson(key(LAST_SET_KEY)) });
+  function writeHome(body) {
+    const h = parseHome(body);
+    writeJson(local(ACTIVITY_KEY), { days: h.days || {}, today: h.today || '', keys: h.keys || [] });
+    if (h.last) writeJson(local(LAST_SET_KEY), h.last);
+  }
+
+  /* ---------- one item on this device ---------- */
+
+  async function record(item) {
+    if (held.has(item)) return held.get(item);
+    let rec = null;
+    try { rec = JSON.parse(await readFile(fileName(item))); } catch { rec = null; }
+    if (held.has(item)) return held.get(item); // written while the file was being read
+    const ok = rec && typeof rec.body === 'string' && typeof rec.base === 'string' && Number.isInteger(rec.rev);
+    held.set(item, ok ? rec : { body: '', rev: 0, base: '' });
+    return held.get(item);
+  }
+  function keep(item, rec) { held.set(item, rec); return writeFile(fileName(item), JSON.stringify(rec)); }
+  const quiet = (p) => { Promise.resolve(p).catch(() => {}); };
+  function mark(item) {
+    unsent.add(item);
+    keepUnsent();
+    if (closed) return;
+    if (status === 'saved') setStatus('saving');
+    if (timer !== null) timers.clear(timer);
+    timer = timers.set(() => { timer = null; quiet(sendAll()); }, pushDelayMs);
+  }
+
+  /* ---------- one item and the account ---------- */
+
+  const merge = (item, base, ours, theirs) => (item === HOME_ITEM ? mergeHome(ours, theirs) : mergeWork(base, ours, theirs));
+  async function current(item) {
+    const rec = await record(item);
+    return item === HOME_ITEM ? { ...rec, body: homeBody() } : rec; // the counts live in localStorage; only rev and base are in the file
+  }
+  // Joins a row from the account with what is here now.
+  async function take(item, row) {
+    const rec = await current(item);
+    const body = row ? merge(item, rec.base, rec.body, row.body) : rec.body;
+    if (item === HOME_ITEM && body !== rec.body) writeHome(body);
+    quiet(keep(item, row ? { body, rev: row.rev, base: row.body } : { body, rev: 0, base: '' }));
+    if (body !== rec.body) emit(item);
+  }
+  async function send(item) {
+    for (let tries = 0; tries < 5; tries++) {
+      const rec = await current(item);
+      if (rec.body === rec.base) { unsent.delete(item); keepUnsent(); return; }
+      if (await remote.save(item, rec.body, rec.rev)) {
+        const latest = await current(item); // it may have been written on while it was being sent
+        quiet(keep(item, { body: latest.body, rev: rec.rev + 1, base: rec.body }));
+        if (latest.body === rec.body) { unsent.delete(item); keepUnsent(); return; }
+      } else await take(item, await remote.load(item));
+    }
+    throw { code: 'failed' };
+  }
+  const attempt = (fn) => exclusive(async () => {
+    if (!account || closed) return;
+    try { await fn(); setStatus(unsent.size ? 'saving' : 'saved'); } catch (e) { setStatus(noteFailure(e)); }
+  });
+  // One item the account refuses does not hold up the others; a lost connection or login does.
+  async function sendEach() {
+    let refused = null;
+    for (const item of [...unsent]) {
+      try { await send(item); } catch (e) { if (noteFailure(e) !== 'error') throw e; refused = e; }
+    }
+    if (refused) throw refused;
+  }
+  const sendAll = () => attempt(sendEach);
+  async function pullOne(item) {
+    const rec = await record(item);
+    const row = await remote.load(item, rec.rev);
+    if (row) await take(item, row);
+    const after = await current(item);
+    if (after.body !== after.base) { unsent.add(item); keepUnsent(); }
+  }
+
+  /* ---------- what was done here before logging in ---------- */
+
+  const deviceItems = async () => (await files.keys()).filter((k) => !k.includes('/'));
+  const deviceDays = () => { const { days } = parseHome(homeBody((k) => k)); return days && Object.keys(days).length ? JSON.stringify(days) : ''; };
+  async function deviceHas() {
+    let questions = 0;
+    try { questions = (await deviceItems()).length; } catch { questions = 0; }
+    return { questions, home: deviceDays() };
+  }
+  async function countDevice() {
+    if (!account) return;
+    const has = await deviceHas();
+    const left = readJson(local(WORK_LEFT_KEY));
+    onDevice = left && has.questions <= left.questions && has.home === left.home ? { questions: 0, counts: false } : { questions: has.questions, counts: Boolean(has.home) };
+    emit();
+  }
+
+  if (account) { quiet(countDevice()); quiet(attempt(async () => { await pullOne(HOME_ITEM); await sendEach(); })); }
+
+  return {
+    account,
+    storageKey: local,
+    status: () => status,
+    subscribe(fn) { subs.add(fn); return () => { subs.delete(fn); }; },
+    // A question's text as this device has it.
+    async get(item) { return account ? (await record(item)).body : readFile(item); },
+    // Keeps a question's text on this device, and sends it a moment later. `from` is the text the page was showing before the student's
+    // change: if something newer has arrived since, the two are joined. Resolves with what was kept.
+    async put(item, body, from = '') {
+      if (!account) { await writeFile(item, body); return body; }
+      const rec = await record(item);
+      const next = merge(item, from, body, rec.body);
+      if (next !== rec.body) { const written = keep(item, { ...rec, body: next }); mark(item); await written; }
+      return next;
+    },
+    // Fetches a question from the account. Subscribers hear { changed: item } if that made a difference here.
+    pull: (item) => attempt(async () => { await pullOne(item); if (unsent.has(item)) await send(item); }),
+    homeChanged() { if (account) mark(HOME_ITEM); },
+    sync: () => attempt(async () => { await pullOne(HOME_ITEM); await sendEach(); }),
+    flush() { if (timer === null) return Promise.resolve(); timers.clear(timer); timer = null; return sendAll(); },
+    waiting: () => onDevice,
+    // The student says the working on this device is theirs: it joins the account's.
+    async adoptDevice() {
+      const items = await deviceItems();
+      for (const item of items) {
+        const body = await readFile(item);
+        const rec = await record(item);
+        await keep(item, { ...rec, body: mergeWork('', body, rec.body) });
+        mark(item);
+        await files.delete(item);
+        emit(item);
+      }
+      const home = mergeHome(homeBody((k) => k), homeBody());
+      writeHome(home);
+      mark(HOME_ITEM);
+      try { storage.removeItem(ACTIVITY_KEY); storage.removeItem(LAST_SET_KEY); } catch { /* nothing to remove */ }
+      onDevice = { questions: 0, counts: false };
+      emit(HOME_ITEM);
+    },
+    // Not theirs, or not now: it stays on the device, and is offered again only if there is more of it.
+    async leaveDevice() { writeJson(local(WORK_LEFT_KEY), await deviceHas()); onDevice = { questions: 0, counts: false }; emit(); },
+    close() { closed = true; if (timer !== null) timers.clear(timer); subs.clear(); },
+    // After logging out: the copy in this browser goes once the account has all of it, because the device may be shared.
+    async forgetIfSent() {
+      await chain;
+      if (!account || unsent.size) return false;
+      for (const k of await files.keys()) if (k.startsWith(`${userId}/`)) await files.delete(k);
+      for (const k of [ACTIVITY_KEY, LAST_SET_KEY, WORK_DIRTY_KEY]) { try { storage.removeItem(local(k)); } catch { /* nothing to remove */ } }
+      return true;
+    },
+  };
+}
+
+let workStore = null; // made by startWork()
+let workFiles = null;
+const homeKey = (key) => (workStore ? workStore.storageKey(key) : key);
+
+function makeWorkStore(acc) {
+  if (!workFiles) workFiles = createFileStore({ name: 'ah-practice-v1' });
+  const st = acc ? acc.getState() : null;
+  const userId = st && st.status === 'signedIn' ? st.userId : null;
+  const store = createWorkStore({ storage: deviceStorage(), files: workFiles, userId, remote: userId ? createWorkRemote({ rest: (...args) => acc.rest(...args), userId }) : null });
+  store.subscribe(({ changed }) => { if (changed === HOME_ITEM && progress) onProgress(progress.getState()); }); // the home page's counts are repainted with the marks
+  return store;
+}
+
+function startWork(acc) {
+  workStore = makeWorkStore(acc);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) workStore.flush(); else workStore.sync(); });
+  window.addEventListener('online', () => workStore.sync());
+  if (!acc) return;
+  // Logging in or out starts a new store, so working never carries over from one person to the next.
+  const who = (st) => (st.status === 'signedIn' ? st.userId : '');
+  let current = who(acc.getState());
+  acc.subscribe((st) => {
+    if (who(st) === current) return;
+    current = who(st);
+    const onQuestion = Boolean(practiceTeardown);
+    if (onQuestion) { practiceTeardown(); practiceTeardown = null; } // keeps what is on the page with the person who wrote it
+    const old = workStore;
+    old.close();
+    setTimeout(() => { old.forgetIfSent().catch(() => {}); }, 0); // after the page's last save has been noted
+    workStore = makeWorkStore(acc);
+    if (onQuestion || state.tab === 'home') renderPanel();
+  });
+}
+
+const WORK_STATUS = {
+  device: 'Saved on this device', saving: 'Saved here, sending\u2026', saved: 'Saved to your account', offline: 'Saved here, will send when online',
+  notSetUp: 'Saved on this device', error: 'Saved here, not in your account yet', signedOut: 'Saved on this device',
+};
+
+// Asks what to do with working from before the student logged in. Empty, and hidden, when there is none.
+function workChoice() {
+  const el = h('div', { class: 'callout pending-choice', hidden: true });
+  const store = workStore;
+  const paint = () => {
+    const { questions: n, counts } = store.waiting();
+    el.hidden = !n && !counts;
+    const what = [n ? `working or notes on ${countWords(n, 'question', 'questions')}` : '', counts ? 'daily counts' : ''].filter(Boolean).join(', and ');
+    el.replaceChildren(...(what ? [
+      h('p', {}, `This device has ${what} from before you logged in. If this is yours, add it to your account and it will follow you to your other devices.`),
+      h('div', { class: 'formulae-actions' },
+        h('button', { type: 'button', class: 'btn primary', 'data-work': 'adopt', onclick: () => { store.adoptDevice().catch(() => {}); } }, 'Add it to my account'),
+        h('button', { type: 'button', class: 'btn', 'data-work': 'leave', onclick: () => { store.leaveDevice().catch(() => {}); } }, 'Leave it here'))] : []));
+  };
+  const off = store.subscribe(() => { if (el.isConnected || !el.dataset.seen) { if (el.isConnected) el.dataset.seen = '1'; paint(); } else off(); });
+  paint();
+  return el;
+}
+
 // ---- site/src/library.js
 /* The library: the seven books on the home page's shelf, the sets of questions behind them (one paper, or one topic), what has been done in
    each, the search box in the top bar, and the page furniture the subject pages share (the top bar, the header card and the ring cards).
    Marks live in the same two lists as before (progress.js): Correct is a tick, Wrong is a tick plus the Failed list, and Revisit is the
-   Failed list alone. Only the day-by-day count is new, and it stays on this device. */
+   Failed list alone. The day-by-day count and the last set opened are kept by workSync.js. */
 
 // art/<name>.jpg is drawn by tools/build-art.mjs, on the paper colour. glow lights the page while the book is out; deep is the band under the picture.
 const BOOKS = [
@@ -10184,9 +10800,8 @@ function writeDevice(key, value) {
 }
 
 // How many different questions were marked on each day: { days: { '2026-12-22': 4 }, today: '2026-12-22', keys: [...] }.
-const ACTIVITY_KEY = 'ah-activity-v1';
 function logActivity(key) {
-  const a = readDevice(ACTIVITY_KEY, {});
+  const a = readDevice(homeKey(ACTIVITY_KEY), {});
   const day = localIsoDate(new Date());
   const days = a.days && typeof a.days === 'object' ? a.days : {};
   const keys = a.today === day && Array.isArray(a.keys) ? a.keys : [];
@@ -10194,10 +10809,11 @@ function logActivity(key) {
   keys.push(key);
   days[day] = keys.length;
   for (const old of Object.keys(days).sort().slice(0, -400)) delete days[old];
-  writeDevice(ACTIVITY_KEY, { days, today: day, keys });
+  writeDevice(homeKey(ACTIVITY_KEY), { days, today: day, keys });
+  if (workStore) workStore.homeChanged();
 }
 function lastDays(n) {
-  const { days = {} } = readDevice(ACTIVITY_KEY, {});
+  const { days = {} } = readDevice(homeKey(ACTIVITY_KEY), {});
   return Array.from({ length: n }, (_, i) => {
     const d = new Date();
     d.setHours(12, 0, 0, 0);
@@ -10213,9 +10829,8 @@ function dayStreak() {
   return gap < 0 ? list.length : gap;
 }
 
-const LAST_SET_KEY = 'ah-last-set-v1';
 function lastSet() {
-  const l = readDevice(LAST_SET_KEY, null);
+  const l = readDevice(homeKey(LAST_SET_KEY), null);
   const set = l && SUBJECTS[l.subject] ? questionSet(l.subject, l.id) : null;
   return set ? { set, index: Math.min(Math.max(0, Number(l.i) || 0), set.rows.length - 1) } : null;
 }
@@ -10354,9 +10969,9 @@ function buildSearchIndex() {
   for (const s of Object.keys(SUBJECTS)) {
     const label = SUBJECTS[s].label;
     for (const [id, name] of SECTIONS) if (id !== 'hub' && id !== 'sketch' && id !== 'flashcards' && (id !== 'textbook' || s === 'maths')) put(0, 'Page', name, label, `#${s}/${id}`);
-    put(0, 'Page', 'Flashcards', label, deckHref(s));
+    if (CARDS_ON) put(0, 'Page', 'Flashcards', label, deckHref(s));
     for (const t of DATA.topics[s]) put(1, 'Topic', t.name, label, `#${s}/topics/${t.id}`, t.unit);
-    for (const t of DATA.topics[s]) put(1.5, 'Flashcards', t.name, label, deckHref(t.id), 'cards');
+    if (CARDS_ON) for (const t of DATA.topics[s]) put(1.5, 'Flashcards', t.name, label, deckHref(t.id), 'cards');
     for (const p of PAPERS) {
       if (p.subject !== s) continue;
       put(2, 'Paper', paperTitle(p), label, `#${s}/papers/${p.id}`);
@@ -10494,7 +11109,7 @@ function homeView() {
         h('div', {}, h('strong', {}, next.days === 1 ? 'day to go' : 'days to go'), h('span', {}, `${next.label} exam`), h('span', {}, shortDate(next.date))),
         h('span', { class: 'dash-cd-num' }, String(next.days))) : null),
     h('div', { class: 'dash-under' }, filters, h('div', { id: 'home-quote-wrap', class: 'dash-quote-wrap' }, quoteNodes())),
-    shelf, info);
+    workChoice(), shelf, info);
 
   const today = () => {
     const last = lastSet();
@@ -10509,7 +11124,7 @@ function homeView() {
       meter(p.target ? p.today / p.target : 0),
       next && p.target ? h('p', { class: 'panel-text' }, `At that pace you will have done every ${next.label} question here by your exam in ${countWords(next.days, 'day', 'days')}. Questions from any subject count.`) : null,
       set ? h('a', { class: 'btn go', href: practiceHref(set) }, last ? `Continue ${set.name}` : `Open ${set.name}`, icon('arrow', 16)) : null,
-      liveCards(() => { const { due } = deckTally(null); return due ? h('a', { class: 'btn today-cards', href: deckHref(null, 'study') }, icon('cards', 16), `${countWords(due, 'flashcard', 'flashcards')} due`) : null; }));
+      CARDS_ON && liveCards(() => { const { due } = deckTally(null); return due ? h('a', { class: 'btn today-cards', href: deckHref(null, 'study') }, icon('cards', 16), `${countWords(due, 'flashcard', 'flashcards')} due`) : null; }));
   };
   const deadlines = () => h('section', { class: 'panel' },
     h('div', { class: 'panel-head' }, h('h2', {}, 'Deadlines')),
@@ -10538,7 +11153,7 @@ function homeView() {
     const days = lastDays(14);
     const most = Math.max(5, ...days.map((d) => d.count));
     return h('section', { class: 'panel' },
-      h('div', { class: 'panel-head' }, h('h2', {}, 'Last 14 days'), h('span', { class: 'panel-note' }, 'questions marked per day, on this device')),
+      h('div', { class: 'panel-head' }, h('h2', {}, 'Last 14 days'), h('span', { class: 'panel-note' }, 'questions marked per day')),
       h('ol', { class: 'days' }, days.map((d, i) => h('li', { class: i === 13 ? 'is-today' : null, title: `${d.date.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}: ${countWords(d.count, 'question', 'questions')}` },
         h('span', { class: 'days-bar' }, h('i', { style: `height:${(d.count / most) * 100}%` })),
         h('span', { 'aria-hidden': 'true' }, d.date.toLocaleDateString('en-GB', { weekday: 'narrow' })),
@@ -10576,8 +11191,8 @@ function homeView() {
     h('div', { class: 'lib-grid' }, BOOKS.filter((b) => b.kind === 'papers').map((b) => card(b, `${yearSpan(subjectFacts(b.subject))}, with marking instructions`))),
     h('p', { class: 'label' }, 'Topic practice'),
     h('div', { class: 'lib-grid' }, BOOKS.filter((b) => b.kind === 'topics').map((b) => card(b, 'Past paper questions, sorted by topic'))),
-    h('p', { class: 'label' }, 'Flashcards'),
-    h('div', { class: 'lib-grid' }, Object.keys(SUBJECTS).map((s) => liveCards(() => {
+    CARDS_ON && h('p', { class: 'label' }, 'Flashcards'),
+    CARDS_ON && h('div', { class: 'lib-grid' }, Object.keys(SUBJECTS).map((s) => liveCards(() => {
       const t = deckTally(s);
       const { glow } = CARD_BOOKS[s];
       return h('a', { class: 'lib-card', href: deckHref(s), style: `--glow-c:${glow}` },
@@ -10796,26 +11411,26 @@ function questionRow(set, i, tag, title, note) {
 
 // ---- site/src/practice.js
 /* The question page: one question of a set at a time, with its picture, somewhere to write, its marking instructions, and Correct, Wrong or
-   Revisit. Marks go to the same lists as the rest of the site. Working and notes are kept on this device only, one file for each question. */
+   Revisit. Marks go to the same lists as the rest of the site. Working and notes are kept by workSync.js, one item for each question. */
 
-const INK_COLOURS = [['White', '#f5f5f7'], ['Blue', '#5fb0ff'], ['Red', '#ff5c7a'], ['Green', '#4ade80'], ['Yellow', '#ffd84d']];
-const INK_WIDTHS = [['Thin', 0.0016], ['Medium', 0.0028], ['Thick', 0.005]];
 const INK_START = 420; // CSS pixels of writing space to begin with
 const INK_STEP = 320;
 const INK_MAX = 4000;
-let inkFiles = null; // the file store, opened the first time a question page is
 let practiceTeardown = null;
-const inkTool = { kind: 'pen', colour: INK_COLOURS[0][1], width: INK_WIDTHS[1][1], fingers: true }; // the same pen from question to question
 
-// The writing space and its tools. load(key) shows another question's working; what is on the page is saved first.
-function inkPad(say) {
-  if (!inkFiles) inkFiles = createFileStore({ name: 'ah-practice-v1' });
+// The writing space and its tools. load(key) shows another question's working; what is on the page is saved first. picture() is the question's picture as a
+// canvas (or null) and fileName() a name for a saved picture; changed() runs when the working or the tools have changed, and marking is the Mark my working
+// card once there is one ({ isShown, reveal }).
+function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
+  const work = workStore; // the same one until the pad closes, so the last save goes to the person who wrote it
   const canvas = h('canvas', { class: 'ink-canvas', role: 'img', 'aria-label': 'Writing space. Draw with a mouse, pen or finger.' });
   const ctx = canvas.getContext('2d');
   const pad = h('div', { class: 'ink-pad' }, canvas);
+  const tip = h('p', { class: 'small muted ink-tip', role: 'status' }); // how the ruler works, and the length and angle of what is being drawn
   const note = h('textarea', { class: 'ink-note', 'aria-label': 'Note on this question', placeholder: 'A note to yourself about this question\u2026', maxlength: '4000' });
   note.hidden = true;
   let key = null;
+  let shown = ''; // the saved text that the page is showing, before any change made since
   let ready = false; // false while a question's working is being read, so nothing is drawn over it or saved in its place
   let board = createBoard();
   let undone = [];
@@ -10823,7 +11438,10 @@ function inkPad(say) {
   let height = INK_START;
   let dirty = false;
   let timer = 0;
-  let stroke = null;
+  let stroke = null; // what the pointer is doing: { id, touch, mode: 'pen' | 'shape' | 'move' | 'turn', ... }
+  let ruler = null;
+  let full = false;
+  let fullScroll = 0;
 
   const size = () => {
     const W = pad.clientWidth;
@@ -10838,17 +11456,23 @@ function inkPad(say) {
   function draw() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     for (const it of board.items) drawBoardItem(ctx, it, canvas.width, 0);
+    const live = stroke ? item() : null;
+    if (live) drawBoardItem(ctx, live, canvas.width, 0);
+    if (ruler) drawBoardRuler(ctx, ruler, canvas.width, 0);
   }
   function save() {
     clearTimeout(timer);
     if (!dirty || !key) return;
     dirty = false;
     const at = key;
-    const text = JSON.stringify({ v: 1, height, note: note.value, paper: pad.dataset.paper, board: serializeBoard(board) });
     const empty = !board.items.length && !note.value.trim();
-    (empty ? inkFiles.delete(at) : inkFiles.put(at, new Blob([text], { type: 'application/json' })))
-      .then(() => { if (key === at && !dirty) say('Saved', true); }, () => { if (key === at) say('Not saved: this browser is not keeping files', false); });
+    const text = empty ? '' : JSON.stringify({ v: 1, height, note: note.value, paper: pad.dataset.paper, board: serializeBoard(board) });
+    const from = shown;
+    shown = text;
+    work.put(at, text, from).then((kept) => { if (key !== at || dirty) return; if (kept !== shown) refresh(); sayStatus(); },
+      () => { if (key === at) say('Not saved: this browser is not keeping files', false); });
   }
+  const sayStatus = () => { if (!dirty) say(shown || work.status() === 'saving' ? WORK_STATUS[work.status()] : 'Saves as you write', true); };
   function changed() {
     dirty = true;
     say('Saving\u2026', true);
@@ -10864,50 +11488,109 @@ function inkPad(say) {
     board = createBoard();
     undone = [];
     cleared = null;
+    ruler = null;
+    tip.textContent = '';
+    if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen';
     height = INK_START;
     note.value = '';
     pad.dataset.paper = 'lines';
     size();
-    let data = null;
-    try { const blob = await inkFiles.get(next); if (blob) data = JSON.parse(await blob.text()); } catch (e) { data = null; }
+    let text = '';
+    try { text = await work.get(next); } catch (e) { text = ''; }
     if (key !== next) return;
-    if (data) {
-      board = parseBoard(data.board) || createBoard();
-      height = Math.min(INK_MAX, Math.max(INK_START, Number(data.height) || 0));
-      note.value = typeof data.note === 'string' ? data.note : '';
-      if (['lines', 'grid', 'plain'].includes(data.paper)) pad.dataset.paper = data.paper;
-    }
-    note.hidden = !note.value;
+    display(text);
     ready = true;
-    say(data ? 'Saved' : 'Saves as you write', true);
+    paintTools();
+    sayStatus();
+    work.pull(next); // what another device added since
+  }
+  // Puts a saved text on the page.
+  function display(text) {
+    let data = null;
+    try { data = text ? JSON.parse(text) : null; } catch (e) { data = null; }
+    shown = text;
+    board = (data && parseBoard(data.board)) || createBoard();
+    undone = [];
+    cleared = null;
+    height = data ? Math.min(INK_MAX, Math.max(INK_START, Number(data.height) || 0)) : INK_START;
+    if (full) height = Math.max(height, sheet.clientHeight);
+    const words = data && typeof data.note === 'string' ? data.note : '';
+    if (note.value !== words) note.value = words;
+    if (data && ['lines', 'grid', 'plain'].includes(data.paper)) pad.dataset.paper = data.paper;
+    if (note.value) note.hidden = false; else if (document.activeElement !== note) note.hidden = true;
     size();
     paintTools();
   }
+  // Shows what arrived from another device, unless the student is in the middle of something: then the next save joins the two.
+  async function refresh() {
+    const at = key;
+    const text = await work.get(at);
+    if (key === at && ready && !dirty && !stroke && text !== shown) display(text);
+  }
+  const unwatch = work.subscribe(({ changed: item }) => { if (!ready) return; if (item === key) refresh().catch(() => {}); sayStatus(); });
 
   const point = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width }; };
   let scrollFrom = null;
+  const scrollPage = (dy) => (full ? sheet : window).scrollBy(0, dy); // full screen has a scrolling page of its own
+  const startScroll = (e) => { scrollFrom = { id: e.pointerId, y: e.clientY }; canvas.setPointerCapture(e.pointerId); };
   canvas.addEventListener('pointerdown', (e) => {
     if (!ready || e.button) return;
-    if (e.pointerType === 'pen' && inkTool.fingers) { inkTool.fingers = false; paintTools(); } // with a stylus about, a hand on the glass only scrolls
-    if (e.pointerType === 'touch' && !inkTool.fingers) { scrollFrom = { id: e.pointerId, y: e.clientY }; canvas.setPointerCapture(e.pointerId); return; }
-    if (stroke) return;
+    const touch = e.pointerType === 'touch';
+    if (e.pointerType === 'pen' && boardPrefs.fingers) { boardPrefs.fingers = false; paintTools(); } // with a stylus about, a hand on the glass only scrolls
+    if (boardPrefs.tool === 'hand' || (touch && !boardPrefs.fingers)) { if (!stroke && !scrollFrom) startScroll(e); return; }
+    if (stroke) {
+      // a second finger that lands with the first, before it has moved, means scroll
+      if (touch && stroke.touch && secondTouchRole(stroke, performance.now()) === 'scroll') { stroke = null; draw(); startScroll(e); }
+      return;
+    }
+    if (scrollFrom) return;
     e.preventDefault();
     canvas.setPointerCapture(e.pointerId);
-    stroke = { id: e.pointerId, points: [point(e)], drawn: 0 };
     blurTextEntry();
+    const p = point(e);
+    const base = { id: e.pointerId, touch, t: performance.now(), travel: 0, x0: e.clientX, y0: e.clientY, colour: boardPrefs.colour, width: padToolWidth(pad.clientWidth) };
+    if (boardPrefs.tool === 'ruler') {
+      if (ruler && rulerOnHandle(ruler, p)) stroke = { ...base, mode: 'turn' };
+      else if (ruler && rulerContains(ruler, p, 0.015)) stroke = { ...base, mode: 'move', dx: p.x - ruler.x, dy: p.y - ruler.y };
+      return;
+    }
+    const side = !ruler || boardPrefs.tool === 'er' ? 0 : rulerEdgeNear(ruler, p);
+    const start = side ? rulerSnapPoint(ruler, p, side) : p;
+    if (boardPrefs.tool === 'shape') stroke = { ...base, mode: 'shape', side, shape: boardPrefs.shape, from: start, to: start };
+    else stroke = { ...base, mode: 'pen', side, kind: boardPrefs.tool, points: [start], drawn: 0 };
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (scrollFrom && e.pointerId === scrollFrom.id) { window.scrollBy(0, scrollFrom.y - e.clientY); scrollFrom.y = e.clientY; return; }
+    if (scrollFrom && e.pointerId === scrollFrom.id) { scrollPage(scrollFrom.y - e.clientY); scrollFrom.y = e.clientY; return; }
     if (!stroke || e.pointerId !== stroke.id) return;
+    stroke.travel = Math.max(stroke.travel, Math.hypot(e.clientX - stroke.x0, e.clientY - stroke.y0));
+    const at = point(e);
+    if (stroke.mode === 'move' || stroke.mode === 'turn') {
+      ruler = rulerClamp(stroke.mode === 'turn' ? rulerTurnedTo(ruler, at) : { ...ruler, x: at.x - stroke.dx, y: at.y - stroke.dy }, height / pad.clientWidth);
+      tip.textContent = rulerReadoutText(ruler);
+      draw();
+      return;
+    }
+    if (stroke.mode === 'shape') {
+      const line = stroke.shape === 'line' || stroke.shape === 'arrow';
+      stroke.to = stroke.side ? rulerSnapPoint(ruler, at, stroke.side) : !boardPrefs.snap ? at : line ? snapAngle(stroke.from, at, 15) : squareTo(stroke.from, at);
+      tip.textContent = shapeReadout(stroke.shape, stroke.from, stroke.to);
+      draw();
+      return;
+    }
+    if (stroke.side) {
+      stroke.points = [stroke.points[0], rulerSnapPoint(ruler, at, stroke.side)];
+      tip.textContent = lineStatsText(...stroke.points);
+      draw();
+      return;
+    }
     const more = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : [];
     for (const x of more.length ? more : [e]) stroke.points.push(point(x));
-    if (inkTool.kind === 'hi') { draw(); const it = item(); if (it) drawBoardItem(ctx, it, canvas.width, 0); return; } // see-through ink cannot be added to piece by piece
-    const it = makeStroke({ ...inkTool, points: stroke.points.slice(Math.max(0, stroke.drawn - 1)), width: inkWidth() });
+    if (stroke.kind === 'hi') { draw(); return; } // see-through ink cannot be added to piece by piece
+    const it = makeStroke({ ...stroke, points: stroke.points.slice(Math.max(0, stroke.drawn - 1)) });
     if (it) drawBoardItem(ctx, it, canvas.width, 0);
     stroke.drawn = stroke.points.length;
   });
-  const inkWidth = () => (inkTool.kind === 'er' ? inkTool.width * 8 : inkTool.kind === 'hi' ? inkTool.width * 2.4 : inkTool.width) * Math.max(1, 900 / Math.max(1, pad.clientWidth));
-  const item = () => makeStroke({ kind: inkTool.kind, colour: inkTool.colour, width: inkWidth(), points: stroke.points });
+  const item = () => (stroke.mode === 'pen' ? makeStroke(stroke) : stroke.mode === 'shape' ? makeShape(stroke) : null);
   function finish(e) {
     if (scrollFrom && e.pointerId === scrollFrom.id) { scrollFrom = null; return; }
     if (!stroke || e.pointerId !== stroke.id) return;
@@ -10928,54 +11611,73 @@ function inkPad(say) {
   }
   function redo() { const it = undone.pop(); if (!it) return; boardRedo(board, it); draw(); changed(); }
   function clear() { if (!board.items.length) return; cleared = boardClear(board); undone = []; draw(); changed(); }
-  function setHeight(v) { height = Math.min(INK_MAX, Math.max(160, v)); size(); changed(); }
-  const PAPERS_CYCLE = ['lines', 'grid', 'plain'];
+  const inkRange = () => [160, INK_MAX];
+  function setHeight(v) { const [min, max] = inkRange(); height = Math.round(Math.min(max, Math.max(min, v))); size(); changed(); }
+  const PAPER_NAMES = { lines: 'lined', grid: 'grid', plain: 'plain' }; // how the working is saved, and what the toolbar calls it
 
-  const tool = (name, label, press, cls = '') => h('button', { type: 'button', class: `ink-btn ${cls}`.trim(), 'aria-label': label, title: label, onclick: press }, name ? icon(name, 17) : null);
-  const kinds = [['pen', 'sketch', 'Pen'], ['hi', 'marker', 'Highlighter'], ['er', 'eraser', 'Eraser']].map(([k, ic, label]) => { const b = tool(ic, label, () => { inkTool.kind = k; paintTools(); }); b.dataset.kind = k; return b; });
-  const colours = INK_COLOURS.map(([label, c]) => { const b = tool(null, `${label} ink`, () => { inkTool.colour = c; if (inkTool.kind === 'er') inkTool.kind = 'pen'; paintTools(); }, 'ink-colour'); b.style.setProperty('--c', c); b.dataset.colour = c; return b; });
-  const widths = INK_WIDTHS.map(([label, w], i) => { const b = tool(null, `${label} line`, () => { inkTool.width = w; paintTools(); }, 'ink-width'); b.style.setProperty('--w', `${1.5 + i * 1.5}px`); b.dataset.width = String(w); return b; });
-  const undoBtn = tool('undo', 'Undo', undo);
-  const redoBtn = tool('redo', 'Redo', redo);
-  const clearBtn = tool('trash', 'Clear the writing (Undo brings it back)', clear);
-  const fingerBtn = tool('hand', 'Draw with a finger', () => { inkTool.fingers = !inkTool.fingers; paintTools(); });
-  const paperBtn = h('button', { type: 'button', class: 'ink-btn ink-paper', onclick: () => { pad.dataset.paper = PAPERS_CYCLE[(PAPERS_CYCLE.indexOf(pad.dataset.paper) + 1) % 3]; changed(); } });
-  const saved = h('span', { class: 'ink-saved', role: 'status' });
-  const bar = h('div', { class: 'ink-bar', role: 'toolbar', 'aria-label': 'Writing tools' }, kinds, h('i'), colours, h('i'), widths, h('i'), undoBtn, redoBtn, clearBtn, h('i'), fingerBtn, paperBtn, saved);
-  function paintTools() {
-    for (const b of kinds) b.setAttribute('aria-pressed', String(b.dataset.kind === inkTool.kind));
-    for (const b of colours) b.setAttribute('aria-pressed', String(b.dataset.colour === inkTool.colour));
-    for (const b of widths) b.setAttribute('aria-pressed', String(Number(b.dataset.width) === inkTool.width));
-    fingerBtn.setAttribute('aria-pressed', String(inkTool.fingers));
-    undoBtn.disabled = !board.items.length && !cleared;
-    redoBtn.disabled = !undone.length;
-    clearBtn.disabled = !board.items.length;
-    paperBtn.textContent = { lines: 'Lines', grid: 'Squares', plain: 'Plain' }[pad.dataset.paper] || 'Lines';
-    paperBtn.setAttribute('aria-label', `Paper: ${paperBtn.textContent}. Press to change.`);
+  function hideRuler() { ruler = null; tip.textContent = ''; if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen'; draw(); paintTools(); }
+  function setTool(name) {
+    if (name === 'ruler') {
+      if (ruler && boardPrefs.tool === 'ruler') { hideRuler(); return; }
+      // it is put in the middle of the part of the page that can be seen
+      const r = pad.getBoundingClientRect();
+      const seen = (Math.max(0, -r.top) + Math.min(r.height, window.innerHeight - r.top)) / 2;
+      if (!ruler) ruler = rulerClamp({ ...RULER_DEFAULT, y: Math.max(40, seen) / Math.max(1, r.width) }, height / Math.max(1, r.width));
+      tip.textContent = BOARD_TEXTS.rulerHelp;
+    }
+    boardPrefs.tool = name;
+    draw();
+    paintTools();
+  }
+  function setFull(on) {
+    const host = bar.el.closest('.q-work');
+    if (on === full || !host) return;
+    if (on) fullScroll = window.scrollY;
+    full = on;
+    host.classList.toggle('is-full', on);
+    document.documentElement.classList.toggle('board-full', on);
+    if (on && height < sheet.clientHeight) { height = sheet.clientHeight; size(); } // the page fills the screen
+    if (!on) window.scrollTo(0, fullScroll);
+    paintTools();
+  }
+  const onEscape = (e) => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.preventDefault(); setFull(false); } };
+  document.addEventListener('keydown', onEscape);
+  async function savePng() {
+    if (!board.items.length) return;
+    const blob = await padPng({ items: board.items, paper: PAPER_NAMES[pad.dataset.paper], picture: picture() });
+    if (blob) saveBlobAs(blob, fileName()); else say('This browser could not make the picture', false);
   }
 
-  const grip = h('div', { class: 'ink-grip', 'aria-hidden': 'true' }, h('i'), 'Drag for more or less space');
-  grip.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    grip.setPointerCapture(e.pointerId);
-    const [y, start] = [e.clientY, height];
-    const move = (x) => setHeight(start + x.clientY - y);
-    grip.addEventListener('pointermove', move);
-    const stop = () => grip.removeEventListener('pointermove', move);
-    grip.addEventListener('pointerup', stop, { once: true });
-    grip.addEventListener('pointercancel', stop, { once: true });
+  const saved = h('span', { class: 'ink-saved', role: 'status' });
+  const bar = createPadBar({
+    label: 'Writing tools', status: saved,
+    on: {
+      tool: setTool, changed: () => paintTools(), undo, redo, clear, png: savePng, hideRuler,
+      paper: (v) => { pad.dataset.paper = Object.keys(PAPER_NAMES).find((k) => PAPER_NAMES[k] === v); changed(); },
+      fingers: () => { boardPrefs.fingers = !boardPrefs.fingers; paintTools(); },
+      full: () => setFull(!full),
+      marking: () => { setFull(false); marking().reveal(); },
+    },
   });
-  const foot = h('div', { class: 'ink-foot' },
-    h('button', { type: 'button', class: 'ink-small', onclick: () => setHeight(boardUsedHeight(board) * pad.clientWidth + 40) }, 'Fit to writing'), grip,
-    h('button', { type: 'button', class: 'ink-small', onclick: () => setHeight(height + INK_STEP) }, '+ More space'));
+  function paintTools() {
+    canvas.style.cursor = boardPrefs.tool === 'hand' ? 'grab' : boardPrefs.tool === 'ruler' ? 'move' : 'crosshair';
+    bar.paint({
+      undo: board.items.length > 0 || Boolean(cleared), redo: undone.length > 0, ink: board.items.length > 0, paper: PAPER_NAMES[pad.dataset.paper] || 'lined',
+      ruler: Boolean(ruler), full, marking: Boolean(marking() && marking().isShown()),
+    });
+    onChanged();
+  }
+
+  const foot = createPadFoot({ get: () => height, set: setHeight, fit: () => boardUsedHeight(board) * pad.clientWidth + 40, normal: () => INK_START, range: inkRange, step: INK_STEP });
+  const sheet = h('div', { class: 'ink-sheet' }, pad, foot.el);
 
   const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (Math.round(pad.clientWidth) !== watch.at) { watch.at = Math.round(pad.clientWidth); size(); } }) : null;
   if (watch) watch.observe(pad);
   window.addEventListener('pagehide', save);
   return {
-    bar, note, saved, load, undo, redo,
-    sheet: h('div', { class: 'ink-sheet' }, pad, foot),
-    close() { save(); if (watch) watch.disconnect(); window.removeEventListener('pagehide', save); },
+    bar: bar.el, tip, note, saved, load, undo, redo, sheet, repaint: paintTools,
+    key: () => (ready ? key : null), items: () => board.items,
+    close() { save(); unwatch(); document.removeEventListener('keydown', onEscape); if (full) document.documentElement.classList.remove('board-full'); if (watch) watch.disconnect(); window.removeEventListener('pagehide', save); },
   };
 }
 
@@ -10992,7 +11694,24 @@ function practiceView(subject, set) {
   const strip = h('div', { class: 'q-strip', role: 'group', 'aria-label': 'Questions' }, set.rows.map((r, i) => h('button', { type: 'button', onclick: () => show(i) }, topicSet ? String(i + 1) : r.q.n)));
   const question = h('div', { class: 'q-card' });
   const answer = h('section', { class: 'q-answer', 'aria-label': 'Answer' });
-  const ink = inkPad((text, ok) => { ink.saved.textContent = text; ink.saved.classList.toggle('is-bad', !ok); });
+  let marking = null; // the Mark my working card, on the owner's copy
+  const picture = () => question.querySelector('.q-canvas');
+  const ink = inkPad((text, ok) => { ink.saved.textContent = text; ink.saved.classList.toggle('is-bad', !ok); }, {
+    picture, marking: () => marking, changed: () => { if (marking) marking.syncButton(); },
+    fileName: () => { const { p, q } = set.rows[at]; return `working-${p.id}-q${String(q.n).toLowerCase()}.png`; },
+  });
+  // The working on show, in the form the marking card reads. Each question keeps its own feedback and what was typed for it while this page is open.
+  const markSheets = new Map();
+  function markSheet() {
+    const key = set.keys[at];
+    const { p, q } = set.rows[at];
+    if (!markSheets.has(key)) markSheets.set(key, newMarkSheet({ paperId: p.id, n: q.n }));
+    const sh = markSheets.get(key);
+    if (ink.key() === key) sh.history = { strokes: boardMarkStrokes(ink.items()) };
+    const source = picture();
+    if (source && (!sh.image || sh.image.source !== source)) sh.image = { source, generated: false };
+    return sh;
+  }
   const side = h('aside', { class: 'q-side', 'aria-label': 'This set' });
 
   const press = (k) => { const r = set.rows[at]; setQuestionMark(r.p, r.q, k); };
@@ -11057,7 +11776,8 @@ function practiceView(subject, set) {
     at = i;
     state.question = i;
     const { p, q } = set.rows[i];
-    writeDevice(LAST_SET_KEY, { subject, id: set.id, i });
+    writeDevice(homeKey(LAST_SET_KEY), { subject, id: set.id, i, t: Date.now() });
+    workStore.homeChanged();
     try { window.history.replaceState(null, '', `${practiceHref(set)}/${i + 1}`); } catch (e) { /* the address is optional */ }
     eyebrow.textContent = [paperTitle(p), topicSet ? `Question ${q.n}` : null, marksText(q), isMathsElective(p, q) ? 'Maths elective' : null, p.status === 'modified' ? 'Modified paper' : null].filter(Boolean).join(' \u00b7 ');
     title.replaceChildren(`Question ${topicSet ? i + 1 : q.n} `, h('span', {}, `of ${set.rows.length}`));
@@ -11066,6 +11786,7 @@ function practiceView(subject, set) {
     nextBtn.replaceChildren(i === set.rows.length - 1 ? 'Finish' : 'Next', icon('arrow', 16));
     toggleAnswer(false);
     ink.load(set.keys[i]);
+    if (marking) marking.sync();
     paintMarks();
     if (!first && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
   }
@@ -11078,16 +11799,18 @@ function practiceView(subject, set) {
   const zoomBy = (d) => { zoom = Math.min(1.6, Math.max(0.6, zoom + d)); root.style.setProperty('--q-zoom', String(zoom)); };
   const zooms = h('div', { class: 'q-zooms' }, h('button', { type: 'button', class: 'top-ic', 'aria-label': 'Smaller question', onclick: () => zoomBy(-0.1) }, '\u2212'), h('button', { type: 'button', class: 'top-ic', 'aria-label': 'Bigger question', onclick: () => zoomBy(0.1) }, '+'));
 
+  if (ownerMarker) marking = createMarkingCard(markSheet, () => ink.repaint());
   const root = h('div', { class: 'practice', style: `--glow-c:${book.glow}` },
     h('div', { class: 'q-main' },
       h('div', { class: 'q-head' }, h('div', {}, eyebrow, title), mark),
-      strip, h('div', { class: 'q-work' }, ink.bar, question, ink.note, ink.sheet), bar, answer),
+      strip, workChoice(), h('div', { class: 'q-work' }, ink.bar, ink.tip, question, ink.note, ink.sheet), marking ? marking.el : null, bar, answer),
     side);
 
   const onKey = (e) => {
     if (isTypingTarget(e.target) || document.querySelector('dialog[open]')) return;
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) ink.redo(); else ink.undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); ink.redo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (k === 'c' || k === 'w' || k === 'r') press(k);
     else if (k === 'a') toggleAnswer();
@@ -11095,7 +11818,7 @@ function practiceView(subject, set) {
     else if (e.key === 'ArrowLeft') show(at - 1);
   };
   document.addEventListener('keydown', onKey);
-  practiceTeardown = () => { document.removeEventListener('keydown', onKey); ink.close(); };
+  practiceTeardown = () => { document.removeEventListener('keydown', onKey); ink.close(); if (marking) marking.abort(); };
   trackPainter(root, paintMarks);
   show(at, { first: true });
 
@@ -14585,12 +15308,12 @@ const SUBJECTS = {
   physics: { label: 'Physics', short: 'Advanced Higher Physics', long: 'Advanced Higher Physics' },
   mechanics: { label: 'Mechanics', short: 'Advanced Higher Mechanics', long: 'Advanced Higher Mathematics of Mechanics' },
 };
-const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['sketch', 'Sketch'], ['notes', 'Notes'], ['flashcards', 'Flashcards'], ['tracker', 'Tracker'], ['failed', 'Failed'], ['whatsnew', 'What\'s new']];
+const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['sketch', 'Sketch'], ['notes', 'Notes'], ...(CARDS_ON ? [['flashcards', 'Flashcards']] : []), ['tracker', 'Tracker'], ['failed', 'Failed'], ['whatsnew', 'What\'s new']];
 // The sections of a subject, in the order the subject's navigation lists them. 'hub' is the subject's own page (the grid of cards).
 // 'sketch' and 'flashcards' are not pages of the subject: they open the sketch pad and the subject's cards on the Flashcards tab.
 const SECTIONS = [
   ['hub', 'Overview'], ['papers', 'Past Papers'], ['topics', 'Questions by Topic'], ['textbook', 'Textbook'], ['worksheet', 'Worksheet Builder'], ['formulae', 'Formula List'],
-  ['daily', 'Daily Question'], ['stats', 'Topic Stats'], ['info', 'Revision Info'], ['about', 'About'], ['extra', 'Extra Questions'], ['flashcards', 'Flashcards'], ['sketch', 'Sketch Pad'],
+  ['daily', 'Daily Question'], ['stats', 'Topic Stats'], ['info', 'Revision Info'], ['about', 'About'], ['extra', 'Extra Questions'], ...(CARDS_ON ? [['flashcards', 'Flashcards']] : []), ['sketch', 'Sketch Pad'],
 ];
 const SECTION_IDS = [...SECTIONS.map(([id]) => id).filter((id) => id !== 'sketch' && id !== 'flashcards'), 'practice']; // 'practice' is the question page of one paper or topic (practice.js)
 const SECTION_LABEL = Object.fromEntries(SECTIONS);
@@ -15462,7 +16185,7 @@ function topicQuestionsView(subject, topicId) {
       book: bookFor(subject, 'topics'), eyebrow: `${meta.label} \u00b7 ${topic.unit}`, title: topic.name, text: countWords(allKeys.length, 'question', 'questions'), keys: set ? set.keys : null,
       action: [set ? h('a', { class: 'btn go', href: practiceHref(set) }, 'Start question by question', icon('arrow', 16)) : null,
         h('button', { type: 'button', class: 'btn', onclick: () => startWorksheetFromTopic(subject, topicId) }, icon('worksheet', 16), 'Make a worksheet'),
-        h('a', { class: 'btn', href: deckHref(topicId) }, icon('cards', 16), 'Flashcards')],
+        CARDS_ON ? h('a', { class: 'btn', href: deckHref(topicId) }, icon('cards', 16), 'Flashcards') : null],
     }),
     h('div', { class: 'topic-jump' }, field('Go to another topic', jump)),
     form, status, doneLine,
@@ -15670,6 +16393,13 @@ const ICON_PATHS = {
   menu: ['M4 7h16', 'M4 12h16', 'M4 17h16'],
   page: ['M4 5h16v14H4z', 'M15 5v14'],
   marker: ['M8 15l-3 5h6l1-2', 'M8 14l9-10 4 4-9 9z'],
+  shapes: ['M4 13h7v7H4z', 'M16.5 13a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z', 'M12 3l4 7H8z'],
+  ruler: ['M3 15L15 3l6 6L9 21z', 'M7 11l2 2', 'M10 8l3 3', 'M13 5l2 2'],
+  move: ['M12 3v18', 'M8.5 6.5L12 3l3.5 3.5', 'M8.5 17.5L12 21l3.5-3.5'],
+  sliders: ['M4 7h9', 'M17 7h3', 'M15 5v4', 'M4 16h3', 'M11 16h9', 'M9 14v4'],
+  download: ['M12 4v11', 'M7.5 11L12 15.5 16.5 11', 'M5 20h14'],
+  expand: ['M4 9V4h5', 'M15 4h5v5', 'M20 15v5h-5', 'M9 20H4v-5'],
+  shrink: ['M9 4v5H4', 'M20 9h-5V4', 'M15 20v-5h5', 'M4 15h5v5'],
   eraser: ['M9 20h11', 'M5 14L14 5l6 6-9 9H8z', 'M9.5 9.5l6 6'],
   undo: ['M9 7L4 12l5 5', 'M4 12h10a6 6 0 0 1 6 6'],
   redo: ['M15 7l5 5-5 5', 'M20 12H10a6 6 0 0 0-6 6'],
@@ -15736,7 +16466,7 @@ const HUB_CARDS = {
 };
 const HUB_GROUPS = [
   ['Learn and practise', ['papers', 'textbook', 'topics', 'daily', 'extra'], 'four'],
-  ['Revise and build', ['flashcards', 'worksheet', 'sketch', 'stats'], 'four'],
+  ['Revise and build', [...(CARDS_ON ? ['flashcards'] : []), 'worksheet', 'sketch', 'stats'], CARDS_ON ? 'four' : ''],
   ['Reference', ['formulae', 'info', 'about'], ''],
 ];
 // 'textbook' is a Maths-only card: Physics and Mechanics have no Zeta Maths textbook, so their hub leaves it out.
@@ -15816,7 +16546,7 @@ function formulaSheetsFor(subject) {
 // Registers sw.js and saves the pictures, marking instructions and formula sheets into the cache that sw.js serves from. Everything here fails quietly into
 // "not available": a copy of the page inside another site's frame, an old browser, or a private window has no service worker or cache.
 const phoneCtl = (() => {
-  const files = [...offlineFiles(QUESTION_PICTURES, FORMULA_PDFS, MARKING_PICTURES), ...KATEX_FILES];
+  const files = [...offlineFiles(QUESTION_PICTURES, FORMULA_PDFS, MARKING_PICTURES), ...(CARDS_ON ? KATEX_FILES : [])];
   const state = { phase: 'checking', total: files.length, have: 0, bytes: 0, message: '' };
   const subs = new Set();
   let installEvent = null;
@@ -15946,7 +16676,7 @@ function phoneSection() {
   const removeBtn = h('button', { type: 'button', class: 'btn', onclick: () => phoneCtl.remove() }, 'Remove the saved copy');
   const offlineCard = h('div', { class: 'phone-card', 'data-card': 'offline' },
     h('h3', {}, 'Use it without internet'),
-    h('p', { class: 'phone-text' }, `Saves every question picture, the marking instructions (or worked solutions) under the questions, the formula sheets and the maths symbols for the flashcards on this device (about ${megabytes(OFFLINE_APPROX_BYTES)}). The full past papers and marking PDFs open from other websites, so those still need internet.`),
+    h('p', { class: 'phone-text' }, `Saves every question picture, the marking instructions (or worked solutions) under the questions, ${CARDS_ON ? 'the formula sheets and the maths symbols for the flashcards' : 'and the formula sheets'} on this device (about ${megabytes(OFFLINE_APPROX_BYTES)}). The full past papers and marking PDFs open from other websites, so those still need internet.`),
     status, bar, live,
     h('div', { class: 'phone-actions' }, saveBtn, stopBtn, removeBtn));
   phonePaint(offlineCard, () => {
@@ -16386,9 +17116,7 @@ function secondTouchRole(owner, now) {
 
 // Kept at module level so the drawing, the tool, the pad height and the place on the sheet survive switching tabs.
 const sketch = {
-  sheets: createSheets(), tool: 'pen', shape: 'line', snap: false, colour: SKETCH_COLOURS[0][1], width: 3, eraserSize: 24, padHeight: 0, markCheck: true, // tool: 'pen' | 'er' | 'shape' | 'ruler' | 'hand' (the names the whiteboard uses)
-  fingers: true, // whether a finger may draw on the pad or scroll it; turns itself off the first time a stylus is seen
-  leftFull: false, // the student pressed Exit full screen, so a touch screen stops opening the pad in full screen
+  sheets: createSheets(), padHeight: 0, markCheck: true, // the tool, colour and sizes are in boardPrefs (padBar.js), shared with the other pads
   penSeen: false,
   keys: null, // the keyboard shortcuts in use: { actionId: 'Ctrl+Z' }, read from the device the first time the pad opens (sketchKeyMap)
   pictureReady: null, // set by the mounted pad: called when a sheet's picture has arrived
@@ -16941,15 +17669,15 @@ function topicChips(q) {
     ? q.topicIds.map((id) => h('span', { class: 'chip' }, TOPIC_NAME[id] || id))
     : [h('span', { class: 'chip' }, 'Not matched to a topic')];
 }
-const ERASER_MIN = 6; // smallest and largest eraser, in CSS pixels across
-const ERASER_MAX = 80;
-const clampEraser = (n) => (Number.isFinite(n) ? Math.min(ERASER_MAX, Math.max(ERASER_MIN, Math.round(n))) : 24);
 const maxPadHeight = () => Math.max(MIN_PAD + 100, Math.min(2000, Math.round(window.innerHeight * 1.5)));
 const normalPadHeight = () => clampPadHeight(Math.round(window.innerHeight * 0.7), MIN_PAD, maxPadHeight());
 
-function applyStrokeStyle(ctx, s, sheetW) {
+// onWhite: for a white page (a saved picture, the pictures sent for marking) instead of the black one on the screen.
+function applyStrokeStyle(ctx, s, sheetW, onWhite) {
+  const ink = !onWhite ? screenInk(s.colour) : s.hi ? s.colour : printInk(s.colour);
+  ctx.globalAlpha = s.hi ? 0.35 : 1;
   ctx.globalCompositeOperation = s.erase ? 'destination-out' : 'source-over';
-  ctx.strokeStyle = s.erase ? '#000000' : s.colour;
+  ctx.strokeStyle = s.erase ? '#000000' : ink;
   ctx.fillStyle = ctx.strokeStyle;
   ctx.lineWidth = s.width * sheetW;
   ctx.lineCap = 'round';
@@ -16958,11 +17686,11 @@ function applyStrokeStyle(ctx, s, sheetW) {
 
 // Draws a whole stroke. Points are in sheet units, sheetW is the sheet width in pixels, and offsetY is how far
 // the top of the drawing area is below the top of the sheet, in pixels.
-function drawStroke(ctx, s, sheetW, offsetY) {
+function drawStroke(ctx, s, sheetW, offsetY, onWhite = false) {
   const pts = s.points.map((p) => ({ x: p.x * sheetW, y: p.y * sheetW - offsetY }));
   if (!pts.length) return;
   ctx.save();
-  applyStrokeStyle(ctx, s, sheetW);
+  applyStrokeStyle(ctx, s, sheetW, onWhite);
   ctx.beginPath();
   if (pts.length === 1) {
     ctx.arc(pts[0].x, pts[0].y, (s.width * sheetW) / 2, 0, Math.PI * 2);
@@ -16996,7 +17724,7 @@ function drawSegment(ctx, s, a, b, sheetW, offsetY) {
 
 const canvasBlob = (canvas, type, quality) => new Promise((resolve) => { try { canvas.toBlob(resolve, type, quality); } catch (err) { resolve(null); } });
 
-// Draws the part of a sheet's working that one slice covers, on a white page. The ink goes on a layer of its own first so the
+// Draws the part of a sheet's working that one slice covers, in dark ink on a white page (white on black is harder for a small model to read). The ink goes on a layer of its own first so the
 // eraser cannot punch holes in the white.
 function drawInkSlice(history, bounds, plan, slice) {
   const k = plan.outWidth / TARGET_WIDTH;
@@ -17008,7 +17736,7 @@ function drawInkSlice(history, bounds, plan, slice) {
   ink.height = out.height;
   const ictx = ink.getContext('2d');
   const offsetY = (bounds.top * TARGET_WIDTH + slice.y) * k;
-  for (const s of strokesInView(history, offsetY / out.width, (offsetY + out.height) / out.width, 0)) drawStroke(ictx, s, out.width, offsetY);
+  for (const s of strokesInView(history, offsetY / out.width, (offsetY + out.height) / out.width, 0)) drawStroke(ictx, s, out.width, offsetY, true);
   const octx = out.getContext('2d');
   octx.fillStyle = '#ffffff';
   octx.fillRect(0, 0, out.width, out.height);
@@ -17026,7 +17754,7 @@ async function markingImages(sheet, bounds, lim) {
   const blobs = [];
   if (withPicture) {
     const first = allowed('image/jpeg') ? ['image/jpeg', 0.85] : ['image/png'];
-    const blob = await canvasBlob(picture.source, ...first);
+    const blob = await canvasBlob(picture.source || await picture.make(), ...first);
     if (!blob || blob.size > lim.maxInputBytes) throw { code: 'image_rejected' };
     blobs.push(blob);
   }
@@ -17047,7 +17775,8 @@ const paperTitleFor = (p) => {
 
 // The card under the pad. It stays hidden unless the marking service has confirmed that the signed-in account is the owner's (see
 // ownerMarker.js). getSheet gives the sheet being shown. Nothing is sent until the button is pressed.
-function createMarkingCard(getSheet) {
+// onShown runs when the card has appeared or gone.
+function createMarkingCard(getSheet, onShown = () => {}) {
   let sample = null;
   let limits = null;
   let available = false;
@@ -17148,15 +17877,16 @@ function createMarkingCard(getSheet) {
   }
   // Fills the card for the sheet being shown. Called when the sheet changes.
   function sync() {
+    const was = el.hidden;
+    el.hidden = !blockedNote && !available;
+    if (was !== el.hidden) onShown();
     if (blockedNote) {
-      el.hidden = false;
       intro.hidden = true;
       body.hidden = true;
       blocked.hidden = false;
       blocked.textContent = blockedNote;
       return;
     }
-    el.hidden = !available;
     if (!available) return;
     const sh = getSheet();
     resultNote = '';
@@ -17166,7 +17896,7 @@ function createMarkingCard(getSheet) {
     const data = sh.question ? findQuestionData(sh.question) : null;
     target.textContent = data
       ? `Marking: ${sheetLabel(data.p, data.q)}${marksText(data.q) ? `, ${marksText(data.q)}` : ''}.`
-      : 'Marking: the working on your free sketch. Say which question it answers below.';
+      : `Marking: ${sh.label || 'the working on your free sketch. Say which question it answers below.'}`;
     questionBox.value = sh.markIn.questionText;
     markingBox.value = sh.markIn.markingText;
     marksBox.value = sh.markIn.marks;
@@ -17364,6 +18094,8 @@ function createMarkingCard(getSheet) {
 
   return {
     el, sync, syncButton,
+    isShown: () => !el.hidden,
+    reveal() { el.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); (goBtn.disabled ? questionBox : goBtn).focus({ preventScroll: true }); },
     abort() { torn = true; unsubscribe(); if (running) running.ctl.abort(); },
   };
 }
@@ -17373,18 +18105,17 @@ function mountSketch(root) {
   // (position: sticky) and is redrawn from the stroke history whenever the sheet scrolls, so the sheet can be
   // as long as needed without a huge canvas.
   const canvas = h('canvas', { id: 'sketch-canvas', tabindex: '0', 'aria-label': 'Sketch pad. Draw with a mouse, finger or stylus. Scroll down for more space.' });
-  // Behind the ink is the paper (its lines only: the sheet itself is white) and over it an overlay for the ruler and the shape being drawn, so neither is ever part of the drawing.
+  // Behind the ink is the paper (its lines only: the sheet itself is black) and over it an overlay for the ruler and the shape being drawn, so neither is ever part of the drawing.
   const paperCanvas = h('canvas', { class: 'pad-paper', 'aria-hidden': 'true' });
   const overCanvas = h('canvas', { class: 'pad-over', 'aria-hidden': 'true' });
   const layer = h('div', { class: 'pad-layer' }, paperCanvas, canvas, overCanvas);
   const sheet = h('div', { class: 'pad-sheet' }, layer);
   const scroller = h('div', { class: 'pad-scroll' }, sheet);
-  const grip = h('div', {
-    class: 'pad-grip', role: 'separator', tabindex: '0', 'aria-orientation': 'horizontal',
-    'aria-label': 'Pad height. Drag, or press the Up and Down arrow keys, to make the pad shorter or taller. Double click to reset.',
+  const foot = createPadFoot({
+    get: () => scroller.clientHeight, set: (px) => setPadHeight(px), fit: () => contentHeight(cur()) * cssW + 40, normal: () => normalPadHeight(), range: () => [MIN_PAD, maxPadHeight()],
   });
   const rail = createSideScroll(scroller, 'Scroll the sketch pad', { holding: () => active !== null }); // locked to fingers while a stroke, shape or the ruler is being drawn
-  const pad = h('div', { class: 'pad', role: 'group', 'aria-label': 'Sketch pad' }, h('div', { class: 'pad-body' }, scroller, rail.el), grip);
+  const pad = h('div', { class: 'pad', role: 'group', 'aria-label': 'Sketch pad' }, h('div', { class: 'pad-body' }, scroller, rail.el), foot.el);
   // The picture of the question, when it is shown beside (or above) the pad instead of on the sheet.
   const zoomText = h('span', { class: 'zoom-text', 'aria-hidden': 'true' }, '100%');
   const zoomOutBtn = h('button', { type: 'button', class: 'btn zoom-btn', 'aria-label': 'Zoom the question image out', onclick: () => zoomImage(-1) }, '\u2212');
@@ -17411,7 +18142,6 @@ function mountSketch(root) {
   let pan1 = null; // a drag with the Hand tool: { id, y, top }
   let pinch = null; // two fingers scrolling: { y } is the last centre
   const touches = new Map();
-  let clearTimer = 0;
   let marking = null; // the Mark my working card, created below
   let lastUrl = '';
   let scrollQueued = false;
@@ -17446,7 +18176,7 @@ function mountSketch(root) {
     if (!cssW) return;
     const top = scroller.scrollTop;
     paperCtx.clearRect(0, 0, cssW, cssH);
-    drawPaper(paperCtx, cur().paper, cssW, cssH, top);
+    drawPaper(paperCtx, cur().paper, cssW, cssH, top, true);
     ctx.clearRect(0, 0, cssW, cssH);
     for (const s of strokesInView(cur().history, top / cssW, (top + cssH) / cssW, 0)) drawStroke(ctx, s, cssW, top);
     if (active && active.mode === 'pen' && !active.side) drawStroke(ctx, active.stroke, cssW, top);
@@ -17507,10 +18237,8 @@ function mountSketch(root) {
     sketch.padHeight = v;
     scroller.style.height = `${v}px`;
     workspace.style.setProperty('--pad-h', `${v}px`);
-    grip.setAttribute('aria-valuemin', String(MIN_PAD));
-    grip.setAttribute('aria-valuemax', String(max));
-    grip.setAttribute('aria-valuenow', String(v));
     resize();
+    foot.paint();
   }
   let observer = null;
   let orientTimer = 0;
@@ -17536,7 +18264,6 @@ function mountSketch(root) {
     if (sketch.pictureReady === onPictureReady) sketch.pictureReady = null;
     if (observer) observer.disconnect();
     rail.destroy();
-    clearTimeout(clearTimer);
     clearTimeout(orientTimer);
     clearTimeout(removeTimer);
     if (solutionView) solutionView.close();
@@ -17557,76 +18284,46 @@ function mountSketch(root) {
   }, { passive: true });
 
   /* toolbar */
-  // The tools, with the names and labels the whiteboard uses (no highlighter).
-  const toolButtons = new Map(BOARD_TOOL_LIST.map(([name, label]) => [name, h('button', { type: 'button', class: 'btn', 'data-tool': name, onclick: () => setTool(name) }, label)]));
-  const penBtn = toolButtons.get('pen');
-  const eraserBtn = toolButtons.get('er');
-  const shapeBtn = toolButtons.get('shape');
-  const rulerBtn = toolButtons.get('ruler');
-  const handBtn = toolButtons.get('hand');
-  const shapePick = select(BOARD_SHAPES.map(([name, , label]) => [name, label]), sketch.shape, (v) => { sketch.shape = v; sketch.tool = 'shape'; refresh(); });
-  shapePick.setAttribute('aria-label', 'Shape');
-  const snapBtn = h('button', { type: 'button', class: 'btn', onclick: () => { sketch.snap = !sketch.snap; refresh(); } }, 'Snap');
-  snapBtn.title = 'Lines turn to the nearest 15 degrees; rectangles and ovals become squares and circles';
-  const hideRulerBtn = h('button', { type: 'button', class: 'btn', onclick: hideRuler }, 'Hide ruler');
   // Choosing Shapes or the Ruler, or the Pen again. The ruler is made when it is first wanted, in the part of the sheet on show, and kept with the sheet.
   function setTool(name) {
     if (name === 'ruler') {
-      if (cur().ruler && sketch.tool === 'ruler') { hideRuler(); return; }
+      if (cur().ruler && boardPrefs.tool === 'ruler') { hideRuler(); return; }
       if (!cur().ruler && cssW) cur().ruler = rulerClamp({ ...RULER_DEFAULT, y: scroller.scrollTop / cssW + (cssH / cssW) * 0.4 }, MAX_Y);
       rulerHint.textContent = BOARD_TEXTS.rulerHelp;
     }
-    sketch.tool = name;
+    boardPrefs.tool = name;
     refresh();
     drawOverlay();
   }
   function hideRuler() {
     cur().ruler = null;
-    if (sketch.tool === 'ruler') sketch.tool = 'pen';
+    if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen';
     rulerHint.textContent = '';
     readout.textContent = '';
     refresh();
     drawOverlay();
   }
   function nextShape() {
-    const at = BOARD_SHAPES.findIndex(([name]) => name === sketch.shape);
+    const at = BOARD_SHAPES.findIndex(([name]) => name === boardPrefs.shape);
     const next = BOARD_SHAPES[(at + 1) % BOARD_SHAPES.length];
-    sketch.shape = next[0];
+    boardPrefs.shape = next[0];
     refresh();
     say(`Shape: ${next[2]}.`);
   }
   function toggleFingers() {
-    sketch.fingers = !sketch.fingers;
-    if (!sketch.fingers) dropTouches();
+    boardPrefs.fingers = !boardPrefs.fingers;
+    if (!boardPrefs.fingers) dropTouches();
     refresh();
-    say(sketch.fingers ? 'Finger input is on: a finger draws and two fingers scroll the pad.' : 'Finger input is off: the pad ignores fingers. The Hand tool still scrolls it with a finger.');
+    say(boardPrefs.fingers ? 'Finger input is on: a finger draws and two fingers scroll the pad.' : 'Finger input is off: the pad ignores fingers. The Hand tool still scrolls it with a finger.');
   }
   function toggleFull() {
-    if (full) sketch.leftFull = true;
+    if (full) boardPrefs.leftFull = true;
     setFull(!full);
   }
-  const fingerBtn = h('button', { type: 'button', class: 'btn', onclick: toggleFingers }, 'Finger input');
-  const fullBtn = h('button', { type: 'button', class: 'btn', onclick: toggleFull }, 'Full screen');
-  // Choosing a colour from the grid, or typing one, goes back to drawing unless a shape is being drawn.
-  const pickColour = (hex) => { sketch.colour = hex; if (sketch.tool !== 'shape') sketch.tool = 'pen'; refresh(); };
-  const picker = createColourPicker({ get: () => sketch.colour, set: pickColour });
-  const widthOut = h('output', {}, String(sketch.width));
-  const widthInput = h('input', { type: 'range', min: '1', max: '16', step: '1', value: String(sketch.width), 'aria-label': 'Line width' });
-  widthInput.addEventListener('input', () => { sketch.width = Number(widthInput.value); widthOut.textContent = widthInput.value; });
-  const eraserOut = h('output', {}, String(clampEraser(sketch.eraserSize)));
-  const eraserInput = h('input', { type: 'range', min: String(ERASER_MIN), max: String(ERASER_MAX), step: '2', value: String(clampEraser(sketch.eraserSize)), 'aria-label': 'Eraser size' });
-  eraserInput.addEventListener('input', () => { sketch.eraserSize = clampEraser(Number(eraserInput.value)); eraserOut.textContent = String(sketch.eraserSize); });
-  const widthField = h('label', { class: 'width-field' }, 'Line width', widthInput, widthOut);
-  const eraserField = h('label', { class: 'width-field' }, 'Eraser size', eraserInput, eraserOut);
-  const undoBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'undo', onclick: doUndo }, 'Undo');
-  const redoBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'redo', onclick: doRedo }, 'Redo');
-  const clearBtn = h('button', { type: 'button', class: 'btn', 'data-action': 'clear', onclick: doClear }, 'Clear');
-  const saveBtn = h('button', { type: 'button', class: 'btn primary', 'data-action': 'save-png', onclick: savePng }, 'Save PNG');
-  const paperPick = select([['plain', 'Plain paper'], ['grid', 'Squared paper'], ['lined', 'Lined paper']], 'plain', (v) => { cur().paper = v; redraw(); refresh(); });
-  paperPick.setAttribute('aria-label', 'Paper');
+  const pickColour = (hex) => { boardPrefs.colour = hex; if (!PAD_DRAWS.includes(boardPrefs.tool)) boardPrefs.tool = 'pen'; refresh(); };
   // The solution to the question on this sheet, in a window over the pad (it works in full screen too). Not on the free sketch.
   let solutionView = null;
-  const solutionBtn = h('button', { type: 'button', class: 'btn', 'aria-haspopup': 'dialog', onclick: () => toggleSolution() }, 'Show solution');
+  const solutionBtn = h('button', { type: 'button', class: 'ink-small', 'aria-haspopup': 'dialog', onclick: () => toggleSolution() }, 'Show solution');
   function toggleSolution() {
     if (solutionView) { solutionView.close(); return; }
     if (!cur().question) { say('The solution is shown for a question\u2019s sheet. Press Add question to sketch on a question first.'); return; }
@@ -17637,22 +18334,35 @@ function mountSketch(root) {
 
   /* keyboard shortcuts: the buttons that have one show it, and the settings window changes it */
   let keysView = null;
-  const keysBtn = h('button', { type: 'button', class: 'btn keys-open', 'aria-haspopup': 'dialog', title: 'See the keyboard shortcuts and change them.', onclick: () => {
+  const keysBtn = h('button', { type: 'button', class: 'ink-small keys-open', 'aria-haspopup': 'dialog', title: 'See the keyboard shortcuts and change them.', onclick: () => {
     if (keysView) return;
     keysView = openKeysDialog(keysBtn, paintKeyHints, () => { keysView = null; });
   } }, 'Keyboard shortcuts');
-  // Which button each action belongs to; the actions without a button of their own (the size keys) are painted separately below.
-  const keyedControls = { pen: penBtn, eraser: eraserBtn, shape: shapeBtn, ruler: rulerBtn, hand: handBtn, undo: undoBtn, redo: redoBtn, clear: clearBtn, save: saveBtn, solution: solutionBtn, fullscreen: fullBtn, fingers: fingerBtn };
-  picker.squares.slice(0, SKETCH_COLOURS.length).forEach((sq, i) => { keyedControls[`colour${i}`] = sq; });
+  const bar = createPadBar({
+    label: 'Drawing tools', extras: [solutionBtn, keysBtn, formulaeBar()],
+    on: {
+      tool: (name) => setTool(name), changed: () => refresh(), undo: doUndo, redo: doRedo, clear: doClear, png: savePng, hideRuler,
+      paper: (v) => { cur().paper = v; redraw(); refresh(); },
+      fingers: toggleFingers, full: toggleFull,
+      marking: () => { setFull(false); marking.reveal(); },
+    },
+  });
+  // Which button each action belongs to; the actions without a button of their own (the size keys) are not in the list.
+  const keyedControls = {
+    pen: bar.tools.get('pen'), highlighter: bar.tools.get('hi'), eraser: bar.tools.get('er'), shape: bar.tools.get('shape'), ruler: bar.tools.get('ruler'), hand: bar.tools.get('hand'),
+    undo: bar.buttons.undo, redo: bar.buttons.redo, clear: bar.buttons.clear, save: bar.buttons.png, solution: solutionBtn, fullscreen: bar.buttons.full, fingers: bar.buttons.fingers,
+  };
+  bar.colours.forEach((b, i) => { keyedControls[`colour${i}`] = b; });
   const ABOUT = {
     pen: 'Draw with the pen.',
+    highlighter: 'Draw with see-through ink.',
     eraser: 'Rub out strokes.',
     shape: 'Draw a line, arrow, rectangle, oval or triangle by dragging. Press the shortcut again for the next shape.',
     ruler: 'Show the ruler, then move it or turn it. A line started on its edge is drawn straight along it. Press again to put it away.',
     hand: 'Drag the sheet up and down with the mouse or one finger. Nothing is drawn.',
     undo: 'Takes back the last stroke.',
     redo: 'Puts back the stroke Undo took back.',
-    clear: 'Wipes this sheet. Press it twice, so a slip does not lose the working.',
+    clear: 'Wipes this sheet. Undo brings it back.',
     save: 'Saves the whole sheet as a PNG picture.',
     fullscreen: 'The tools and the pad fill the screen and the page behind them cannot scroll or zoom, so a hand or stencil on the screen cannot move anything.',
     fingers: 'On: a finger draws and two fingers scroll the pad. Off: fingers are ignored, so a resting hand or stencil cannot draw or move it. Turns itself off when a stylus is detected.',
@@ -17670,37 +18380,18 @@ function mountSketch(root) {
     const keys = sketchKeyMap();
     for (const [id, el] of Object.entries(keyedControls)) {
       const key = keys[id] || '';
+      if (key && [...key].length < 3) el.dataset.hint = key; else delete el.dataset.hint; // a long shortcut does not fit on the button; its tooltip has it
       if (key) { el.dataset.key = key; el.setAttribute('aria-keyshortcuts', sketchAriaShortcut(key)); } else { delete el.dataset.key; el.removeAttribute('aria-keyshortcuts'); }
       if (el.dataset.about !== undefined) describe(el, id, el.dataset.about);
     }
-    const sizeKeys = [keys.thinner ? `${keys.thinner} for thinner` : '', keys.thicker ? `${keys.thicker} for thicker` : ''].filter(Boolean).join(', ');
-    widthInput.title = sizeKeys ? `Line width. Keys: ${sizeKeys}.` : 'Line width.';
-    eraserInput.title = sizeKeys ? `Eraser size. Keys: ${sizeKeys.replace(/thinner/, 'smaller').replace(/thicker/, 'bigger')}.` : 'Eraser size.';
     canvas.setAttribute('aria-label', `Sketch pad. Draw with a mouse, finger or stylus. Scroll down for more space.${keys.undo ? ` Press ${keys.undo.split('+').map((k) => (k === 'Ctrl' ? 'Control' : k)).join(' and ')} to undo.` : ''}`);
   }
 
   function refresh() {
-    const tool = sketch.tool;
-    for (const [name, b] of toolButtons) b.setAttribute('aria-pressed', String(name === tool));
-    const drawing = tool === 'pen' || tool === 'shape';
-    shapePick.hidden = tool !== 'shape';
-    shapePick.value = sketch.shape;
-    snapBtn.hidden = tool !== 'shape';
-    snapBtn.setAttribute('aria-pressed', String(sketch.snap));
-    hideRulerBtn.hidden = !cur().ruler;
-    paperPick.value = cur().paper;
-    fingerBtn.setAttribute('aria-pressed', String(sketch.fingers));
-    fullBtn.textContent = full ? 'Exit full screen' : 'Full screen';
-    fullBtn.setAttribute('aria-pressed', String(full));
+    const tool = boardPrefs.tool;
     canvas.style.cursor = tool === 'hand' ? 'grab' : tool === 'ruler' ? 'move' : 'crosshair';
-    widthField.hidden = !drawing;
-    eraserField.hidden = tool !== 'er';
-    picker.refresh(drawing);
-    const empty = !sheetHasInk(cur());
-    undoBtn.disabled = empty;
-    redoBtn.disabled = !canRedo(cur().history);
-    clearBtn.disabled = empty;
-    saveBtn.disabled = empty;
+    bar.paint({ undo: canUndo(cur().history), redo: canRedo(cur().history), ink: sheetHasInk(cur()), paper: cur().paper, ruler: Boolean(cur().ruler), full, marking: Boolean(marking && marking.isShown()) });
+    for (const id of ['clear', 'save', 'fullscreen', 'fingers', 'undo', 'redo']) describe(keyedControls[id], id, keyedControls[id].dataset.about);
     const asked = cur().question ? findQuestionData(cur().question) : null;
     const hasSolution = Boolean(asked && markingSpot(asked.p.id, asked.q.n));
     solutionBtn.hidden = !cur().question;
@@ -17710,31 +18401,18 @@ function mountSketch(root) {
       : 'There is no picture of the solution to this question yet. The paper\u2019s own marking instructions are linked above.');
     if (marking) marking.syncButton();
   }
-  function disarmClear() {
-    clearTimeout(clearTimer);
-    clearBtn.textContent = 'Clear';
-  }
   function doUndo() {
-    disarmClear();
-    if (undo(cur().history)) { redraw(); say('Last stroke removed.'); }
+    if (undo(cur().history)) { redraw(); say('Undone.'); }
     refresh();
     renderTray();
   }
   function doRedo() {
-    disarmClear();
     if (redo(cur().history)) { grow(); redraw(); say('Stroke put back.'); }
     refresh();
     renderTray();
   }
   function doClear() {
     if (!sheetHasInk(cur())) return;
-    if (clearBtn.textContent === 'Clear') {
-      clearBtn.textContent = 'Tap again to clear';
-      say(cur().question ? 'Tap Clear again to wipe the working on this question.' : 'Tap Clear again to wipe the whole sketch.');
-      clearTimer = setTimeout(disarmClear, 3000);
-      return;
-    }
-    disarmClear();
     clear(cur().history);
     cur().sheetUnits = 0;
     cur().scrollUnits = 0;
@@ -17744,7 +18422,7 @@ function mountSketch(root) {
     refresh();
     renderTray();
     if (marking) marking.sync();
-    say(cur().image ? 'The working on this sheet was cleared. The picture stays.' : 'This sheet was cleared.');
+    say(cur().image ? 'The working on this sheet was cleared. The picture stays, and Undo brings the working back.' : 'This sheet was cleared. Undo brings it back.');
   }
   // Saves the whole sheet from the top down to the lowest ink or picture, not just the part on show. A question's sheet gets
   // the question written across the top. A picture shown in the split view goes in a band above the working; a picture on the
@@ -17752,7 +18430,6 @@ function mountSketch(root) {
   function savePng() {
     const sh = cur();
     if (!sheetHasInk(sh) || !cssW) return;
-    disarmClear();
     const data = sh.question ? findQuestionData(sh.question) : null;
     const img = sh.image;
     const units = exportUnits(sh);
@@ -17780,7 +18457,7 @@ function mountSketch(root) {
     ink.width = size.width;
     ink.height = size.height;
     const ictx = ink.getContext('2d');
-    for (const s of sh.history.strokes) drawStroke(ictx, s, size.width, 0);
+    for (const s of sh.history.strokes) drawStroke(ictx, s, size.width, 0, true);
     octx.drawImage(ink, 0, top);
     octx.globalCompositeOperation = 'destination-over'; // the paper, then a white page, behind the picture and the ink
     octx.save();
@@ -17954,7 +18631,6 @@ function mountSketch(root) {
     pan1 = null;
     pinch = null;
     touches.clear();
-    disarmClear();
     preview.replaceChildren();
     readout.textContent = '';
     rulerHint.textContent = cur().ruler ? BOARD_TEXTS.rulerHelp : '';
@@ -18011,11 +18687,11 @@ function mountSketch(root) {
     rail.stylusSeen();
     if (sketch.penSeen) return;
     sketch.penSeen = true;
-    if (sketch.fingers) {
-      sketch.fingers = false;
+    if (boardPrefs.fingers) {
+      boardPrefs.fingers = false;
       dropTouches();
       refresh();
-      say('A stylus was detected, so the pad now ignores fingers: a resting hand or stencil cannot draw on it or move it. Use the Hand tool to scroll. Press Finger input to turn fingers back on.');
+      say('A stylus was detected, so the pad now ignores fingers: a resting hand or stencil cannot draw on it or move it. Use the Hand tool to scroll. Press Draw with a finger to turn fingers back on.');
       if (!full) toast('Pen detected. Fingers are now off on this tab, so a hand or stencil on the screen cannot scroll or zoom the page.', { label: 'Full screen', run: () => setFull(true) });
     }
   }
@@ -18051,27 +18727,27 @@ function mountSketch(root) {
   }
   // What a press does with the tool in use. Pen and Shapes started on an edge of the ruler are drawn straight along it; the eraser ignores the ruler.
   function startStroke(e) {
-    disarmClear();
     const p = toPoint(e);
     const sh = cur();
     const base = { id: e.pointerId, kind: e.pointerType };
     readout.textContent = '';
-    if (sketch.tool === 'ruler') {
+    if (boardPrefs.tool === 'ruler') {
       const r = sh.ruler;
       if (!r) return;
       if (rulerOnHandle(r, p)) active = { ...base, mode: 'turn' };
       else if (rulerContains(r, p, 0.015)) active = { ...base, mode: 'move', dx: p.x - r.x, dy: p.y - r.y };
       return;
     }
-    const erase = sketch.tool === 'er';
+    const erase = boardPrefs.tool === 'er';
     const side = erase || !sh.ruler ? 0 : rulerEdgeNear(sh.ruler, p);
     const start = side ? rulerSnapPoint(sh.ruler, p, side) : p;
-    if (sketch.tool === 'shape') {
-      active = { ...base, mode: 'shape', shape: sketch.shape, side, from: start, to: start, colour: sketch.colour, width: sketch.width / cssW };
+    if (boardPrefs.tool === 'shape') {
+      active = { ...base, mode: 'shape', shape: boardPrefs.shape, side, from: start, to: start, colour: boardPrefs.colour, width: padToolWidth(cssW) };
       drawOverlay();
       return;
     }
-    const stroke = { colour: sketch.colour, width: (erase ? clampEraser(sketch.eraserSize) : sketch.width) / cssW, erase, points: [start] };
+    const hi = boardPrefs.tool === 'hi';
+    const stroke = { colour: boardPrefs.colour, width: padToolWidth(cssW) * (hi ? 3 : 1), erase, hi, points: [start] };
     active = { ...base, mode: 'pen', side, stroke };
     if (!side) drawStroke(ctx, stroke, cssW, scroller.scrollTop);
   }
@@ -18079,12 +18755,12 @@ function mountSketch(root) {
   function fingerDown(e) {
     const t = { role: 'ignore', x0: e.clientX, y0: e.clientY, y: e.clientY, t: performance.now(), travel: 0 };
     touches.set(e.pointerId, t);
-    if (sketch.tool === 'hand') {
+    if (boardPrefs.tool === 'hand') {
       // The Hand tool is the explicit way to scroll with one finger, whether or not Finger input is on.
       if (!pan1 && !pinch) { t.role = 'pan'; pan1 = { id: e.pointerId, kind: 'touch', y: e.clientY, top: scroller.scrollTop }; }
       return;
     }
-    if (!sketch.fingers) return;
+    if (!boardPrefs.fingers) return;
     const others = [...touches].filter(([id, o]) => id !== e.pointerId && o.role !== 'ignore');
     if (others.length === 0) { t.role = 'draw'; startStroke(e); return; }
     if (others.length >= 2 || pinch) {
@@ -18117,7 +18793,7 @@ function mountSketch(root) {
       return;
     }
     if (active || pan1 || pinch) return;
-    if (sketch.tool === 'hand') { pan1 = { id: e.pointerId, kind: e.pointerType, y: e.clientY, top: scroller.scrollTop }; return; }
+    if (boardPrefs.tool === 'hand') { pan1 = { id: e.pointerId, kind: e.pointerType, y: e.clientY, top: scroller.scrollTop }; return; }
     startStroke(e);
   });
   canvas.addEventListener('pointermove', (e) => {
@@ -18161,7 +18837,7 @@ function mountSketch(root) {
     if (active.mode === 'shape') {
       let to = toPoint(e);
       if (active.side) to = rulerSnapPoint(ruler, to, active.side);
-      else if (sketch.snap) to = active.shape === 'line' || active.shape === 'arrow' ? snapAngle(active.from, to, 15) : squareTo(active.from, to);
+      else if (boardPrefs.snap) to = active.shape === 'line' || active.shape === 'arrow' ? snapAngle(active.from, to, 15) : squareTo(active.from, to);
       active.to = to;
       readout.textContent = shapeReadout(active.shape, active.from, to);
       drawOverlay();
@@ -18174,8 +18850,9 @@ function mountSketch(root) {
       if (active.side) { active.stroke.points = [pts[0], rulerSnapPoint(ruler, p, active.side)]; continue; } // along the ruler: the start and wherever the pen is now
       const prev = pts[pts.length - 1];
       pts.push(p);
-      drawSegment(ctx, active.stroke, prev, p, cssW, scroller.scrollTop);
+      if (!active.stroke.hi) drawSegment(ctx, active.stroke, prev, p, cssW, scroller.scrollTop);
     }
+    if (active.stroke.hi && !active.side) redraw(); // see-through ink cannot be added to piece by piece
     if (active.side) {
       const [a, b] = active.stroke.points;
       if (b) readout.textContent = lineStatsText(a, b);
@@ -18220,7 +18897,7 @@ function mountSketch(root) {
     for (const [id, kind] of livePointers) if (kind === 'touch') livePointers.delete(id); // a touch whose pointerup never came
   };
   const fingerIsDown = () => { for (const kind of livePointers.values()) if (kind === 'touch') return true; return false; };
-  const fingersOff = () => !sketch.fingers; // Finger input turned off, by hand or because a stylus was seen
+  const fingersOff = () => !boardPrefs.fingers; // Finger input turned off, by hand or because a stylus was seen
   const pageLocked = () => active !== null || performance.now() < penBusyUntil;
   function guardTouch(e) {
     if (!e.cancelable) return;
@@ -18234,7 +18911,7 @@ function mountSketch(root) {
       const now = performance.now();
       if (now > penBusyUntil + FINGER_NOTE_MS && now > lastFingerNote + FINGER_NOTE_MS) {
         lastFingerNote = now;
-        toast('Finger input is off, so fingers cannot scroll or move the page here. Scroll with the scroll bar, a stylus, or the mouse wheel, or turn fingers back on.', { label: 'Finger input', run: () => { sketch.fingers = true; refresh(); } });
+        toast('Finger input is off, so fingers cannot scroll or move the page here. Scroll with the scroll bar, a stylus, or the mouse wheel, or turn fingers back on.', { label: 'Draw with a finger', run: () => { boardPrefs.fingers = true; refresh(); } });
       }
     } else block = false;
     if (block) e.preventDefault();
@@ -18252,8 +18929,9 @@ function mountSketch(root) {
   // the pad is open, except in a box where typing letters is the point, and while a window is open (only the solution key then, to close it).
   const keyActions = {
     pen: () => setTool('pen'),
+    highlighter: () => setTool('hi'),
     eraser: () => setTool('er'),
-    shape: () => { if (sketch.tool === 'shape') nextShape(); else setTool('shape'); },
+    shape: () => { if (boardPrefs.tool === 'shape') nextShape(); else setTool('shape'); },
     ruler: () => setTool('ruler'),
     hand: () => setTool('hand'),
     thinner: () => stepSize(-1),
@@ -18267,18 +18945,7 @@ function mountSketch(root) {
     fingers: toggleFingers,
   };
   SKETCH_COLOURS.forEach(([, hex], i) => { keyActions[`colour${i}`] = () => pickColour(hex); });
-  // One step of the line width (or of the eraser, when that is the tool in use). The sliders show the new size.
-  function stepSize(dir) {
-    if (sketch.tool === 'er') {
-      sketch.eraserSize = clampEraser(sketch.eraserSize + dir * 4);
-      eraserInput.value = String(sketch.eraserSize);
-      eraserOut.textContent = String(sketch.eraserSize);
-    } else {
-      sketch.width = Math.min(16, Math.max(1, sketch.width + dir));
-      widthInput.value = String(sketch.width);
-      widthOut.textContent = String(sketch.width);
-    }
-  }
+  function stepSize(dir) { padStepSize(dir); refresh(); }
   const REPEATABLE = new Set(['thinner', 'thicker', 'undo', 'redo']); // holding these down keeps going; the rest act once per press
   function onKeys(e) {
     if (torn || e.defaultPrevented || e.isComposing) return;
@@ -18295,46 +18962,14 @@ function mountSketch(root) {
     keyActions[id]();
   }
   document.addEventListener('keydown', onKeys);
-  const onEscape = (e) => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.preventDefault(); sketch.leftFull = true; setFull(false); } };
+  const onEscape = (e) => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.preventDefault(); boardPrefs.leftFull = true; setFull(false); } };
   document.addEventListener('keydown', onEscape);
 
-  /* the grip under the pad changes the pad's height: drag it, or use the arrow keys when it has focus */
-  let gripDrag = null;
-  grip.addEventListener('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
-    e.preventDefault();
-    try { grip.setPointerCapture(e.pointerId); } catch (err) { /* capture is optional */ }
-    gripDrag = { id: e.pointerId, y: e.clientY, h: scroller.clientHeight };
-  });
-  grip.addEventListener('pointermove', (e) => {
-    if (gripDrag && e.pointerId === gripDrag.id) setPadHeight(gripDrag.h + (e.clientY - gripDrag.y));
-  });
-  const endGrip = (e) => { if (gripDrag && e.pointerId === gripDrag.id) gripDrag = null; };
-  grip.addEventListener('pointerup', endGrip);
-  grip.addEventListener('pointercancel', endGrip);
-  grip.addEventListener('lostpointercapture', endGrip);
-  grip.addEventListener('dblclick', () => setPadHeight(normalPadHeight()));
-  grip.addEventListener('keydown', (e) => {
-    const cur = scroller.clientHeight;
-    const next = { ArrowUp: cur - 40, ArrowDown: cur + 40, PageUp: cur - 200, PageDown: cur + 200, Home: MIN_PAD, End: maxPadHeight() }[e.key];
-    if (next === undefined) return;
-    e.preventDefault();
-    setPadHeight(next);
-  });
-
-  // The same toolbar as the whiteboard's, group for group, and then the pad's own: the solution, the shortcuts and the Formulae and Data Sheet.
-  const bar = h('div', { class: 'card sketch-bar board-bar', role: 'group', 'aria-label': 'Drawing tools' },
-    h('div', { class: 'group' }, [...toolButtons.values()], shapePick, snapBtn, hideRulerBtn),
-    picker.el,
-    h('div', { class: 'group' }, widthField, eraserField),
-    h('div', { class: 'group' }, paperPick, fingerBtn, fullBtn),
-    h('div', { class: 'group' }, undoBtn, redoBtn, clearBtn, saveBtn),
-    h('div', { class: 'group' }, solutionBtn, keysBtn),
-    formulaeBar());
-  const hint = h('p', { class: 'small muted pad-hint' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. When a stylus is detected the pad ignores fingers, and the page ignores finger scrolling and pinching on this tab, so a resting hand or stencil cannot draw on it or move it: scroll with the stylus or the Hand tool, or press Finger input to use fingers again. Press Full screen to freeze everything except the pad and its tools (Exit full screen, or the Escape key, brings the page back). Shapes draws a line, arrow, rectangle, oval or triangle, and Ruler shows a ruler to move and turn: a line started on its edge is drawn straight along it. Drag the bar under the pad to change its height. Questions you add from Questions by Topic each get their own sheet above, with a picture of the question on it, and Show solution opens the solution to that question when the site has one. On a computer every tool has a keyboard shortcut (Keyboard shortcuts shows them and lets you change them). Touch handling ' + PAD_INPUT_BUILD + '.');
-  marking = createMarkingCard(cur);
+  const hint = h('p', { class: 'small muted pad-hint' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. When a stylus is detected the pad ignores fingers, and the page ignores finger scrolling and pinching on this tab, so a resting hand or stencil cannot draw on it or move it: scroll with the stylus or the Hand tool, or press Draw with a finger to use fingers again. Press Full screen to freeze everything except the pad and its tools (Exit full screen, or the Escape key, brings the page back). The highlighter draws see-through ink, Shapes draws a line, arrow, rectangle, oval or triangle, and Ruler shows a ruler to move and turn: a line started on its edge is drawn straight along it. Drag the bar under the pad for more or less space. Questions you add from Questions by Topic each get their own sheet above, with a picture of the question on it, and Show solution opens the solution to that question when the site has one. On a computer every tool has a keyboard shortcut (Keyboard shortcuts shows them and lets you change them). Touch handling ' + PAD_INPUT_BUILD + '.');
+  marking = createMarkingCard(cur, refresh);
+  if (boardPrefs.tool === 'ruler' && !cur().ruler) boardPrefs.tool = 'pen';
   // The student copy has no marker (ownerMarker is null there), so the card is not put on the page at all, not even hidden.
-  root.append(trayEl, cardEl, imageBar, bar, rulerHint, workspace, h('div', { class: 'board-foot' }, readout), ...(ownerMarker ? [marking.el] : []), hint, status, preview, toastEl);
+  root.append(trayEl, cardEl, imageBar, bar.el, rulerHint, workspace, h('div', { class: 'board-foot' }, readout), ...(ownerMarker ? [marking.el] : []), hint, status, preview, toastEl);
   renderTray();
   renderCard();
   applyImage();
@@ -18351,7 +18986,7 @@ function mountSketch(root) {
   requestAnimationFrame(onResize);
   // On a touch screen the pad opens in full screen: it is the one layout where nothing behind the pad can scroll or zoom, so a hand
   // resting on the glass cannot move the page. Exit full screen puts the page back, and the pad then stays out of full screen.
-  if (!sketch.leftFull && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) setFull(true);
+  if (!boardPrefs.leftFull && typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) setFull(true);
   return teardown;
 }
 
@@ -18364,7 +18999,7 @@ function renderSketch() {
     h('details', { class: 'callout pad-help' },
       h('summary', {}, 'How the sketch pad works'),
       h('p', {}, 'Rough working space that keeps going as far down as you need. Draw with a mouse, finger or stylus.'),
-      h('p', {}, 'The tools are the same as on a whiteboard: pen, eraser, shapes (line, arrow, rectangle, oval, triangle), a ruler to move and turn, and a hand for scrolling. A line started on the edge of the ruler is drawn straight along it. Choose a colour from the grid or type a hex code, and pick plain, squared or lined paper. Undo and Redo go back and forward one stroke at a time.'),
+      h('p', {}, 'The tools are the same as on the question pages and on whiteboards: pen, highlighter, eraser, shapes (line, arrow, rectangle, oval, triangle), a ruler to move and turn, and a hand for scrolling. A line started on the edge of the ruler is drawn straight along it. Pick one of the five colours, or press the sliders button for more colours, a hex code and exact sizes. The paper button goes between lines, squares and plain. Undo and Redo go back and forward one stroke at a time.'),
       h('p', {}, 'Press Add question to sketch on any question in Questions by Topic and it gets a sheet of its own here with a picture of the question already on it, then you write your working. Where the site has no cut-out of the paper for a question, the picture is a summary card instead. Show solution, above the pad, opens the solution to the question on the sheet you are on, in a window you close when you are done, so you can check your working without leaving the pad.'),
       h('p', {}, 'On a computer, each tool has a keyboard shortcut: the key is shown on its button, and Keyboard shortcuts lets you choose your own. Your choices are saved on this device.'),
       h('p', {}, 'Your drawing and pictures stay on this device and are cleared when you close or reload the page.')));
@@ -18413,7 +19048,7 @@ function parseRoute(hash) {
   const [head, second, third, fourth] = parts;
   if (!head || head === 'home') return { tab: 'home' };
   if (head === 'sketch' || head === 'notes' || head === 'tracker' || head === 'failed' || head === 'whatsnew') return { tab: head };
-  if (head === 'flashcards') return parseCardRoute(parts);
+  if (head === 'flashcards') return CARDS_ON ? parseCardRoute(parts) : null;
   if (!SUBJECTS[head]) return null;
   const sub = second === 'finder' ? 'topics' : second;
   if (!sub) return { tab: head, sub: 'hub', topic: null };

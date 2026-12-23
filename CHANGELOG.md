@@ -6,18 +6,36 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
-## 2026-12-22 (PR 48)
+## 2026-12-23 (PR 52)
 
-### Flashcards
+### Flashcards, on the owner copy only
 
-- **567 ready-made cards** covering all 60 topics (Maths 208, Physics 187, Mechanics 172), written from the SQA course specifications. Each says whether the formula is **given in the exam** or has to be **memorised**.
-- **A Flashcards tab** (`#flashcards`): the three subjects, their topics, and every card of a topic. Studying shows one card at a time; it flips over and is marked Again, Hard, Good or Easy (keys: Space, 1 to 4, U to undo).
-- **Cards come back when they are due.** The wait grows each time a card is known, and is never more than half the days left before that subject's exam. A missed card returns in the same session.
-- **Students can write their own cards** in any topic, with buttons for maths and a preview.
-- Also reached from the home page (with how many are due), each subject page, each topic page and search. "Save for offline use" includes the maths fonts.
-- Progress is kept in the browser. **To keep it in accounts, run `supabase/flashcards.sql` once** (`docs/accounts-setup.md`, section 3); until then the page says the cards are on this device only.
+- **Only `owner.html` shows them.** `CARDS_ON` in the `ownerMarker.js` section is true on the owner copy and false on the student one, which has no Flashcards tab, links, search results or What's new entry. Make it `true` (and add a What's new release) to give them to students.
+- **668 ready-made cards** covering all 60 topics, grouped the same way as the questions. The Maths cards were remade from the owner's class notes and checked against handwritten notes and flashcards: they use f and g, leave out formulas that are on the formula sheet, and their examples change each time.
+- **A Flashcards tab** (`#flashcards`): the three subjects, their topics, and every card of a topic. A card flips over and is marked Again, Hard, Good or Easy (keys: Space, 1 to 4, U to undo). Cards come back when they are due, never later than half the days left before that subject's exam. Own cards can be written in any topic.
+- Progress is kept in the browser. **To keep it in the account, run `supabase/flashcards.sql` once** (`docs/accounts-setup.md`, section 3).
 - Maths on the cards is drawn by KaTeX 0.16.47, copied into `vendor/`.
 - New checks: `tests/flashcards.test.mjs`, `tests/browser/flashcards-ui.mjs`, `tests/sql/check-flashcards-sql.sh`.
+
+## 2026-12-22 (PR 51)
+
+### One sketch pad everywhere, with marking under it
+
+- **Every pad has the same toolbar, foot and black page** (new `padBar.js` section): the question page, the Sketch tab, whiteboards, and the owner's PDFs in Notes. Tools: pen, highlighter, eraser, shapes, ruler, hand, five colours with 24 more and a hex code behind the sliders button, sizes, undo, redo, clear, finger drawing, paper, save as a picture, full screen. The choices (`boardPrefs`) are shared, so the pen follows from pad to pad. Extra buttons a pad needs (solution, shortcuts, formulae, add page) sit on a second row.
+- **The question page gains** shapes, ruler, hand, more colours, full screen, Save as a picture and two-finger scrolling. **The Sketch tab and whiteboards gain** the highlighter (`hi`, key I) that was taken out before. New sheets start on lined paper.
+- **Clear is one press and Undo brings it back** on every pad. The two-press Clear and the whiteboard's question are gone.
+- **Old drawings are not changed.** Ink too dark for black is shown lighter (`screenInk`), and saved pictures and the pictures sent for marking are dark ink on white (`printInk`). PDF pages are shown light on dark.
+- **Owner copy: Mark my working is under every pad.** On a question page it knows the question and sends its picture. On a whiteboard the question is typed. On a PDF it marks the page on show and sends that page. In full screen, Go to marking leads out to it. The student copy still has no marker.
+
+## 2026-12-22 (PR 50)
+
+### Working, question notes and daily counts follow the account
+- **What syncs now**: the writing and the note under each question, the questions-per-day counts (and so the streak), and the last set opened. Marks, failed questions and the Notes tab already did.
+- **Two devices**: a save names the revision it was made from, and a newer one on the account is joined with it stroke by stroke, so writing on both keeps both (`mergeWork` in the new `workSync.js` section).
+- **Offline**: everything is kept in the browser first and sent when there is a connection. After logging out, the browser's copy goes once the account has it.
+- **Working from before logging in** stays on the device. The home page and the question page ask whether to add it to the account.
+- **Needs `supabase/working.sql` run once** (see `docs/accounts-setup.md`). Until then working stays on the device and the page says so.
+- `tests/worksync.test.mjs`, `tests/browser/sync-ui.mjs` and `tests/sql/check-working-sql.sh` cover it.
 
 ## 2026-12-22 (PR 46)
 
