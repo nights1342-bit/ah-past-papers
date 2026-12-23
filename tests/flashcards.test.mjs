@@ -37,6 +37,23 @@ await test('every formula on every card draws without an error, and no dollar si
   }
 });
 
+await test('every sketch a card asks for exists, every sketch is used, and each one draws with a description', () => {
+  const { CARD_ART } = runSections(['flashcardArt'], ['CARD_ART']);
+  const used = new Set();
+  for (const c of cards.flatMap((x) => [x, ...x.others.map((o) => ({ ...o, id: x.id }))])) {
+    for (const line of `${c.front}\n${c.back}`.split('\n').filter((l) => l.includes('@@'))) {
+      const name = /^@@([a-z0-9-]+)$/.exec(line)?.[1];
+      assert.ok(name && CARD_ART[name], `${c.id}: "${line}"`);
+      used.add(name);
+    }
+  }
+  assert.deepEqual(Object.keys(CARD_ART).filter((n) => !used.has(n)), [], 'sketches on no card');
+  for (const [name, [label, width, height, draw]] of Object.entries(CARD_ART)) {
+    assert.ok(label.length > 20 && !/["<]/.test(label) && width <= 340 && height <= 360, name);
+    assert.doesNotMatch(draw(), /NaN|undefined|Infinity/, name);
+  }
+});
+
 await test('What\'s new says nothing about flashcards while students do not have them, and the right number once they do', () => {
   const news = html.slice(html.indexOf('const WHATS_NEW = ['), html.indexOf('\n];', html.indexOf('const WHATS_NEW = [')));
   if (/const CARDS_ON = OWNER_COPY;/.test(html)) assert.doesNotMatch(news, /flashcard/i); else assert.match(news, new RegExp(`There are ${cards.length} of them`));
