@@ -1352,7 +1352,9 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .q-card, .ink-sheet, .q-answer { overflow: hidden; background: rgba(255, 255, 255, 0.02); border: 1px solid var(--line); border-radius: 15px; }
 .q-card { padding: 1rem; }
 .q-card .q-figure { justify-items: center; }
-.q-card .q-picture { width: calc(min(100%, 54rem) * var(--q-zoom, 1)); max-width: 100%; border: 0; }
+/* Nothing is clipped here: Safari on iPhone draws a rounded clip around the inverted canvas in the wrong place once the card has scrolled. */
+.q-card .q-picture { width: calc(min(100%, 54rem) * var(--q-zoom, 1)); max-width: 100%; border: 0; overflow: visible; }
+.q-card .q-canvas { border-radius: 12px; }
 .q-card figcaption { display: none; }
 .ink-note { width: 100%; min-height: 4.6rem; padding: 0.7rem 0.9rem; font: inherit; font-size: 0.9rem; color: var(--text); background: rgba(255, 220, 122, 0.05); border: 1px solid rgba(255, 220, 122, 0.24); border-radius: 13px; resize: vertical; }
 .ink-pad { position: relative; }
@@ -1607,10 +1609,10 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
   .hero-card .ring { position: absolute; right: 1rem; top: 1rem; scale: 0.8; }
   .hero-card h1 { padding-right: 0; }
   .hero-copy { padding-right: 3.6rem; }
-  /* a page of print is too small to read at this width, so the question slides sideways instead of shrinking to fit */
-  .q-card { padding: 0.4rem; overflow-x: auto; }
-  .q-card .q-figure { justify-items: start; }
-  .q-card .q-picture { width: calc(37rem * var(--q-zoom, 1)); max-width: none; }
+  /* the whole question fits the width of the phone; pressing it opens the bigger copy, so the line that says so is shown here */
+  .q-card { padding: 0.4rem; }
+  .q-card .q-picture { width: 100%; }
+  .q-card figcaption { display: block; padding: 0 0.3rem; font-size: 0.75rem; }
   .row-card { gap: 0.7rem; padding: 0.7rem 0.75rem; }
   .row-card > svg { display: none; }
   .q-mark kbd, .q-keys, .q-gap { display: none; }
@@ -9809,6 +9811,12 @@ function startNotes(acc) {
    The newest release is also shown once in a window when someone opens the site, until they close it (see announceNewRelease), so a new
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
+  {
+    version: '1.26', date: '2026-12-23',
+    changes: [
+      'On a phone, the whole question now fits the width of the screen. Before, it was cut off at the sides. Press the question to enlarge it.',
+    ],
+  },
   {
     version: '1.25', date: '2026-12-22',
     changes: [
