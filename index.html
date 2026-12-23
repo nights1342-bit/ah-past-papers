@@ -1265,7 +1265,6 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .hero-action { display: flex; flex-direction: column; gap: 0.5rem; }
 .hero-code { margin: 0; font-size: 0.85rem; text-align: center; color: var(--muted); }
 .book-add { margin-bottom: 1rem; }
-.hero-code strong { color: var(--text); user-select: all; }
 .hero-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.07); }
 .hero-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--glow-c), #b49cff); }
 .ring .ring-fill { stroke: var(--glow-c, var(--glow)); }
@@ -16532,7 +16531,7 @@ function bookPanel() {
   const el = h('div', {},
     heroCard({
       book: bookFor('maths', 'textbook'), eyebrow: 'Textbook', title: 'Zeta Maths textbook', text: 'Press a chapter to open its pages here, with answers and space to write. Only you can see them.',
-      action: [h('p', { class: 'hero-code' }, 'Access code ', h('strong', {}, ZETA_TEXTBOOK.password)), h('button', { type: 'button', class: 'btn go', onclick: openBook }, 'Open the ebook', icon('arrow', 16))],
+      action: [h('p', { class: 'hero-code' }, 'It asks for your school\u2019s access code'), h('button', { type: 'button', class: 'btn go', onclick: openBook }, 'Open the ebook', icon('arrow', 16))],
     }),
     fileAllowance.owner ? h('section', { class: 'card info book-add' }, h('h2', {}, whole ? 'The whole book is added' : 'Add your pages'),
       h('p', {}, whole ? 'Every chapter opens from it. A chapter with pages of its own shows those instead.' : 'Open a chapter to add its pages, as pictures or a PDF. If you have the whole book as one PDF, add it here and it is split into chapters for you.'),
@@ -17347,12 +17346,10 @@ function aboutHint(subject, text = 'Notes on sources, modified papers and diffic
 // It cannot open inside a frame on this page: Zeta's own server sends every page the header `X-Frame-Options: SAMEORIGIN`, which
 // tells the browser itself to refuse showing that page inside anyone else's page, this site included. That is Zeta's choice, set
 // on their server, and nothing a page here can override or work around, so the cover below opens the real book in a new tab instead.
-// Zeta also asks for the access code again for this specific book, the same one that unlocks the school's shelf, so it is shown
-// on its page to type once the new tab opens. The password cannot be typed in for the student from here regardless: it is a different
-// site, and a browser will not let this page reach into another site's page to fill in its own code box.
-const ZETA_TEXTBOOK = { url: 'https://ebooks.zetapress.co.uk/ppurqm/FT8dAp', password: 'Lnzac', title: 'Zeta Maths textbook' };
+// Zeta asks for the school's access code. It is not kept here, and must not be: this repository and both copies of the site are public.
+const ZETA_TEXTBOOK = { url: 'https://ebooks.zetapress.co.uk/ppurqm/FT8dAp', title: 'Zeta Maths textbook' };
 
-// The textbook's real table of contents (26 chapters), read from the book itself with the code above; "start" and "end" are the
+// The textbook's real table of contents (26 chapters), read from the book itself; "start" and "end" are the
 // book's own page numbers, shown so a chapter can be found with the page box at the bottom of the book's own viewer (it has no
 // address this site can deep-link to). Front matter (cover, copyright, introduction) and the answers at the back are left out.
 const ZETA_CHAPTERS = [
@@ -17391,7 +17388,7 @@ function textbookPanel() {
     heroCard({
       book: bookFor('maths', 'textbook'), eyebrow: 'Textbook', title: 'Zeta Maths textbook',
       text: 'It opens in a new tab, because Zeta\u2019s own site does not let any other site show its pages.',
-      action: [h('p', { class: 'hero-code' }, 'Access code ', h('strong', {}, ZETA_TEXTBOOK.password)), h('button', { type: 'button', class: 'btn go', onclick: launchBook }, 'Open the textbook', icon('arrow', 16))],
+      action: [h('p', { class: 'hero-code' }, 'It asks for your school\u2019s access code'), h('button', { type: 'button', class: 'btn go', onclick: launchBook }, 'Open the textbook', icon('arrow', 16))],
     }),
     h('p', { class: 'tab-hint' }, 'The book\u2019s own 26 chapters. Pressing one opens the book; use its page box (bottom of the viewer) to jump to the page shown.'),
     h('ul', { class: 'topic-grid' }, ZETA_CHAPTERS.map((c, i) => h('li', {},
@@ -17879,7 +17876,7 @@ const HUB_CARDS = {
   papers: { icon: 'papers', desc: 'Every paper with its marking instructions and course report.', meta: (s, f) => `${f.papers} papers · ${yearSpan(f)}` },
   topics: { icon: 'topics', desc: 'Past paper questions sorted under each topic, with the picture of each question.', meta: (s, f) => `${formatCount(f.questions)} questions · ${f.topics} topics` },
   // Maths only: the Zeta Maths textbook, with the book's own chapters.
-  textbook: { icon: 'book', desc: OWNER_COPY ? 'Your pages of the Zeta Maths textbook, a chapter at a time, with answers and space to write.' : 'The Zeta Maths textbook, which opens in a new tab, with its access code and chapters.', meta: () => `${ZETA_CHAPTERS.length} chapters` },
+  textbook: { icon: 'book', desc: OWNER_COPY ? 'Your pages of the Zeta Maths textbook, a chapter at a time, with answers and space to write.' : 'The Zeta Maths textbook, which opens in a new tab, with its chapters. You need your school\u2019s access code.', meta: () => `${ZETA_CHAPTERS.length} chapters` },
   daily: { icon: 'daily', desc: 'One question a day, the same for everyone.', meta: () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) },
   extra: { icon: 'extra', desc: 'Extra practice questions as PDFs, sorted by topic and kept apart from Questions by Topic.', meta: (s) => (extraFileCount(s) ? `${countWords(extraFileCount(s), 'PDF', 'PDFs')} in ${countWords(extraCategories(s).length, 'category', 'categories')}` : 'Nothing added yet') },
   worksheet: { icon: 'worksheet', desc: 'Choose topics and years, gather the matching questions and make a PDF worksheet.', meta: (s, f) => `${formatCount(f.questions)} questions to choose from` },
