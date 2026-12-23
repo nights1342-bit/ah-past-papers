@@ -98,6 +98,13 @@ await test('every Maths card about a method or a first step has several examples
   assert.ok(right >= 20, `${right} are right`);
 });
 
+await test('the same for Mechanics, where the cards that ask why have one example', () => {
+  const mechanics = cards.filter((c) => c.topic.startsWith('k-'));
+  for (const c of mechanics.filter((x) => ['method', 'first', 'check'].includes(x.kind))) assert.ok(c.others.length >= 1, `${c.id} has one example only`);
+  for (const c of mechanics) { const fronts = api.cardExamples(c).map((x) => x.front); assert.equal(new Set(fronts).size, fronts.length, `${c.id} repeats an example`); }
+  for (const c of mechanics.filter((x) => x.kind === 'check').flatMap((x) => api.cardExamples(x))) assert.match(c.back.replace(/^@@.*\n/, ''), /^\*\*(Right|Wrong)/, c.front);
+});
+
 const grade = (e, g, extra = {}) => plain(api.scheduleCard(e, g, { today: TODAY, now: 5, ...extra }));
 await test('scheduling: a new card waits 0, 1, 3 or 7 days; a known one waits longer each time; a miss starts again', () => {
   assert.deepEqual([1, 2, 3, 4].map((g) => grade(undefined, g).i), [0, 1, 3, 7]);
