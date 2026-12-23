@@ -17,12 +17,13 @@ const go = async (page, hash) => { await page.evaluate((h) => { window.location.
 const focused = (page) => page.evaluate(() => document.activeElement.id);
 
 try {
-  for (const [name, options] of [['a computer', OPEN], ['a phone', PHONE]]) {
+  for (const [name, options] of [['a computer', OPEN], ['a phone', PHONE], ['a computer (owner copy)', { ...OPEN, path: '/owner.html' }], ['a phone (owner copy)', { ...PHONE, path: '/owner.html' }]]) {
     await test(`every page opens on ${name} with one main heading, no error and nothing wider than the screen`, async () => {
       const s = await openSite(browser, site, fake, options);
       const pages = ['#home', '#sketch', '#notes', '#tracker', '#failed', '#whatsnew'];
       for (const x of ['maths', 'physics', 'mechanics']) pages.push(`#${x}`, ...['papers', 'topics', 'daily', 'extra', 'worksheet', 'stats', 'formulae', 'info', 'about'].map((y) => `#${x}/${y}`));
       pages.push('#maths/textbook', '#maths/topics/m-diff-rules', '#maths/papers/maths-2024-p1', '#maths/practice/maths-2024-p1/2', '#maths/practice/m-diff-rules/1');
+      if (options.path) pages.push('#flashcards', '#flashcards/maths', '#flashcards/physics', '#flashcards/mechanics', '#flashcards/m-complex-polar', '#flashcards/study', '#flashcards/study/mechanics', '#flashcards/all/p-fields');
       for (const hash of pages) {
         await go(s.page, hash);
         await s.page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));

@@ -75,6 +75,13 @@ await test('the owner copy says owner and points the marker at the same service 
   assert.equal(api.GATE_ENDPOINT, api.API_ENDPOINT);
 });
 
+await test('flashcards are switched on in the owner copy only', () => {
+  for (const [html, on] of [[studentHtml, false], [ownerFile, true]]) {
+    const ctx = vm.createContext({ console });
+    assert.equal(vm.runInContext(`${sectionOf(html, 'ownerMarker')}\nCARDS_ON`, ctx), on);
+  }
+});
+
 await test('student copy: even a signed-in account gets no marker, and nothing is ever contacted for it', async () => {
   const { api, calls } = load(studentHtml);
   const marker = api.createOwnerMarker({ endpoint: api.MARKER_ENDPOINT, accounts: signedIn() });

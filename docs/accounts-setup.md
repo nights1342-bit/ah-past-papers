@@ -72,7 +72,20 @@ Whiteboards, imported pictures and PDFs, and units and categories need a second 
 
 Run `supabase/working.sql` the same way. It makes one table, `user_work`, with a row for each question a student has written on and one row for their daily counts and last set. Limits: 4 MB a question, 60 MB and 5,000 rows a student. Until it is run, working stays on the device and the question page says "Saved on this device".
 
-## 3. Check that it works
+## 3. The flashcards table
+
+Flashcard progress, and cards a student writes, live in one more small table. For now only the owner copy of the site shows flashcards.
+
+1. Supabase dashboard → **SQL Editor → New query**.
+2. Paste the whole of `supabase/flashcards.sql` and press **Run**. It is safe to run again, and it does not touch the notes or the tracker.
+
+What it sets up: one row per student, row rules so that each student can only reach their own row, and a size limit. The row goes when the login is deleted.
+
+Until this is done, flashcards still work: progress and own cards are saved on the device, and the page says so in words. Whatever is on the device is sent to the account the first time the page is opened after the table exists.
+
+To check it: log in, study a few cards, wait three seconds, and look in **Table Editor → user_cards** for one row with your user id. Open Flashcards on a second device with the same login; the same cards should count as known.
+
+## 4. Check that it works
 
 These are the checks I could not run for you. Do them once, in a private browser window so nothing is left over from your own login.
 
