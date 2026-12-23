@@ -242,6 +242,45 @@ await test('the N5/Higher deck: its topics, studying, progress from before a car
   assert.match(await page.locator('.top-search-list').textContent(), /Flashcards/);
 });
 
+await test('the sketch pad under a card: the sketch stays when the card turns over, the next card has a clean page, and Undo brings it back', { viewport: { width: 1200, height: 1500 } }, async (page) => {
+  await go(page, '#flashcards/study/p-fields');
+  const inked = () => page.evaluate(() => { const c = document.querySelector('.study-pad .ink-canvas'); return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some((v, i) => i % 4 === 3 && v > 0); });
+  const undo = page.locator('.study-pad [data-action="undo"]');
+  assert.equal(await inked(), false);
+  await page.click('.study-pad [data-tool="pen"]');
+  const box = await page.locator('.study-pad .ink-canvas').boundingBox();
+  await page.mouse.move(box.x + 80, box.y + 80);
+  await page.mouse.down();
+  await page.mouse.move(box.x + 260, box.y + 180, { steps: 8 });
+  await page.mouse.up();
+  assert.equal(await inked(), true);
+  assert.match(await text(page, '.study-pad .ink-saved'), /Clears for the next card/);
+  await page.keyboard.press('Space'); // the pen button was pressed last, but Space still turns the card
+  assert.equal(await page.locator('.flip.is-turned').count(), 1);
+  assert.equal(await inked(), true, 'still there to compare with the answer');
+  await page.keyboard.press('3');
+  await page.waitForTimeout(100);
+  assert.equal(await inked(), false, 'a clean page for the next card');
+  assert.equal(await undo.isDisabled(), true);
+  await page.keyboard.press('u');
+  await page.waitForTimeout(700);
+  assert.equal(await inked(), true, 'back with its card');
+  await page.keyboard.press('Control+z');
+  assert.equal(await inked(), false);
+  await page.click('.study-pad [data-action="fullscreen"]');
+  await page.keyboard.press('Space');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.study-pad .is-full, .flip.is-turned').count(), 0, 'full screen closes, and Space did not turn a card that cannot be seen');
+  assert.equal(await page.evaluate(() => new Promise((yes, no) => {
+    const ask = indexedDB.open('ah-practice-v1');
+    ask.onerror = no;
+    ask.onsuccess = () => { const db = ask.result; const [name] = db.objectStoreNames; if (!name) { yes(0); return; } const n = db.transaction(name).objectStore(name).count(); n.onsuccess = () => yes(n.result); };
+  })), 0, 'nothing is kept');
+  const total = Number(/of (\d+) done/.exec(await progress(page))[1]);
+  for (let i = 0; i < total; i++) { await page.locator('body').press('Space'); await page.keyboard.press('3'); }
+  assert.equal(await page.locator('.study-pad').isVisible(), false, 'no pad on the summary');
+});
+
 await test('a sketch is drawn on its card, on the side it belongs to, and fits a phone', { viewport: { width: 360, height: 780 } }, async (page) => {
   await go(page, '#flashcards/all/p-kinematics');
   for (let i = 0; i < 12 && !(await page.locator('.flip-face.is-back .is-main .card-art svg').count()); i++) { await page.keyboard.press('Space'); await page.keyboard.press('3'); }
