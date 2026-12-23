@@ -6,6 +6,13 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-23 (PR 58)
+
+### Every sketching flashcard shows the sketch, on the owner copy only
+
+- **Every card whose answer is a sketch, or says to draw one, now has it on the card.** 20 new sketches: sin x and cos x, the exact-value triangles, which way a velocity points, arguments of complex numbers, even and odd functions, |f(x)|, inverse functions, an example of a full curve sketch, a momentum diagram and a river crossing.
+- The card asking for a sketch of tan x is gone, so the N5/Higher deck has 33 cards.
+
 ## 2026-12-23 (PR 57)
 
 ### 16 more N5/Higher flashcards, on the owner copy only

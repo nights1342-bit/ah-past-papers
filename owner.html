@@ -12009,17 +12009,22 @@ $$\sqrt{\left(\frac{dx}{dt}\right)^2+\left(\frac{dy}{dt}\right)^2}$$
 ? accel | A point moves so that its position at time $t$ is $\big(x(t),\,y(t)\big)$. What is the size of its acceleration?
 = $$\sqrt{\left(\frac{d^2x}{dt^2}\right)^2+\left(\frac{d^2y}{dt^2}\right)^2}$$
 ? direction | A point moves so that its position at time $t$ is $\big(x(t),\,y(t)\big)$. In which direction is it moving?
-= At an angle $\theta$ to the $x$-axis, where
+= @@velocity-parts
+At an angle $\theta$ to the $x$-axis, where
 $$\tan\theta=\frac{dy}{dt}\div\frac{dx}{dt}$$
 Sketch the two parts to see which way it points. For the direction of the **acceleration**, use the second derivatives.
 ? direction-first first | A ball's velocity is $\begin{pmatrix}10\\-30\end{pmatrix}$ as it lands. Which way is it moving?
-= Sketch it: right and **down**. $\tan^{-1}\dfrac{30}{10}=71.6\degree$, so it moves at $71.6\degree$ **below** the horizontal.
+= @@down-right
+Sketch it: right and **down**. $\tan^{-1}\dfrac{30}{10}=71.6\degree$, so it moves at $71.6\degree$ **below** the horizontal.
 ~ A point's velocity is $\begin{pmatrix}-3\\4\end{pmatrix}$. What angle does it make with the positive $x$-axis?
-= Sketch it: left and up. $\tan^{-1}\dfrac43=53.1\degree$, so the angle is $180\degree-53.1\degree=126.9\degree$.
+= @@up-left
+Sketch it: left and up. $\tan^{-1}\dfrac43=53.1\degree$, so the angle is $180\degree-53.1\degree=126.9\degree$.
 ~ A point's velocity is $\begin{pmatrix}-5\\-5\end{pmatrix}$. What angle does it make with the positive $x$-axis?
-= Sketch it: left and down. $\tan^{-1}1=45\degree$, so the angle is $180\degree+45\degree=225\degree$.
+= @@down-left
+Sketch it: left and down. $\tan^{-1}1=45\degree$, so the angle is $180\degree+45\degree=225\degree$.
 ~ A point's velocity is $\begin{pmatrix}6\\2\end{pmatrix}$. What angle does it make with the positive $x$-axis?
-= Sketch it: right and up. It is just $\tan^{-1}\dfrac26=18.4\degree$.
+= @@up-right
+Sketch it: right and up. It is just $\tan^{-1}\dfrac26=18.4\degree$.
 & **Remember:** two directions have the same $\tan\theta$. The signs of the two parts tell you which one it is.
 ? diff-kind method | Find $\dfrac{dy}{dx}$ when $x^2y+y^3=5$
 = **Implicit.** $x$ and $y$ are mixed, and you cannot make $y$ the subject.
@@ -12448,12 +12453,15 @@ $$1+\frac{1}{x^2-1}$$
 
 # m-asymptotes-graphs
 ? odd-even | What makes a function even, and what makes it odd?
-= Even: $f(-x)=f(x)$. The graph has the $y$-axis as a line of symmetry.
+= @@even-odd
+Even: $f(-x)=f(x)$. The graph has the $y$-axis as a line of symmetry.
 Odd: $f(-x)=-f(x)$. The graph has half-turn symmetry about the origin.
 ? modulus | How do you draw $y=|f(x)|$ from $y=f(x)$?
-= Keep everything above the $x$-axis. Reflect the parts below it in the $x$-axis.
+= @@modulus-graph
+Keep everything above the $x$-axis. Reflect the parts below it in the $x$-axis.
 ? inverse | How do you draw $y=f^{-1}(x)$ from $y=f(x)$?
-= Reflect it in the line $y=x$. Swap the coordinates of every point, so $(2,5)$ becomes $(5,2)$. An asymptote $x=a$ becomes $y=a$.
+= @@inverse-graph
+Reflect it in the line $y=x$. Swap the coordinates of every point, so $(2,5)$ becomes $(5,2)$. An asymptote $x=a$ becomes $y=a$.
 ? transforms | What does each one do to the graph of $y=f(x)$? $\;f(x)+a$, $\;f(x+a)$, $\;-f(x)$, $\;f(-x)$, $\;af(x)$, $\;f(ax)$
 = $f(x)+a$: up by $a$
 $f(x+a)$: **left** by $a$
@@ -12462,7 +12470,8 @@ $f(-x)$: reflect in the $y$-axis
 $af(x)$: multiply the heights by $a$
 $f(ax)$: **divide** the $x$ values by $a$
 ? sketch-steps | The three steps to sketch $y=\dfrac{f(x)}{g(x)}$
-= 1. Where it crosses the axes: $y=0$, then $x=0$.
+= @@sketch-example
+1. Where it crosses the axes: $y=0$, then $x=0$.
 2. The stationary points, and their nature.
 3. The asymptotes, and what the curve does near each one.
 ? concavity | What do concave up and concave down mean, and which one has a maximum?
@@ -12527,7 +12536,8 @@ Split the fraction: $y=x+\dfrac1x$, so the other asymptote is $y=x$.
 "The asymptotes are $x=3$ and $y=2$."
 = **Right.**
 ~ To draw $y=|6-f(x)|$, reflect first and then subtract from 6.
-= **Wrong.** Do the inside first: draw $6-f(x)$. Then reflect the parts below the $x$-axis.
+= @@inside-first
+**Wrong.** Do the inside first: draw $6-f(x)$. Then reflect the parts below the $x$-axis.
 ~ $(3,-4)$ is on $y=f(x)$.
 "So $(3,4)$ is on $y=|f(x)|$, and $(-4,3)$ is on $y=f^{-1}(x)$."
 = **Right.** The modulus makes the height positive. The inverse swaps the coordinates.
@@ -12988,7 +12998,8 @@ Then make $B^{-1}$ the subject.
 ~ Reflect in $y=\sqrt3x$. What do you put in the reflection matrix?
 = $\tan\theta=\sqrt3$, so $\theta=60\degree$. The matrix uses $2\theta=120\degree$.
 ~ Reflect in $y=3x$. How do you get the matrix without rounding?
-= Do not work out $\theta$. Draw a right-angled triangle with $\tan\theta=3$, so $\cos\theta=\dfrac1{\sqrt{10}}$ and $\sin\theta=\dfrac3{\sqrt{10}}$. Then the double angle formulas give $\cos2\theta=-\tfrac45$ and $\sin2\theta=\tfrac35$.
+= @@tan-three
+Do not work out $\theta$. Draw a right-angled triangle with $\tan\theta=3$, so $\cos\theta=\dfrac1{\sqrt{10}}$ and $\sin\theta=\dfrac3{\sqrt{10}}$. Then the double angle formulas give $\cos2\theta=-\tfrac45$ and $\sin2\theta=\tfrac35$.
 ? power-rot method !2023_P1_Q9c | $R$ is a rotation of $\dfrac\pi6$. What is the smallest $n$ with $R^n=I$?
 = $n=12$, because $12\times\dfrac\pi6=2\pi$. Do not multiply it out.
 ~ $R$ is a rotation of $\dfrac{2\pi}5$. What is the smallest $n$ with $R^n=I$?
@@ -13173,15 +13184,20 @@ for $k=0,1,2,\ldots,n-1$.
 = A circle, centre $(a,b)$ and radius $r$:
 $$(x-a)^2+(y-b)^2=r^2$$
 ? arg-first first | Find the argument of $-1+i\sqrt3$
-= Sketch it: **top left**. $\tan^{-1}\sqrt3=\dfrac\pi3$, so $\arg z=\pi-\dfrac\pi3=\dfrac{2\pi}3$.
+= @@arg-top-left
+Sketch it: **top left**. $\tan^{-1}\sqrt3=\dfrac\pi3$, so $\arg z=\pi-\dfrac\pi3=\dfrac{2\pi}3$.
 ~ Find the argument of $-1-i$
-= Sketch it: **bottom left**. $\tan^{-1}1=\dfrac\pi4$, so $\arg z=-\pi+\dfrac\pi4=-\dfrac{3\pi}4$.
+= @@arg-bottom-left
+Sketch it: **bottom left**. $\tan^{-1}1=\dfrac\pi4$, so $\arg z=-\pi+\dfrac\pi4=-\dfrac{3\pi}4$.
 ~ Find the argument of $\sqrt3-i$
-= Sketch it: **bottom right**. $\tan^{-1}\dfrac1{\sqrt3}=\dfrac\pi6$, so $\arg z=-\dfrac\pi6$.
+= @@arg-bottom-right
+Sketch it: **bottom right**. $\tan^{-1}\dfrac1{\sqrt3}=\dfrac\pi6$, so $\arg z=-\dfrac\pi6$.
 ~ Find the argument of $-5$
-= Sketch it: it is on the negative $x$-axis, so $\arg z=\pi$. No $\tan^{-1}$ needed.
+= @@arg-left
+Sketch it: it is on the negative $x$-axis, so $\arg z=\pi$. No $\tan^{-1}$ needed.
 ~ Find the argument of $-2i$
-= Sketch it: it is straight down, so $\arg z=-\dfrac\pi2$. No $\tan^{-1}$ needed.
+= @@arg-down
+Sketch it: it is straight down, so $\arg z=-\dfrac\pi2$. No $\tan^{-1}$ needed.
 ? polar-first first | Find $(1+i\sqrt3)^{10}$
 = Change it to polar form, $2\left(\cos\dfrac\pi3+i\sin\dfrac\pi3\right)$. Then use de Moivre's theorem.
 ~ Solve $z^4=16i$
@@ -14078,7 +14094,8 @@ $$\int_0^3(6t+2)\,dt=mv-mu$$
 = @@swing-stages
 Two stages. **Momentum** for the collision, then **energy** for the swing. Use the total mass in both parts of the swing.
 ? mom-first first | A 3 kg ball moving at 5 m s⁻¹ hits a 2 kg ball moving towards it at 4 m s⁻¹. What do you do first?
-= Draw before and after, and choose a **positive direction**. The second velocity is $-4$.
+= @@before-after
+Draw before and after, and choose a **positive direction**. The second velocity is $-4$.
 ~ A gun fires a bullet of mass 50 g. What do you do first to find the recoil speed?
 = Change 50 g to $50\times10^{-3}$ kg. Then put the total momentum before, which is 0, equal to the total after.
 ~ Two bodies with velocities $(4\mathbf i-\mathbf j)$ and $(-\mathbf i+4\mathbf j)$ join together. What do you do first?
@@ -14239,7 +14256,8 @@ Join the corner to the centre of mass $G$. That line is **vertical**. The angle 
 ? com-check check | A square with a hole: the total area is square $+$ hole
 = **Wrong.** The hole is missing, so subtract it.
 ~ !2025_report | A lamina hangs from $A$. The angle between $AB$ and the vertical is always given by $\tan\theta=\dfrac{\bar y}{\bar x}$
-= **Wrong.** It depends on where $A$ is. Draw it, and use the distances of $G$ from $AB$ and along $AB$ from $A$.
+= @@lamina-hang
+**Wrong.** It depends on where $A$ is. Draw it, and use the distances of $G$ from $AB$ and along $AB$ from $A$.
 ~ A semicircle of radius 3 is joined to the right of a 10 cm wide rectangle. Its centre of mass is at $x=\dfrac{4(3)}{3\pi}$
 = **Wrong.** Add the 10: the distance is measured from the diameter, and the diameter is at $x=10$.
 ~ A lamina has $y=4$ as a line of symmetry. You write $\bar y=4$ with no working
@@ -14438,7 +14456,8 @@ The **hypotenuse**. It points upstream to cancel the current, so it crosses more
 = @@river-short
 **Straight at the other bank.** All of its speed goes into crossing, and the current carries it downstream.
 ~ @2019_Q16 | A rower must reach a point 250 m downstream on the other side. How do you start?
-= The **resultant** must point at that place. Draw the triangle: current $+$ rowing velocity $=$ resultant.
+= @@river-downstream
+The **resultant** must point at that place. Draw the triangle: current $+$ rowing velocity $=$ resultant.
 ~ !2026_Q8a | A plane must fly due east in a wind from the north. How do you start?
 = @@wind-east
 Draw the triangle: plane in still air $+$ wind $=$ the actual path. The path is due **east**, so the plane points north of east.
@@ -14826,7 +14845,8 @@ $l$ is the sloping length of the cone.
 ? m-asymptotes-graphs/distance | The distance between $(x_1,y_1)$ and $(x_2,y_2)$
 = $$\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$
 ? m-asymptotes-graphs/trig-graphs | Sketch $y=\sin x$ and $y=\cos x$ for $0\le x\le2\pi$. What is $y$ at each quarter?
-= $$\begin{array}{c|ccccc}x&0&\tfrac\pi2&\pi&\tfrac{3\pi}2&2\pi\\\hline\sin x&0&1&0&-1&0\\\cos x&1&0&-1&0&1\end{array}$$
+= @@sin-cos
+$$\begin{array}{c|ccccc}x&0&\tfrac\pi2&\pi&\tfrac{3\pi}2&2\pi\\\hline\sin x&0&1&0&-1&0\\\cos x&1&0&-1&0&1\end{array}$$
 Sine starts in the middle and goes up. Cosine starts at the top.
 ? triangle-rules | The sine rule and the cosine rule, for a side and for an angle
 = @@triangle-sides
@@ -14903,10 +14923,11 @@ $$n\ln A$$
 $$\ln|-x|=\ln|x|\qquad e^{\ln x}=x$$
 So $\ln|-11|=\ln11$. In any base, $\log_a1=0$ and $\log_aa=1$.
 ? m-complex-polar/exact | $\sin$, $\cos$ and $\tan$ of $\dfrac\pi6$, $\dfrac\pi4$ and $\dfrac\pi3$
-= $\dfrac\pi6$: $\;\tfrac12,\;\;\tfrac{\sqrt3}2,\;\;\tfrac1{\sqrt3}$
+= @@exact-triangles
+$\dfrac\pi6$: $\;\tfrac12,\;\;\tfrac{\sqrt3}2,\;\;\tfrac1{\sqrt3}$
 $\dfrac\pi4$: $\;\tfrac1{\sqrt2},\;\;\tfrac1{\sqrt2},\;\;1$
 $\dfrac\pi3$: $\;\tfrac{\sqrt3}2,\;\;\tfrac12,\;\;\sqrt3$
-If you forget, sketch the two right-angled triangles. For $\dfrac\pi4$ the sides are $1,1,\sqrt2$. For the others they are $1,\sqrt3,2$, with $\sqrt3$ opposite $\dfrac\pi3$.
+If you forget, sketch the two triangles.
 ? m-complex-polar/neg-angle | $\cos(-\theta)$ and $\sin(-\theta)$
 = $$\cos(-\theta)=\cos\theta\qquad\sin(-\theta)=-\sin\theta$$
 ? m-int-standard/addition | $\sin(A\pm B)$ and $\cos(A\pm B)$
@@ -14953,9 +14974,6 @@ $$2x=\ln7\quad\Rightarrow\quad x=\tfrac12\ln7$$
 $y=e^x$: through $(0,1)$, asymptote $y=0$.
 $y=\ln x$: through $(1,0)$, asymptote $x=0$.
 Each is the reflection of the other in $y=x$.
-? tan-graph | Sketch $y=\tan x$ from $-\dfrac\pi2$ to $\dfrac{3\pi}2$. Where are its asymptotes?
-= @@tan-graph
-It repeats every $\pi$. The asymptotes are where $\cos x=0$: $x=\pm\dfrac\pi2$, $\dfrac{3\pi}2$ and so on.
 
 # n-calculus
 ? m-diff-rules/linear-power | $$\frac{d}{dx}(ax+b)^n$$
@@ -15430,7 +15448,51 @@ const artSpring = (x, y, w) => artPath(`M${x} ${y}h10l${artNum((w - 20) / 16)} -
 const artCoil = (x, y, h) => artPath(`M${x} ${y}v8l8 ${artNum((h - 16) / 16)}${Array.from({ length: 7 }, (_, i) => `l${i % 2 ? 16 : -16} ${artNum((h - 16) / 8)}`).join('')}l8 ${artNum((h - 16) / 16)}v8`);
 const artBanks = () => artLine(20, 40, 280, 40) + artLine(20, 150, 280, 150) + artText(280, 30, 'far bank', undefined, 'end') + artText(280, 170, 'start', undefined, 'end');
 const artNorth = (x, y) => artArrow(x, y + 45, x, y) + artText(x, y - 8, 'N');
+// An arrow from the origin to a point, with its two parts dashed and the angle it makes with the x-axis. (x, y) is in pixels, y upwards.
+function artParts(x, y, across, up, angle, names = ['x', 'y'], end = '') {
+  const [ox, oy] = [140, 105], [sx, sy] = [Math.sign(x), Math.sign(y)], a = Math.atan2(Math.abs(y), Math.abs(x)), at = (rad, turn) => [artNum(ox + sx * rad * Math.cos(turn)), artNum(oy - sy * rad * Math.sin(turn))];
+  const [lx, ly] = at(a < 0.6 ? 62 : 42, a / 2);
+  return artArrow(15, oy, 268, oy) + artArrow(ox, 200, ox, 10) + artText(268, oy - 8, names[0], undefined, 'end') + artText(ox + 9, 18, names[1], undefined, 'start')
+    + artLine(ox, oy, ox + x, oy, ART_GOLD, ART_DASH) + artLine(ox + x, oy, ox + x, oy - y, ART_GOLD, ART_DASH) + artArrow(ox, oy, ox + x, oy - y, ART_BLUE)
+    + artPath(`M${at(26, 0).join(' ')}A26 26 0 0 ${sx * sy > 0 ? 0 : 1} ${at(26, a).join(' ')}`, ART_RED) + artText(lx, ly + 5, angle, ART_RED)
+    + artText(ox + x / 2, oy + (sy > 0 ? 18 : -8), across, ART_GOLD) + artText(ox + x + sx * 8, oy - y / 2 + 5, up, ART_GOLD, sx > 0 ? 'start' : 'end') + (end && artText(ox + x + sx * 8, oy - y + (sy > 0 ? -4 : 14), end, ART_BLUE, sx > 0 ? 'start' : 'end'));
+}
+const artAlong = (x, y, words) => artArrow(15, 105, 268, 105) + artArrow(140, 200, 140, 10) + artText(268, 97, 'Re', undefined, 'end') + artText(149, 18, 'Im', undefined, 'start') + artArrow(140, 105, x, y, ART_BLUE) + artDot(x, y, 4, ART_BLUE) + words;
+const artSmall = (x, y, w, up, down, name) => artArrow(x, y, x + w, y) + artArrow(x + w / 2, y + down, x + w / 2, y - up) + artText(x + w / 2, y + down + 20, name);
 const CARD_ART = {
+  'sin-cos': ['The graphs of sin x and cos x from 0 to 2 pi. Sine starts at 0, reaches 1 at pi over 2, 0 at pi and minus 1 at 3 pi over 2. Cosine starts at 1 and reaches minus 1 at pi.', 330, 180, () => artArrow(30, 90, 318, 90) + artArrow(30, 165, 30, 12) + artText(318, 82, 'x', undefined, 'end') + artText(20, 45, '1') + artText(17, 145, '−1')
+    + [92, 154, 216, 278].map((x) => artLine(x, 34, x, 146, undefined, `${ART_DASH} opacity="0.35"`)).join('') + artCurve((x) => 90 - 50 * Math.sin(((x - 30) * Math.PI) / 124), 30, 278, ART_BLUE) + artCurve((x) => 90 - 50 * Math.cos(((x - 30) * Math.PI) / 124), 30, 278, ART_GOLD)
+    + artText(92, 28, 'sin x', ART_BLUE) + artText(278, 28, 'cos x', ART_GOLD) + ['π/2', 'π', '3π/2', '2π'].map((w, i) => artText(92 + 62 * i, 166, w)).join('')],
+  'exact-triangles': ['Two right-angled triangles. One has two sides of 1, a longest side of root 2 and an angle of pi over 4. The other has sides 1 and root 3, a longest side of 2, an angle of pi over 6 opposite the 1 and an angle of pi over 3 opposite the root 3.', 330, 160, () => artPath('M20 125H110V35Z') + artPath('M98 125V113H110') + artText(65, 143, '1') + artText(120, 85, '1') + artText(54, 74, '√2') + artText(52, 118, 'π/4', ART_GOLD)
+    + artPath('M165 125H305V44Z') + artPath('M293 125V113H305') + artText(235, 143, '√3') + artText(315, 90, '1') + artText(228, 76, '2') + artText(211, 118, 'π/6', ART_GOLD) + artText(289, 76, 'π/3', ART_GOLD)],
+  'velocity-parts': ['An arrow up and to the right with its two parts: dx/dt across and dy/dt up. The angle with the x-axis is theta.', 280, 210, () => artParts(85, 70, 'dx/dt', 'dy/dt', 'θ')],
+  'down-right': ['An arrow going right 10 and down 30, at 71.6 degrees below the x-axis.', 280, 210, () => artParts(28, -84, '10', '30', '')
+    + artText(70, 150, '71.6° below', ART_RED) + artText(70, 168, 'the horizontal', ART_RED)],
+  'up-left': ['An arrow going left 3 and up 4. It makes 53.1 degrees with the negative x-axis.', 280, 210, () => artParts(-66, 88, '3', '4', '53.1°')],
+  'down-left': ['An arrow going left 5 and down 5. It makes 45 degrees with the negative x-axis.', 280, 210, () => artParts(-75, -75, '5', '5', '45°')],
+  'up-right': ['An arrow going right 6 and up 2, at 18.4 degrees above the x-axis.', 280, 210, () => artParts(84, 28, '6', '2', '') + artText(178, 80, '18.4°', ART_RED)],
+  'arg-top-left': ['An Argand diagram with minus 1 plus i root 3 in the top left. The angle with the negative real axis is pi over 3.', 280, 210, () => artParts(-55, 88, '1', '√3', 'π/3', ['Re', 'Im'], 'z')],
+  'arg-bottom-left': ['An Argand diagram with minus 1 minus i in the bottom left. The angle with the negative real axis is pi over 4.', 280, 210, () => artParts(-72, -72, '1', '1', 'π/4', ['Re', 'Im'], 'z')],
+  'arg-bottom-right': ['An Argand diagram with root 3 minus i in the bottom right. The angle below the positive real axis is pi over 6.', 280, 210, () => artParts(90, -52, '√3', '1', 'π/6', ['Re', 'Im'], 'z')],
+  'arg-left': ['An Argand diagram with minus 5 on the negative real axis. The angle from the positive real axis is pi.', 280, 210, () => artAlong(50, 105, artText(50, 127, '−5', ART_BLUE) + artPath('M168 105A28 28 0 0 0 112 105', ART_RED) + artText(172, 80, 'π', ART_RED))],
+  'arg-down': ['An Argand diagram with minus 2 i on the negative imaginary axis. The angle clockwise from the positive real axis is pi over 2.', 280, 210, () => artAlong(140, 180, artText(128, 185, '−2i', ART_BLUE, 'end') + artPath('M168 105A28 28 0 0 1 140 133', ART_RED) + artText(172, 140, '−π/2', ART_RED, 'start'))],
+  'even-odd': ['Two graphs. The even one is a parabola, the same on both sides of the y-axis. The odd one is a cubic, the same after half a turn about the origin.', 330, 185, () => artSmall(10, 130, 140, 115, 25, 'even') + artCurve((x) => 130 - ((x - 80) / 55) ** 2 * 95, 27, 133) + artSmall(180, 85, 140, 72, 70, 'odd') + artCurve((x) => 85 - ((x - 250) / 50) ** 3 * 60, 199, 301) + artDot(250, 85, 3)],
+  'modulus-graph': ['Two graphs. In y = f(x) the middle of the curve is below the x-axis. In y = the modulus of f(x) that part is reflected to above the axis.', 330, 185, () => artSmall(10, 90, 140, 78, 65, 'y = f(x)') + artCurve((x) => 90 - ((x - 80) ** 2 / 1225 - 1) * 48, 27, 45) + artCurve((x) => 90 - ((x - 80) ** 2 / 1225 - 1) * 48, 45, 115, ART_GOLD) + artCurve((x) => 90 - ((x - 80) ** 2 / 1225 - 1) * 48, 115, 133)
+    + artSmall(180, 90, 140, 78, 65, 'y = |f(x)|') + artCurve((x) => 90 - ((x - 250) ** 2 / 1225 - 1) * 48, 197, 215) + artCurve((x) => 90 + ((x - 250) ** 2 / 1225 - 1) * 48, 215, 285, ART_GOLD) + artCurve((x) => 90 - ((x - 250) ** 2 / 1225 - 1) * 48, 285, 303)],
+  'inverse-graph': ['A curve through (2, 5) and its reflection in the dashed line y = x, which goes through (5, 2).', 260, 230, () => artAxes(30, 200, 200, 185, 'x', 'y') + artLine(30, 200, 205, 25, undefined, ART_DASH) + artText(214, 28, 'y = x', undefined, 'start')
+    + artCurve((x) => 200 - 30 - ((x - 30) / 30) ** 2 * 30, 30, 97, ART_BLUE) + artPath(`M${Array.from({ length: 41 }, (_, i) => { const u = (i * 67) / 40; return `${artNum(60 + (u / 30) ** 2 * 30)} ${artNum(200 - u)}`; }).join('L')}`, ART_GOLD)
+    + artDot(90, 50, 4, ART_BLUE) + artText(80, 48, '(2, 5)', ART_BLUE, 'end') + artDot(180, 140, 4, ART_GOLD) + artText(184, 160, '(5, 2)', ART_GOLD) + artText(108, 24, 'f', ART_BLUE) + artText(220, 128, 'f⁻¹', ART_GOLD)],
+  'inside-first': ['Three graphs in order: y = f(x), then y = 6 minus f(x), then y = the modulus of 6 minus f(x), with the part below the x-axis reflected.', 330, 175, () => artSmall(5, 95, 95, 75, 45, 'f(x)') + artLine(15, 95, 90, 35, ART_BLUE) + artText(105, 62, '→')
+    + artSmall(115, 95, 95, 75, 45, '6 − f(x)') + artLine(125, 47, 185, 95, ART_BLUE) + artLine(185, 95, 205, 111, ART_GOLD) + artText(218, 62, '→') + artSmall(228, 95, 95, 75, 45, '|6 − f(x)|') + artLine(238, 47, 298, 95, ART_BLUE) + artLine(298, 95, 318, 79, ART_GOLD)],
+  'sketch-example': ['An example, y = x squared over x minus 1. It has a maximum at the origin, a minimum at (2, 4), a vertical asymptote x = 1 and a sloping asymptote y = x + 1.', 320, 270, () => { const X = (x) => 125 + 32 * x, Y = (y) => 160 - 18 * y, f = (p) => { const x = (p - 125) / 32; return Y((x * x) / (x - 1)); }; return artArrow(15, 160, 300, 160) + artArrow(125, 250, 125, 12) + artText(300, 178, 'x', undefined, 'end') + artText(113, 20, 'y')
+    + artLine(X(1), 15, X(1), 250, ART_RED, ART_DASH) + artText(X(1) + 6, 246, 'x = 1', ART_RED, 'start') + artLine(X(-3.3), Y(-2.3), X(5.2), Y(6.2), ART_RED, ART_DASH) + artText(X(5.2) - 4, Y(6.2) + 42, 'y = x + 1', ART_RED) + artCurve(f, X(-3.2), X(0.79), ART_BLUE) + artCurve(f, X(1.17), X(5), ART_BLUE)
+    + artDot(X(0), Y(0), 4, ART_GOLD) + artText(X(0) - 10, Y(0) + 36, '(0, 0)', ART_GOLD, 'end') + artDot(X(2), Y(4), 4, ART_GOLD) + artText(X(2), Y(4) - 24, '(2, 4)', ART_GOLD, 'start') + artText(70, 40, 'y = x²/(x − 1)', ART_BLUE); }],
+  'tan-three': ['A right-angled triangle with angle theta, 1 along the bottom, 3 up the side and a longest side of root 10.', 200, 190, () => artPath('M55 160H105V20Z') + artPath('M93 160V148H105') + artText(80, 179, '1') + artText(116, 95, '3') + artText(62, 88, '√10') + artText(77, 152, 'θ', ART_GOLD)],
+  'before-after': ['Before: a 3 kg ball moves right at 5 metres per second and a 2 kg ball moves left at 4 metres per second. After: both velocities are unknown. Right is positive.', 330, 215, () => artText(12, 24, 'before', ART_GOLD, 'start') + artText(12, 134, 'after', ART_GOLD, 'start') + artArrow(250, 20, 300, 20) + artText(308, 25, '+')
+    + [80, 190].map((y) => artLine(20, y, 310, y, undefined, 'opacity="0.35"') + artRing(110, y - 18, 18, ART_BLUE) + artText(110, y - 13, '3 kg') + artRing(220, y - 15, 15, ART_BLUE) + artText(220, y - 10, '2 kg')).join('') + artArrow(85, 34, 135, 34, ART_GREEN) + artText(76, 39, '5', ART_GREEN, 'end') + artArrow(245, 40, 195, 40, ART_GREEN) + artText(254, 45, '4', ART_GREEN, 'start')
+    + artArrow(90, 144, 130, 144, ART_GREEN) + artText(140, 149, 'v₁', ART_GREEN, 'start') + artArrow(200, 150, 240, 150, ART_GREEN) + artText(250, 155, 'v₂', ART_GREEN, 'start')],
+  'river-downstream': ['Crossing a river to a point 250 metres downstream. The resultant points at that place. It is the current along the bank plus the rowing velocity.', 310, 185, () => artBanks() + artArrow(60, 150, 135, 150, ART_GOLD) + artText(100, 168, 'current', ART_GOLD) + artArrow(135, 150, 215, 40, ART_BLUE) + artText(188, 105, 'rowing', ART_BLUE, 'start') + artArrow(60, 150, 215, 40, ART_GREEN) + artText(68, 72, 'resultant', ART_GREEN, 'start')
+    + artLine(60, 40, 60, 150, undefined, ART_DASH) + artText(137, 28, '250 m')],
   'triangle-sides': ['A triangle with angles A, B and C. Side a is opposite angle A, side b is opposite angle B and side c is opposite angle C.', 280, 170, () => artPath('M40 140L240 140L170 30Z') + artText(26, 150, 'A') + artText(254, 150, 'B') + artText(170, 20, 'C')
     + artText(220, 84, 'a', ART_GOLD) + artText(92, 80, 'b', ART_GOLD) + artText(140, 160, 'c', ART_GOLD)],
   'quadrants': ['Four quadrants. Top right: sin, cos and tan are all positive. Top left: only sin. Bottom left: only tan. Bottom right: only cos.', 300, 200, () => artLine(150, 15, 150, 185) + artLine(20, 100, 280, 100)
@@ -15439,9 +15501,6 @@ const CARD_ART = {
   'exp-log': ['The graphs of e to the x, through (0, 1), and ln x, through (1, 0). Each is the reflection of the other in the dashed line y = x.', 290, 235, () => artArrow(20, 145, 270, 145) + artArrow(115, 220, 115, 15) + artText(276, 162, 'x', undefined, 'end') + artText(103, 22, 'y')
     + artLine(45, 215, 230, 30, undefined, ART_DASH) + artCurve((x) => 145 - 35 * Math.exp((x - 115) / 35), 22, 160, ART_BLUE) + artCurve((x) => 145 - 35 * Math.log((x - 115) / 35), 119.5, 262, ART_GOLD)
     + artDot(115, 110) + artText(106, 107, '1', undefined, 'end') + artDot(150, 145) + artText(154, 163, '1') + artText(172, 36, 'y = eˣ', ART_BLUE, 'start') + artText(262, 72, 'y = ln x', ART_GOLD, 'end')],
-  'tan-graph': ['The graph of tan x. It climbs through 0 and again through pi, with dashed vertical asymptotes at minus pi over 2, pi over 2 and 3 pi over 2.', 300, 210, () => artArrow(15, 105, 285, 105) + artArrow(95, 195, 95, 12) + artText(285, 97, 'x', undefined, 'end') + artText(84, 20, 'y')
-    + [40, 150, 260].map((x) => artLine(x, 15, x, 195, ART_RED, ART_DASH)).join('') + [95, 205].map((m) => artCurve((x) => 105 - 22 * Math.tan(((x - m) * Math.PI) / 110), m - 42, m + 42)).join('')
-    + artText(21, 121, '−π/2', ART_RED) + artText(165, 121, 'π/2', ART_RED) + artText(215, 121, 'π') + artText(278, 121, '3π/2', ART_RED)],
   'st-gradient': ['Displacement-time graph: a curve with a tangent. The gradient of the tangent is the velocity.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'displacement (m)')
     + artCurve((x) => 165 - (x - 35) ** 2 / 270, 35, 215) + artLine(95, 158, 205, 72, ART_GOLD) + artDot(150, 115, 4, ART_GOLD) + artText(150, 152, 'gradient = v', ART_GOLD, 'start')],
   'vt-gradient': ['Velocity-time graph: a curve with a tangent. The gradient of the tangent is the acceleration.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'velocity (m s⁻¹)')
