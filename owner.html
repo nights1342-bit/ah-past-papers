@@ -1540,16 +1540,18 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
 .flip-face.is-back .is-main { font-size: clamp(1.02rem, 2.3vw, 1.18rem); }
 .is-question { padding: 0.7rem 0 0.8rem; font-size: 0.86rem; color: var(--muted); border-bottom: 1px solid var(--line); }
 .study-controls { min-height: 4.6rem; margin-top: 1rem; }
+.study-stage { scroll-margin-top: 4.6rem; }
+.study-pad[hidden] { display: none; }
+.study-pad .label { margin: 0 0 0.6rem; }
 .study-turn { width: 100%; min-height: 54px; font-size: 1rem; border-radius: 14px; }
 .study-turn kbd { color: inherit; background: rgba(0, 0, 0, 0.14); }
-.study-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; }
+.study-grades { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; }
 .study-grade { --g: #5eeaa0; position: relative; display: grid; justify-items: center; gap: 0.1rem; min-height: 60px; padding: 0.55rem 0.3rem; font: inherit; color: var(--g); background: color-mix(in srgb, var(--g) 11%, transparent); border: 1px solid color-mix(in srgb, var(--g) 34%, transparent); border-radius: 14px; cursor: pointer; transition: background-color 0.2s ease, transform 0.2s var(--ease-out); }
 .study-grade:hover { background: color-mix(in srgb, var(--g) 22%, transparent); transform: translateY(-2px); }
 .study-grade span { font-size: 0.75rem; color: var(--muted); }
 .study-grade kbd { position: absolute; right: 0.45rem; top: 0.45rem; }
 .study-grade.is-w { --g: #ff8496; }
-.study-grade.is-r { --g: #ffdc7a; }
-.study-grade.is-e { --g: #7dd3fc; }
+.study-grade.is-s { --g: #c9cbd6; }
 .study-end { display: grid; justify-items: center; gap: 0.7rem; padding: 2.6rem 1.4rem; text-align: center; animation: card-in 0.4s var(--ease-out); }
 .study-end h2 { font-size: 1.5rem; }
 .study-end h2:focus { outline: none; }
@@ -11689,9 +11691,9 @@ let practiceTeardown = null;
 
 // The writing space and its tools. load(key) shows another question's working; what is on the page is saved first. picture() is the question's picture as a
 // canvas (or null) and fileName() a name for a saved picture; changed() runs when the working or the tools have changed, and marking is the Mark my working
-// card once there is one ({ isShown, reveal }).
-function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
-  const work = workStore; // the same one until the pad closes, so the last save goes to the person who wrote it
+// card once there is one ({ isShown, reveal }). store is where the working is kept: the student's own, or roughPaper() for a drawing that is not kept.
+function inkPad(say, { picture, fileName, changed: onChanged, marking, store = workStore }) {
+  const work = store; // the same one until the pad closes, so the last save goes to the person who wrote it
   const canvas = h('canvas', { class: 'ink-canvas', role: 'img', 'aria-label': 'Writing space. Draw with a mouse, pen or finger.' });
   const ctx = canvas.getContext('2d');
   const pad = h('div', { class: 'ink-pad' }, canvas);
@@ -11741,10 +11743,10 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
     work.put(at, text, from).then((kept) => { if (key !== at || dirty) return; if (kept !== shown) refresh(); sayStatus(); },
       () => { if (key === at) say('Not saved: this browser is not keeping files', false); });
   }
-  const sayStatus = () => { if (!dirty) say(shown || work.status() === 'saving' ? WORK_STATUS[work.status()] : 'Saves as you write', true); };
+  const sayStatus = () => { if (!dirty) say(work.rough || (shown || work.status() === 'saving' ? WORK_STATUS[work.status()] : 'Saves as you write'), true); };
   function changed() {
     dirty = true;
-    say('Saving\u2026', true);
+    if (!work.rough) say('Saving\u2026', true);
     clearTimeout(timer);
     timer = setTimeout(save, 500);
     paintTools();
@@ -11948,6 +11950,12 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
     key: () => (ready ? key : null), items: () => board.items,
     close() { save(); unwatch(); document.removeEventListener('keydown', onEscape); if (full) document.documentElement.classList.remove('board-full'); if (watch) watch.disconnect(); window.removeEventListener('pagehide', save); },
   };
+}
+
+// Paper to sketch on that is thrown away with the page. It has what inkPad needs of a work store.
+function roughPaper(words) {
+  const sheets = new Map();
+  return { rough: words, status: () => 'device', subscribe: () => () => {}, pull: () => {}, get: async (key) => sheets.get(key) || '', put: async (key, text) => { sheets.set(key, text); return text; } };
 }
 
 function practiceView(subject, set) {
@@ -13501,10 +13509,10 @@ $$s=ut+\tfrac12at^2$$
 = When the acceleration is not constant. Differentiate or integrate instead.
 ? grad-st | The gradient of a displacement-time graph
 = @@st-gradient
-The instantaneous velocity.
+The instantaneous velocity. On a curve, draw the **tangent** at that point and find the gradient of the tangent.
 ? grad-vt | The gradient of a velocity-time graph
 = @@vt-gradient
-The instantaneous acceleration.
+The instantaneous acceleration. On a curve, draw the **tangent** at that point and find the gradient of the tangent.
 ? area-vt | The area under a velocity-time graph between two times
 = @@vt-area
 The displacement.
@@ -13522,10 +13530,21 @@ A curve from the origin that gets steeper as time goes on. The gradient is the a
 ? radian | Convert between degrees and radians
 = $$360\degree=2\pi\text{ rad}$$
 Degrees to radians: multiply by $\dfrac{\pi}{180}$.
+Radians to degrees: multiply by $\dfrac{180}{\pi}$.
+? angular-defs | Define angular displacement, angular velocity and angular acceleration
+= Angular displacement: the angle turned through, in radians.
+Angular velocity: the rate of change of angular displacement, in $\text{rad s}^{-1}$.
+Angular acceleration: the rate of change of angular velocity, in $\text{rad s}^{-2}$.
 ? rpm | Convert revolutions per minute to $\text{rad s}^{-1}$
 = Multiply by $2\pi$ and divide by 60.
 ? why | An object moves in a circle at constant speed. Why is it accelerating?
 = Its direction is always changing, so its velocity is changing. The acceleration points towards the centre of the circle.
+? central-source | What is the centripetal force, and what can supply it?
+= The resultant force towards the centre, which gives the centripetal acceleration. It is not an extra force. Something has to supply it:
+Car on a flat bend: friction on the tyres
+Mass on a string: tension
+Satellite: gravity
+Banked track: part of the reaction
 ? difference | The difference between tangential and radial acceleration
 = Tangential acceleration changes the speed and acts along the tangent.
 Radial acceleration changes the direction and acts towards the centre.
@@ -13572,12 +13591,28 @@ For the pendulum, use the tension $T$ in place of $R$.
 = @@vertical-circle
 At the bottom. There $T-mg=\dfrac{mv^2}{r}$, so $T=\dfrac{mv^2}{r}+mg$, the greatest tension.
 At the top, $T+mg=\dfrac{mv^2}{r}$, so the tension is least.
+? vertical-forces | A mass on a string moves in a vertical circle. What supplies the centripetal force at the top, at the side and at the bottom?
+= @@vertical-circle
+Top: $T+mg$
+Side, level with the centre: $T$ only
+Bottom: $T-mg$
 ? top-of-loop explain @2026_Q2a | A bucket of water is swung in a vertical circle. What is true at the top when it is only just moving fast enough?
 = The tension is zero, so the weight alone supplies the centripetal force:
 $$mg=mr\omega^2$$
 ? loop-speed | The least speed at the bottom of a vertical circle of radius $r$ for a mass on a string to complete the circle
 = $$v_0=\sqrt{5rg}$$
 At the top $v^2=rg$. Then use conservation of energy: $\tfrac12mv_0^2=\tfrac12mv^2+mg(2r)$.
+? loop-derive | Derive $v_0=\sqrt{5rg}$, the least speed at the bottom of a vertical circle that lets a mass on a string complete it
+= At the top the tension is just zero, so the weight is the centripetal force:
+$$mg=\frac{mv^2}{r}\;\Rightarrow\;v^2=rg$$
+Conservation of energy, bottom to top:
+$$\tfrac12mv_0^2=\tfrac12mv^2+mg(2r)$$
+$$v_0^2=rg+4rg=5rg$$
+? loop-height | A mass slides from rest down a smooth track into a loop of radius $r$. Derive the least starting height that takes it all the way round
+= @@loop-drop
+The speed at the bottom must be at least $v_0=\sqrt{5rg}$. Then use conservation of energy:
+$$mgh=\tfrac12mv_0^2=\tfrac12m(5rg)$$
+$$h=\frac{5r}{2}$$
 ? bump explain @2018_Q2b | A car just stays on the road at the top of a hump. A lighter car crosses at the same speed. Does it lose contact?
 = No. The centripetal force needed is smaller, but so is its weight. The mass cancels:
 $$mg=\frac{mv^2}{r}\;\Rightarrow\;v=\sqrt{gr}$$
@@ -13589,6 +13624,13 @@ $$mg=\frac{mv^2}{r}\;\Rightarrow\;v=\sqrt{gr}$$
 = A measure of its resistance to angular acceleration about a given axis.
 ? depends | What does moment of inertia depend on?
 = The mass, and how that mass is distributed about the axis of rotation. Mass further from the axis counts for more.
+? torque | What is a torque, and what does an unbalanced torque do?
+= The turning effect (moment) of a force about an axis, in $\text{N m}$.
+An unbalanced torque changes the angular motion: it gives an angular acceleration.
+? work | The work done by a torque, and the change in energy it causes
+= $$E_W=\tau\theta$$
+The work done is the change in rotational kinetic energy:
+$$\tau\theta=\tfrac12I\omega^2-\tfrac12I\omega_0^2$$
 ? conserve | State the principle of conservation of angular momentum
 = In the absence of external torques, the total angular momentum before an interaction equals the total angular momentum after it.
 ? skater | A spinning skater pulls their arms in. Explain what happens
@@ -13610,7 +13652,7 @@ Only the component of the force perpendicular to the radius has a turning effect
 ? door explain @2013_Q2b | The same force is applied to a door at the same distance from the hinge, but no longer at right angles to it. What happens to the angular acceleration?
 = It is smaller. The component of the force perpendicular to the door is smaller, so the applied torque is smaller.
 ? moment-of | What is angular momentum the moment of?
-= Linear momentum. $L=pr=mvr=mr^2\omega$
+= Linear momentum. $L=pr=mvr=mr^2\omega$, in $\text{kg m}^2\,\text{s}^{-1}$.
 ? rim explain @2002_Q2 | Two flywheels have the same mass and radius, but one has most of its mass near the rim. The same braking torque acts on both. Which takes longer to stop?
 = The one with its mass near the rim. It has the greater moment of inertia, so $\alpha=\dfrac{\tau}{I}$ is smaller.
 ? dropped explain @2006_Q2c | A ring is gently dropped onto a spinning disc. What happens to the angular velocity?
@@ -13635,6 +13677,8 @@ The mass of the satellite cancels. A higher orbit is slower.
 = $$\frac{GMm}{r^2}=mr\frac{4\pi^2}{T^2}\;\Rightarrow\;T^2=\frac{4\pi^2r^3}{GM}$$
 ? potential | Define the gravitational potential at a point
 = The work done in moving unit mass from infinity to that point.
+? potential-value | What is meant by a gravitational potential of $-1.7\times10^7\text{ J kg}^{-1}$ at a point?
+= The work done in moving each kilogram from infinity to that point is $-1.7\times10^7$ J.
 ? path | How does the energy needed to move a mass between two points in a gravitational field depend on the path?
 = It does not. It depends only on the two points.
 ? escape | Define escape velocity
@@ -13672,6 +13716,9 @@ $$E=\tfrac12mv^2+\left(-\frac{GMm}{r}\right)$$
 ? field-lines | Sketch the gravitational field lines round a planet, and round two equal masses close together
 = @@gravity-lines
 The arrows always point towards the mass. Lines that are closer together show a stronger field, and lines never cross.
+? field-unequal | Sketch the gravitational field lines round two unequal masses, such as the Earth and Mars
+= @@gravity-unequal
+All the arrows point in. The bigger mass has more field lines, and the point where the two fields cancel is nearer the smaller mass.
 
 # p-general-relativity
 ? frames | What does special relativity deal with, and what does general relativity deal with?
@@ -13725,9 +13772,19 @@ Accelerating: a curve.
 = In interstellar clouds, when gravitational forces overcome thermal pressure and make a molecular cloud contract, until the core is hot enough to sustain nuclear fusion.
 ? balance | What keeps a main sequence star stable?
 = The outward thermal pressure from fusion in the core balances the inward gravitational force.
+? where-fusion | Where in a main sequence star does the fusion of hydrogen happen?
+= In its core.
+? black-body | What is a black body?
+= A body that absorbs all the electromagnetic radiation incident on it, and also emits all wavelengths of electromagnetic radiation.
+? sigma-t | In $\dfrac PA=\sigma T^4$, what is $\dfrac PA$ and what is $T$? Give their units
+= $\dfrac PA$ is the power radiated by each square metre of the surface, in $\text{W m}^{-2}$.
+$T$ is the **surface** temperature, in kelvin.
 ? ppchain | The stages of the proton-proton chain
-= $$\,{}^1_1\text{H}+{}^1_1\text{H}\to{}^2_1\text{H}+{}^{\;0}_{+1}\text{e}+\nu_e$$
+= 1. Two protons fuse to make deuterium, giving out a positron and a neutrino.
+$$\,{}^1_1\text{H}+{}^1_1\text{H}\to{}^2_1\text{H}+{}^{\;0}_{+1}\text{e}+\nu_e$$
+2. The deuterium fuses with another proton to make helium-3, giving out a gamma ray.
 $$\,{}^2_1\text{H}+{}^1_1\text{H}\to{}^3_2\text{He}+\gamma$$
+3. Two helium-3 nuclei fuse to make helium-4, giving out two protons.
 $$\,{}^3_2\text{He}+{}^3_2\text{He}\to{}^4_2\text{He}+2\,{}^1_1\text{H}$$
 ? hr | What are the axes of a Hertzsprung-Russell diagram?
 = @@hr-regions
@@ -13852,10 +13909,17 @@ The component of its velocity **perpendicular** to the field gives a force that 
 ? r-formula | The radius of the circle made by a charge moving at right angles to a magnetic field
 = $$r=\frac{mv}{qB}$$
 From $qvB=\dfrac{mv^2}{r}$. At an angle $\theta$ to the field, use $v\sin\theta$.
+? t-derive | Derive the frequency and the period of a charged particle moving in a circle, or a helix, in a magnetic field
+= The magnetic force provides the centripetal force:
+$$qvB=\frac{mv^2}{r}\;\Rightarrow\;\frac vr=\frac{qB}{m}$$
+Put $\dfrac vr=\omega=2\pi f$:
+$$f=\frac{qB}{2\pi m}\qquad T=\frac1f=\frac{2\pi m}{qB}$$
+In a helix, use $v\sin\theta$ for $v$. It cancels in the same way.
 ? t-formula | The period and frequency of a charge moving in a circle in a magnetic field
 = $$T=\frac{2\pi m}{qB}\qquad f=\frac{qB}{2\pi m}$$
-? pitch | The pitch of a helix in a magnetic field
-= $$p=v\cos\theta\times T$$
+? pitch | The pitch of a helix in a magnetic field: what it is and its formula
+= The distance between neighbouring turns, which is how far the particle goes along the field in one turn.
+$$p=v\cos\theta\times T$$
 $v\cos\theta$ is the component parallel to the field and $T$ is the time for one turn.
 ? twice-speed explain @2012_Q6a | A charged particle enters a magnetic field at twice the speed and leaves after a semicircle. How long does it spend in the field compared with before?
 = The same time. $v$ doubles and $r=\dfrac{mv}{qB}$ doubles, so it goes twice as far at twice the speed.
@@ -14060,11 +14124,32 @@ $$=\frac{\sin i_p}{\cos i_p}=\tan i_p$$
 Potential is a scalar: add the numbers, keeping the signs of the charges.
 ? millikan | How did Millikan find the charge on an electron?
 = He held a charged oil drop stationary between charged plates, so that the electric force balanced its weight: $QE=mg$. The charges he found were always whole number multiples of $1.60\times10^{-19}$ C.
+? millikan-mass | Millikan's experiment: where did the oil drops come from, and how did he find the mass of each one?
+= An atomiser sprayed tiny oil drops into a chamber. Some fell through a small hole and were watched with a microscope. With the electric field off, the **terminal velocity** of a drop as it fell gave its mass.
+? millikan-charge | Millikan's experiment: how did the oil drops become charged, and why was it repeated many times?
+= By friction as they were sprayed, and by X-rays, which freed electrons from the air that then attached to the drops.
+Every charge he found was a whole number multiple of $1.60\times10^{-19}$ C, so that must be the charge on one electron.
 ? ev | What is an electronvolt?
 = The energy acquired when one electron accelerates through a potential difference of one volt.
 $$1\text{ eV}=1.60\times10^{-19}\text{ J}$$
 ? ferro | What is ferromagnetism?
 = A magnetic effect shown by, for example, iron, nickel, cobalt and some rare earths, in which magnetic dipoles can be made to align, so the material becomes magnetised.
+? ferro-how | How does a ferromagnetic material become magnetised?
+= Electrons moving in its atoms act as tiny magnets, called dipoles. They line up in groups called domains, but the domains point in random directions. In a magnetic field they line up with the field, so the material becomes a magnet.
+? demag | How can a magnet be demagnetised?
+= By heating it, or by a mechanical shock such as hammering it. Both make the domains point in random directions again.
+? magnetic-field | What is a magnetic field?
+= The region round a magnet, a moving charge or a current in which another magnet, moving charge or current feels a force.
+? induction | What is magnetic induction? Give its other name and its unit
+= The strength of a magnetic field at a point. It is also called magnetic flux density. Its unit is the tesla (T).
+? one-tesla | What is meant by a magnetic induction of one tesla?
+= A conductor 1 m long, carrying a current of 1 A at right angles to the field, has a force of 1 N on it.
+? max-force | A wire carrying a current is in a magnetic field. When is the force on it greatest, and when is it zero?
+= Greatest when the wire is at right angles to the field: $\theta=90\degree$, so $\sin\theta=1$ and $F=IlB$.
+Zero when it is parallel to the field: $\theta=0$.
+? dots-crosses | In a diagram of a field or a current, what do dots and crosses mean?
+= @@dots-crosses
+A dot comes **out of** the page. A cross goes **into** the page.
 ? compare | Put the four forces in order of relative strength, and give their ranges
 = Strong nuclear, electromagnetic, weak nuclear, gravitational (strongest first).
 The nuclear forces only act over distances about the size of a nucleus or less. The other two have infinite range.
@@ -14092,6 +14177,11 @@ $E$ and $B$ are the same for all of them, and neither $m$ nor $q$ appears.
 = There is always at least one coil with a torque on it, so the total torque is never zero. The motor can start in any position and turns more smoothly.
 ? torque-falls explain !2023_Q13c | A coil in a uniform magnetic field turns away from the position where the torque is greatest. Why does the torque decrease?
 = The size of each force stays the same, but the component of the force perpendicular to the radius gets smaller.
+? coulomb-constant | What is the value of $\dfrac{1}{4\pi\varepsilon_o}$?
+= $9.0\times10^9\text{ N m}^2\text{ C}^{-2}$, to two significant figures.
+? attract | Which can only attract, and which can attract or repel: gravitational, electric and magnetic forces?
+= Gravitational: only attracts, so the potential is always negative.
+Electric and magnetic: both. Opposites attract and likes repel.
 ? permittivity explain !2022_Q15b | What is the unit of relative permittivity?
 = It has no unit. It is a ratio.
 ? r-power | Which of the force, the field strength and the potential of a point charge depend on $\dfrac1r$ and which on $\dfrac{1}{r^2}$?
@@ -14127,12 +14217,28 @@ Magnetic: yes, with a ferromagnetic material such as iron.
 = The fields from the two wires are equal in size and opposite in direction there.
 ? ac-demag explain @2014_Q12b | A magnetised iron rod is put in a coil carrying an alternating current. What happens to the rod?
 = Its magnetism gets weaker. The changing magnetic field makes the domains point in random directions.
-? electric-lines | Sketch the electric field between opposite charges, between two positive charges, and between parallel plates
+? point-charge | Sketch the electric field round a positive point charge, and round a negative one
+= @@sphere-field
+Away from positive and towards negative. The lines are straight and evenly spaced.
+? electric-lines | Sketch the electric field between opposite charges, and between two positive charges
 = @@electric-lines
-The arrows go from positive to negative. Between the plates the field is uniform, so the lines are parallel and evenly spaced.
-? magnetic-lines | Sketch the magnetic field round a bar magnet, between two north poles, and round a solenoid
+The arrows go from positive to negative. Lines never cross.
+? plates-field | Sketch the electric field between two oppositely charged parallel plates
+= @@plates-field
+The arrows go from the positive plate to the negative plate. The field is uniform, so the lines are parallel and evenly spaced. They bend outwards only at the edges.
+? magnetic-lines | Sketch the magnetic field round a bar magnet
 = @@magnetic-lines
-Outside a magnet the arrows go from north to south. Inside a solenoid the field is uniform, so the lines are straight and parallel.
+Outside the magnet the arrows go from north to south.
+? magnetic-poles | Sketch the magnetic field between opposite poles, and between like poles
+= @@magnetic-poles
+Opposite poles: the lines go straight across from north to south.
+Like poles: the lines push apart, and the field is zero in the middle.
+? earth-field | Sketch the magnetic field round the Earth
+= @@earth-field
+Like a bar magnet inside the Earth. The arrows leave near the geographic South Pole and go in near the geographic North Pole.
+? solenoid | What is a solenoid? Sketch its magnetic field
+= @@solenoid-field
+A coil of wire carrying a current. Outside, its field is like that of a bar magnet. Inside, the field is uniform, so the lines are straight and parallel.
 
 # p-circuits
 ? timeconst | Define the time constant of an RC circuit
@@ -14219,17 +14325,108 @@ $$3.00\times10^8\times365.25\times24\times3600$$
 $$=9.47\times10^{15}\text{ m}$$
 ? sigfig | How many significant figures should a final answer have?
 = No more than the data with the fewest significant figures used in the calculation.
-? tesla | The units of magnetic induction, inductance and capacitance
-= Magnetic induction: tesla (T)
-Inductance: henry (H)
-Capacitance: farad (F)
-? rotational | The units of torque, moment of inertia and angular momentum
-= Torque: $\text{N m}$
-Moment of inertia: $\text{kg m}^2$
-Angular momentum: $\text{kg m}^2\,\text{s}^{-1}$
-? fields | The units of gravitational field strength, gravitational potential, electric field strength and electrical potential
-= $\text{N kg}^{-1}$ and $\text{J kg}^{-1}$
-$\text{N C}^{-1}$ (or $\text{V m}^{-1}$) and $\text{V}$ (or $\text{J C}^{-1}$)
+? unit-angular | The units of angular displacement $\theta$, angular velocity $\omega$ and angular acceleration $\alpha$
+= $\theta$: $\text{rad}$
+$\omega$: $\text{rad s}^{-1}$
+$\alpha$: $\text{rad s}^{-2}$
+? unit-linear-acc | The unit of tangential acceleration $a_t=r\alpha$ and radial acceleration $a_r=r\omega^2$
+= $$\text{m s}^{-2}$$
+Not $\text{rad s}^{-2}$: that is only for the angular acceleration $\alpha$.
+? rotational | The unit of torque, in $\tau=Fr$ and $\tau=I\alpha$
+= $$\text{N m}$$
+A force times a distance. Never write a torque in joules.
+? unit-inertia | The unit of moment of inertia, in $I=mr^2$
+= $$\text{kg m}^2$$
+A mass times a distance squared.
+? unit-ang-mom | The unit of angular momentum, in $L=mvr$ and $L=I\omega$
+= $$\text{kg m}^2\,\text{s}^{-1}$$
+It is the same as $\text{J s}$, the unit of the Planck constant, which is why $mvr=\dfrac{nh}{2\pi}$ works.
+? unit-momentum | The units of momentum $p=mv$ and impulse $Ft$
+= Momentum: $\text{kg m s}^{-1}$
+Impulse: $\text{N s}$
+The two are equal, because impulse is the change in momentum.
+? fields | The unit of gravitational field strength, $g$
+= $$\text{N kg}^{-1}$$
+It is a force on each kilogram. $\text{m s}^{-2}$ is the same unit.
+? unit-grav-potential | The units of gravitational potential $V=-\dfrac{GM}{r}$ and gravitational potential energy $E_P=Vm$
+= Potential: $\text{J kg}^{-1}$
+Potential energy: $\text{J}$
+The potential is the energy for each kilogram.
+? unit-luminosity | The unit of luminosity, in $L=4\pi r^2\sigma T^4$
+= $$\text{W}$$
+Luminosity is the total power a star radiates.
+? unit-brightness | The unit of apparent brightness $b=\dfrac{L}{4\pi d^2}$, of power per unit area $\dfrac PA$ and of irradiance $I$
+= $$\text{W m}^{-2}$$
+All three are a power for each square metre.
+? unit-temperature | The unit of temperature in $\dfrac PA=\sigma T^4$
+= Kelvin (K), not $\degree\text{C}$.
+From $\degree\text{C}$ to K: add 273.
+? unit-frequency | The units of frequency $f$ and angular frequency $\omega$, in $\omega=2\pi f$
+= $f$: hertz (Hz), the same as $\text{s}^{-1}$
+$\omega$: $\text{rad s}^{-1}$
+? unit-spring | The unit of the constant $k$ in $F=-ky$
+= $$\text{N m}^{-1}$$
+Rearrange: $k$ is a force divided by a displacement.
+? unit-lengths | The unit of every length in $\Delta x=\dfrac{\lambda D}{d}$, $\Delta x=\dfrac{\lambda l}{2d}$ and $d=\dfrac{\lambda}{4n}$
+= The metre. Change nm ($10^{-9}$) and mm ($10^{-3}$) into metres before you put the numbers in.
+? unit-uncertainty | The units in $\Delta x\,\Delta p_x\ge\dfrac{h}{4\pi}$ and $\Delta E\,\Delta t\ge\dfrac{h}{4\pi}$
+= $\Delta x$: $\text{m}$
+$\Delta p_x$: $\text{kg m s}^{-1}$
+$\Delta E$: $\text{J}$, not eV
+$\Delta t$: $\text{s}$
+? unit-none | Name three quantities in the Physics relationships that have no unit
+= Refractive index $n$, redshift $z$ and relative permittivity $\varepsilon_r$. Each is a ratio of two quantities with the same unit.
+? unit-charge | The unit of charge, in $F=qvB$ and $Q=It$
+= Coulomb (C)
+From $Q=It$, it is the same as $\text{A s}$.
+? unit-e-field | The two units of electric field strength, from $F=QE$ and $V=Ed$
+= $$\text{N C}^{-1}\quad\text{or}\quad\text{V m}^{-1}$$
+They are the same: a force on each coulomb, or a voltage for each metre.
+? unit-e-potential | The unit of electrical potential, in $V=\dfrac{Q}{4\pi\varepsilon_or}$
+= Volt (V)
+From $W=QV$, it is the same as $\text{J C}^{-1}$: the energy for each coulomb.
+? tesla | The unit of magnetic induction, in $F=IlB\sin\theta$
+= Tesla (T)
+Rearrange: it is the same as $\text{N A}^{-1}\,\text{m}^{-1}$.
+? unit-capacitance | The unit of capacitance, in $C=\dfrac QV$
+= Farad (F)
+It is the same as $\text{C V}^{-1}$.
+? unit-time-constant | The unit of the time constant, in $\tau=RC$
+= $$\text{s}$$
+Ohms times farads gives seconds. This $\tau$ is not a torque.
+? unit-reactance | The unit of capacitive reactance $X_C$ and inductive reactance $X_L$
+= Ohm (Ω)
+The same as resistance, because $X=\dfrac VI$.
+? unit-inductance | The unit of inductance, in $E=\frac12LI^2$
+= Henry (H)
+This $L$ is not angular momentum or luminosity.
+? unit-back-emf | The units of $\varepsilon$ and $\dfrac{dI}{dt}$, in $\varepsilon=-L\dfrac{dI}{dt}$
+= $\varepsilon$: volts (V)
+$\dfrac{dI}{dt}$: $\text{A s}^{-1}$
+? unit-energy | What are the joule and the watt in terms of other units?
+= $$1\text{ J}=1\text{ N m}$$
+$$1\text{ W}=1\text{ J s}^{-1}$$
+From $W=Fd$ and $P=\dfrac Et$.
+? unit-hubble | The unit of the Hubble constant, in $v=H_0d$
+= $$\text{s}^{-1}$$
+Rearrange: $\text{m s}^{-1}$ divided by $\text{m}$.
+? unit-constants | Where do you find the units of $G$, $\sigma$, $h$, $\varepsilon_o$ and $\mu_o$?
+= On the data sheet, next to their values. You do not need to memorise them.
+? unit-rearrange method | You forget the unit of the moment of inertia. How can you get it from $I=mr^2$?
+= Put the unit of each quantity on the right-hand side:
+$$\text{kg}\times\text{m}^2=\text{kg m}^2$$
+~ You forget the unit of magnetic induction. How can you get it from $F=IlB$?
+= Rearrange to $B=\dfrac{F}{Il}$, then put in the units:
+$$\frac{\text{N}}{\text{A m}}=\text{N A}^{-1}\,\text{m}^{-1}$$
+This is the tesla (T).
+~ You forget the unit of gravitational potential. How can you get it from $E_P=Vm$?
+= Rearrange to $V=\dfrac{E_P}{m}$, then put in the units:
+$$\frac{\text{J}}{\text{kg}}=\text{J kg}^{-1}$$
+~ You forget the unit of inductance. How can you get it from $\varepsilon=-L\dfrac{dI}{dt}$?
+= Rearrange, leaving out the minus sign, then put in the units:
+$$\frac{\text{V}}{\text{A s}^{-1}}=\text{V s A}^{-1}$$
+This is the henry (H).
+& **Remember:** a number and π have no unit. Leave them out.
 ? show-questions explain !2022_Q3a | How should you set out the answer to a "show that" question in Physics?
 = 1. Start with the relationship from the sheet.
 2. Substitute the numbers.
@@ -14834,6 +15031,7 @@ Use it to find the **two angles** that hit a given point.
 + p-angular-motion/why
 + p-angular-motion/difference
 + p-angular-motion/nocentre
++ p-angular-motion/central-source
 + p-angular-motion/faster-outside
 + p-angular-motion/accel-outside
 + p-angular-motion/stone
@@ -14846,8 +15044,11 @@ Use it to find the **two angles** that hit a given point.
 + p-angular-motion/skid
 + p-angular-motion/second-pea
 + p-angular-motion/vertical-tension
++ p-angular-motion/vertical-forces
 + p-angular-motion/top-of-loop
 + p-angular-motion/loop-speed
++ p-angular-motion/loop-derive
++ p-angular-motion/loop-height
 + p-angular-motion/bump
 + p-angular-motion/centrifugal
 + p-gravitation/satellite
@@ -15289,7 +15490,9 @@ First finger: field. Second finger: motion. Thumb: force.
 const CARDS_KEY = 'ah-cards-v1';
 const CARD_LIMITS = { front: 600, back: 2000, own: 1000, newPerSession: 20 };
 const CARD_EASE = { start: 2.3, min: 1.3, max: 3 };
-const CARD_GRADES = [[1, 'Again'], [2, 'Hard'], [3, 'Good'], [4, 'Easy']];
+// The buttons under a turned card, in order: the grade each one gives, its words, and its colour. Skip gives no grade.
+const CARD_SKIP = 0;
+const CARD_ANSWERS = [[3, 'Know', 'c'], [CARD_SKIP, 'Skip', 's'], [1, 'Don\u2019t know', 'w']];
 const CARD_MAX_DAYS = 180;
 
 /* ---------- the card list ---------- */
@@ -15423,7 +15626,7 @@ function longestWait(daysToExam) {
   return Math.min(CARD_MAX_DAYS, Math.max(1, Math.ceil(daysToExam / 2)));
 }
 
-// The entry after an answer. grade: 1 again, 2 hard, 3 good, 4 easy. A wait of 0 days means "again in this session".
+// The entry after an answer. grade: 1 don't know, 3 know. Cards answered when there were four buttons can also hold 2 (hard) and 4 (easy). A wait of 0 days means "again in this session".
 function scheduleCard(entry, grade, { today, daysToExam = null, now = 0 }) {
   const was = entry && entry.n > 0 ? entry : null;
   const base = { e: was ? was.e : CARD_EASE.start, n: (was ? was.n : 0) + 1, k: grade, t: now };
@@ -15442,7 +15645,7 @@ function scheduleCard(entry, grade, { today, daysToExam = null, now = 0 }) {
   return { ...base, i, d: addDays(today, i) };
 }
 
-// 'new' never answered, 'learning' last answered Again or Hard, 'known' last answered Good or Easy.
+// 'new' never answered, 'learning' last answered Don't know (or the old Hard), 'known' last answered Know (or the old Easy).
 const cardStage = (entry) => (!entry || !entry.n ? 'new' : entry.k >= 3 ? 'known' : 'learning');
 const cardDue = (entry, today) => Boolean(entry && entry.n && entry.d <= today);
 function tallyCards(cards, entries, today) {
@@ -15830,9 +16033,10 @@ const CARD_ART = {
   'bank-forces': ['A slope at angle theta. The reaction R acts at right angles to the slope and has a vertical part, R cos theta, and a horizontal part, R sin theta. Weight mg acts straight down.', 300, 235, () => artLine(60, 205, 260, 205) + artLine(60, 205, 250, 95) + artText(100, 199, 'θ')
     + artArrow(165, 144, 115, 58, ART_GREEN) + artText(104, 54, 'R', ART_GREEN) + artArrow(165, 144, 165, 58, ART_BLUE) + artText(173, 62, 'R cosθ', ART_BLUE, 'start') + artArrow(165, 144, 115, 144, ART_GOLD) + artText(108, 149, 'R sinθ', ART_GOLD, 'end')
     + artLine(115, 58, 165, 58, undefined, ART_DASH) + artLine(115, 58, 115, 144, undefined, ART_DASH) + artArrow(165, 144, 165, 230, ART_RED) + artText(174, 226, 'mg', ART_RED, 'start') + artDot(165, 144)],
-  'vertical-circle': ['A mass on a string moving in a vertical circle. At the top, tension and weight both act down. At the bottom, tension acts up and weight acts down.', 280, 245, () => artRing(140, 112, 82) + artDot(140, 30, 7) + artDot(140, 194, 7)
+  'vertical-circle': ['A mass on a string moving in a vertical circle. At the top, tension and weight both act down. At the side, tension acts towards the centre and weight acts down. At the bottom, tension acts up and weight acts down.', 280, 245, () => artRing(140, 112, 82) + artDot(140, 30, 7) + artDot(140, 194, 7)
     + artArrow(133, 36, 133, 78, ART_RED) + artText(124, 74, 'mg', ART_RED, 'end') + artArrow(147, 36, 147, 62, ART_GOLD) + artText(156, 62, 'T', ART_GOLD, 'start')
-    + artArrow(140, 187, 140, 112, ART_GOLD) + artText(149, 130, 'T', ART_GOLD, 'start') + artArrow(140, 200, 140, 242, ART_RED) + artText(149, 238, 'mg', ART_RED, 'start')],
+    + artArrow(140, 187, 140, 122, ART_GOLD) + artText(149, 138, 'T', ART_GOLD, 'start') + artArrow(140, 200, 140, 242, ART_RED) + artText(149, 238, 'mg', ART_RED, 'start')
+    + artDot(222, 112, 7) + artArrow(215, 112, 172, 112, ART_GOLD) + artText(178, 104, 'T', ART_GOLD) + artArrow(222, 119, 222, 161, ART_RED) + artText(231, 158, 'mg', ART_RED, 'start')],
   'world-lines': ['Spacetime diagram with time up and distance across: a vertical line for at rest, a sloping line for constant velocity, a curve for accelerating.', 310, 215, () => artAxes(40, 185, 240, 165, 'distance', 'time')
     + artLine(80, 185, 80, 60, ART_BLUE) + artText(80, 50, 'at rest', ART_BLUE) + artLine(115, 185, 175, 65, ART_GOLD) + artText(180, 38, 'constant', ART_GOLD) + artText(180, 54, 'velocity', ART_GOLD) + artPath('M165 185C168 130 200 98 265 88', ART_RED) + artText(262, 78, 'accelerating', ART_RED)],
   'three-world-lines': ['Spacetime diagram with time up and distance across. A is a vertical line, B is a curve and C is a sloping straight line.', 290, 215, () => artAxes(40, 185, 225, 165, 'distance', 'time')
@@ -15873,13 +16077,19 @@ const CARD_ART = {
   'one-point': ['A line of best fit with an intercept, and a dashed line from the origin to one point on it. The two gradients are different.', 280, 190, () => artAxes(35, 165, 215, 145, 'x', 'y') + artLine(35, 115, 228, 60, ART_BLUE) + artLine(35, 165, 130, 88, ART_RED, ART_DASH) + artDot(130, 88) + artText(150, 58, 'gradient', ART_BLUE) + artText(118, 128, 'y/x from one point', ART_RED, 'start')],
   'gravity-lines': ['Gravitational field lines. For one planet they point straight in. For two equal masses they bend away from the middle and end on the masses.', 330, 185, () => artMove(0, 0, artAround(70, 85, 1, 8, 1).map(([a, b]) => { const [c, s] = [a - 70, b - 85]; return artArrow(70 + 64 * c, 85 + 64 * s, 70 + 27 * c, 85 + 27 * s, ART_BLUE); }).join('') + artRing(70, 85, 24) + artText(70, 180, 'planet'))
     + artMove(150, 5, artField(180, 160, [[55, 80, -1], [125, 80, -1]], [...artAround(55, 80, 11, 10, -1, 0.31), ...artAround(125, 80, 11, 10, -1, 0.31)]) + artRing(55, 80, 9, 'currentColor', 'fill="#17171d"') + artRing(125, 80, 9, 'currentColor', 'fill="#17171d"') + artText(90, 175, 'two equal masses'))],
-  'electric-lines': ['Electric field lines. Between a positive and a negative charge they run from one to the other. Two positive charges push the lines apart. Between plates they are straight, parallel and evenly spaced.', 330, 340, () => artMove(0, 0, artField(160, 145, [[45, 72, 1], [115, 72, -1]], [...artAround(45, 72, 13, 12, 1, 0.26), ...artAround(115, 72, 13, 12, -1, 0.26).filter((p) => p[0] > 119)]) + artCharge(45, 72, '+') + artCharge(115, 72, '−') + artText(80, 163, 'opposite charges'))
-    + artMove(170, 0, artField(160, 145, [[45, 72, 1], [115, 72, 1]], [...artAround(45, 72, 13, 10, 1, 0.31), ...artAround(115, 72, 13, 10, 1, 0.31)]) + artCharge(45, 72, '+') + artCharge(115, 72, '+') + artText(80, 163, 'like charges'))
-    + artMove(65, 190, artLine(10, 18, 190, 18, undefined, 'stroke-width="3"') + artLine(10, 108, 190, 108, undefined, 'stroke-width="3"') + [25, 62, 100, 138, 175].map((x) => artText(x, 11, '+') + artText(x, 123, '−') + artArrow(x, 21, x, 105, ART_BLUE)).join('') + artText(100, 140, 'parallel plates'))],
-  'magnetic-lines': ['Magnetic field lines. Round a bar magnet they run from north to south. Between like poles they push apart. Inside a solenoid they are straight and parallel, and they loop round the outside.', 330, 350, () => artMove(65, 0, artField(200, 140, [[65, 70, 1], [135, 70, -1]], [...artAround(65, 70, 13, 12, 1, 0.26), ...artAround(135, 70, 13, 12, -1, 0.26).filter((p) => p[0] > 139)]) + artMagnet(54, 70, 92, 'N', 'S') + artText(100, 158, 'bar magnet'))
-    + artMove(0, 180, artField(160, 130, [[52, 65, 1], [108, 65, 1]], [...artAround(52, 65, 13, 10, 1, 0.31), ...artAround(108, 65, 13, 10, 1, 0.31)].filter((p) => (p[0] < 80 ? p[0] > 45 : p[0] < 115))) + artBox(0, 52, 62, 26, 'currentColor', 'fill="#17171d"') + artText(50, 70, 'N') + artBox(98, 52, 62, 26, 'currentColor', 'fill="#17171d"') + artText(110, 70, 'N') + artText(80, 150, 'like poles'))
-    + artMove(175, 180, [58, 72].map((y) => artArrow(28, y, 128, y, ART_BLUE)).join('') + artPath('M118 55C160 50 150 14 116 14H40C6 14-4 50 38 55', ART_BLUE) + artHead(90, 14, 78, 14, ART_BLUE) + artPath('M118 75C160 80 150 116 116 116H40C6 116-4 80 38 75', ART_BLUE) + artHead(90, 116, 78, 116, ART_BLUE)
-      + [42, 60, 78, 96, 114].map((x) => artRing(x, 42, 7) + artRing(x, 88, 7)).join('') + artText(78, 150, 'solenoid'))],
+  'electric-lines': ['Electric field lines. Between a positive and a negative charge they run from one to the other. Two positive charges push the lines apart.', 330, 170, () => artMove(0, 0, artField(160, 145, [[45, 72, 1], [115, 72, -1]], [...artAround(45, 72, 13, 12, 1, 0.26), ...artAround(115, 72, 13, 12, -1, 0.26).filter((p) => p[0] > 119)]) + artCharge(45, 72, '+') + artCharge(115, 72, '−') + artText(80, 163, 'opposite charges'))
+    + artMove(170, 0, artField(160, 145, [[45, 72, 1], [115, 72, 1]], [...artAround(45, 72, 13, 10, 1, 0.31), ...artAround(115, 72, 13, 10, 1, 0.31)]) + artCharge(45, 72, '+') + artCharge(115, 72, '+') + artText(80, 163, 'like charges'))],
+  'plates-field': ['Two parallel plates, the top one positive and the bottom one negative. The field lines point down, parallel and evenly spaced, and bend outwards at the edges.', 260, 130, () => artMove(30, 0, artPath('M8 21C-14 45-14 81 8 105M192 21C214 45 214 81 192 105', ART_BLUE) + artHead(-8, 55, -8.5, 68, ART_BLUE) + artHead(208, 55, 208.5, 68, ART_BLUE) + artLine(10, 18, 190, 18, undefined, 'stroke-width="3"') + artLine(10, 108, 190, 108, undefined, 'stroke-width="3"') + [25, 62, 100, 138, 175].map((x) => artText(x, 11, '+') + artText(x, 123, '−') + artArrow(x, 21, x, 105, ART_BLUE)).join(''))],
+  'magnetic-lines': ['Magnetic field lines round a bar magnet, running from its north pole round to its south pole.', 200, 140, () => artMove(0, 0, artField(200, 140, [[65, 70, 1], [135, 70, -1]], [...artAround(65, 70, 13, 12, 1, 0.26), ...artAround(135, 70, 13, 12, -1, 0.26).filter((p) => p[0] > 139)]) + artMagnet(54, 70, 92, 'N', 'S'))],
+  'magnetic-poles': ['Two pairs of magnets. Between a north and a south pole the lines go straight across, from north to south. Between two north poles the lines push apart.', 330, 155, () => artMove(0, 0, artField(160, 130, [[52, 65, 1], [108, 65, -1]], [...artAround(52, 65, 13, 12, 1, 0.26), ...artAround(108, 65, 13, 12, -1, 0.26).filter((p) => p[0] > 112)].filter((p) => (p[0] < 80 ? p[0] > 45 : p[0] < 115))) + artBox(0, 52, 62, 26, 'currentColor', 'fill="#17171d"') + artText(50, 70, 'N') + artBox(98, 52, 62, 26, 'currentColor', 'fill="#17171d"') + artText(110, 70, 'S') + artText(80, 150, 'opposite poles'))
+    + artMove(170, 0, artField(160, 130, [[52, 65, 1], [108, 65, 1]], [...artAround(52, 65, 13, 10, 1, 0.31), ...artAround(108, 65, 13, 10, 1, 0.31)].filter((p) => (p[0] < 80 ? p[0] > 45 : p[0] < 115))) + artBox(0, 52, 62, 26, 'currentColor', 'fill="#17171d"') + artText(50, 70, 'N') + artBox(98, 52, 62, 26, 'currentColor', 'fill="#17171d"') + artText(110, 70, 'N') + artText(80, 150, 'like poles'))],
+  'solenoid-field': ['A coil of wire cut through the middle. Inside it the magnetic field lines are straight and parallel. Outside they loop round from one end to the other.', 200, 132, () => artMove(22, 0, [58, 72].map((y) => artArrow(28, y, 128, y, ART_BLUE)).join('') + artPath('M118 55C160 50 150 14 116 14H40C6 14-4 50 38 55', ART_BLUE) + artHead(90, 14, 78, 14, ART_BLUE) + artPath('M118 75C160 80 150 116 116 116H40C6 116-4 80 38 75', ART_BLUE) + artHead(90, 116, 78, 116, ART_BLUE)
+      + [42, 60, 78, 96, 114].map((x) => artRing(x, 42, 7) + artRing(x, 88, 7)).join(''))],
+  'earth-field': ['The Earth with its magnetic field lines. They leave near the geographic South Pole, loop round, and go in near the geographic North Pole.', 260, 230, () => artField(260, 230, [[130, 133, 1], [130, 97, -1]], [...artAround(130, 133, 13, 16, 1, 0.196), ...artAround(130, 97, 13, 16, -1, 0.196).filter((p) => p[1] < 86)]) + artRing(130, 115, 38, 'currentColor', 'fill="#17171d"') + artText(130, 97, 'North') + artText(130, 143, 'South')],
+  'dots-crosses': ['A circle with a dot in it means out of the page. A circle with a cross in it means into the page.', 280, 110, () => artRing(75, 45, 24) + artDot(75, 45, 5, ART_BLUE) + artText(75, 95, 'out of the page', ART_BLUE) + artRing(205, 45, 24) + artLine(188, 28, 222, 62, ART_RED) + artLine(222, 28, 188, 62, ART_RED) + artText(205, 95, 'into the page', ART_RED)],
+  'gravity-unequal': ['Gravitational field lines round a big mass and a small mass. All the arrows point in. The lines bend away from a point between them that is nearer the small mass.', 330, 200, () => artField(330, 200, [[115, 95, -4], [245, 95, -1]], [...artAround(115, 95, 27, 16, -1, 0.196), ...artAround(245, 95, 14, 8, -1, 0.3927)]) + artRing(115, 95, 26, ART_GREEN, 'fill="#17171d"') + artText(115, 100, 'Earth', ART_GREEN) + artRing(245, 95, 13, ART_RED, 'fill="#17171d"') + artBox(225, 113, 40, 17, 'none', 'fill="#17171d"') + artText(245, 126, 'Mars', ART_RED)],
+  'loop-drop': ['A mass starts from rest at height h on a track. The track goes down into a vertical loop of radius r. The speed at the bottom of the loop is v nought.', 320, 215, () => artPath('M45 30C75 60 85 180 150 180H305') + artRing(215, 125, 55) + artDot(50, 28, 7, ART_BLUE) + artLine(14, 180, 100, 180, undefined, ART_DASH) + artArrow(22, 105, 22, 34, ART_GOLD) + artArrow(22, 105, 22, 177, ART_GOLD) + artText(31, 118, 'h', ART_GOLD, 'start')
+    + artLine(215, 125, 254, 86, ART_GREEN, ART_DASH) + artText(228, 100, 'r', ART_GREEN) + artDot(215, 173, 7, ART_BLUE) + artArrow(224, 173, 268, 173, ART_RED) + artText(276, 170, 'v₀', ART_RED, 'start') + artText(60, 24, 'starts from rest', ART_BLUE, 'start')],
   'helix': ['A charged particle spirals round a magnetic field line. The part of its velocity along the field stays the same and the part across the field makes it go in a circle.', 320, 170, () => artArrow(15, 85, 305, 85, undefined, ART_DASH) + artText(305, 106, 'B', undefined, 'end')
     + artPath(`M${Array.from({ length: 161 }, (_, i) => { const a = (i * Math.PI) / 20; return `${artNum(40 + i * 1.3 + 20 * Math.sin(a))} ${artNum(85 - 42 * Math.cos(a))}`; }).join('L')}`, ART_BLUE) + artHead(236, 42, 250, 43, ART_BLUE)
     + artArrow(40, 152, 120, 152, ART_GOLD) + artText(128, 157, 'velocity along B: constant', ART_GOLD, 'start')],
@@ -16293,8 +16503,6 @@ function openCardEditor(topicId, card = null, after = () => {}) {
 
 /* ---------- studying ---------- */
 
-const GRADE_CLASS = { 1: 'w', 2: 'r', 3: 'c', 4: 'e' };
-
 function studyView(deck, mode) {
   const back = deckHref(deck);
   const trail = [['Flashcards', '#flashcards']];
@@ -16304,6 +16512,7 @@ function studyView(deck, mode) {
   let queue = sessionCards(deckCards(deck), cardStore.entries(), { mode, today: cardToday() });
   let total = queue.length;
   const results = new Map(); // card id -> the first answer given in this session
+  const skipped = new Set(); // cards passed over without ever being answered
   const past = []; // for Undo
   let finished = 0;
   let turned = false;
@@ -16315,9 +16524,18 @@ function studyView(deck, mode) {
   const edit = h('button', { type: 'button', class: 'q-mark', onclick: () => { if (!busy && queue.length) openCardEditor(queue[0].topic, shownCard(), afterEdit); } }, 'Edit');
   const stage = h('div', { class: 'study-stage' });
   const controls = h('div', { class: 'study-controls' });
+  // Somewhere to sketch the answer. It stays while the card is turned over, so the two can be compared, and each card starts with a clean page.
+  const ink = inkPad((text, ok) => { ink.saved.textContent = text; ink.saved.classList.toggle('is-bad', !ok); }, {
+    picture: () => null, marking: () => null, changed: () => {}, fileName: () => 'flashcard-sketch.png', store: roughPaper('Clears for the next card'),
+  });
+  const pad = h('section', { class: 'study-pad', 'aria-label': 'Sketch pad' }, h('p', { class: 'label' }, 'Sketch your answer, then check it with the card'), h('div', { class: 'q-work' }, ink.bar, ink.tip, ink.sheet));
+  // After a tool is picked with the mouse or a finger, Space should turn the card and not press the tool again.
+  const letGo = () => { const at = document.activeElement; if (at instanceof HTMLButtonElement && pad.contains(at)) at.blur(); };
+  ink.sheet.addEventListener('pointerdown', letGo);
+  ink.bar.addEventListener('click', (e) => { if (e.detail) letGo(); }); // detail is 0 when it was pressed with the keyboard
   const root = h('div', { class: 'study' },
     h('h1', { class: 'visually-hidden' }, `Studying ${deckName(deck)}`),
-    h('div', { class: 'study-head' }, bar, count, edit, undo), stage, controls);
+    h('div', { class: 'study-head' }, bar, count, edit, undo), stage, controls, pad);
   let flip = null;
   let answerFace = null;
   let frontFace = null;
@@ -16343,8 +16561,11 @@ function studyView(deck, mode) {
     turned = false;
     busy = false;
     paintHead();
+    pad.hidden = !queue.length;
     if (!queue.length) { showEnd(); return; }
     const card = shownCard();
+    const page = `${card.id} ${past.length}`; // a card that comes round again has a clean page, and Undo brings back the sketch that was there
+    if (ink.key() !== page) ink.load(page);
     const { glow } = CARD_BOOKS[TOPIC_BY_ID.get(card.topic).subject];
     document.body.style.setProperty('--glow', glow);
     frontFace = face(card, 'front');
@@ -16363,19 +16584,20 @@ function studyView(deck, mode) {
     answerFace.inert = false;
     frontFace.inert = true;
     const entry = cardStore.entries()[card.id];
-    controls.replaceChildren(h('div', { class: 'study-grades', role: 'group', 'aria-label': 'How well did you know it?' }, CARD_GRADES.map(([g, label]) => {
-      const next = scheduleCard(entry, g, whenFor(card));
-      return h('button', { type: 'button', class: `study-grade is-${GRADE_CLASS[g]}`, onclick: () => answer(g) }, h('strong', {}, label), h('span', {}, waitText(daysApart(cardToday(), next.d))), h('kbd', { 'aria-hidden': 'true' }, String(g)));
+    controls.replaceChildren(h('div', { class: 'study-grades', role: 'group', 'aria-label': 'Did you know it?' }, CARD_ANSWERS.map(([g, label, look], i) => {
+      const when = g === CARD_SKIP ? 'not counted' : waitText(daysApart(cardToday(), scheduleCard(entry, g, whenFor(card)).d));
+      return h('button', { type: 'button', class: `study-grade is-${look}`, onclick: () => answer(g) }, h('strong', {}, label), h('span', {}, when), h('kbd', { 'aria-hidden': 'true' }, String(i + 1)));
     })));
     answerFace.focus({ preventScroll: true });
+    if (stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); // the student was down at the sketch pad
   }
   function answer(g) {
     if (!turned || busy) return;
     const card = queue[0];
     const before = cardStore.entries()[card.id];
-    past.push({ card, queue: [...queue], finished, before: before ? { ...before } : undefined, first: !results.has(card.id) });
-    if (!results.has(card.id)) results.set(card.id, g);
-    cardStore.grade(card.id, g, whenFor(card));
+    past.push({ card, queue: [...queue], finished, before: before ? { ...before } : undefined, first: !results.has(card.id), skip: g === CARD_SKIP });
+    if (!results.has(card.id)) { if (g === CARD_SKIP) skipped.add(card.id); else results.set(card.id, g); }
+    if (g !== CARD_SKIP) cardStore.grade(card.id, g, whenFor(card)); // a skipped card keeps its place, so it is there again next time
     queue = queue.slice(1);
     if (g === 1) queue.splice(Math.min(4, queue.length), 0, card); else finished += 1; // a missed card comes round again a few cards later
     const go = () => { if (root.isConnected) { show(); if (queue.length) controls.querySelector('button').focus({ preventScroll: true }); } };
@@ -16402,13 +16624,15 @@ function studyView(deck, mode) {
     finished = p.finished;
     queue = fresh(p.queue);
     total = finished + queue.length;
-    if (p.first) results.delete(p.card.id);
-    cardStore.restore(p.card.id, p.before);
+    if (p.first) { results.delete(p.card.id); skipped.delete(p.card.id); }
+    if (!p.skip) cardStore.restore(p.card.id, p.before);
     show();
     controls.querySelector('button').focus({ preventScroll: true });
   }
   function showEnd() {
     const right = [...results.values()].filter((g) => g >= 3).length;
+    const answered = total - skipped.size;
+    const skips = skipped.size ? ` You skipped ${countWords(skipped.size, 'card', 'cards')}.` : '';
     const t = deckTally(deck);
     stage.className = 'study-stage is-end';
     const more = mode === 'today' && t.new > 0;
@@ -16416,9 +16640,9 @@ function studyView(deck, mode) {
       stage.replaceChildren(h('section', { class: 'panel study-end' }, h('h2', { tabindex: '-1' }, 'Nothing due today'), h('p', { class: 'panel-text' }, 'Every card here is waiting for its next day. You can still go through them all.')));
     } else {
       stage.replaceChildren(h('section', { class: 'panel study-end' },
-        progressRing(Math.round((right / total) * 100), 'first try', 124),
+        progressRing(answered ? Math.round((right / answered) * 100) : 0, 'first try', 124),
         h('h2', { tabindex: '-1' }, right === total ? 'All of them, first try' : 'Session done'),
-        h('p', { class: 'panel-text' }, `You went through ${countWords(total, 'card', 'cards')} and knew ${right} first time.`),
+        h('p', { class: 'panel-text' }, (answered ? `You went through ${countWords(answered, 'card', 'cards')} and knew ${right} first time.` : '') + skips),
         h('ul', { class: 'deck-counts' }, [['known', 'known'], ['learning', 'learning'], ['new', 'new']].map(([k, label]) => h('li', { class: `is-${k}` }, h('strong', {}, formatCount(t[k])), ` ${label}`)))));
     }
     const again = () => renderPanel();
@@ -16432,15 +16656,18 @@ function studyView(deck, mode) {
   }
 
   const onKey = (e) => {
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || isTypingTarget(e.target) || document.querySelector('dialog[open]')) return;
+    if (isTypingTarget(e.target) || document.querySelector('dialog[open]')) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && queue.length && (k === 'z' || k === 'y')) { e.preventDefault(); if (k === 'y' || e.shiftKey) ink.redo(); else ink.undo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || pad.querySelector('.is-full')) return;
     const pressed = e.target instanceof Element && e.target.closest('button, a');
     if (e.key.toLowerCase() === 'u') { stepBack(); return; }
     if (!queue.length) return;
     if ((e.key === ' ' || e.key === 'Enter') && !pressed) { e.preventDefault(); if (turned) answer(3); else turn(); return; }
-    if (turned && /^[1-4]$/.test(e.key)) answer(Number(e.key));
+    if (turned && /^[1-3]$/.test(e.key)) answer(CARD_ANSWERS[Number(e.key) - 1][0]);
   };
   document.addEventListener('keydown', onKey);
-  cardsTeardown = () => { document.removeEventListener('keydown', onKey); cardStore.flush(); };
+  cardsTeardown = () => { document.removeEventListener('keydown', onKey); ink.close(); cardStore.flush(); };
   show();
   return h('div', { class: 'page is-study' }, cardsTop(trail), root);
 }

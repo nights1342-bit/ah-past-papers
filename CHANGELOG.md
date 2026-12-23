@@ -6,7 +6,7 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
-## 2026-12-23 (PR 63)
+## 2026-12-23 (PR 64)
 
 ### A new book: Past Paper Style Questions
 
@@ -23,6 +23,16 @@ What students see is also written, in plain words, in the site's **What's new** 
 ### The tutorial video
 
 - It has a new part about Past Paper Style Questions, and shows the textbook as it is now. The whole video was drawn again.
+
+## 2026-12-23 (PR 63)
+
+### Flashcards from the owner's own cards, and a sketch pad under every card, on the owner copy only
+
+- **A sketch pad is under the card while studying.** The sketch stays when the card turns over, so it can be compared with the answer. It is rough paper: the next card starts with a clean page (Undo brings the last one back) and nothing is saved. It is the question page's pad (`inkPad`), with `roughPaper()` in place of the student's saved working.
+- **The answer buttons are Know, Skip and Don’t know** (keys 1, 2 and 3), in place of Again, Hard, Good and Easy. A card marked Don’t know comes round again in the session. A skipped card is not counted and is there again next time.
+- **29 new Physics cards** from the owner's handwritten ones: the definitions of angular motion, torque and magnetic induction, Millikan's experiment in two steps, how magnets are made and unmade, the least speed and height for a loop, and more. Mechanics shares the four about circular motion.
+- **A card for every unit in the Physics relationships** (29 cards in Units, prefixes and scientific notation), one quantity or pair to a card, with how to work a forgotten unit out from its formula. Units printed on the data sheet get no card of their own.
+- **Field sketches are one or two to a card** where they were three, with new ones for the Earth's field, opposite poles, unequal masses, and dots and crosses.
 
 ## 2026-12-23 (PR 62)
 
