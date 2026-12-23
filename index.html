@@ -9539,7 +9539,7 @@ const WHATS_NEW = [
   {
     version: '1.24', date: '2026-12-22',
     changes: [
-      'Flashcards. There are 661 of them, covering every topic in Maths, Physics and Mechanics. Look at the front, say the answer, then turn the card over and say how well you knew it.',
+      'Flashcards. There are 668 of them, covering every topic in Maths, Physics and Mechanics. Look at the front, say the answer, then turn the card over and say how well you knew it.',
       'Every card tells you whether the formula is on the sheet you get in the exam, or whether you have to memorise it.',
       'Cards you miss come back in the same session. Cards you know wait longer each time, and every card comes round again before your exam.',
       'Write your own cards in any topic. Buttons put in fractions, powers, roots and Greek letters for you, and a preview shows how the card will look.',
@@ -11143,6 +11143,9 @@ The bottom function stays put first. Get the order wrong and the sign is wrong.
 = $$\ln A+\ln B$$
 $$\ln A-\ln B$$
 $$n\ln A$$
+? index-laws | The laws of indices: $a^m\times a^n$, $\dfrac{a^m}{a^n}$, $(a^m)^n$, $a^0$, $a^{-n}$ and $a^{m/n}$
+= $$a^{m+n}\qquad a^{m-n}\qquad a^{mn}$$
+$$1\qquad\frac1{a^n}\qquad\sqrt[n]{a^m}$$
 ? invert | You know $\dfrac{dx}{dy}$. What is $\dfrac{dy}{dx}$?
 = $$\frac{dy}{dx}=\frac{1}{\;\dfrac{dx}{dy}\;}$$
 ? which-rule method | Differentiate $y=x^2e^{3x}$
@@ -11419,9 +11422,10 @@ $$\frac1a\sin(ax+b)+c$$
 ? ff | $$\int\frac{f'(x)}{f(x)}\,dx$$
 = $$\ln|f(x)|+c$$
 The top is the derivative of the bottom.
-? ln-facts | $\ln1$, $\ln e$ and $\ln|-x|$
-= $$\ln1=0\qquad\ln e=1\qquad\ln|-x|=\ln|x|$$
-So $\ln|-11|=\ln11$.
+? ln-facts | $\ln1$, $\ln e$, $\ln|-x|$ and $e^{\ln x}$
+= $$\ln1=0\qquad\ln e=1$$
+$$\ln|-x|=\ln|x|\qquad e^{\ln x}=x$$
+So $\ln|-11|=\ln11$. In any base, $\log_a1=0$ and $\log_aa=1$.
 ? fff | $$\int f'(x)\,f(x)\,dx$$
 = $$\tfrac12\big(f(x)\big)^2+c$$
 ? double | $\sin2x$, and the two ways to write $\cos2x$ that get rid of a square
@@ -11738,6 +11742,13 @@ Odd: $f(-x)=-f(x)$. The graph has half-turn symmetry about the origin.
 = Keep everything above the $x$-axis. Reflect the parts below it in the $x$-axis.
 ? inverse | How do you draw $y=f^{-1}(x)$ from $y=f(x)$?
 = Reflect it in the line $y=x$. Swap the coordinates of every point, so $(2,5)$ becomes $(5,2)$. An asymptote $x=a$ becomes $y=a$.
+? gradient | The gradient of the line through $(x_1,y_1)$ and $(x_2,y_2)$, and how it links to the angle $\theta$ with the positive $x$-axis
+= $$m=\frac{y_2-y_1}{x_2-x_1}\qquad m=\tan\theta$$
+? distance | The distance between $(x_1,y_1)$ and $(x_2,y_2)$
+= $$\sqrt{(x_2-x_1)^2+(y_2-y_1)^2}$$
+? trig-graphs | Sketch $y=\sin x$ and $y=\cos x$ for $0\le x\le2\pi$. What is $y$ at each quarter?
+= $$\begin{array}{c|ccccc}x&0&\tfrac\pi2&\pi&\tfrac{3\pi}2&2\pi\\\hline\sin x&0&1&0&-1&0\\\cos x&1&0&-1&0&1\end{array}$$
+Sine starts in the middle and goes up. Cosine starts at the top.
 ? transforms | What does each one do to the graph of $y=f(x)$? $\;f(x)+a$, $\;f(x+a)$, $\;-f(x)$, $\;f(-x)$, $\;af(x)$, $\;f(ax)$
 = $f(x)+a$: up by $a$
 $f(x+a)$: **left** by $a$
@@ -11749,9 +11760,9 @@ $f(ax)$: **divide** the $x$ values by $a$
 = 1. Where it crosses the axes: $y=0$, then $x=0$.
 2. The stationary points, and their nature.
 3. The asymptotes, and what the curve does near each one.
-? concavity | What do concave up and concave down mean?
-= Concave up: $f''(x)>0$. It bends like a cup.
-Concave down: $f''(x)<0$. It bends like a hill.
+? concavity | What do concave up and concave down mean, and which one has a maximum?
+= Concave up (convex): $f''(x)>0$. It bends like a cup, so a stationary point there is a **minimum**.
+Concave down (concave): $f''(x)<0$. It bends like a hill, so a stationary point there is a **maximum**.
 It changes from one to the other at a point of inflection.
 ? side first | $y=x-7+\dfrac{16}{x+1}$. Is the curve above or below $y=x-7$ when $x$ is large?
 = Look at the sign of $\dfrac{16}{x+1}$.
@@ -11825,6 +11836,11 @@ $$0!=1$$
 ? pascal | Two identities for $\dbinom nr$: symmetry, and Pascal's triangle
 = $$\binom nr=\binom n{n-r}$$
 $$\binom n{r-1}+\binom nr=\binom{n+1}r$$
+? pascal-rows | Write out Pascal's triangle down to the row for $(a+b)^7$
+= $$\begin{array}{c|c}0&1\\1&1\;\;1\\2&1\;\;2\;\;1\\3&1\;\;3\;\;3\;\;1\\4&1\;\;4\;\;6\;\;4\;\;1\\5&1\;\;5\;\;10\;\;10\;\;5\;\;1\\6&1\;\;6\;\;15\;\;20\;\;15\;\;6\;\;1\\7&1\;\;7\;\;21\;\;35\;\;35\;\;21\;\;7\;\;1\end{array}$$
+Each number is the sum of the two above it. The top row is row 0.
+? independent | What does "the term independent of $x$" mean?
+= The term with $x^0$, so it is just a number. Put the power of $x$ in the general term equal to 0 and solve for $r$.
 ? gen-steps | The steps to find one term of $(a+b)^n$
 = 1. Write down $a$, $b$ and $n$. Keep the minus sign with $b$.
 2. Drop the $\Sigma$: the general term is $\dbinom nr a^{n-r}b^r$.
@@ -12202,14 +12218,24 @@ $$A^{-1}=\frac{1}{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$$
 ? det3 | The determinant of $\begin{pmatrix}a&b&c\\d&e&f\\g&h&i\end{pmatrix}$
 = $$a\begin{vmatrix}e&f\\h&i\end{vmatrix}-b\begin{vmatrix}d&f\\g&i\end{vmatrix}+c\begin{vmatrix}d&e\\g&h\end{vmatrix}$$
 The signs go $+\;-\;+$.
-? singular | What does $\det A=0$ tell you?
-= $A$ is **singular**: it has no inverse, and $A\mathbf x=\mathbf b$ has no unique solution.
+? mat-words | What are a square matrix, the zero matrix, the identity matrix $I$ and the transpose $A^T$?
+= **Square:** the same number of rows and columns.
+**Zero:** every number is 0.
+**Identity:** square, with 1s down the main diagonal and 0s everywhere else. It works like the number 1: $AI=IA=A$.
+**Transpose:** the rows become the columns.
+? singular | What do $\det A=0$ and $\det A\ne0$ tell you?
+= $\det A=0$: $A$ is **singular**. It has no inverse, and $A\mathbf x=\mathbf b$ has no unique solution.
+$\det A\ne0$: $A$ is **non-singular**. It has an inverse, and $A\mathbf x=\mathbf b$ has one unique solution.
 ? det-rules | $\det(AB)$ and $\det(kA)$ for a $2\times2$ matrix
 = $$\det A\times\det B\qquad k^2\det A$$
 For a $3\times3$ matrix it is $k^3\det A$.
-? inv-rules | $(AB)^{-1}$ and $(AB)^T$
-= $$B^{-1}A^{-1}\qquad B^TA^T$$
-The order reverses in both.
+? inv-rules | The laws of inverses and transposes: $AA^{-1}$, $(AB)^{-1}$, $(AB)^T$, $(A^{-1})^{-1}$, $(A^T)^T$ and $(A^T)^{-1}$
+= $$AA^{-1}=A^{-1}A=I$$
+$$(AB)^{-1}=B^{-1}A^{-1}$$
+$$(AB)^T=B^TA^T$$
+$$(A^{-1})^{-1}=A\qquad(A^T)^T=A$$
+$$(A^T)^{-1}=(A^{-1})^T$$
+The order reverses for $AB$.
 ? sym | What makes a matrix symmetric, and what makes it skew-symmetric?
 = Symmetric: $A^T=A$.
 Skew-symmetric: $A^T=-A$, so the main diagonal is all zeros.
@@ -12447,6 +12473,7 @@ $$(x-a)^2+(y-b)^2=r^2$$
 = $\dfrac\pi6$: $\;\tfrac12,\;\;\tfrac{\sqrt3}2,\;\;\tfrac1{\sqrt3}$
 $\dfrac\pi4$: $\;\tfrac1{\sqrt2},\;\;\tfrac1{\sqrt2},\;\;1$
 $\dfrac\pi3$: $\;\tfrac{\sqrt3}2,\;\;\tfrac12,\;\;\sqrt3$
+If you forget, sketch the two right-angled triangles. For $\dfrac\pi4$ the sides are $1,1,\sqrt2$. For the others they are $1,\sqrt3,2$, with $\sqrt3$ opposite $\dfrac\pi3$.
 ? arg-first first | Find the argument of $-1+i\sqrt3$
 = Sketch it: **top left**. $\tan^{-1}\sqrt3=\dfrac\pi3$, so $\arg z=\pi-\dfrac\pi3=\dfrac{2\pi}3$.
 ~ Find the argument of $-1-i$
