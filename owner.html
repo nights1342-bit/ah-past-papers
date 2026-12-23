@@ -11847,6 +11847,8 @@ function practiceView(subject, set) {
      ~ Another front                (or ~ !2025_P2_Q14 | Another front) another example of the same card, with its own = back. Each time the card comes back it shows the next one,
                                     so that the method is learned and not one answer. Some "check" examples must be right.
      & **Remember:** ...            a last line for the back of every example of the card
+     + m-diff-rules/chain           the card of another subject, used in this topic too, so that one method is learned once. It keeps its own id, so an answer counts in both
+     + m-int-standard/int-kind 1 5  subjects. With numbers: only those of its examples, for when the others are not in this course. The card must be higher up in the list.
 
    A line "@@name" is a sketch: CARD_ART.name in flashcardArt.js. It can be the first line of a back (= @@name).
 
@@ -14090,537 +14092,773 @@ Precision: use a meter with a smaller scale division, or repeat the readings.
 = They are equally precise, because the uncertainties are the same. The graph is more accurate, because it is closer to the accepted value.
 
 # k-momentum
-? mom-or-energy method | A collision or an explosion. Momentum or energy?
-= **Momentum**, always. It is conserved because there is no external force.
-Kinetic energy is usually lost, so do not write "energy before $=$ energy after" across a collision.
-? collide-first first | Your first step in any collision question
-= Draw a before and after diagram and mark the **positive direction**. A velocity the other way is negative.
-? head-on mistake | Two objects move towards each other at 8 and 4 m s⁻¹. What is wrong with $9(8)+3(4)=12v$?
-= The second velocity is in the opposite direction, so it is $9(8)+3(-4)=12v$.
-? pendulum method !2023_Q15 | A bullet sticks in a hanging block, which swings up. What are the two stages?
-= 1. The collision: conservation of **momentum**, giving the speed just after impact.
-2. The swing: conservation of **energy**, giving the height.
-? pendulum-mass mistake !2023_Q15 | A bullet of mass $m$ sticks in a block of mass $M$. Which mass goes in the energy equation for the swing?
-= $M+m$, on both sides.
-**Where marks go:** people copied $\frac12mv^2$ and $mgh$ with the bullet's mass only.
-? units-cm mistake !2023_Q1 | The velocities in a momentum question are in cm s⁻¹. What should you watch?
-= Give the answer in cm s⁻¹ too, or convert every velocity to m s⁻¹. Many people in 2023 did the sum correctly and lost the mark for the unit.
-? impulse-variable method @2026_Q11 | You know the mass and the acceleration as a function of time. How do you find the impulse over 3 seconds?
-= $$I=\int_0^3F\,dt=\int_0^3ma\,dt$$
-$I=Ft$ only works when the force is constant.
-? impulse-variable-wrong mistake @2026_Q11 | $a=12t^2+8t$. What is wrong with putting $t=3$ into $a$ and using $I=ma\times3$?
-= The force is not 3 seconds of its final value. It changes, so you must integrate.
-? bounce | A ball hits a wall at speed $u$ and rebounds at speed $v$. What is the size of the impulse?
-= $$m(v+u)$$
-The direction reverses, so the speeds add. Subtracting them is the usual mistake.
-? impulse | Impulse in terms of momentum
-= $$\mathbf I=m\mathbf v-m\mathbf u$$
-Impulse is the change in momentum.
+? momentum | Linear momentum, and force in terms of momentum
+= $$p=mv\qquad F=\frac{d(mv)}{dt}$$
+Momentum is in kg m s⁻¹. Force is the **rate of change of momentum**.
+? impulse | Three ways to write impulse
+= @@impulse-area
+$$I=Ft\quad\text{(constant force only)}$$
+$$I=mv-mu\qquad I=\int F\,dt$$
+It is measured in N s, and it is the area under a force-time graph.
 ? conserve | State the principle of conservation of linear momentum
-= If no external force acts on a system, its total momentum stays constant.
-$$m_1\mathbf u_1+m_2\mathbf u_2=m_1\mathbf v_1+m_2\mathbf v_2$$
+= The total momentum before a collision equals the total momentum after it, **provided no external forces act**.
+$$m_1u_1+m_2u_2=m_1v_1+m_2v_2$$
+? mom-kind method | A force of $(6t+2)$ N acts on a 4 kg body for 3 seconds. How do you find its change in speed?
+= The force **changes with time**, so integrate:
+$$\int_0^3(6t+2)\,dt=mv-mu$$
+~ A 12 000 kg carriage is stopped by buffers in 3 s. How do you find the constant force?
+= The force is **constant**: $Ft=mv-mu$, with $v=0$. The answer is negative because it acts against the motion.
+~ A shell at rest explodes into two pieces. How do you link their speeds?
+= **Conservation of momentum.** The total before is 0, so the two momenta are equal and opposite.
+~ @2026_Q11 | You know a particle's mass and $a=12t^2+8t$. How do you find the impulse over 3 seconds?
+= $$I=\int_0^3F\,dt=\int_0^3ma\,dt$$
+~ !2023_Q15 | A bullet sticks in a hanging block, which then swings up. How do you find the height?
+= @@swing-stages
+Two stages. **Momentum** for the collision, then **energy** for the swing. Use the total mass in both parts of the swing.
+? mom-first first | A 3 kg ball moving at 5 m s⁻¹ hits a 2 kg ball moving towards it at 4 m s⁻¹. What do you do first?
+= Draw before and after, and choose a **positive direction**. The second velocity is $-4$.
+~ A gun fires a bullet of mass 50 g. What do you do first to find the recoil speed?
+= Change 50 g to $50\times10^{-3}$ kg. Then put the total momentum before, which is 0, equal to the total after.
+~ Two bodies with velocities $(4\mathbf i-\mathbf j)$ and $(-\mathbf i+4\mathbf j)$ join together. What do you do first?
+= Write the momentum equation with **vectors**. The joined body has the total mass. Its speed is the size of the answer.
+~ A ball is dropped from 10 m and rebounds to 5 m. What do you do first to find the impulse?
+= Use $v^2=u^2+2as$ twice, to find the speed just before and just after it hits the ground. Then choose up as positive.
+? mom-check check | A 0.3 kg ball hits a wall at 14 m s⁻¹ and comes back at 9.9 m s⁻¹.
+$$I=0.3(14-9.9)$$
+= **Wrong.** The direction reverses, so the speeds add:
+$$I=0.3(9.9-(-14))=7.17\text{ N s}$$
+~ !2023_Q1 | Two discs collide. The speeds are in cm s⁻¹, and you use them as they are and give the answer in m s⁻¹
+= **Wrong.** The answer is in cm s⁻¹ too, unless you change every speed first. Many people lost this mark in 2023.
+~ Two objects stick together. You write "kinetic energy before $=$ kinetic energy after"
+= **Wrong.** Kinetic energy is lost when they stick. Use momentum.
+~ A car of mass 900 kg pushes off from a 100 kg trailer at rest. You write $0=900v_1+100v_2$
+= **Right.** The total momentum stays 0, so one of the velocities is negative.
+~ $F=6(1000-t^2)$ N acts for 40 s. You write $I=6(1000-40^2)\times40$
+= **Wrong.** $I=Ft$ needs a constant force. Integrate from 0 to 40.
 
 # k-work-power
-? work-which method !2026_Q5b | There are four ways to calculate work done. When do you use each?
-= Constant force along the line of motion: $Fd$
-Constant force as a vector: $\mathbf F\cdot\mathbf d$
-Force that depends on $x$: $\displaystyle\int F\,dx$
-Force and velocity known in terms of $t$: $\displaystyle\int Fv\,dt$
-Or skip the force: work done $=$ change in kinetic energy (on level ground).
-? work-shortcut method !2026_Q5b | A 4 kg car has $v=t^3+1$. What is the quickest way to find the work done from $t=0$ to $t=2$?
-= The change in kinetic energy: $v$ goes from 1 to 9.
-$$\tfrac12(4)(9^2)-\tfrac12(4)(1^2)=160\text{ J}$$
-**Where marks go:** $W=Fd$ does not work, because the force is not constant.
-? work-vector first !2023_Q11 | $\mathbf F=0.3\mathbf i+0.5\mathbf j$ moves an object from $(16,4)$ to $(12,20)$. What is the first step to find the work done?
-= Find the **displacement**, finish minus start: $\mathbf d=-4\mathbf i+16\mathbf j$. Then use $\mathbf F\cdot\mathbf d$.
-? component method !2023_Q11b | You know the work done by a constant force and the displacement. How do you find the component of the force in the direction of the displacement?
-= Divide the work done by the **size** of the displacement:
-$$\frac{\mathbf F\cdot\mathbf d}{|\mathbf d|}$$
-Many people in 2023 did not know what was being asked.
-? power-first first | A car's engine works at constant power $P$ and you need the acceleration at speed $v$. What is the first step?
-= Find the driving force, $F=\dfrac Pv$. Then use $F-R=ma$.
-? power-force mistake | What is wrong with writing $P-R=ma$?
-= $P$ is a power, not a force. It is $\dfrac Pv-R=ma$.
-? maxspeed-word method | The question says "maximum speed" at constant power. What does it tell you?
-= The acceleration is 0, so driving force $=$ total resistance.
-? power-slope mistake @2024_Q20 | The same engine now climbs a slope. What must you add to the resistance?
-= The component of the weight down the slope, $mg\sin\theta$. The friction changes too, because $R$ is now $mg\cos\theta$.
-? power | Define power
-= The rate of doing work.
-$$P=\frac{dW}{dt}$$
+? work-angle | Work done by a constant force $F$ that acts at an angle $\theta$ to the motion
+= $$W=Fd\cos\theta$$
+If the force is along the motion this is $W=Fd$. If it is at right angles to the motion, $W=0$.
+? work-forms | Work done by a constant vector force, by a force that depends on $x$, and by a force that depends on $t$
+= $$W=\mathbf F\cdot\mathbf d$$
+$$W=\int F\,dx$$
+$$W=\int Fv\,dt$$
+? power | Power: the definition, and in terms of velocity
+= $$P=\frac{dW}{dt}\qquad P=Fv$$
+Power is the **rate of doing work**. $F$ is the driving force.
+? work-scalar explain | Is work a vector or a scalar? Does it depend on the path?
+= A **scalar**. For a constant force it does not depend on the path, only on the start and end points.
+? work-kind method | $\mathbf F=2\mathbf i+\mathbf j$ moves an object from $A(1,2)$ to $B(5,-1)$. Find the work done
+= Constant vector force, so use the **scalar product**. First $\overrightarrow{AB}=4\mathbf i-3\mathbf j$, then $\mathbf F\cdot\overrightarrow{AB}=5$ J.
+~ A force of $(2x+3)$ N moves a particle from $x=0$ to $x=4$. Find the work done
+= The force depends on **position**, so
+$$W=\int_0^4(2x+3)\,dx$$
+~ A 3 kg particle has $v=2t+t^2$. Find the work done in the first 2 seconds
+= Quickest: the **change in kinetic energy**, from $v=0$ to $v=8$, which is 96 J.
+Or find $F=3a$ and use $\int Fv\,dt$.
+~ !2026_Q5b | A particle has $v=t^3+1$. You want the work done from $t=0$ to $t=2$
+= The **change in kinetic energy**. Find $v$ at each time and subtract. $W=Fd$ does not work, because the force is not constant.
+~ A box is pulled at constant speed up a rough slope. Find the total work done
+= @@slope-up
+Two parts: against **gravity**, $mg\times$ the vertical height, and against **friction**, $\mu R\times$ the distance along the slope.
+~ !2023_Q11b | You know $\mathbf F$ and $\mathbf d$. Find the component of the force in the direction of the displacement
+= Divide the work done by the size of the displacement: $\dfrac{\mathbf F\cdot\mathbf d}{|\mathbf d|}$.
+? power-first first | A car's engine works at a constant power $P$. Find its acceleration at speed $v$
+= Find the driving force, $F=\dfrac Pv$. Then use $F-\text{resistance}=ma$.
+~ Find the maximum speed of a car at constant power on a level road
+= Maximum speed means the acceleration is 0, so **driving force = resistance**. Then use $P=Fv$.
+~ @2024_Q20 | A sledge with an engine now climbs a slope. What changes?
+= The weight has a part down the slope, $mg\sin\theta$, and the friction is now $\mu mg\cos\theta$. Both add to the resistance.
+~ A pump raises 50 kg of water through 6 m every second. Find its power
+= Work done in **one second**. Here it is $50g\times6$ J, plus the kinetic energy if the water is moving when it comes out.
+? work-check check | A power of 12 kW drives a car against a resistance of 400 N.
+$$12\,000-400=ma$$
+= **Wrong.** 12 000 is a power, not a force. The driving force is $\dfrac{12\,000}{v}$.
+~ A box moves 1.5 m up a $30\degree$ slope. The work done against gravity is $mg\times1.5$
+= **Wrong.** Use the vertical height, $1.5\sin30\degree$.
+~ A particle moves along the $x$-axis under the force $(2x+3)\mathbf i+5\mathbf j$. The $5\mathbf j$ is left out of the work done
+= **Right.** It is at right angles to the motion, so it does no work.
+~ $F$ depends on $t$, and you write $W=\displaystyle\int F\,dt$
+= **Wrong.** That is the impulse. For work it is $\displaystyle\int Fv\,dt$.
+~ $\mathbf F=0.3\mathbf i+0.5\mathbf j$ moves an object from $(16,4)$ to $(12,20)$. You use $\mathbf d=-4\mathbf i+16\mathbf j$
+= **Right.** Displacement is finish minus start.
 
 # k-energy
-? energy-when method | When should you try energy before $F=ma$?
-= When the question gives or wants **speeds and heights or distances**, and does not mention time. Also when the force changes along the way, as on a curve or with a spring.
-? energy-friction first | An object slides down a **rough** slope. How do you start an energy equation?
-= Energy at the start $-$ work done against friction $=$ energy at the end.
-? zero-level mistake !2025_report | What must you write down before you use $mgh$?
-= Where the zero level is. Measure every height in the question from there.
-? epe-units mistake !2025_report | Natural length 26 cm, extension 14 cm. What goes into $\dfrac{\lambda x^2}{2l}$?
-= Metres: $x=0.14$ and $l=0.26$.
-**Where marks go:** in Hooke's law cm would cancel out. In the energy formula they do not.
-? epe-tension mistake | What is wrong with "energy stored $=$ tension $\times$ extension"?
-= The tension grows from 0 as the string stretches. The energy is **half** of that: $\dfrac{\lambda x^2}{2l}$.
-? spring-launch method @2026_Q16 | A compressed spring fires a ball horizontally. Which two methods do you need?
-= Energy for the launch: $\dfrac{\lambda x^2}{2l}=\tfrac12mv^2$.
-Then projectile motion for the flight.
-? slack-energy mistake | A stretched string pulls a particle up, then goes slack. Which energy term becomes zero?
-= The elastic energy. The kinetic and gravitational energy are not zero.
-? arc-height first !2024_Q10 | An object slides down a circular arc of radius 1.5 m, travelling 2.1 m along the arc. What do you need first?
-= The angle, $\theta=\dfrac{2.1}{1.5}=1.4$ rad. The height it falls comes from the angle and the radius, not from the 2.1.
-**Where marks go:** some people ignored the fact that the slope was a circle.
+? ek-ep | Kinetic energy and gravitational potential energy
+= $$E_K=\tfrac12mv^2\qquad E_P=mgh$$
+$E_K$ comes from motion and $E_P$ comes from position.
 ? epe | Energy stored in an elastic string or spring
 = $$E_P=\frac{\lambda x^2}{2l}$$
-$\lambda$ is the modulus of elasticity, $l$ the natural length and $x$ the extension.
-? workenergy | The work-energy principle
-= The work done by the external forces, other than gravity, equals the change in the total of kinetic and potential energy.
+$x$ is the extension, $l$ the natural length and $\lambda$ the modulus of elasticity. Lengths must be in **metres**.
+? workenergy | The work-energy principle, and conservation of energy
+= Work done by outside forces, other than gravity, $=$ change in $(E_K+E_P)$.
+If there are none, $E_K+E_P$ is **constant**. Energy is only transferred, never created or destroyed.
+? orbit-energy | The potential energy linked to Newton's inverse square law
+= $$E_P=-\frac{GMm}{r}$$
+It is 0 at infinity, the same as in Physics. The Mechanics specification leaves out the minus sign. Use it when $g$ is not constant. Only the force, $\dfrac{GMm}{r^2}$, is on the formulae list.
+? energy-kind method | A body slides down a **smooth** curved track from rest. Find its speed at the bottom
+= **Conservation of energy**: $mgh=\tfrac12mv^2$. You cannot use the equations of motion, because the slope changes.
+~ A body falls 20 m from rest against a resistance of 24 N. Find its speed
+= Energy at the start $-$ **work done against resistance** $=$ energy at the end.
+~ @2026_Q16 | A compressed spring fires a ball horizontally off a table. Find where it lands
+= Two parts. Energy for the launch, $\dfrac{\lambda x^2}{2l}=\tfrac12mv^2$, then projectile motion.
+~ A block is pushed 5 m along smooth ground, and its speed goes from 4 to 6 m s⁻¹. Find the force
+= Work done $=$ change in kinetic energy: $F\times5=\tfrac12m(6^2-4^2)$.
+~ A body slides down a rough slope, and the question asks for the **time** it takes
+= Not energy, because energy has no time in it. Use $F=ma$ along the slope, then an equation of motion.
+? energy-first first | A body is projected up a rough slope. Find how far it goes before it stops
+= @@slope-up
+Let the distance be $d$. The height is $d\sin\theta$ and friction is $\mu mg\cos\theta$. Then put the work against friction equal to the energy lost.
+~ !2024_Q10 | An object slides 2.1 m along a circular arc of radius 1.5 m. Find its speed
+= Find the **angle** first: $\theta=\dfrac{2.1}{1.5}=1.4$ rad. The height comes from the angle and the radius.
+~ A mass hangs on an elastic string and is dropped. Find the lowest point
+= Choose a zero level for height, then let the **extension** be $x$. At the lowest point the kinetic energy is 0.
+~ !2025_Q20 | A stretched string pulls a particle along. Find its speed when the string goes slack
+= When it is slack the elastic energy is **0**. So the elastic energy at the start has become kinetic energy, less any work done against friction or gravity.
+? energy-check check !2025_report | Natural length 26 cm, extension 14 cm.
+$$E_P=\frac{\lambda\times14^2}{2\times26}$$
+= **Wrong.** Use metres, 0.14 and 0.26. In Hooke's law the cm would cancel, but not here.
+~ A string has tension $T$ when its extension is $x$. Energy stored $=Tx$
+= **Wrong.** The tension grows from 0, so the energy is **half** of that.
+~ A string goes slack, so you put its elastic energy equal to 0
+= **Right.** There is no extension left.
+~ A body falls against resistance. Work done against resistance $=$ the loss in kinetic energy
+= **Wrong.** It equals the loss in the **total** energy, kinetic and potential together.
+~ !2025_report | Two heights in the same question are measured from different levels
+= **Wrong.** Choose one zero level, write it down, and measure every height from it.
 
 # k-moments
-? pivot method | Where should you take moments?
-= About a point where an **unknown** force acts, so that it drops out of the equation.
-? beam-first first | Your first step for a beam on two supports
-= Draw every force: the weight of the beam at its centre, any loads, and an upward reaction at **each** support.
-? beam-weight mistake | The beam is uniform and has a mass. What is easy to forget?
-= Its own weight, acting at the midpoint.
-? tilt-words method | The question says "on the point of tipping about $P$". What does that give you?
-= The reaction at the other support is 0.
-? turn-inequality mistake !2026_Q7b | You work out that moments balance when $F=24.36$ N. The question asks what force will **turn** the lamina. What do you write?
-= "The force must be **greater than** 24.36 N."
-**Where marks go:** 24.36 N only balances it. Only a few people said "greater than" in 2026.
-? perp-distance mistake | A force acts at an angle $\theta$ to the rod. What is wrong with moment $=Fd$?
-= You need the **perpendicular** distance (or the perpendicular component): $Fd\sin\theta$.
-? two-equations method | Moments have given you one reaction. What is the quick way to get the other?
-= Resolve vertically: total up $=$ total down.
+? moment-def | The moment of a force about a point
+= $$\text{moment}=\text{force}\times\text{perpendicular distance}$$
+It is in N m. Say whether it is clockwise or anticlockwise.
 ? equilibrium | The two conditions for a rigid body to be in equilibrium
 = 1. The resultant force is zero in every direction.
-2. The sum of the moments about any point is zero.
+2. The sum of the moments about **any** point is zero.
+? moments-first first | A uniform beam rests on two supports. Find the reactions
+= @@beam
+Draw every force: the weight **at the middle**, any loads, and a reaction at each support. Take moments about **one support**, so its reaction drops out.
+~ A plank on two supports is on the point of tipping about one of them. What does that tell you?
+= @@beam-tip
+The reaction at the **other** support is 0. Take moments about the support it tips over.
+~ You have one reaction from moments. What is the quickest way to the other?
+= Resolve **vertically**: total up $=$ total down.
+~ A rod is hinged to a wall and held by a string at an angle. Where do you take moments?
+= About the **hinge**. The unknown force there then drops out.
+? moments-check check !2026_Q7b | Moments balance when $F=24.36$ N. "The force that turns the lamina is 24.36 N."
+= **Wrong.** 24.36 N only balances it. The force must be **greater than** 24.36 N.
+~ A force $F$ acts at an angle $\theta$ to a rod, a distance $d$ from the hinge. Moment $=Fd$
+= **Wrong.** Only the part at right angles to the rod counts: $Fd\sin\theta$.
+~ A uniform 6 m beam has mass 10 kg. Its weight is taken to act 3 m from the end
+= **Right.** Uniform means its weight acts at the middle.
+~ A question gives the **mass** of a beam and a force in newtons. You use the mass in the moments equation
+= **Wrong.** Use the weight, $mg$. (If every force is a weight, $g$ cancels.)
+? turn-direction explain @2019_Q6a | You add the moments about the support and they are not zero. What do you say?
+= The size of the resultant moment **and** which way it turns, clockwise or anticlockwise.
 
 # k-centre-of-mass
-? com-first first | Your first step for a composite lamina
-= Choose axes, split it into standard shapes and make a table: area, $x$ and $y$ for each shape.
-? com-hole mistake | The lamina has a hole in it. What do you do with it in the table?
-= **Subtract** its area and its moments.
-? hang-first first !2025_Q19b | The lamina hangs freely from a corner. What do you do first?
-= Mark the centre of mass $G$ and join it to the point of suspension. That line is **vertical**.
-? hang-formula mistake !2025_report | The lamina hangs from $A$, and you need the angle between $AB$ and the vertical. What goes wrong if you just use $\tan\theta=\dfrac{\bar y}{\bar x}$?
-= It may give the other angle in the triangle. Draw the diagram and use the distances of $G$ from $AB$ and along $AB$ from $A$.
-? tri-end mistake | The centre of mass of a triangle is $\frac23$ of the way along a median. From which end?
-= From the **vertex**. So it is $\frac13$ of the height up from the base.
-? semi-direction mistake | A semicircle is joined on. Where do you measure $\dfrac{4r}{3\pi}$ from?
-= From its diameter, going into the semicircle. Then add the distance from the diameter to your axis.
-? curve-first first | The lamina is under a curve, so there are no standard shapes. What do you find first?
-= Its area, $A=\displaystyle\int y\,dx$, because both formulae divide by it.
-? curve-y mistake | What is wrong?
-$\bar y=\dfrac1A\displaystyle\int y^2\,dx$
-= The half is missing: $\bar y=\dfrac1A\displaystyle\int\tfrac12y^2\,dx$. The centre of each strip is halfway up.
-? symmetry | How does symmetry help?
-= The centre of mass of a uniform lamina lies on every line of symmetry.
+? com-def | The centre of mass of a set of particles
+= $$\bar x=\frac{\sum m_ix_i}{\sum m_i}\qquad\bar y=\frac{\sum m_iy_i}{\sum m_i}$$
+For a uniform lamina use **areas** in place of the masses.
+? symmetry | How does symmetry help you find a centre of mass?
+= The centre of mass of a uniform lamina is on **every** line of symmetry. So for a rectangle or a circle it is at the centre.
+? com-first first | A lamina is made from a rectangle and a semicircle. How do you start?
+= Choose axes. Make a table of area, $x$ and $y$ for each shape. Measure $\dfrac{4r}{3\pi}$ from the **diameter**, then add the distance to your axis.
+~ A lamina has a circular hole in it. How do you start?
+= @@lamina-hole
+Make the table for the whole shape and for the hole. **Subtract** the hole's area and its moments.
+~ A lamina is under the curve $y=x^2$ from 0 to 2. How do you start?
+= Find the **area**, $\displaystyle\int y\,dx$. Both formulae divide by it.
+~ !2025_Q19b | A lamina hangs freely from a corner. How do you find its angle to the vertical?
+= @@lamina-hang
+Join the corner to the centre of mass $G$. That line is **vertical**. The angle you want is between it and the side.
+~ A triangle has corners $(0,0)$, $(6,0)$ and $(0,9)$. What is the quickest way to its centre of mass?
+= Take the **mean of the corners**: $(2,3)$. It is the same point as $\frac23$ along a median.
+? com-check check | A square with a hole: the total area is square $+$ hole
+= **Wrong.** The hole is missing, so subtract it.
+~ !2025_report | A lamina hangs from $A$. The angle between $AB$ and the vertical is always given by $\tan\theta=\dfrac{\bar y}{\bar x}$
+= **Wrong.** It depends on where $A$ is. Draw it, and use the distances of $G$ from $AB$ and along $AB$ from $A$.
+~ A semicircle of radius 3 is joined to the right of a 10 cm wide rectangle. Its centre of mass is at $x=\dfrac{4(3)}{3\pi}$
+= **Wrong.** Add the 10: the distance is measured from the diameter, and the diameter is at $x=10$.
+~ A lamina has $y=4$ as a line of symmetry. You write $\bar y=4$ with no working
+= **Right.** Say "by symmetry".
 
 # k-equilibrium
-? equil-first first | Your first step when a particle is in equilibrium
-= Draw it with every force and its angle. Then resolve in two directions at right angles.
-? resolve-which method | Which two directions should you resolve in?
-= Level ground or hanging: horizontal and vertical.
-On a slope: along the slope and at right angles to it.
-? sin-cos mistake !2026_Q10 | A string at $40\degree$ **to the horizontal** has tension $T$. What are its components?
-= Horizontal $T\cos40\degree$, vertical $T\sin40\degree$.
-**Where marks go:** cos goes with the side touching the angle you were given. Check whether the angle is from the horizontal or the vertical.
-? hooke-length mistake | Natural length 60 cm, stretched length 109 cm. What is $x$ in Hooke's law?
-= The **extension**, 49 cm, not the whole length.
-? three-method method | Three forces are in equilibrium. What can you use instead of resolving?
-= A triangle of forces, with the sine or cosine rule.
-? two-springs mistake | A particle sits between two stretched springs. Which way do they pull?
-= Both pull **away** from the particle, so they act in opposite directions. The extensions add up to the space available.
-? pulley-assume method | "A light inextensible string over a smooth pulley." What does each word let you assume?
-= Light: the string's weight is ignored.
-Inextensible: both particles have the same size of acceleration.
-Smooth: the tension is the same on both sides.
+? newton-one | Newton's first law, in the form you use for equilibrium
+= A body at rest, or moving with constant velocity, has **no resultant force**. So the forces balance in every direction.
+? newton-three | Newton's third law
+= If body $A$ exerts a force on body $B$, then $B$ exerts an equal and opposite force on $A$.
 ? hooke | Hooke's law
 = $$T=\frac{\lambda x}{l}$$
-$\lambda$ is the modulus of elasticity (in newtons), $x$ the extension and $l$ the natural length.
-? modulus | What is the modulus of elasticity?
-= The tension that would double the natural length: when $x=l$, $T=\lambda$.
-? string | What is the difference between a string and a spring in Hooke's law?
-= A spring can be stretched or compressed, so it can give a tension or a thrust. A string goes slack: it can only pull.
+$\lambda$ is the modulus of elasticity (N), $x$ the **extension** and $l$ the natural length.
+? modulus | What does the modulus of elasticity tell you?
+= The tension that would double the natural length. When $x=l$, $T=\lambda$.
+? string explain | What is the difference between an elastic string and a spring?
+= A string can only **pull**, and it goes slack. A spring can also be squashed, and then it pushes (a **thrust**).
+? model explain | "A light, inextensible string passes over a smooth pulley." What does each word let you assume?
+= @@pulley
+**Light**: ignore the string's weight.
+**Inextensible**: both particles have the same size of acceleration.
+**Smooth**: the tension is the same on both sides.
+? equil-first first | A mass hangs from two strings at $30\degree$ and $45\degree$ to the horizontal. Find the tensions
+= @@two-strings
+Resolve **horizontally** first, which gives one tension in terms of the other. Then resolve vertically.
+~ A particle rests on a smooth slope, held by a string along the slope. Find the tension
+= Resolve **along the slope**: $T=mg\sin\theta$. The reaction drops out.
+~ A particle is held between two stretched springs. Find where it rests
+= @@two-springs
+Both springs pull **away** from the particle, so the tensions are equal. The two extensions add up to the space left over.
+~ A mass hangs at rest on an elastic string. Find the extension
+= Put the tension equal to the weight: $\dfrac{\lambda x}{l}=mg$.
+~ Three forces hold a particle at rest. What can you use instead of resolving?
+= A **triangle of forces**, with the sine rule or the cosine rule.
+? equil-check check !2026_Q10 | A string at $40\degree$ to the **horizontal** has tension $T$. Its vertical part is $T\cos40\degree$
+= **Wrong.** It is $T\sin40\degree$. Cos goes with the direction the angle is measured from.
+~ A string at $25\degree$ to the **vertical** has tension $T$. Its vertical part is $T\cos25\degree$
+= **Right.** The angle is measured from the vertical.
+~ Natural length 60 cm, stretched length 109 cm. In Hooke's law $x=1.09$
+= **Wrong.** $x$ is the extension, 0.49 m.
+~ A lift moves up at constant speed. The tension in the cable equals the weight
+= **Right.** Constant velocity means the forces balance.
+? wider explain @2021_Q3b | A mass hangs from the middle of an inextensible string fixed at two points. The points are moved further apart. What happens to the tension?
+= @@sagging-string
+It **increases**. The angle $\theta$ to the horizontal gets smaller, so $\sin\theta$ gets smaller, and $T=\dfrac{mg}{2\sin\theta}$ gets bigger.
 
 # k-friction-static
-? friction-first first | Your first step in any friction question
-= Decide which way the object moves, or is **about to** move. Friction points the other way.
-? both-ways method @2025_Q8 | A box is on the point of moving **up**, then the force is reduced until it is on the point of slipping **down**. What changes in your equations?
-= Only the direction of friction. It acts down the slope the first time and up the slope the second time.
-? mu-r-always mistake | A box is at rest on a rough slope. What is wrong with writing $F=\mu R$?
-= That is only true when it is moving, or on the point of moving. Otherwise friction just balances the other forces, and $F<\mu R$.
-? reaction-extra mistake @2026_Q13 | A crate is pushed up a slope by a **horizontal** force $P$. What is wrong with $R=mg\cos\theta$?
-= The push also presses it into the slope:
-$$R=mg\cos\theta+P\sin\theta$$
-? all-forces mistake !2026_Q13 | You resolve along a rough slope. What list of forces should you check?
-= Weight, normal reaction, friction, and any other push or pull.
-**Where marks go:** in 2026 some people left one out.
-? pull-up mistake | A box on level ground is pulled by a rope angled upwards. What happens to $R$?
-= It is less than $mg$, because the rope takes some of the weight: $R=mg-P\sin\theta$.
-? constant-v method @2024_Q18 | A box moves up a rough slope at **constant velocity**. What does that tell you?
-= The forces balance, and because it is moving, $F=\mu R$.
-? angle | An object is on the point of slipping down a rough plane at angle $\theta$. Find $\mu$
-= $F=mg\sin\theta$ and $R=mg\cos\theta$, so
+? friction-law | How big is friction on a body at rest, and when it is about to slip?
+= At rest: $F\le\mu R$
+About to slip (limiting), or moving: $F=\mu R$
+? angle-friction | The angle of friction, $\lambda$
+= $$\mu=\tan\lambda$$
+It is the angle between the normal reaction and the total reaction when friction is **limiting**.
+? angle | A body is on the point of slipping down a rough slope at angle $\theta$. What is $\mu$?
+= @@slope-down
+$F=mg\sin\theta$ and $R=mg\cos\theta$, so
 $$\mu=\tan\theta$$
+? friction-words explain | Static friction, limiting friction and dynamic (kinetic) friction: what is the difference?
+= **Static**: the body is not moving.
+**Limiting**: it is on the point of moving.
+**Dynamic**: it is moving.
+? friction-first first | A box on a rough slope is held by a force $P$ along the slope. Find the **least** $P$
+= @@slope-down
+It is about to slip **down**, so friction acts **up** the slope, with $P$.
+~ A box on a rough slope is held by a force $P$ along the slope. Find the **greatest** $P$
+= @@slope-up
+It is about to move **up**, so friction acts **down** the slope, against $P$.
+~ A box on level ground is pulled by a rope angled **up** at $30\degree$. Find the tension that just moves it
+= @@rope-up
+Resolve vertically first, because $R$ is **not** $mg$: $R=mg-T\sin30\degree$.
+~ A box on level ground is pushed by a force angled **down** at $30\degree$. Find the force that just moves it
+= @@push-down
+Resolve vertically first, because $R$ is **not** $mg$: $R=mg+P\sin30\degree$.
+~ !2026_Q13 | A crate on a rough slope is pushed by a **horizontal** force $P$. How do you start?
+= @@slope-push
+Draw all **four** forces, then resolve. $P$ has a part into the slope, so $R=mg\cos\theta+P\sin\theta$.
+~ Show that a box will stay at rest on a slope
+= Find the friction that is **needed**, $mg\sin\theta$, and compare it with the most there can be, $\mu R$.
+? friction-check check | A box rests on a rough slope. It is not said to be about to slip. $F=\mu R$
+= **Wrong.** It is only that when it is moving or about to move. Here $F=mg\sin\theta$, and $F\le\mu R$.
+~ @2024_Q18 | A box moves up a rough slope at **constant velocity**. $F=\mu R$, and the forces along the slope balance
+= **Right.** It is moving, so $F=\mu R$. The velocity is constant, so the forces balance.
+~ A rope at an angle above the horizontal pulls a box along the ground. $R=mg$
+= **Wrong.** The rope takes some of the weight: $R=mg-T\sin\theta$.
+~ @2025_Q8 | The force on a box is reduced until it is on the point of slipping down instead of up. Only the direction of friction changes
+= **Right.** Friction now acts up the slope. Its size is still $\mu R$, as long as $R$ has not changed.
+? friction-min explain | A block is pulled along rough ground by a force $T$ at an angle $\theta$ above the horizontal. For what angle is $T$ least?
+= When $\theta=\lambda$, the angle of friction, because
+$$T=\frac{mg\sin\lambda}{\cos(\lambda-\theta)}$$
+and $\cos(\lambda-\theta)$ is then 1, its greatest value.
 
 # k-kinematics
-? constant-ask first !2025_Q7 | What is the first question to ask yourself in every motion question?
-= **"Is the acceleration constant?"**
-Yes: use the equations of motion.
-No: use calculus.
-**Where marks go:** using the equations for constant acceleration when it varies. The course reports say this every year.
-? spot-variable method | How can you tell that acceleration is not constant?
-= It is given as a function of $t$, $v$ or $x$, or the force or resistance is. "Constant power" also means that the force changes.
-? suvat-wrong mistake @2025_Q7a | $a=3t$, starting from rest. What is wrong with $v=u+at=3t\times t=3t^2$?
-= $a$ is not constant. Integrate: $v=\tfrac32t^2$.
-? which-calculus method | The acceleration depends on $t$, on $v$ or on $x$. Which form of $a$ do you use?
-= On $t$: $\dfrac{dv}{dt}$
-On $x$: $v\dfrac{dv}{dx}$
-On $v$: $\dfrac{dv}{dt}$ if you want time, $v\dfrac{dv}{dx}$ if you want distance
-? exp-graph mistake !2024_Q12 | A particle slows down with $v=905e^{-0.208t}$. What shape is that part of the velocity-time graph?
-= A curve that gets less steep.
-**Where marks go:** many people drew a straight line, and then used a triangle for the distance instead of integrating.
-? start-times first !2024_Q15 | A motorbike sets off 5 seconds after a car. How do you write the two times?
-= If the motorbike has been moving for $t$ seconds, the car has been moving for $t+5$. When they draw level, their distances are equal.
-? dist-disp mistake !2026_Q20 | Part of a velocity-time graph is below the axis. How do you find the displacement, and the distance?
-= Displacement: areas above **minus** areas below.
-Distance: add the sizes.
-? change-direction explain @2026_Q20b | A velocity-time graph crosses the time axis at $Q$. Describe the motion before and after $Q$
-= The car changes direction at $Q$: before it moves backwards (negative velocity), after it moves forwards.
-? never-rest explain @2019_Q17b | A particle's velocity is $e^t\sec^2(e^t)$. Why does it never come to rest?
-= Neither factor can be zero, so their product is never zero.
-? why-short explain @2025_Q7b | A motorbike accelerates at $3t$ m s⁻². Why can this only last for a short time?
-= The acceleration keeps increasing, and the bike reaches its maximum speed (or its engine reaches its limit).
-? round-early mistake !2023_Q10b | You round a speed to 2 decimal places, then use it in the next part. What happens?
-= The final answer can be wrong. Keep the exact value in the calculator and round only at the end.
++ m-rates-optimisation/motion
++ p-kinematics/derive-v
++ p-kinematics/derive-s
++ p-kinematics/when
++ p-kinematics/constant
++ p-kinematics/grad-st
++ p-kinematics/grad-vt
++ p-kinematics/area-vt
++ p-kinematics/area-at
++ p-kinematics/sketch-increasing
++ m-rates-optimisation/motion-words
+? a-of-x | Acceleration when it depends on displacement
+= $$a=v\,\frac{dv}{dx}$$
+It comes from the chain rule: $\dfrac{dv}{dt}=\dfrac{dv}{dx}\times\dfrac{dx}{dt}$.
 ? suvat | The equations of motion for constant acceleration
-= $$v=u+at\qquad s=ut+\tfrac12at^2\qquad v^2=u^2+2as$$
-$$s=\tfrac12(u+v)t\qquad s=vt-\tfrac12at^2$$
-They are not on the formulae list.
+= $$v=u+at\qquad s=ut+\tfrac12at^2$$
+$$v^2=u^2+2as\qquad s=\tfrac12(u+v)t$$
+$$s=vt-\tfrac12at^2$$
+None of them is on the formulae list.
+? derive-vv | Derive $v^2=u^2+2as$ from the first two equations
+= Make $t$ the subject: $t=\dfrac{v-u}{a}$. Put it into $s=ut+\tfrac12at^2$ and simplify:
+$$2as=v^2-u^2$$
+? motion-kind method | $a=3t$, starting from rest. Find the speed after 4 s
+= Acceleration depends on **time**. Integrate: $v=\displaystyle\int3t\,dt$.
+~ A stone is thrown up at 7.7 m s⁻¹ from a cliff. Find the time to reach the sea
+= Acceleration is **constant**, $-9.8$. Use $s=ut+\tfrac12at^2$ with $s$ **negative**, and reject the negative time.
+~ $a=4x$, and you want $v$ in terms of $x$
+= Acceleration depends on **position**: $v\dfrac{dv}{dx}=4x$. Separate and integrate.
+~ $a=-0.1v^2$, and you want the **distance** taken to slow down
+= Acceleration depends on **velocity** and you want distance: $v\dfrac{dv}{dx}=-0.1v^2$.
+~ $a=-0.1v^2$, and you want the **time** taken to slow down
+= Acceleration depends on **velocity** and you want time: $\dfrac{dv}{dt}=-0.1v^2$.
+~ A car works at **constant power**. Can you use the equations of motion?
+= No. The driving force, $\dfrac Pv$, changes as it speeds up, so the acceleration changes.
+& **Always ask first:** is the acceleration constant? The course reports say this every year.
+? motion-first first | $a=6-2t$, starting from rest. Find the **maximum speed**
+= Maximum speed means $a=0$, so $t=3$. Then integrate $a$ and put $t=3$ in.
+~ !2024_Q15 | A motorbike sets off 5 s after a car. When does it catch up?
+= @@late-start
+Use one letter for time. If the bike has moved for $t$ seconds, the car has moved for $t+5$. Then put the **distances** equal.
+~ @2024_Q12 | A cyclist speeds up, holds a steady speed, then slows down. Find the total distance
+= @@vt-trapezium
+**Sketch the velocity-time graph** and find the area under it.
+~ A particle moves with $v=4t-t^2$. Find when it is back at the start
+= Integrate to get $s$, then solve $s=0$. Reject $t=0$.
+? motion-check check @2025_Q7a | $a=3t$, starting from rest. $v=u+at=3t\times t=3t^2$
+= **Wrong.** $a$ is not constant. Integrate: $v=\tfrac32t^2$.
+~ !2026_Q20 | Part of a velocity-time graph is below the axis. The distance is the area above minus the area below
+= @@vt-crossing
+**Wrong.** That is the **displacement**. For the distance, add the sizes.
+~ !2024_Q12 | A body slows down with $v=905e^{-0.208t}$. You draw that part as a curve that gets less steep
+= @@vt-curve
+**Right.** And you must integrate to find the distance. Many people drew a straight line and used a triangle.
+~ $v=t^2-6t+c$ has been found by integrating, and the question says "starts from rest". You put $c=0$
+= **Right**, because $v=0$ when $t=0$.
+~ !2023_Q10b | You round a speed to 2 decimal places, then use it in the next part
+= **Wrong.** Keep the exact value in the calculator, and round only at the end.
+? change-direction explain @2026_Q20b | A velocity-time graph goes from below the axis to above it at $Q$. Describe the motion before and after $Q$
+= @@vt-crossing
+The car **changes direction** at $Q$. Before it, the car moves backwards. After it, the car moves forwards.
+? never-rest explain @2019_Q17b | A particle's velocity is $e^t\sec^2(e^t)$. Why does it never come to rest?
+= Neither $e^t$ nor $\sec^2(e^t)$ can be zero, so their product is never zero.
+? why-short explain @2025_Q7b | A motorbike accelerates at $3t$ m s⁻². Why can this only last a short time?
+= The acceleration keeps growing, and the bike will reach its **maximum speed**.
+? plane-path explain @2016_Q6b | You used a speed-time graph for an aircraft's journey. State one assumption about its **path**
+= It stays in **one vertical plane**: it does not turn to the side.
+**Where marks go:** it had to be about the path, not about the aircraft.
 
 # k-relative-motion
-? which-type method | Interception or closest approach?
-= They **meet**: put the positions equal, $\mathbf r_A=\mathbf r_B$, at the same $t$.
-They **do not** meet: find the least size of $\mathbf r_A-\mathbf r_B$.
-? closest-first first | Your first step in a closest approach question
-= Write both positions in terms of $t$ and subtract to get the **relative position**.
-? closest-methods method !2024_Q19 | Three ways to finish a closest approach question
-= 1. Minimise the square of the distance by differentiating.
-2. Relative position $\cdot$ relative velocity $=0$.
-3. Draw the relative path and use trigonometry.
-In 2024 people who drew it did better.
-? order-sub mistake | The velocity of $A$ relative to $B$: which way round is the subtraction?
-= $\mathbf v_A-\mathbf v_B$. "Relative to $B$" means take $B$ away.
-? appears method @2024_Q19a | "To the captain of $Q$, boat $P$ appears to move at 20 km h⁻¹." What is this velocity, in symbols?
-= $\mathbf v_P-\mathbf v_Q$. The true velocity of $P$ is this **plus** $\mathbf v_Q$.
++ m-vector-products/magnitude
++ m-vector-products/dot
++ m-vector-products/vec-kind 1 4
++ m-diff-implicit/speed
++ m-diff-implicit/accel
++ m-diff-implicit/direction
++ m-diff-implicit/direction-first
+? relative | The position and velocity of $A$ relative to $B$
+= @@relative
+$$\mathbf r_A-\mathbf r_B\qquad\mathbf v_A-\mathbf v_B$$
+"Relative to $B$" means take $B$ away.
+? position-t | A body starts at $\mathbf r_0$ and moves with constant velocity $\mathbf v$. Where is it at time $t$?
+= $$\mathbf r=\mathbf r_0+\mathbf vt$$
+? bearing | A boat moves at speed $u$ on a bearing $\theta$. Write its velocity with $\mathbf i$ east and $\mathbf j$ north
+= $$u\sin\theta\,\mathbf i+u\cos\theta\,\mathbf j$$
+Sine goes with **east**, because a bearing is measured from north. The signs come out right for every bearing.
+? define-ij explain @2017_Q14a | A question about two boats uses $\mathbf i$ and $\mathbf j$ but does not say what they are. What do you write?
+= "$\mathbf i$ and $\mathbf j$ are **unit vectors**, $\mathbf i$ to the **east** and $\mathbf j$ to the **north**."
+? rel-kind method | Show that two ships will collide
+= Write both positions in terms of $t$. Put the $\mathbf i$ parts equal **and** the $\mathbf j$ parts equal, and show they give the **same** $t$.
+~ Find the shortest distance between two ships
+= Subtract the positions to get the relative position. Then make the **square** of its size as small as possible, by differentiating.
+~ @2024_Q19a | To the captain of $Q$, boat $P$ appears to move at 20 km h⁻¹ due east. Find the true velocity of $P$
+= What the captain sees is $\mathbf v_P-\mathbf v_Q$. So **add** $\mathbf v_Q$.
+~ @2017_Q14b | For how long are two boats within 7 km of each other?
+= Find the relative position, put its size **squared** equal to 49, and solve the quadratic. The answer is the gap between the two times.
+~ A fielder runs to meet a rolling ball. The fielder's speed is known but the direction is not
+= They **meet**, so put the positions equal at the same time $t$. The size of the fielder's velocity gives the last equation.
+~ You have the relative position and want the closest approach without squaring. What is another way?
+= Relative position $\cdot$ relative velocity $=0$. They are at right angles at the closest point.
+? river-kind method !2025_Q10 | A boat must go **straight across** a river. Which side of the triangle is the boat's own speed?
+= @@river-across
+The **hypotenuse**. It points upstream to cancel the current, so it crosses more slowly than its own speed.
+~ A boat must cross a river in the **shortest time**. Which way does it point?
+= @@river-short
+**Straight at the other bank.** All of its speed goes into crossing, and the current carries it downstream.
+~ @2019_Q16 | A rower must reach a point 250 m downstream on the other side. How do you start?
+= The **resultant** must point at that place. Draw the triangle: current $+$ rowing velocity $=$ resultant.
+~ !2026_Q8a | A plane must fly due east in a wind from the north. How do you start?
+= @@wind-east
+Draw the triangle: plane in still air $+$ wind $=$ the actual path. The path is due **east**, so the plane points north of east.
+~ A plane **steers** due east in a wind from the north. How do you find where it goes?
+= @@wind-drift
+Now the plane's own velocity is due east. Add the wind to it, and the resultant is **south** of east.
+? rel-check check @2025_Q10a | A boat does 5 m s⁻¹ in still water. It goes **straight across** a 100 m river with a 3 m s⁻¹ current. Time $=\dfrac{100}{5}$
+= **Wrong.** The speed across is $\sqrt{5^2-3^2}=4$ m s⁻¹, so it takes 25 s.
+~ A boat does 5 m s⁻¹ and points straight at the far bank of a 100 m river with a 3 m s⁻¹ current. Time $=\dfrac{100}{5}$
+= **Right.** All of its own speed goes into crossing.
+~ The velocity of the boat relative to the ship is $\mathbf v_S-\mathbf v_B$
+= **Wrong.** It is $\mathbf v_B-\mathbf v_S$.
+~ Two paths cross at the same point, so the ships collide
+= **Wrong.** They must be there at the **same time**.
+~ Two ships, one starting at noon and one at 12:15. You use $t$ for both
+= **Wrong**, unless you move one of them. Find where the first ship is at 12:15, and start $t$ from there.
 ? whale explain !2023_Q8b | You find the closest distance between a boat and a resting whale. State one assumption
-= The whale stays still, at the position given.
+= The whale **stays still**, or the whale is treated as a point.
 **Where marks go:** say it in plain words. Many answers were not clear enough.
-? river-two method !2025_Q10 | Crossing a river: how are "straight across" and "in the shortest time" different?
-= **Straight across**: steer upstream so that the current is cancelled.
-**Shortest time**: point the boat straight at the other bank and let the current carry it.
-? river-time mistake @2025_Q10a | A boat does 5 m s⁻¹ and goes straight across a current of 3 m s⁻¹. What is wrong with time $=\dfrac{100}{5}$?
-= Some of the 5 is used to fight the current. The speed across is $\sqrt{5^2-3^2}=4$, so the time is 25 s.
-? river-hyp mistake | For straight across, which side of the velocity triangle is the boat's own speed?
-= The **hypotenuse**. For the shortest time, it is one of the two short sides.
-? wind-first first !2026_Q8a | An aircraft must fly from $A$ to $B$ in a wind. What do you do first?
-= Draw the velocity triangle: plane in still air $+$ wind $=$ the actual path, along $AB$. Mark the angles from the bearings.
-**Where marks go:** many people set up the wrong triangle in 2026.
-? wind-return explain @2016_Q12b | An aircraft flies out with the wind and back in the same wind. Why does the return take longer?
-= The wind is now acting against the direction of travel, so the actual speed is less.
-? collision-course first | "Show that the two boats are on a collision course." What must you show?
-= That $\mathbf i$ **and** $\mathbf j$ components are both equal at the **same** time $t$.
+? wind-return explain @2016_Q12b | A plane flies out and back in the same steady wind. Why does the return take longer?
+= The wind now acts **against** the direction of travel, so the actual speed is less.
 
 # k-newton-second
-? force-diagram first | Your first step for any object on a slope
-= Draw it with its weight, normal reaction, friction and any other force. Then resolve along the slope and at right angles to it.
-? on-slope method | Which equation is which, for an object accelerating on a slope?
-= Along the slope: resultant force $=ma$.
-At right angles to it: the forces balance, which gives $R$.
-? equil-not mistake | An object accelerates down a rough slope. What is wrong with $mg\sin\theta=\mu R$?
-= That says the forces balance. It accelerates, so $mg\sin\theta-\mu R=ma$.
-? up-then-down mistake | A block slides up a rough slope and back down. Why are the two accelerations different?
-= Friction changes direction. Going up it acts down the slope, with the weight. Coming down it acts up the slope, against it.
-? resist-choose method | A falling object has resistance $kv^2$. You want its speed after falling a **distance**. How do you write the acceleration?
-= $v\dfrac{dv}{dx}$. For the speed after a **time**, use $\dfrac{dv}{dt}$.
-? resist-sep mistake !2025_Q17 | You reach $\dfrac{dv}{dt}=\dfrac{9-4v^2}{12}$. What is the next step?
-= Separate the variables:
-$$\int\frac{12}{9-4v^2}\,dv=\int dt$$
-**Where marks go:** some people in 2025 integrated without separating.
-? mass-forget mistake | A resistance is given as "$0.4v^2$ newtons". What is wrong with $\dfrac{dv}{dt}=0.9-0.4v^2$ for a 1.2 kg toy pushed by 0.9 N?
-= The mass is missing. Those are forces, so $1.2\dfrac{dv}{dt}=0.9-0.4v^2$.
-? cable-snaps method @2024_Q18b | A cable pulls a box up a slope, then snaps. How many stages are there?
-= Two. While it pulls: one acceleration. After it snaps: a new acceleration, with the last speed of stage 1 as the first speed of stage 2.
-? connected-first first | Two particles joined over a pulley. How do you start?
-= Write $F=ma$ for **each one**, with the positive direction the way it moves. Add the two equations to remove $T$.
-? connected-t mistake | A 3 kg mass hangs on a string and accelerates. What is wrong with $T=3g$?
-= That would only be true if it was not accelerating. Use $3g-T=3a$ when it goes down.
-? lift | The reaction on a person of mass $m$ in a lift accelerating upwards at $a$
+? newton-two | Newton's second law, along a slope at angle $\theta$ for a body sliding **down** a rough slope
+= @@slope-down
+$$mg\sin\theta-\mu mg\cos\theta=ma$$
+$$a=g(\sin\theta-\mu\cos\theta)$$
+? lift | The reaction on a person of mass $m$ in a lift accelerating **upwards** at $a$
 = $$R-mg=ma\;\Rightarrow\;R=m(g+a)$$
-? comesback | An object slides up a rough plane and stops. Will it slide back down?
-= Only if $\tan\theta>\mu$, so that $mg\sin\theta$ is bigger than the greatest possible friction.
+Accelerating downwards it is $R=m(g-a)$.
+? slope-kind method | A block slides **down** a rough slope. Find its acceleration
+= @@slope-down
+$F=ma$ along the slope, with friction acting **up** it: $mg\sin\theta-\mu R=ma$.
+~ A block is projected **up** a rough slope. Find its acceleration
+= @@slope-up
+Friction and the weight both act **down** the slope: $-mg\sin\theta-\mu R=ma$. So it slows down more quickly than it would speed up coming back.
+~ @2024_Q18b | A cable pulls a box up a slope, then snaps. Find how much further it goes
+= Two stages. The last speed of the first stage is the first speed of the second. The acceleration is new, because the pull has gone.
+~ Two particles are joined by a string over a pulley. Find the acceleration
+= @@pulley
+Write $F=ma$ for **each one**, positive the way it moves. Add the equations to remove $T$.
+~ A pile is driven 25 cm into the ground and stops. Find the resistance of the ground
+= Use $v^2=u^2+2as$ to find the acceleration. Then $F=ma$, with the **weight** as well as the resistance.
+? resist-kind method | A falling body has resistance $kv^2$. You want its speed after a **distance**
+= $$mv\frac{dv}{dx}=mg-kv^2$$
+~ A falling body has resistance $kv$. You want its speed after a **time**
+= $$m\frac{dv}{dt}=mg-kv$$
+~ A falling body has resistance $kv^2$. You want its **terminal velocity**
+= No integration. The acceleration is 0, so $mg=kv^2$.
+~ @2018_Q17 | A box is given an impulse $I$, then slows down with resistance $kv^2$. You want $v$ after time $t$
+= $I=mv$ gives the starting speed. Then
+$$m\frac{dv}{dt}=-kv^2$$
+? newton-check check | An object accelerates down a rough slope. $mg\sin\theta=\mu R$
+= **Wrong.** That says the forces balance. It accelerates, so $mg\sin\theta-\mu R=ma$.
+~ A 3 kg mass on a string moves down with acceleration $a$. $T=3g$
+= **Wrong.** The forces do not balance: $3g-T=3a$.
+~ A 1.2 kg toy is pushed by 0.9 N against a resistance of $0.4v^2$ N. $\dfrac{dv}{dt}=0.9-0.4v^2$
+= **Wrong.** The mass is missing: $1.2\dfrac{dv}{dt}=0.9-0.4v^2$.
+~ A block slides up a rough slope and back down. You use a different acceleration for each part
+= **Right.** Friction changes direction when the block does.
+~ !2025_Q17 | $\dfrac{dv}{dt}=\dfrac{9-4v^2}{12}$, and you integrate the right side with respect to $t$
+= **Wrong.** It has $v$ in it. Separate first: $\displaystyle\int\frac{12}{9-4v^2}\,dv=\int dt$.
+? comesback explain | A block slides up a rough slope and stops. Will it slide back down?
+= Only if $\tan\theta>\mu$. Then $mg\sin\theta$ is more than the most friction there can be, $\mu mg\cos\theta$.
 
 # k-projectiles
-? proj-first first | Your first step in any projectile question
-= Split the starting velocity: $u\cos\theta$ across, $u\sin\theta$ up. Horizontal speed is constant. Vertical acceleration is $-g$.
-? proj-quote mistake | Can you quote $R=\dfrac{u^2\sin2\theta}{g}$?
-= Only on level ground, and not if the question says "show that". Then you must derive it.
-? height-method method | "Greatest height." What do you put equal to zero?
-= The vertical velocity. For the **time of flight** on level ground, put the vertical displacement equal to zero.
-? wall-method method @2024_Q8b | A projectile must clear a wall 9 m high and 30 m away. You want the angles. Which method?
-= The trajectory equation with $x=30$ and $y=9$. Change $\dfrac{1}{\cos^2\theta}$ to $1+\tan^2\theta$ and solve a quadratic in $\tan\theta$.
-? quad-tan mistake !2025_report | You get a quadratic in $\tan\theta$ and find one angle. What did you miss?
-= The second root. There are usually two angles, and the range between them is often the answer.
-? symmetry method !2026_Q19b | When is the path of a projectile at less than $20\degree$ to the horizontal? What makes this quick?
-= Symmetry. Find when it is at $20\degree$ going up. The other time is the same amount before the end of the flight.
-**Where marks go:** few people used this in 2026.
-? angle-velocity first | The question is about the **direction** of a projectile at time $t$. What do you use?
-= The velocity components: $\tan\alpha=\dfrac{\text{vertical velocity}}{\text{horizontal velocity}}$. Not the position.
-? above-ground mistake @2023_Q3b | A projectile starts $h$ metres **above** the ground and reaches 50 m. What is wrong with $50=\dfrac{u^2\sin^2\theta}{2g}$?
-= The formula gives the height above the launch point. So $50=h+\dfrac{u^2\sin^2\theta}{2g}$.
-? landing-speed method @2026_Q16b | How do you find the speed of a projectile when it lands or hits something?
-= Find both components of its velocity and use Pythagoras. Or use energy, which needs no angles.
-? assumption explain | State an assumption in the usual projectile model
+? components | Launched at speed $u$ and angle $\theta$: velocity and position at time $t$
+= @@projectile
+$$\dot x=u\cos\theta\qquad\dot y=u\sin\theta-gt$$
+$$x=ut\cos\theta\qquad y=ut\sin\theta-\tfrac12gt^2$$
+? flight-time | Time of flight on level ground, and where it comes from
+= $$T=\frac{2u\sin\theta}{g}$$
+Put the vertical displacement $y=0$ and reject $t=0$.
+? max-height @2023_Q3a | Greatest height, and where it comes from
+= $$H=\frac{u^2\sin^2\theta}{2g}$$
+Put the **vertical velocity** equal to 0, so $t=\dfrac{u\sin\theta}{g}$. Then put that into $y$.
+? range | Range on level ground, and where it comes from
+= $$R=\frac{u^2\sin2\theta}{g}$$
+Put $T$ into $x=ut\cos\theta$, then use $\sin2\theta=2\sin\theta\cos\theta$.
+? max-range | The greatest range on level ground, and the angle that gives it
+= $$R_{\max}=\frac{u^2}{g}\qquad\theta=45\degree$$
+because $\sin2\theta$ is at most 1.
+? trajectory @2024_Q8a | The equation of the path of a projectile, and how to get it
+= $$y=x\tan\theta-\frac{gx^2}{2u^2\cos^2\theta}$$
+Make $t$ the subject of $x=ut\cos\theta$ and put it into $y=ut\sin\theta-\tfrac12gt^2$.
+? trajectory-tan | The equation of the path with only $\tan\theta$ in it
+= $$y=x\tan\theta-\frac{gx^2}{2u^2}\left(1+\tan^2\theta\right)$$
+Use it to find the **two angles** that hit a given point.
+? proj-kind method | Find the two angles that hit a target 30 m away and 9 m up
+= Use the path equation with $\tan\theta$ only. It is a quadratic in $\tan\theta$.
+~ A ball is thrown from the top of a cliff. Find when it lands
+= Put $y=$ **minus** the height of the cliff into $y=ut\sin\theta-\tfrac12gt^2$. The formula for $T$ is for level ground only.
+~ @2026_Q16b | Find the **speed** of a projectile as it lands
+= Find both parts of its velocity and use Pythagoras. Or use energy, which needs no angles.
+~ Find the **direction** a projectile is moving in at time $t$
+= Use the velocity: $\tan\alpha=\dfrac{\dot y}{\dot x}$. Not the position.
+~ !2026_Q19b | For how long is a projectile's path at less than $20\degree$ to the horizontal?
+= Find when it is at $20\degree$ going up. By **symmetry**, it is at $20\degree$ coming down the same amount of time before the end.
+~ @2024_Q8b | For which angles does a ball **clear** a wall 9 m high, 30 m away?
+= Put $x=30$ and $y>9$ into the path equation. The angles are **between** the two roots.
+? proj-check check | A stone is thrown from the top of a cliff. The range is $\dfrac{u^2\sin2\theta}{g}$
+= **Wrong.** That is for landing at the **same height**.
+~ @2023_Q3b | A ball is launched from a platform $h$ metres up and reaches 50 m. $50=\dfrac{u^2\sin^2\theta}{2g}$
+= **Wrong.** The formula gives the height above the launch point: $50=h+\dfrac{u^2\sin^2\theta}{2g}$.
+~ At the greatest height the velocity is 0
+= **Wrong.** Only the **vertical** part is 0. The horizontal part is still $u\cos\theta$.
+~ !2025_report | You solve a quadratic in $\tan\theta$ and give both angles
+= **Right.** Most targets can be hit in two ways.
+~ A question says "**show that** the range is…" and you quote the formula
+= **Wrong.** You must derive it.
+~ The horizontal velocity is the same at the start and at the end
+= **Right.** Nothing pushes it sideways when air resistance is ignored.
+? proj-assume explain | State an assumption in the usual projectile model
 = Air resistance is ignored, or the object is a particle, or $g$ is constant.
 **Where marks go:** give **one**. A wrong extra can lose the mark.
-? components | A projectile is launched at speed $u$ and angle $\theta$. Give its velocity and position at time $t$
-= $$\dot x=u\cos\theta\qquad\dot y=u\sin\theta-gt$$
-$$x=ut\cos\theta\qquad y=ut\sin\theta-\tfrac12gt^2$$
-? trajectory | The equation of the trajectory
-= $$y=x\tan\theta-\frac{gx^2}{2u^2\cos^2\theta}$$
+? proj-reject explain @2015_exemplar_Q11b | Two take-off angles for a long jump give heights of 4.51 m and 0.76 m. Which is right, and why?
+= The one that gives **0.76 m**. A person cannot jump 4.51 m up.
 
 # k-circular
-? central-first first | Your first step in a horizontal circle question
-= Draw the **real** forces (weight, tension, reaction, friction). Then:
-vertically, the forces balance;
-towards the centre, the resultant is $mr\omega^2$ or $\dfrac{mv^2}{r}$.
-? no-central mistake | What is wrong with drawing a "centripetal force" arrow as well as the tension?
-= It is not an extra force. It is the name for the resultant towards the centre.
-? v-or-w method | $\dfrac{mv^2}{r}$ or $mr\omega^2$?
-= Speed in m s⁻¹: use $\dfrac{mv^2}{r}$. Angular speed, period or revolutions: use $mr\omega^2$.
-? cone-r mistake | A string of length $l$ makes angle $\theta$ with the vertical. What is the radius of the circle?
-= $l\sin\theta$, not $l$.
-? wall-spin method @2017_Q6 | A person is held against the wall of a spinning cylinder. Which force does which job?
-= The reaction from the wall points to the centre: $R=mr\omega^2$.
-Friction holds them up: $\mu R\ge mg$.
-? orbit-first first !2024_Q17 | A satellite question gives $g$ at the surface but not the mass of the planet. What two equations do you start with?
-= At the **surface**: $\dfrac{GMm}{R^2}=mg$
-At the **satellite**: $\dfrac{GMm}{r^2}=mr\omega^2$
-Use the first to replace $GM$ in the second.
-? orbit-radius mistake !2023_Q13 | A satellite is $5R$ **above the surface** of a planet of radius $R$. What is $r$?
-= $6R$. Distances are from the centre of the planet.
-? letters mistake !2024_report | Which letters get mixed up in gravitation questions, and how do you stop it?
-= $r$ and $R$, $m$ and $M$. Say what each one stands for at the start and write them clearly.
-? vertical-first first !2026_Q18a | A particle moves in a **vertical** circle. Which two equations do you need?
-= 1. Energy, from the bottom to a general point.
-2. Resultant force **towards the centre** $=\dfrac{mv^2}{r}$ at that point, including the component of the weight.
-**Where marks go:** many people in 2026 had only one of them.
-? vertical-suvat mistake | Why can you not use $v^2=u^2+2as$ round a vertical circle?
-= The acceleration is not constant. Use energy.
-? slack-cond method !2026_Q18b | "Find where the string goes slack." What do you put equal to zero?
-= The tension: $T=0$. The speed is **not** zero there.
-? after-slack explain !2023_Q18b | The string has just gone slack. Describe what the particle does next
-= It moves freely under gravity, as a projectile, starting along the tangent, until the string is tight again.
-? rod-string method | "Complete circles": what is the condition for a string, and for a light rod?
-= String: $T\ge0$ at the top.
-Rod: speed $\ge0$ at the top, because a rod can push.
-? rod-negative explain @2022_Q10b | You find that the tension in a rod is negative. Interpret this
-= The rod is in compression: it is pushing the particle outwards (a thrust).
-? wont-hold explain @2019_Q12 | You work out that a motorcyclist should be able to take a bend, but the bike slips. Give a reason
-= The coefficient of friction was less than the model assumed, for example because of worn tyres.
++ p-angular-motion/radian
++ p-angular-motion/rpm
++ p-angular-motion/why
++ p-angular-motion/difference
++ p-angular-motion/nocentre
++ p-angular-motion/faster-outside
++ p-angular-motion/accel-outside
++ p-angular-motion/stone
++ p-angular-motion/rotor-wall
++ p-angular-motion/conical-forces
++ p-angular-motion/conical-slows
++ p-angular-motion/bank-v
++ p-angular-motion/bank-derive
++ p-angular-motion/banked-faster
++ p-angular-motion/skid
++ p-angular-motion/second-pea
++ p-angular-motion/vertical-tension
++ p-angular-motion/top-of-loop
++ p-angular-motion/loop-speed
++ p-angular-motion/bump
++ p-angular-motion/centrifugal
++ p-gravitation/satellite
++ p-gravitation/orbitspeed
++ p-gravitation/kepler
++ p-gravitation/centre
+? omega | Angular velocity: what it means, and two formulae with $T$ and $f$
+= $$\omega=\frac{d\theta}{dt}\qquad\omega=\frac{2\pi}{T}\qquad\omega=2\pi f$$
+Angles are in **radians**. 
+? cone-radius | A string of length $l$ makes an angle $\theta$ with the vertical as its mass moves in a horizontal circle. What is the radius?
+= $$r=l\sin\theta$$
+It is **not** the length of the string.
+? v-r-omega | Arc length and speed on a circle
+= $$s=r\theta\qquad v=r\omega$$
+The velocity is along the **tangent**.
+? central-a | Acceleration towards the centre, and the force it needs
+= $$a=\frac{v^2}{r}=r\omega^2$$
+$$F=\frac{mv^2}{r}=mr\omega^2$$
+? gm | At the surface of a planet of radius $R$, what can you replace $GM$ with?
+= $$mg=\frac{GMm}{R^2}\;\Rightarrow\;GM=gR^2$$
+? loop-rod | The least speed at the bottom for a bead on a **wire**, or a mass on a light rod, to go all the way round
+= $$u=2\sqrt{gr}$$
+A rod or wire can push, so the speed at the top only has to be more than 0.
+? circle-first first | A cube sits on a turning disc and is about to slip. Find $\mu$
+= @@disc
+**Friction** is the force towards the centre: $\mu mg=mr\omega^2$. The mass cancels.
+~ A car goes round a banked bend at its **greatest** speed without slipping
+= It is about to slip **up**, so friction acts **down** the slope. Resolve vertically and horizontally, not along the slope.
+~ A car goes round a banked bend at its **least** speed without slipping
+= It is about to slip **down**, so friction acts **up** the slope. Resolve vertically and horizontally.
+~ !2026_Q18a | A mass on a string moves in a **vertical** circle. Find the tension at a general point
+= @@vertical-angle
+Two equations. **Energy** gives $v^2$. Then, towards the centre, $T-mg\cos\theta=\dfrac{mv^2}{r}$.
+~ @2017_Q6 | A person is held against the wall of a spinning cylinder. What does each force do?
+= @@wall-spin
+The **reaction** points to the centre, $R=mr\omega^2$. **Friction** holds the person up, $\mu R\ge mg$.
+? orbit-first first !2024_Q17 | You know $g$ and the radius of a planet, and a satellite's height. Find its **period**
+= $GM=gR^2$ at the surface. Then $\dfrac{GMm}{r^2}=mr\omega^2$ for the satellite, and $T=\dfrac{2\pi}{\omega}$.
+~ You know $g$ at the surface. Find $g$ at a height $h$
+= $GM$ is the same in both places, so $g'(R+h)^2=gR^2$.
+~ You know a satellite's **speed** and its period. Find its height
+= $\omega=\dfrac{2\pi}{T}$, then $r=\dfrac v\omega$. Take away the radius of the planet.
+~ @2015_specimen_Q13 | You know how far two planets are from the Sun and the period of one. Find the period of the other
+= Put $\dfrac{GMm}{r^2}=mr\omega^2$ for each. $GM$ is the same, so $r^3\omega^2$ is the same.
+? circle-check check !2026_Q18b | "Find where the string goes slack." You put $v=0$
+= **Wrong.** The **tension** is 0. The mass is still moving.
+~ You use $v^2=u^2+2as$ round a vertical circle
+= **Wrong.** The acceleration is not constant. Use energy.
+~ 1.5 revolutions per second. $\omega=1.5\times2\pi$
+= **Right.** One revolution is $2\pi$ radians.
+? after-slack explain !2023_Q18b | The string has just gone slack. Describe what the mass does next
+= It moves **freely under gravity**, as a projectile, starting along the tangent, until the string is tight again.
+? rod-negative explain @2022_Q10b | The tension in a rod comes out negative. What does that mean?
+= The rod is in **compression**. It pushes the particle outwards (a thrust).
+? wont-hold explain @2019_Q12c | You show that a motorcyclist can take a bend, but the next one slides off at the same speed. Give a reason
+= Worn tyres or a wet track, so the **coefficient of friction** is less.
+**Where marks go:** nothing about the mass. It cancels.
+? tube-ball explain @2019_Q14c | A ball is fired round a smooth semicircular pipe. It is treated as a particle. State another assumption
+= The ball does not **spin**, or it fits the pipe exactly.
+? track-width explain @2016_Q9b | A cyclist goes round a banked track 30 m in radius. Apart from no air resistance, what is assumed?
+= The cyclist stays exactly **30 m** from the centre, so the width of the track is ignored.
+? orbit-assume explain @2015_specimen_Q13 | You use the Sun's gravity to compare the orbits of two planets. State an assumption
+= The orbits are **circular**, or the pull of the other planets is ignored.
 
 # k-shm
-? prove-first first !2025_Q18a | "Show that the motion is simple harmonic." What are the steps?
-= 1. Find the equilibrium position.
-2. Let $x$ be the displacement **from equilibrium**, and mark the positive direction.
-3. Write $F=m\ddot x$ at that point.
-4. Reach $\ddot x=-\omega^2x$ and say "so it is SHM".
-**Where marks go:** most people in 2025 did not manage this.
-? prove-from mistake | In a proof of SHM, what goes wrong if you measure $x$ from the natural length?
-= You get an extra constant, $\ddot x=-\omega^2x+k$, which is not the SHM equation. Measure from equilibrium.
-? prove-sign mistake !2025_report | In your proof of SHM the answer comes out as $\ddot x=+\omega^2x$. What has happened?
-= A direction is wrong. The force must point back **towards** the centre, opposite to $x$.
-? which-shm method | You know the speed and the displacement, but not the time. Which SHM equation?
-= $v^2=\omega^2(a^2-x^2)$. If time is involved, use $x=a\sin(\omega t+\alpha)$.
-? max-both method @2024_Q5 | You are given the maximum acceleration and the maximum speed. How do you find $\omega$ and $a$?
-= $\omega^2a$ and $\omega a$. Divide the first by the second to get $\omega$.
-? max-size mistake !2024_Q5 | You write "maximum acceleration $=-\omega^2a=-20$". What is wrong?
-= The maximum acceleration is a **size**, so it is positive: $\omega^2a=20$.
-? not-shm explain @2017_Q12c | A mass on an elastic **string** is pulled down further than the extension at equilibrium. Why is the motion no longer SHM?
-= The string goes slack for part of the motion. Then only gravity acts, so the acceleration is not proportional to the displacement.
-? neg-velocity explain @2019_Q4 | A particle in SHM has velocity $-2.18$ m s⁻¹ at a certain time. Interpret this
-= It is moving in the opposite direction to the way it was moving at the start.
-? sin-or-cos method | Does the motion start at the centre or at an end?
-= Centre: $x=a\sin\omega t$.
-End: $x=a\cos\omega t$.
-? force-max method @2026_Q3 | "Find the greatest force on the body." Where does it happen?
-= At the ends of the motion, where the acceleration is greatest: $F=m\omega^2a$.
++ p-shm/define-words
++ p-shm/which
++ p-shm/show
++ p-shm/derive-v
++ p-shm/max
++ p-shm/spring
++ p-shm/consistent
++ p-shm/stiffer
++ p-shm/notshm
++ p-shm/not-shm-table
+? letters | SHM in Physics uses $y$ for displacement and $A$ for amplitude. What does Mechanics use?
+= $x$ for displacement and $a$ for **amplitude**, so take care not to mix up $a$ with acceleration, which is $\ddot x$.
+$$v^2=\omega^2(a^2-x^2)$$
+is the same formula as $v=\pm\omega\sqrt{A^2-y^2}$.
 ? define | The equation that defines simple harmonic motion
 = $$\ddot x=-\omega^2x$$
-The acceleration is proportional to the displacement from the centre and directed towards it.
+The acceleration is proportional to the displacement from the centre, and always points back towards the centre.
 ? period | The period of SHM
 = $$T=\frac{2\pi}{\omega}$$
 It does not depend on the amplitude.
-? centre | Where is the centre of the oscillation of a mass hanging on a spring?
-= At the equilibrium position, not at the natural length.
+? centre | Where is the centre of the motion of a mass hanging on a spring?
+= @@spring-levels
+At the **equilibrium** position, not at the natural length.
+? omega-spring | Physics gives a spring's stiffness as $k$. Mechanics gives the modulus $\lambda$ and the natural length $l$. How are they linked, and what is $\omega$?
+= $$k=\frac{\lambda}{l}\qquad\omega^2=\frac km=\frac{\lambda}{ml}$$
+You must be able to prove it, not just quote it.
+? prove first !2025_Q18a | "Show that the motion is simple harmonic." What are the steps?
+= @@spring-levels
+1. Find the equilibrium position: $\dfrac{\lambda e}{l}=mg$.
+2. Let $x$ be the displacement **from equilibrium**.
+3. Write $F=m\ddot x$ at that point.
+4. Reach $\ddot x=-\omega^2x$ and **say** "so it is SHM".
+~ A mass on a smooth table is held between two springs, then moved a little. How do you show SHM?
+= @@two-springs
+Start where the two tensions are **equal**. Move it by $x$: one tension grows and the other shrinks. The difference is $m\ddot x$.
+~ !2025_report | Your proof gives $\ddot x=+\omega^2x$. What has gone wrong?
+= A **direction**. The force must point back towards the centre, opposite to $x$.
+~ Your proof gives $\ddot x=-\omega^2x+k$, with a number left over. What has gone wrong?
+= You measured $x$ from the **natural length**. Measure it from equilibrium.
+? shm-kind method | You know the speed at one displacement and want the amplitude
+= No time in it, so $v^2=\omega^2(a^2-x^2)$.
+~ You know the amplitude and period, and want where it is after 2 s
+= Time is involved: $x=a\sin(\omega t+\alpha)$. Use radians.
+~ @2024_Q5 | You know the maximum speed and the maximum acceleration. Find $\omega$ and $a$
+= They are $\omega a$ and $\omega^2a$. **Divide** to get $\omega$.
+~ @2026_Q3 | Find the greatest force on a body in SHM
+= It is at the **ends**, where the acceleration is greatest: $F=m\omega^2a$.
+? shm-check check !2024_Q5 | Maximum acceleration is 20 m s⁻². $-\omega^2a=20$
+= **Wrong.** The maximum is a **size**, so $\omega^2a=20$.
+~ The body is moving fastest as it passes through the centre
+= **Right.** $x=0$ makes $\omega^2(a^2-x^2)$ biggest.
+~ A body in SHM moves 10 cm from one end to the other. $a=10$ cm
+= **Wrong.** The amplitude is from the **centre** to an end, 5 cm.
+~ It takes 3 s to go from one end to the other. $T=3$ s
+= **Wrong.** That is half of the motion, so $T=6$ s.
+? not-shm explain @2017_Q12c | A mass on an elastic **string** is pulled down by more than the extension at equilibrium. Why is the motion no longer SHM?
+= The string goes **slack** for part of it. Then only gravity acts, so the acceleration is not proportional to the displacement.
+? neg-velocity explain @2019_Q4 | A particle in SHM has velocity $-2.18$ m s⁻¹. What does the minus sign mean?
+= It is moving in the **opposite direction** to the one chosen as positive.
 
 # k-partial-fractions
-? mech-check first | What two things do you check before you start partial fractions?
-= That the top has a smaller degree than the bottom (if not, divide), and that the bottom is fully factorised.
-? mech-form method | Which form goes with each factor?
-= $(x-a)$: $\dfrac{A}{x-a}$
-$(x-a)^2$: $\dfrac{A}{x-a}+\dfrac{B}{(x-a)^2}$
-Quadratic that will not factorise: $\dfrac{Ax+B}{x^2+bx+c}$
-? diff-squares first @2025_Q17a | Your first step for $\dfrac{12}{9-4x^2}$
-= Factorise the bottom as a difference of two squares: $(3-2x)(3+2x)$.
-? why-motion method | When do partial fractions turn up in a motion question?
-= When resistance depends on $v^2$. Separating the variables gives $\displaystyle\int\frac{1}{a^2-b^2v^2}\,dv$.
-? log-negative mistake !2024_Q2b | What is wrong?
-$\displaystyle\int\frac{2}{3-2v}\,dv=\ln|3-2v|+c$
-= The coefficient of $v$ is $-2$, so there is a minus sign: $-\ln|3-2v|+c$.
-In 2024 some people did not deal with the coefficient at all.
-? top-linear mistake | The bottom has a quadratic that will not factorise. What is wrong with a single constant on top?
-= It needs $Bx+C$.
++ m-partial-fractions/templates
++ m-partial-fractions/irreducible
++ m-partial-fractions/divide-stop
++ m-partial-fractions/template
++ m-partial-fractions/pf-values
++ m-partial-fractions/pf-check
+? why-motion | When do partial fractions turn up in a motion question?
+= When the resistance depends on $v^2$. Separating the variables gives $\displaystyle\int\frac{1}{a^2-b^2v^2}\,dv$.
 
 # k-diff
-? pick-rule method | Which rule for $e^{4x}\sec3x$, for $\dfrac{3x}{1+x^2}$ and for $\ln(\sec2x)$?
-= Product rule (with the chain rule), quotient rule, chain rule.
-? recip-trig mistake !2024_Q6 | You need the value of $\cosec\dfrac{3\pi}{4}$ and your calculator has no cosec button. What do you do?
-= Work out $\dfrac{1}{\sin\frac{3\pi}{4}}$. It is **not** $\sin^{-1}$.
-**Where marks go:** in 2024 some people differentiated perfectly and could not evaluate the answer.
-? evaluate mistake !2024_Q6 | The question says "evaluate $f'\!\left(\dfrac\pi4\right)$" and you stop at $f'(x)$. What is missing?
-= The number. Put $x=\dfrac\pi4$ in, with the calculator in radians.
-? cosecsq mistake | What is wrong?
-$\dfrac{d}{dx}\cosec^2(3x)=2\cosec(3x)$
-= The derivative of $\cosec(3x)$ is missing: multiply by $-3\cosec(3x)\cot(3x)$.
-$$-6\cosec^2(3x)\cot(3x)$$
-? simplify-ln method | $\dfrac{d}{dx}\ln(\sec2x)$: what does it simplify to, and why?
-= $\dfrac{2\sec2x\tan2x}{\sec2x}=2\tan2x$. The $\sec2x$ cancels.
-? zero-quot method @2023_Q7 | You have used the quotient rule and want the derivative to be zero. What do you solve?
-= The **top** equal to zero.
-? product | The product rule
-= $$\frac{d}{dx}(uv)=u'v+uv'$$
-? quotient | The quotient rule
-= $$\frac{d}{dx}\left(\frac uv\right)=\frac{u'v-uv'}{v^2}$$
-? defs | Define $\sec x$, $\cosec x$ and $\cot x$
-= $$\sec x=\frac{1}{\cos x}\qquad\cosec x=\frac{1}{\sin x}\qquad\cot x=\frac{\cos x}{\sin x}$$
++ m-diff-rules/chain
++ m-diff-rules/product
++ m-diff-rules/quotient
++ m-diff-rules/linear-power
++ m-diff-rules/sin-cos
++ m-diff-rules/log-laws
++ m-diff-rules/index-laws
++ m-diff-rules/which-rule
++ m-diff-rules/rule-first
++ m-diff-rules/rules-check
++ m-diff-rules/stationary-frac
++ m-diff-functions/defs
++ m-diff-functions/pythag
++ m-diff-functions/notation
++ m-diff-functions/show-that
++ m-diff-functions/fn-method 2 5
++ m-diff-functions/fn-check 4 6
+? diff-check check !2024_Q6 | "Evaluate $f'\!\left(\dfrac\pi4\right)$" and you stop at $f'(x)$
+= **Wrong.** Put the number in, with the calculator in **radians**.
+~ !2024_Q6 | To find $\cosec\dfrac{3\pi}{4}$ you press $\sin^{-1}$
+= **Wrong.** It is $\dfrac{1}{\sin\frac{3\pi}{4}}$.
 
 # k-diff-implicit
-? spot-imp method @2024_Q9 | $3v+t^2e^v=9$, and you need the acceleration. Which method?
-= Implicit differentiation with respect to $t$. You cannot make $v$ the subject, and $\dfrac{dv}{dt}$ is the acceleration.
-? imp-need first @2024_Q9 | You have an equation linking $v$ and $t$, and need the acceleration when $v=0$. What else must you find?
-= The value of $t$ at that moment, from the original equation.
-? imp-constant mistake | You differentiate $3x^2+y^2+3xy=9$. Name the two usual slips
-= Leaving the 9 on the right side (it becomes 0), and forgetting the product rule on $3xy$.
-? param-parallel method !2025_Q6 | A particle has $x=4t+3$, $y=t^2-5$. When is it moving parallel to $y=x$?
-= When $\dfrac{dy}{dx}=1$, so $\dfrac{dy}{dt}=\dfrac{dx}{dt}$. Then put that $t$ back in to get the position.
-? moving-dir mistake | The direction in which a particle is **moving**: do you use its position or its velocity?
-= Its velocity, $\tan\theta=\dfrac{\dot y}{\dot x}$. The position only tells you where it is.
-? positive-grad explain !2023_Q12 | A curve passes through $(2,k)$ with $k=7$ or $k=-3$, and you need the one with a positive gradient. What must you write?
-= The gradient for each value, and then a sentence saying which $k$ you choose and why.
-? second-param mistake | How do you find $\dfrac{d^2y}{dx^2}$ when $x$ and $y$ depend on $t$?
-= Differentiate $\dfrac{dy}{dx}$ with respect to $t$, then **divide by** $\dfrac{dx}{dt}$. Do not divide the two second derivatives.
-? rates | You know $\dfrac{dr}{dt}$ and want $\dfrac{dA}{dt}$
-= $$\frac{dA}{dt}=\frac{dA}{dr}\times\frac{dr}{dt}$$
-Find a formula linking $A$ and $r$ first.
++ m-diff-implicit/param1
++ m-diff-implicit/param2
++ m-diff-rules/invert
++ m-rates-optimisation/related
++ m-diff-implicit/tangent
++ m-diff-implicit/diff-first 1 3 4 6
++ m-diff-implicit/diff-check 1 2 3 6
++ m-rates-optimisation/solids
++ m-rates-optimisation/rate-chain
++ m-rates-optimisation/rate-check
+? imp-first first @2024_Q9 | $3v+t^2e^v=9$. Find the acceleration when $v=0$
+= Differentiate **implicitly** with respect to $t$. You also need the value of $t$, from the original equation.
+~ !2025_Q6 | $x=4t+3$, $y=t^2-5$. When is the particle moving parallel to $y=x$?
+= When the gradient is 1, so $\dfrac{dy}{dt}=\dfrac{dx}{dt}$. Then put that $t$ back in.
+~ @2026_Q14 | Find the stationary points of a curve given **implicitly**
+= Put $\dfrac{dy}{dx}=0$. That links $x$ and $y$. Put it back into the **original** equation.
+? which-k explain !2023_Q12 | A curve passes through $(2,k)$ with $k=7$ or $k=-3$, and you need the one with a positive gradient. What must you write?
+= The gradient for **each** value, and then a sentence saying which $k$ you choose and why.
 
 # k-int-methods
-? int-tree method | You meet an integral. What do you ask, in order?
-= 1. Is it on the formulae list?
-2. Is the top the derivative of the bottom?
-3. Is the derivative of the inside there too (substitution)?
-4. Is it a product (by parts)?
-5. Would partial fractions split it?
-? parts-pick first | $\displaystyle\int9x^2e^{3x}\,dx$. What do you choose for $u$, and how many times will you use parts?
-= $u=9x^2$, because it gets simpler. Twice, because $x^2$ needs two steps to become a number.
-? parts-swap mistake @2025_Q15 | In $\displaystyle\int9x^2e^{3x}\,dx$, what happens if you integrate $x^2$ and differentiate $e^{3x}$?
-= The powers of $x$ go up, so it gets harder. Swap them.
-? sub-limits mistake | $u=\sin5x$ in a definite integral. What must you change?
-= The function, the $dx$ **and** the limits.
-? sin-cos-power method @2025_Q4 | Which method for $\displaystyle\int\sin^35x\cos5x\,dx$?
-= Substitution, $u=\sin5x$, because $\cos5x$ is a multiple of its derivative.
-? sin-sq method | Which method for $\displaystyle\int\sin^2x\,dx$?
-= The double angle formula: $\sin^2x=\tfrac12(1-\cos2x)$.
-? v-over method | Which method for $\displaystyle\int\frac{v}{g+kv^2}\,dv$?
-= The top is a multiple of the derivative of the bottom, so it is a log:
-$$\frac{1}{2k}\ln|g+kv^2|+c$$
-? hence-parts method @2024_Q14 | Part (a) asked for $\displaystyle\int3\sec3x\tan3x\,dx$. Part (b) says "hence". What is it telling you?
-= Use that answer as the integrated part in integration by parts: $\dfrac{dv}{dx}=3\sec3x\tan3x$ and $v=\sec3x$.
-? plus-c mistake | When does leaving out $+c$ cost marks?
-= Whenever you need its value, as with an initial velocity. All the marks after that are lost too.
-? parts | Integration by parts
-= $$\int u\frac{dv}{dx}\,dx=uv-\int v\frac{du}{dx}\,dx$$
++ m-int-standard/int-power
++ m-int-standard/int-recip
++ m-int-standard/int-trig
++ m-int-standard/ff
++ m-int-standard/ln-facts
++ m-int-standard/fff
++ m-int-standard/double
++ m-int-standard/int-kind 1 5 6 7
++ m-int-standard/int-first 3 4 5 6
++ m-int-standard/int-check 1 2 3 6 7 8 9
++ m-int-methods/parts
++ m-int-methods/choose
++ m-int-methods/sub-steps
++ m-int-methods/meth-kind
++ m-int-methods/meth-first 1 2 3 6
++ m-int-methods/meth-check 1 2 3 4 5 7
 
 # k-int-applications
-? square-bracket mistake !2025_Q9 | $y=x^2+2$ is rotated about the $x$-axis. What is $y^2$?
-= $x^4+4x^2+4$. Many errors in 2025 came from squaring this bracket wrongly.
-? volume-pi mistake | Two things that go missing in $V=\pi\displaystyle\int y^2\,dx$
-= The $\pi$ and the $dx$.
-? vol-axis method | About the $x$-axis or the $y$-axis: what changes?
-= $x$-axis: $\pi\displaystyle\int y^2\,dx$ with $x$ limits.
-$y$-axis: $\pi\displaystyle\int x^2\,dy$ with $y$ limits.
-? area-meaning method | What does the area under each of these graphs give: $v$ against $t$, $F$ against $t$, $F$ against $x$, $a$ against $t$?
-= $v$–$t$: displacement
-$F$–$t$: impulse
++ m-int-applications/vol-x
++ m-int-applications/vol-y
++ m-int-applications/area-between
++ m-int-applications/area-y
++ m-int-applications/app-first
++ m-int-applications/app-check
+? area-meaning | What does the area under each graph give: $F$ against $t$, $F$ against $x$, and $v$ against $t$?
+= $F$–$t$: impulse
 $F$–$x$: work done
-$a$–$t$: change in velocity
-? area-curve mistake !2024_Q12b | Part of a velocity-time graph is an exponential curve. How do you find the distance for that part?
-= Integrate $v$. A triangle or trapezium would treat the curve as a straight line.
-? hence-vol method @2023_Q17 | Part (a) finds $\displaystyle\int x\sin2x\,dx$. Part (b) rotates $y=\sqrt{x\sin2x}$. How are they linked?
-= $y^2=x\sin2x$, so the volume is $\pi$ times the integral from part (a), with limits.
+$v$–$t$: displacement
+? vase explain @2015_specimen_Q11b | A vase is modelled by rotating a curve about the $y$-axis. State one improvement to the design
+= It needs a **flat base** so that it can stand up.
 
 # k-diffeq-first
-? de-sort method | How do you choose between separating the variables and an integrating factor?
-= Can you get all the $y$ on one side and all the $x$ on the other? Separate.
-Is it $\dfrac{dy}{dx}+P(x)y=f(x)$? Integrating factor.
-? de-ex method @2024_Q11 | Which method for $\dfrac{dy}{dx}-2y=3e^{2x}$, and which for $\dfrac{dv}{dt}=\dfrac{2v}{1+t}$?
-= First: integrating factor, $e^{-2x}$.
-Second: separate the variables (an integrating factor also works).
-? de-first first | Your first step for an integrating factor when the equation starts $x\dfrac{dy}{dx}$
-= Divide by $x$, so that $\dfrac{dy}{dx}$ has coefficient 1.
-? de-sign mistake | $\dfrac{dy}{dx}-2y=3e^{2x}$. What is wrong with the integrating factor $e^{2x}$?
-= $P(x)=-2$, so it is $e^{-2x}$.
-? de-c mistake | What is wrong?
-$ye^{-2x}=3x+c\;\Rightarrow\;y=3xe^{2x}+c$
-= The constant is multiplied too: $y=(3x+c)e^{2x}$.
-? terminal-method method | "Find the terminal velocity." Do you have to solve the equation?
-= No. Put the acceleration equal to zero and solve for $v$.
-? de-separate mistake !2025_Q17 | $\dfrac{dv}{dt}=g-kv$. What is wrong with $v=gt-kvt$?
-= $v$ changes with time, so you cannot integrate it as if it were constant. Separate the variables first.
-? de-time-dist method | Do you want speed after a time or after a distance?
-= Time: $\dfrac{dv}{dt}$. Distance: $v\dfrac{dv}{dx}$.
-? y-equals mistake @2025_Q13 | You have solved the equation. What does the last line have to start with?
-= "$y=$" (or "$x=$"). An expression with no "$y=$" was not given the last mark in 2025.
-? if | The integrating factor
-= $$I(x)=e^{\int P(x)\,dx}$$
-? next | What do you do with the integrating factor?
-= Multiply through by it. Then
-$$I(x)\,y=\int I(x)f(x)\,dx$$
++ m-diffeq/if
++ m-diffeq/if-next
++ m-diffeq/de-kind 1 2 3 4 6
++ m-diffeq/de-first 1 2 4 5
++ m-diffeq/de-check 1 2 3 4 5
++ m-diffeq/limit
 
 # k-diffeq-second
-? aux-first first | Your first step for $4\dfrac{d^2x}{dt^2}-12\dfrac{dx}{dt}+9x=0$
-= Write the auxiliary equation, $4m^2-12m+9=0$, and solve it.
-? repeat-miss mistake !2023_Q14 | The auxiliary equation has $m=\dfrac32$ twice. What is wrong with $x=Ae^{\frac32t}+Be^{\frac32t}$?
-= Those two terms are the same, so there is really only one constant. Use $x=(A+Bt)e^{\frac32t}$.
-? letter mistake | The question has $x$ in terms of $t$. What do people write by habit?
-= $y=(A+Bx)e^{mx}$. Use the letters in the question.
-? cond-order first | You have the general solution and two conditions at $t=0$. Which do you use first?
-= The position. It gives $A$ (or $A+B$) straight away. Then differentiate and use the velocity.
-? prod-miss mistake | What is easily missed when you differentiate $(A+Bt)e^{mt}$?
-= It is a product, so there are two parts: $Be^{mt}+m(A+Bt)e^{mt}$.
-? origin method @2026_Q9b | "Find when the particle passes through the origin." What do you solve for $x=(A+Bt)e^{mt}$?
-= $A+Bt=0$, because $e^{mt}$ is never zero.
-? damping-type explain @2015_specimen | The auxiliary equation of a damped motion has equal roots. Which type of damping is it, and why?
-= Critical damping, because there is a repeated root.
-? distinct | The general solution when the roots $m_1$ and $m_2$ are real and distinct
-= $$y=Ae^{m_1x}+Be^{m_2x}$$
-? equal | The general solution when the roots are both equal to $m$
-= $$y=(A+Bx)e^{mx}$$
-? damping | A damped particle satisfies $\ddot x+2k\dot x+n^2x=0$. When are the roots real and distinct, and when are they equal?
++ m-diffeq/distinct
++ m-diffeq/equal
+? homogeneous explain | In Mechanics the right side of a second-order equation is always 0. What does that change?
+= The complementary function **is** the general solution. You never need a particular integral.
+? damping | $\ddot x+2k\dot x+n^2x=0$. When is the damping heavy, and when is it critical?
 = The discriminant is $4k^2-4n^2$.
-Real and distinct: $k>n$ (heavy damping)
-Equal: $k=n$ (critical damping)
+**Heavy**: $k>n$, two different real roots.
+**Critical**: $k=n$, equal roots.
+? aux-first first | $4\dfrac{d^2x}{dt^2}-12\dfrac{dx}{dt}+9x=0$
+= Write the **auxiliary equation**, $4m^2-12m+9=0$, and solve it.
+~ You have $x=(A+Bt)e^{-2t}$, with $x$ and $\dfrac{dx}{dt}$ given at $t=0$
+= Use the **position** first. It gives $A$ straight away. Then differentiate, with the product rule, and use the velocity.
+~ @2026_Q9b | $x=(4-3t)e^{2t}$. When is the particle at the origin?
+= Solve $4-3t=0$, because $e^{2t}$ is never zero.
+? so-check check !2023_Q14 | $m=\dfrac32$ twice, so $x=Ae^{\frac32t}+Be^{\frac32t}$
+= **Wrong.** Those are the same term. It is $x=(A+Bt)e^{\frac32t}$.
+~ The question has $x$ in terms of $t$. You write $y=(A+Bx)e^{mx}$
+= **Wrong.** Use the letters in the question.
+~ $\dfrac{d}{dt}\big[(A+Bt)e^{3t}\big]=3Be^{3t}$
+= **Wrong.** It is a product: $Be^{3t}+3(A+Bt)e^{3t}$.
+~ $m^2+5m+6=0$, so $x=Ae^{-2t}+Be^{-3t}$
+= **Right.** The roots are $-2$ and $-3$.
+? damping-type explain @2015_specimen_Q16b | A door closer's auxiliary equation has equal roots. Which type of damping is it, and why?
+= **Critical** damping, because there is a repeated root.
++ p-shm/damping
 `;
 
 // ---- site/src/flashcards.js
@@ -14643,6 +14881,7 @@ const CARD_MAX_DAYS = 180;
 /* ---------- the card list ---------- */
 
 const CARD_KINDS = { method: 'Which method?', first: 'First step', mistake: 'Common mistake', check: 'Right or wrong?', explain: 'Explain it' };
+const CARD_SUBJECTS = { m: 'Maths', p: 'Physics', k: 'Mechanics' }; // by the first letter of a topic's id
 // '2025_P2_Q14b' is '2025 Paper 2, Q14(b)'.
 function sourceName(code) {
   const [year, ...rest] = code.split('_');
@@ -14683,6 +14922,18 @@ function parseFlashcards(text) {
         else if (CARD_KINDS[word]) card.kind = word;
         else if (/^[!@]\d{4}(_\w+)*$/.test(word)) Object.assign(card, from(word)); else throw new Error(`flashcard ${card.id}: "${word}" is not a kind or a source`);
       }
+      continue;
+    }
+    if ((m = /^\+ ([a-z0-9-]+\/[a-z0-9-]+)((?: \d+)*)$/.exec(line))) {
+      close();
+      const base = out.find((c) => c.id === m[1]);
+      if (!base) throw new Error(`"${line}": that card is not above it`);
+      const all = cardExamples(base);
+      const picked = m[2] ? m[2].trim().split(' ').map((n) => all[n - 1]) : all;
+      if (picked.includes(undefined)) throw new Error(`"${line}": that example does not exist`);
+      const alsoIn = CARD_SUBJECTS[base.topic[0]];
+      const [first, ...others] = picked.map((x) => ({ front: x.front, back: x.back, source: x.source && `${alsoIn} ${x.source}`, lost: x.lost }));
+      out.push({ ...base, ...first, topic, others, alsoIn });
       continue;
     }
     if (!card) throw new Error(`flashcard line outside a card: ${line}`);
@@ -15006,6 +15257,37 @@ const artHump = (peak, height, wide) => (x) => 170 - height * Math.exp(-((Math.l
 const artPoints = [[70, 142], [105, 124], [140, 108], [175, 88], [210, 72]];
 const artBars = artPoints.map(([x, y]) => artDot(x, y, 3) + artPath(`M${x} ${y - 13}v26M${x - 4} ${y - 13}h8M${x - 4} ${y + 13}h8`)).join('');
 
+// Mechanics: a block on a slope with its forces [name, angle to the slope, colour], and an arrow for the way it moves (0 up the slope, 180 down it, null for none).
+function artSlope(forces, moves) {
+  const k = (28 * Math.PI) / 180;
+  const at = (u, v) => [25 + u * Math.cos(k) - v * Math.sin(k), 185 - u * Math.sin(k) - v * Math.cos(k)];
+  const [cx, cy] = at(150, 15);
+  let out = artLine(25, 185, 285, 185) + artLine(25, 185, ...at(275, 0)) + artText(68, 179, 'θ') + `<g transform="translate(${artNum(cx)} ${artNum(cy)}) rotate(-28)">${artBox(-22, -15, 44, 30)}</g>`;
+  for (const [name, turn, colour] of forces) {
+    const a = k + (turn * Math.PI) / 180;
+    const push = name === 'P';
+    const from = turn === 90 ? 15 : 22;
+    const [x1, y1] = push ? [cx - 82, cy] : [cx + from * Math.cos(a), cy - from * Math.sin(a)];
+    const [x2, y2] = push ? [cx - 24, cy] : [cx + 74 * Math.cos(a), cy - 74 * Math.sin(a)];
+    out += artArrow(x1, y1, x2, y2, colour);
+    if (push) out += artText(x1 - 8, y1 + 5, name, colour, 'end');
+    else if (turn === 90) out += artText(x2 - 6, y2 - 4, name, colour, 'end');
+    else if (turn === 0) out += artText(x2 - 8, y2 - 12, name, colour);
+    else out += artText(x2 + 2, y2 - 12, name, colour, 'end');
+  }
+  out += artArrow(cx, cy, cx, cy + 62, ART_RED) + artText(cx + 9, cy + 58, 'mg', ART_RED, 'start') + artDot(cx, cy, 3);
+  if (moves === null) return out;
+  const [a, b] = moves === 0 ? [at(165, 58), at(205, 58)] : [at(205, 58), at(165, 58)];
+  return out + artArrow(...a, ...b, ART_BLUE) + artText(...at(232, 52), 'moves', ART_BLUE);
+}
+// A block on level ground with its reaction, weight and friction. Friction acts from the side at x = side.
+const artGround = (side = 127) => artLine(25, 115, 285, 115) + artBox(127, 80, 46, 35) + artArrow(150, 80, 150, 28, ART_GREEN) + artText(150, 20, 'R', ART_GREEN) + artArrow(150, 115, 150, 165, ART_RED) + artText(150, 183, 'mg', ART_RED)
+  + (side === 127 ? artArrow(127, 106, 70, 106, ART_GOLD) + artText(64, 104, 'friction', ART_GOLD, 'end') : artArrow(231, 106, 174, 106, ART_GOLD) + artText(236, 104, 'friction', ART_GOLD, 'start'));
+const artProp = (x, y) => artPath(`M${x} ${y}L${x - 11} ${y + 22}H${x + 11}Z`);
+const artSpring = (x, y, w) => artPath(`M${x} ${y}h10l${artNum((w - 20) / 16)} -7${Array.from({ length: 7 }, (_, i) => `l${artNum((w - 20) / 8)} ${i % 2 ? -14 : 14}`).join('')}l${artNum((w - 20) / 16)} -7h10`);
+const artCoil = (x, y, h) => artPath(`M${x} ${y}v8l8 ${artNum((h - 16) / 16)}${Array.from({ length: 7 }, (_, i) => `l${i % 2 ? 16 : -16} ${artNum((h - 16) / 8)}`).join('')}l8 ${artNum((h - 16) / 16)}v8`);
+const artBanks = () => artLine(20, 40, 280, 40) + artLine(20, 150, 280, 150) + artText(280, 30, 'far bank', undefined, 'end') + artText(280, 170, 'start', undefined, 'end');
+const artNorth = (x, y) => artArrow(x, y + 45, x, y) + artText(x, y - 8, 'N');
 const CARD_ART = {
   'st-gradient': ['Displacement-time graph: a curve with a tangent. The gradient of the tangent is the velocity.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'displacement (m)')
     + artCurve((x) => 165 - (x - 35) ** 2 / 270, 35, 215) + artLine(95, 158, 205, 72, ART_GOLD) + artDot(150, 115, 4, ART_GOLD) + artText(150, 152, 'gradient = v', ART_GOLD, 'start')],
@@ -15078,6 +15360,40 @@ const CARD_ART = {
     + artPath(`M${Array.from({ length: 161 }, (_, i) => { const a = (i * Math.PI) / 20; return `${artNum(40 + i * 1.3 + 20 * Math.sin(a))} ${artNum(85 - 42 * Math.cos(a))}`; }).join('L')}`, ART_BLUE) + artHead(236, 42, 250, 43, ART_BLUE)
     + artArrow(40, 152, 120, 152, ART_GOLD) + artText(128, 157, 'velocity along B: constant', ART_GOLD, 'start')],
   'em-wave': ['The electric field, the magnetic field and the direction of energy propagation, all at right angles.', 270, 185, () => artArrow(80, 120, 80, 25, ART_RED) + artText(92, 30, 'electric field', ART_RED, 'start') + artArrow(80, 120, 235, 120, ART_GOLD) + artText(248, 142, 'direction of travel', ART_GOLD, 'end') + artArrow(80, 120, 30, 165, ART_BLUE) + artText(44, 178, 'magnetic field', ART_BLUE, 'start') + artPath('M80 108H92V120')],
+  // Mechanics
+  'impulse-area': ['Force-time graph: a curve that rises and falls, with the area under it shaded. The area is the impulse.', 270, 190, () => artAxes(35, 165, 215, 145, 'time (s)', 'force (N)') + `<path d="M55 165C95 165 100 60 135 60S175 165 215 165Z" fill="${ART_BLUE}" fill-opacity="0.22" stroke="${ART_BLUE}"/>` + artText(135, 135, 'area = I', ART_GOLD)],
+  'swing-stages': ['Two stages. First a bullet moves towards a hanging block. Then the block, with the bullet in it, has swung up to a height h.', 330, 190, () => artLine(20, 20, 130, 20) + artLine(85, 20, 85, 120) + artBox(68, 120, 34, 26, ART_BLUE) + artDot(22, 133, 4, ART_GOLD) + artArrow(30, 133, 60, 133, ART_GOLD) + artText(75, 178, '1. momentum')
+    + artLine(180, 20, 290, 20) + artLine(215, 20, 215, 133, undefined, ART_DASH) + artLine(215, 20, 294.9, 99.9) + artMove(304.1, 109.1, `<g transform="rotate(-45)">${artBox(-17, -13, 34, 26, ART_BLUE)}</g>`) + artLine(205, 133, 275, 133, undefined, ART_DASH) + artLine(205, 99.9, 294.9, 99.9, undefined, ART_DASH) + artArrow(245, 116, 245, 100) + artArrow(245, 116, 245, 133) + artText(254, 121, 'h', undefined, 'start') + artText(250, 178, '2. energy')],
+  'slope-down': ['A block on a slope moving down it, or about to. Friction acts up the slope, the reaction R acts at right angles to the slope and the weight mg acts straight down.', 300, 215, () => artSlope([['R', 90, ART_GREEN], ['friction', 0, ART_GOLD]], 180)],
+  'slope-up': ['A block on a slope moving up it, or about to. Friction acts down the slope, the reaction R acts at right angles to the slope and the weight mg acts straight down.', 300, 215, () => artSlope([['R', 90, ART_GREEN], ['friction', 180, ART_GOLD]], 0)],
+  'slope-push': ['A block on a slope pushed by a horizontal force P. Friction acts along the slope, the reaction R at right angles to it and the weight mg straight down.', 300, 215, () => artSlope([['R', 90, ART_GREEN], ['friction', 180, ART_GOLD], ['P', -28, ART_BLUE]], null)],
+  'rope-up': ['A block on level ground pulled by a rope angled above the horizontal. The reaction R acts up, the weight mg down and friction backwards.', 300, 190, () => artGround() + artArrow(173, 98, 243, 58, ART_BLUE) + artLine(173, 98, 248, 98, undefined, ART_DASH) + artText(250, 54, 'T', ART_BLUE, 'start') + artText(212, 92, '30°')],
+  'push-down': ['A block on level ground pushed by a force angled down at 30 degrees. The reaction R acts up, the weight mg down and friction backwards.', 300, 190, () => artGround(173) + artArrow(57, 58, 127, 98, ART_BLUE) + artLine(52, 98, 127, 98, undefined, ART_DASH) + artText(48, 54, 'P', ART_BLUE, 'end') + artText(88, 92, '30°')],
+  'beam': ['A beam on two supports. There is an upward reaction at each support, the weight acts down at the middle and a load acts down near one end.', 320, 170, () => artBox(25, 85, 270, 12) + artProp(70, 97) + artProp(240, 97) + artArrow(70, 85, 70, 30, ART_GREEN) + artText(70, 22, 'R₁', ART_GREEN) + artArrow(240, 85, 240, 30, ART_GREEN) + artText(240, 22, 'R₂', ART_GREEN) + artArrow(160, 97, 160, 145, ART_RED) + artText(160, 163, 'weight, at the middle', ART_RED) + artArrow(115, 50, 115, 85, ART_BLUE) + artText(115, 44, 'load', ART_BLUE)],
+  'beam-tip': ['A beam about to tip over its right support. The reaction at the left support is zero.', 320, 175, () => `<g transform="rotate(4 215 91)">${artBox(25, 85, 270, 12)}${artArrow(280, 45, 280, 85, ART_BLUE)}${artText(280, 38, 'load', ART_BLUE)}${artArrow(160, 97, 160, 145, ART_RED)}${artText(160, 163, 'mg', ART_RED)}</g>` + artProp(70, 103) + artProp(215, 97) + artArrow(215, 85, 215, 30, ART_GREEN) + artText(215, 22, 'R', ART_GREEN) + artText(70, 150, 'reaction = 0', ART_GOLD)],
+  'lamina-hole': ['A rectangle with a round hole in it. The whole rectangle, take away the hole, leaves the lamina.', 330, 120, () => `<rect x="10" y="25" width="86" height="60" stroke="currentColor" fill="${ART_BLUE}" fill-opacity="0.2"/><circle cx="72" cy="55" r="13" stroke="currentColor" fill="#17171d"/>` + artText(111, 61, '=') + `<rect x="126" y="25" width="86" height="60" stroke="currentColor" fill="${ART_BLUE}" fill-opacity="0.2"/>` + artText(228, 61, '−') + `<circle cx="260" cy="55" r="13" stroke="currentColor" fill="${ART_RED}" fill-opacity="0.3"/>` + artText(169, 107, 'whole') + artText(260, 107, 'hole', ART_RED) + artText(53, 107, 'lamina')],
+  'lamina-hang': ['An L-shaped lamina hanging from its corner A. The line from A to the centre of mass G is vertical, and theta is the angle between that line and the side AB.', 260, 230, () => `<g transform="translate(120 28) rotate(49.4)"><path d="M0 0H140V60H70V120H0Z" stroke="currentColor" fill="${ART_BLUE}" fill-opacity="0.2"/></g>`
+    + artLine(120, 28, 120, 215, ART_GOLD, ART_DASH) + artDot(120, 28, 5) + artText(108, 24, 'A', undefined, 'end') + artDot(120, 104.8, 4, ART_GOLD) + artText(130, 110, 'G', ART_GOLD, 'start') + artText(217, 140, 'B', undefined, 'start') + artPath('M120 62A34 34 0 0 0 142.1 53.8') + artText(136, 78, 'θ') + artText(112, 212, 'vertical', ART_GOLD, 'end')],
+  'pulley': ['Two particles joined by a string over a smooth pulley. The tension T is the same on both sides. The heavier one goes down and the lighter one goes up.', 240, 220, () => artRing(120, 40, 24) + artDot(120, 40, 3) + artLine(120, 40, 120, 8) + artLine(85, 8, 155, 8) + artLine(96, 40, 96, 115) + artLine(144, 40, 144, 135) + artBox(80, 115, 32, 28, ART_BLUE) + artBox(126, 135, 36, 34, ART_BLUE)
+    + artArrow(96, 115, 96, 80, ART_GOLD) + artText(86, 90, 'T', ART_GOLD, 'end') + artArrow(144, 135, 144, 100, ART_GOLD) + artText(154, 108, 'T', ART_GOLD, 'start') + artArrow(96, 143, 96, 180, ART_RED) + artText(96, 197, 'mg', ART_RED) + artArrow(144, 169, 144, 200, ART_RED) + artText(144, 216, 'Mg', ART_RED) + artArrow(58, 145, 58, 112) + artText(48, 133, 'a') + artArrow(184, 135, 184, 168) + artText(195, 156, 'a')],
+  'two-strings': ['A mass hanging from two strings, at 30 degrees and 45 degrees to the horizontal. The tensions act along the strings and the weight acts straight down.', 300, 190, () => artLine(15, 35, 285, 35) + artLine(60, 105, 240, 105, undefined, ART_DASH) + artLine(150, 105, 220, 35) + artLine(150, 105, 28.8, 35) + artArrow(150, 105, 89, 69.8, ART_GOLD) + artText(100, 62, 'T₁', ART_GOLD) + artArrow(150, 105, 196, 59, ART_GOLD) + artText(208, 68, 'T₂', ART_GOLD) + artText(98, 99, '30°') + artText(200, 99, '45°') + artArrow(150, 105, 150, 165, ART_RED) + artText(150, 183, 'mg', ART_RED) + artDot(150, 105, 5)],
+  'two-springs': ['A particle between two stretched springs fixed to walls. Each spring pulls the particle towards its own wall.', 320, 130, () => artLine(15, 25, 15, 95) + artLine(305, 25, 305, 95) + artSpring(15, 60, 128) + artSpring(162, 60, 143) + artDot(152, 60, 9, ART_BLUE) + artArrow(143, 40, 95, 40, ART_GOLD) + artText(92, 28, 'T₁', ART_GOLD) + artArrow(162, 40, 210, 40, ART_GOLD) + artText(214, 28, 'T₂', ART_GOLD) + artText(152, 118, 'at rest: T₁ = T₂')],
+  'sagging-string': ['A mass hangs from the middle of a string. With the ends close together the string is steep. With the ends further apart it is flatter and theta is smaller.', 330, 160, () => artLine(12, 20, 122, 20) + artLine(25, 20, 67, 105) + artLine(109, 20, 67, 105) + artDot(67, 105, 6, ART_BLUE) + artText(42, 36, 'θ') + artLine(165, 20, 325, 20) + artLine(175, 20, 245, 75) + artLine(315, 20, 245, 75) + artDot(245, 75, 6, ART_BLUE) + artText(204, 34, 'θ') + artText(67, 145, 'closer: smaller T') + artText(245, 145, 'further apart: bigger T', ART_GOLD)],
+  'late-start': ['Velocity-time graph. The car starts at time 0 and the motorbike starts 5 seconds later and is steeper. They are level when the areas are equal.', 290, 190, () => artAxes(35, 165, 235, 145, 'time (s)', 'velocity (m s⁻¹)') + artLine(35, 165, 235, 85, ART_BLUE) + artText(238, 82, 'car', ART_BLUE, 'start') + artLine(85, 165, 200, 45, ART_GOLD) + artText(204, 42, 'motorbike', ART_GOLD, 'start') + artText(85, 181, '5')],
+  'vt-trapezium': ['Velocity-time graph: a straight line up, a flat line, then a straight line down to zero. The area under it is the total distance.', 280, 190, () => artAxes(35, 165, 230, 145, 'time (s)', 'velocity (m s⁻¹)') + `<path d="M35 165L85 70H175L235 165Z" fill="${ART_BLUE}" fill-opacity="0.22" stroke="${ART_BLUE}"/>` + artText(132, 126, 'area = distance', ART_GOLD)],
+  'vt-crossing': ['Velocity-time graph: a straight line that starts below the time axis, crosses it at Q and carries on above it.', 280, 200, () => artArrow(35, 185, 35, 15) + artArrow(35, 110, 265, 110) + artText(43, 19, 'velocity (m s⁻¹)', undefined, 'start') + artText(265, 128, 'time (s)', undefined, 'end') + `<path d="M35 110V170L120 110Z" fill="${ART_RED}" fill-opacity="0.22" stroke="none"/><path d="M120 110L205 50V110Z" fill="${ART_BLUE}" fill-opacity="0.22" stroke="none"/>` + artLine(35, 170, 205, 50) + artText(66, 129, '−', ART_RED) + artText(180, 98, '+', ART_BLUE) + artDot(120, 110) + artText(120, 134, 'Q')],
+  'vt-curve': ['Velocity-time graph: a straight line up, a flat line, then a curve falling towards zero that gets less steep.', 280, 190, () => artAxes(35, 165, 230, 145, 'time (s)', 'velocity (m s⁻¹)') + artLine(35, 165, 75, 60, ART_BLUE) + artLine(75, 60, 120, 60, ART_BLUE) + artCurve((x) => 165 - 105 * Math.exp(-(x - 120) / 42), 120, 245, ART_GOLD) + artText(170, 78, 'curve: integrate', ART_GOLD, 'start')],
+  'relative': ['Triangle of velocities. From one point go the velocity of A and the velocity of B. The arrow from the end of B to the end of A is the velocity of A relative to B.', 280, 170, () => artArrow(40, 140, 130, 30, ART_BLUE) + artText(74, 76, 'v<tspan dy="4" font-size="11">A</tspan>', ART_BLUE, 'end') + artArrow(40, 140, 220, 140, ART_GREEN) + artText(130, 160, 'v<tspan dy="4" font-size="11">B</tspan>', ART_GREEN) + artArrow(220, 140, 130, 30, ART_GOLD) + artText(184, 76, 'v<tspan dy="4" font-size="11">A</tspan><tspan dy="-4"> − v</tspan><tspan dy="4" font-size="11">B</tspan>', ART_GOLD, 'start')],
+  'river-across': ['Crossing straight over a river. The boat points upstream, the current goes downstream, and the actual path is straight across at right angles to the bank.', 300, 190, () => artBanks() + artArrow(170, 150, 95, 40, ART_BLUE) + artText(118, 104, 'boat', ART_BLUE, 'end') + artArrow(95, 40, 170, 40, ART_GREEN) + artText(132, 58, 'current', ART_GREEN) + artArrow(170, 150, 170, 40, ART_GOLD) + artText(180, 100, 'actual path', ART_GOLD, 'start')],
+  'river-short': ['Crossing a river in the shortest time. The boat points straight at the other bank, the current goes downstream, and the actual path slants downstream.', 300, 190, () => artBanks() + artArrow(95, 150, 95, 40, ART_BLUE) + artText(86, 100, 'boat', ART_BLUE, 'end') + artArrow(95, 40, 170, 40, ART_GREEN) + artText(128, 58, 'current', ART_GREEN) + artArrow(95, 150, 170, 40, ART_GOLD) + artText(146, 104, 'actual path', ART_GOLD, 'start')],
+  'wind-east': ['A plane that must travel due east in a wind from the north. It points north of east, the wind blows it south, and the actual path is due east.', 300, 150, () => artNorth(25, 45) + artArrow(55, 115, 230, 45, ART_BLUE) + artText(128, 66, 'plane in still air', ART_BLUE) + artArrow(230, 45, 230, 115, ART_GREEN) + artText(239, 84, 'wind', ART_GREEN, 'start') + artArrow(55, 115, 230, 115, ART_GOLD) + artText(142, 135, 'actual path: due east', ART_GOLD)],
+  'wind-drift': ['A plane that steers due east in a wind from the north. The wind blows it south, so its actual path is south of east.', 300, 150, () => artNorth(25, 75) + artArrow(55, 45, 230, 45, ART_BLUE) + artText(142, 36, 'plane in still air', ART_BLUE) + artArrow(230, 45, 230, 115, ART_GREEN) + artText(239, 84, 'wind', ART_GREEN, 'start') + artArrow(55, 45, 230, 115, ART_GOLD) + artText(122, 106, 'actual path', ART_GOLD)],
+  'projectile': ['The curved path of a projectile. The starting velocity u at angle theta has a horizontal part, u cos theta, and a vertical part, u sin theta.', 320, 190, () => artLine(20, 150, 305, 150) + artCurve((x) => 150 - 95 * (1 - ((x - 165) / 125) ** 2), 40, 290, ART_BLUE, ART_DASH) + artArrow(40, 150, 90, 74) + artText(74, 64, 'u') + artArrow(40, 150, 90, 150, ART_GOLD) + artText(74, 169, 'u cosθ', ART_GOLD) + artArrow(40, 150, 40, 74, ART_GREEN) + artText(34, 64, 'u sinθ', ART_GREEN) + artText(64, 143, 'θ') + artArrow(165, 57, 210, 57, ART_GOLD) + artText(222, 48, 'top: only u cosθ', ART_GOLD)],
+  'disc': ['A cube on a turning disc. Friction acts on it towards the centre O, the reaction R acts up and the weight mg acts down.', 300, 175, () => `<ellipse cx="150" cy="100" rx="130" ry="38" stroke="currentColor"/>` + artDot(150, 100) + artText(140, 96, 'O', undefined, 'end') + artBox(212, 84, 18, 18, ART_BLUE) + artArrow(212, 93, 165, 93, ART_GOLD) + artText(187, 84, 'friction', ART_GOLD) + artArrow(221, 84, 221, 35, ART_GREEN) + artText(221, 27, 'R', ART_GREEN) + artArrow(221, 102, 221, 152, ART_RED) + artText(221, 169, 'mg', ART_RED)],
+  'vertical-angle': ['A mass on a string moving in a vertical circle, with the string at theta to the downward vertical. Tension acts towards the centre and the weight acts straight down.', 280, 250, () => artRing(130, 110, 90, 'currentColor', ART_DASH) + artDot(130, 110) + artText(130, 100, 'O') + artLine(130, 110, 130, 200, undefined, ART_DASH) + artLine(130, 110, 201, 165) + artText(144, 146, 'θ') + artArrow(201, 165, 162, 135, ART_GOLD) + artText(186, 138, 'T', ART_GOLD, 'start') + artArrow(201, 165, 201, 225, ART_RED) + artText(211, 222, 'mg', ART_RED, 'start') + artArrow(201, 165, 233, 124, ART_BLUE) + artText(240, 120, 'v', ART_BLUE, 'start') + artDot(201, 165, 7)],
+  'wall-spin': ['A person against the inside wall of a spinning cylinder. The reaction R points to the centre, friction acts up and the weight mg acts down.', 280, 210, () => `<ellipse cx="140" cy="30" rx="100" ry="16" stroke="currentColor"/><path d="M40 170A100 16 0 0 0 240 170" stroke="currentColor"/>` + artLine(40, 30, 40, 170) + artLine(240, 30, 240, 170) + artLine(140, 14, 140, 186, undefined, ART_DASH) + artBox(214, 82, 26, 46, ART_BLUE) + artArrow(214, 105, 160, 105, ART_GREEN) + artText(184, 96, 'R', ART_GREEN) + artArrow(227, 82, 227, 52, ART_GOLD) + artText(219, 66, 'friction', ART_GOLD, 'end') + artArrow(227, 128, 227, 160, ART_RED) + artText(219, 154, 'mg', ART_RED, 'end')],
+  'spring-levels': ['Three springs side by side: at natural length with no mass, at equilibrium with the mass stretched by e, and pulled a further distance x below equilibrium.', 330, 235, () => artLine(15, 15, 315, 15) + artCoil(50, 15, 80) + artCoil(150, 15, 120) + artBox(136, 135, 28, 22, ART_BLUE) + artCoil(265, 15, 158) + artBox(251, 173, 28, 22, ART_BLUE) + artLine(30, 95, 205, 95, undefined, ART_DASH) + artLine(120, 135, 300, 135, undefined, ART_DASH)
+    + artArrow(185, 112, 185, 95) + artArrow(185, 112, 185, 135) + artText(193, 119, 'e', undefined, 'start') + artArrow(292, 150, 292, 135, ART_GOLD) + artArrow(292, 150, 292, 173, ART_GOLD) + artText(300, 159, 'x', ART_GOLD, 'start') + artText(50, 226, 'natural') + artText(150, 226, 'equilibrium', ART_GREEN) + artText(265, 226, 'displaced')],
 };
 
 // ---- site/src/flashcardsUi.js
@@ -15163,7 +15479,7 @@ const isDeck = (deck) => Boolean(deckSubject(deck));
 function deckCards(deck) {
   const own = cardStore ? cardStore.ownCards().filter((c) => TOPIC_BY_ID.has(c.topic)) : [];
   const all = [...FLASHCARDS, ...own];
-  if (!deck) return all;
+  if (!deck) return all.filter((c) => !c.alsoIn); // a card that two subjects share counts once
   return SUBJECTS[deck] ? all.filter((c) => TOPIC_BY_ID.get(c.topic).subject === deck) : all.filter((c) => c.topic === deck);
 }
 const deckTally = (deck) => tallyCards(deckCards(deck), cardStore ? cardStore.entries() : {}, cardToday());
@@ -15269,7 +15585,10 @@ const givenPill = (card) => (card.own ? h('span', { class: 'pill' }, 'Yours') : 
 // Three or more lines of words read better from the left than centred.
 const isLongAnswer = (text) => text.split('\n').filter((l) => l.trim() && !l.startsWith('$$') && !artName(l) && !CARD_NOTE.test(l)).length > 2;
 // Where the question on a card comes from.
-const cardSource = (card) => (card.source ? h('p', { class: `card-source ${card.lost ? 'is-lost' : ''}`.trim() }, card.lost ? `People lost marks here: ${card.source}` : `Based on ${card.source}`) : null);
+const cardSource = (card) => {
+  const words = [card.source && `${card.lost ? 'People lost marks here:' : 'Based on'} ${card.source}`, card.alsoIn && `Also a ${card.alsoIn} card`].filter(Boolean).join('. ');
+  return words ? h('p', { class: `card-source ${card.lost ? 'is-lost' : ''}`.trim() }, words) : null;
+};
 const STAGE_WORDS = { new: ['New', ''], learning: ['Learning', 'warn'], known: ['Known', 'good'] };
 
 function topicDeckView(topicId) {
