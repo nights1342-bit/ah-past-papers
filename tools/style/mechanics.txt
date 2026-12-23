@@ -311,7 +311,7 @@ b> state the speed ;; $6\ \text{m s}^{-1}$
 C 25-20+7==12 and 4-8+7==3 and sqrt(36)==6
 == k-moments
 Q Uniform beam on two supports
-FIG beam 6 ;; up 0 P ;; up 5 Q ;; down 3 W ;; down 6 80 kg
+FIG beam 6 ;; up 0 A ;; up 5 C ;; down 3 40 kg ;; down 6 80 kg
 A uniform beam AB of length $6$ m and mass $40$ kg rests horizontally on supports at A and at the point C, where $AC=5$ m. A person of mass $80$ kg stands at B.
 (a) Find the reaction at each support.
 (b) Explain what would happen if a heavier person of mass $150$ kg stood at B.

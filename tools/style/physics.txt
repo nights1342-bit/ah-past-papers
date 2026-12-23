@@ -427,7 +427,8 @@ Q Total energy of a satellite
 A
 a> find the kinetic energy ;; $\dfrac{mv^2}{r}=\dfrac{GMm}{r^2}\Rightarrow E_k=\dfrac{GMm}{2r}$
 a> add the potential energy ;; $E=\dfrac{GMm}{2r}-\dfrac{GMm}{r}=-\dfrac{GMm}{2r}$
-b> substitute ;; $\Delta E=\dfrac{6.67\times10^{-11}\times6.0\times10^{24}\times600}{2}\left(\dfrac{1}{7.0\times10^6}-\dfrac{1}{9.0\times10^6}\right)$
+b> substitute ;; $\Delta E=\dfrac{6.67\times10^{-11}\times6.0\times10^{24}\times600}{2}$
+$\ \times\left(\dfrac{1}{7.0\times10^6}-\dfrac{1}{9.0\times10^6}\right)$
 b> answer with unit ;; $\Delta E=3.8\times10^9\ \text{J}$
 C near(G*ME*300*(1/7e6-1/9e6),3.811e9)
 Q Field lines and equipotentials
