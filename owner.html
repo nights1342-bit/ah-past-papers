@@ -16314,8 +16314,10 @@ function studyView(deck, mode) {
     picture: () => null, marking: () => null, changed: () => {}, fileName: () => 'flashcard-sketch.png', store: roughPaper('Clears for the next card'),
   });
   const pad = h('section', { class: 'study-pad', 'aria-label': 'Sketch pad' }, h('p', { class: 'label' }, 'Sketch your answer, then check it with the card'), h('div', { class: 'q-work' }, ink.bar, ink.tip, ink.sheet));
-  // After a tool is picked, Space should turn the card again and not press the tool.
-  ink.sheet.addEventListener('pointerdown', () => { if (pad.contains(document.activeElement)) document.activeElement.blur(); });
+  // After a tool is picked with the mouse or a finger, Space should turn the card and not press the tool again.
+  const letGo = () => { const at = document.activeElement; if (at instanceof HTMLButtonElement && pad.contains(at)) at.blur(); };
+  ink.sheet.addEventListener('pointerdown', letGo);
+  ink.bar.addEventListener('click', (e) => { if (e.detail) letGo(); }); // detail is 0 when it was pressed with the keyboard
   const root = h('div', { class: 'study' },
     h('h1', { class: 'visually-hidden' }, `Studying ${deckName(deck)}`),
     h('div', { class: 'study-head' }, bar, count, edit, undo), stage, controls, pad);
