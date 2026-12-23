@@ -10,7 +10,17 @@ What students see is also written, in plain words, in the site's **What's new** 
 
 ### The ebook's access code is off the site
 
-- The Textbook tab no longer shows the school's access code for the Zeta Maths ebook, on either copy. It says that the ebook asks for one. The code is also out of the page source, because the repository and the site are public. It is still in the repository's older commits.
+- The Textbook tab no longer shows the school's access code for the Zeta Maths ebook, on either copy. It says that the ebook asks for one. The code is also out of the page source, because the repository and the site are public. It was painted out of the tutorial video too (108 to 110 seconds). It is still in the repository's older commits.
+
+## 2026-12-23 (PR 61)
+
+### A tutorial video, shown once to everyone
+
+- **A video of about three minutes shows how to use every part of the site**: the home page, search, past papers, answering a question, the timer and formula sheet, Questions by Topic, the textbook, the worksheet builder, the sketch pad, Notes, Tracker, Failed, accounts and using the site on a phone. It has no sound; everything is written on the screen.
+- **It opens by itself, once.** Closing it is what is remembered, on that device, so it comes back only if the page is left with the video still open. The What's new window waits until the video is closed, and both wait for the entry password.
+- **The Tutorial tab in the sidebar** has the video to watch again, with a list of its parts to jump to.
+- Flashcards are not in the video, because only the owner copy has them.
+- The video is made from the real site by `tools/tutorial/render.mjs`, so it can be drawn again when the site changes. See `tools/tutorial/README.md`.
 
 ## 2026-12-23 (PR 60)
 

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<!-- The picture around the site in the tutorial video: a window with the real site in it, a cursor, the words underneath, and the opening
+     and closing titles. Nothing here moves by itself. render.mjs calls stage.tick(ms) once for each frame of the video. -->
+<html lang="en"><head><meta charset="utf-8"><title>Tutorial stage</title>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #040509; font-family: "Segoe UI", system-ui, sans-serif; color: #f5f5f7; }
+#glow { position: absolute; inset: 0; background: radial-gradient(1100px 620px at 50% 46%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 72%); }
+#win { position: absolute; overflow: hidden; border-radius: 20px; background: #000; box-shadow: 0 0 0 1.5px rgba(255,255,255,.16), 0 30px 90px rgba(0,0,0,.7), 0 0 90px color-mix(in srgb, var(--accent) 22%, transparent); }
+#site { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #000; }
+#veil { position: absolute; inset: 0; background: #05060a; pointer-events: none; }
+#cap { position: absolute; left: 0; right: 0; top: 890px; height: 170px; text-align: center; pointer-events: none; }
+#cap b { display: inline-block; padding: 5px 20px 7px; border-radius: 99px; font-size: 25px; font-weight: 700; color: #06070c; background: var(--accent); }
+#cap p { margin-top: 14px; font-size: 42px; line-height: 1.22; font-weight: 600; letter-spacing: -.01em; }
+#line { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--accent); }
+#cursor { position: absolute; left: 0; top: 0; width: 44px; height: 44px; pointer-events: none; filter: drop-shadow(0 3px 5px rgba(0,0,0,.6)); }
+#ring { position: absolute; left: 0; top: 0; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; border: 5px solid var(--accent); pointer-events: none; opacity: 0; }
+#title { position: absolute; inset: 0; display: none; background: radial-gradient(1200px 700px at 50% 62%, #123047, #040509 72%); }
+#title .shelf { position: absolute; left: 0; right: 0; top: 505px; height: 420px; perspective: 1600px; }
+#title .bk { position: absolute; left: 50%; top: 0; width: 236px; height: 330px; margin-left: -118px; border-radius: 10px; overflow: hidden; box-shadow: 0 26px 60px rgba(0,0,0,.65), 0 0 50px var(--g); background: var(--d); }
+#title .bk img { display: block; width: 100%; height: 205px; object-fit: cover; }
+#title .bk span { display: block; padding: 14px 16px 0; font-size: 18px; opacity: .85; }
+#title .bk strong { display: block; padding: 0 16px; font: 700 31px/1.08 Georgia, serif; }
+#title h1 { position: absolute; left: 0; right: 0; top: 175px; text-align: center; font-size: 124px; font-weight: 800; letter-spacing: -.035em; }
+#title h2 { position: absolute; left: 0; right: 0; top: 335px; text-align: center; font-size: 50px; font-weight: 500; color: #b9c6d6; }
+</style></head>
+<body>
+<div id="glow"></div>
+<div id="win"><iframe id="site" title="site"></iframe><div id="veil"></div></div>
+<div id="cap"><b></b><p></p></div>
+<div id="ring"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M5 2.5 19.5 12.2 12.6 13.3 9.4 20.2z" fill="#fff" stroke="#000" stroke-width="1.4" stroke-linejoin="round"/></svg>
+<div id="title"><h1></h1><h2></h2><div class="shelf"></div></div>
+<div id="line"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
+const out = (t) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
+const BOOKS = [['Mathematics', 'Past Papers', 'knot', '#7dd3fc', '#1b5f97'], ['Mathematics', 'Topics', 'star', '#8fa8ff', '#3437a6'], ['Zeta Maths', 'Textbook', 'prism', '#c4a1ff', '#4c1d95'], ['Physics', 'Past Papers', 'planet', '#ff8593', '#8f1d37'], ['Physics', 'Topics', 'atom', '#ff8fd3', '#8a1a69'], ['Mechanics', 'Past Papers', 'gear', '#ffb85c', '#9a4d08'], ['Mechanics', 'Topics', 'cradle', '#6ee7b7', '#0d6b4d']];
+const s = { t: 0, W: 1280, H: 720, box: null, cam: { x: 640, y: 360, z: 1 }, cur: { x: 700, y: 760 }, veil: 1, cap: 0, capNext: null, ring: -1, scroll: null, tweens: [], from: 0, total: 0, title: null, curOn: 1 };
+const seen = new WeakMap();
+
+const stage = {
+  setup({ accent, w = 1280, h = 720, from = 0, total = 0 }) {
+    document.documentElement.style.setProperty('--accent', accent);
+    Object.assign(s, { W: w, H: h, from, total });
+    const k = Math.min(1500 / w, 844 / h);
+    s.k = k;
+    s.box = { w: w * k, h: h * k, x: (1920 - w * k) / 2, y: 28 };
+    Object.assign($('win').style, { left: `${s.box.x}px`, top: `${s.box.y}px`, width: `${s.box.w}px`, height: `${s.box.h}px` });
+    Object.assign($('site').style, { width: `${w}px`, height: `${h}px` });
+    s.cam = { x: w / 2, y: h / 2, z: 1 };
+    s.cur = { x: w * 0.55, y: h * 0.8 };
+    stage.paint();
+  },
+  // site co-ordinates to the picture's
+  at(x, y) {
+    const { z } = s.cam;
+    const halfW = s.W / 2 / z; const halfH = s.H / 2 / z;
+    const cx = Math.min(s.W - halfW, Math.max(halfW, s.cam.x)); const cy = Math.min(s.H - halfH, Math.max(halfH, s.cam.y));
+    const q = s.k * z;
+    return { x: s.box.x + (x - cx + halfW) * q, y: s.box.y + (y - cy + halfH) * q, q, ox: -(cx - halfW) * q, oy: -(cy - halfH) * q };
+  },
+  tween(obj, to, ms) { s.tweens = s.tweens.filter((w) => w.obj !== s[obj]); s.tweens.push({ obj: s[obj], from: { ...s[obj] }, to, ms, t: 0 }); },
+  put(x, y) { s.tweens = s.tweens.filter((w) => w.obj !== s.cur); s.cur.x = x; s.cur.y = y; stage.paint(); return stage.at(x, y); },
+  fade(to, ms) { s.veilTo = { from: s.veil, to, ms, t: 0 }; },
+  caption(title, text) { s.capNext = [title, text]; },
+  press() { s.ring = 0; },
+  hideCursor(on) { s.curOn = on ? 0 : 1; },
+  title(o) { s.title = o ? { ...o, t: 0 } : null; if (o) { document.querySelector('#title h1').textContent = o.big; document.querySelector('#title h2').textContent = o.small; $('title').querySelector('.shelf').innerHTML = BOOKS.map(([a, b, c, g, d]) => `<div class="bk" style="--g:${g}55;--d:${d}"><img src="/art/${c}.jpg"><span>${a}</span><strong>${b}</strong></div>`).join(''); } $('title').style.display = o ? 'block' : 'none'; stage.paint(); },
+  scrollTo(el, y, ms) { s.scroll = { el, from: el.scrollTop, to: y, ms, t: 0 }; },
+  siteWindow: () => $('site').contentWindow,
+  // CSS transitions and animations in the site are held and moved on by hand, so every one of them runs at the video's speed
+  animations(ms) {
+    let doc = null; try { doc = $('site').contentDocument; } catch (e) { return; }
+    if (!doc) return;
+    for (const a of doc.getAnimations({ subtree: true })) {
+      const st = seen.get(a);
+      if (st === 'done') continue;
+      if (st === undefined) { try { a.pause(); a.currentTime = 0; } catch (e) { continue; } seen.set(a, 0); continue; }
+      if (!ms) continue;
+      const end = a.effect ? a.effect.getComputedTiming().endTime : 0;
+      const t = st + ms;
+      if (Number.isFinite(end) && t >= end) { seen.set(a, 'done'); try { a.finish(); } catch (e) { /* endless */ } } else { seen.set(a, t); a.currentTime = t; }
+    }
+  },
+  tick(ms) {
+    s.t += ms;
+    for (const w of s.tweens) { w.t = Math.min(w.ms, w.t + ms); const e = ease(w.t / w.ms); for (const k of Object.keys(w.to)) w.obj[k] = w.from[k] + (w.to[k] - w.from[k]) * e; }
+    s.tweens = s.tweens.filter((w) => w.t < w.ms);
+    if (s.scroll) { const c = s.scroll; c.t = Math.min(c.ms, c.t + ms); c.el.scrollTo({ top: c.from + (c.to - c.from) * ease(c.t / c.ms), behavior: 'instant' }); if (c.t >= c.ms) s.scroll = null; }
+    if (s.veilTo) { const v = s.veilTo; v.t = Math.min(v.ms, v.t + ms); s.veil = v.from + (v.to - v.from) * (v.t / v.ms); if (v.t >= v.ms) s.veilTo = null; }
+    if (s.capNext) { s.cap -= ms / 160; if (s.cap <= 0 || !$('cap').querySelector('p').textContent) { s.cap = 0; const [a, b] = s.capNext; $('cap').querySelector('b').textContent = a; $('cap').querySelector('p').textContent = b; $('cap').querySelector('b').style.visibility = a ? '' : 'hidden'; s.capNext = null; } }
+    else s.cap = Math.min(1, s.cap + ms / 260);
+    if (s.ring >= 0) { s.ring += ms / 420; if (s.ring > 1) s.ring = -1; }
+    if (s.title) s.title.t += ms;
+    stage.animations(ms);
+    stage.paint();
+    return stage.at(s.cur.x, s.cur.y);
+  },
+  paint() {
+    if (!s.box) return;
+    const o = stage.at(s.cur.x, s.cur.y);
+    $('site').style.transform = `translate(${o.ox}px, ${o.oy}px) scale(${o.q})`;
+    const press = s.ring >= 0 && s.ring < 0.35 ? 0.86 : 1;
+    $('cursor').style.transform = `translate(${o.x - 9}px, ${o.y - 5}px) scale(${press})`;
+    $('cursor').style.opacity = s.title ? 0 : (1 - s.veil) * s.curOn;
+    $('ring').style.transform = `translate(${o.x}px, ${o.y}px) scale(${0.25 + 0.85 * out(s.ring)})`;
+    $('ring').style.opacity = s.ring >= 0 ? (1 - s.ring) * 0.9 : 0;
+    $('veil').style.opacity = s.veil;
+    $('cap').style.opacity = Math.max(0, s.cap) * (s.title ? 0 : 1);
+    $('cap').style.transform = `translateY(${(1 - out(s.cap)) * 14}px)`;
+    $('line').style.width = s.total ? `${((s.from + s.t) / s.total) * 100}%` : '0';
+    if (s.title) {
+      const T = s.title;
+      const life = Math.min(1, Math.max(0, (T.ms - T.t) / 350));
+      const h1 = out(T.t / 700); const h2 = out((T.t - 350) / 700);
+      const a = document.querySelector('#title h1'); const b = document.querySelector('#title h2');
+      a.style.opacity = h1 * life; a.style.transform = `translateY(${(1 - h1) * 50}px)`;
+      b.style.opacity = h2 * life; b.style.transform = `translateY(${(1 - h2) * 40}px)`;
+      [...document.querySelectorAll('#title .bk')].forEach((el, i) => {
+        const p = out((T.t - 300 - Math.abs(i - 3) * 110) / 1000); const d = i - 3;
+        el.style.transform = `translateX(${d * 246 * p}px) translateY(${(1 - p) * 420 + Math.abs(d) * 8 + Math.sin(T.t / 900 + i) * 7}px) rotateY(${-d * 9 * p}deg) rotate(${d * 1.2 * p}deg)`;
+        el.style.opacity = Math.min(1, p * 2) * life; el.style.zIndex = 10 - Math.abs(d);
+      });
+    }
+  },
+};
+</script>
+</body></html>

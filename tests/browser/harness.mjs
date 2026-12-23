@@ -9,7 +9,7 @@ import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.pdf': 'application/pdf', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.pfb': 'application/octet-stream', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.css': 'text/css', '.pdf': 'application/pdf', '.mjs': 'text/javascript', '.wasm': 'application/wasm', '.pfb': 'application/octet-stream', '.ttf': 'font/ttf', '.woff2': 'font/woff2', '.mp4': 'video/mp4', '.jpg': 'image/jpeg' };
 
 export function playwright() {
   try { return createRequire(import.meta.url)('playwright'); } catch { return null; }
@@ -22,7 +22,18 @@ export function serveSite() {
     if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
     if (!fs.existsSync(file)) { res.writeHead(404).end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
+    const type = MIME[path.extname(file)] || 'application/octet-stream';
+    const range = path.extname(file) === '.mp4' && /^bytes=(\d+)-(\d*)$/.exec(req.headers.range || ''); // a video can only be moved along when parts of it can be asked for
+    if (range) {
+      const { size } = fs.statSync(file);
+      const start = Number(range[1]);
+      const end = range[2] ? Math.min(Number(range[2]), size - 1) : size - 1;
+      if (start > end) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }).end(); return; }
+      res.writeHead(206, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1, 'Content-Range': `bytes ${start}-${end}/${size}` });
+      fs.createReadStream(file, { start, end }).on('error', () => res.destroy()).pipe(res);
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': type });
     fs.createReadStream(file).pipe(res);
   });
   return new Promise((resolve) => server.listen(0, '127.0.0.1', () => resolve({ url: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((r) => server.close(r)) })));
@@ -188,8 +199,8 @@ export const sessionFor = (id) => JSON.stringify({ access_token: `token-${id}`, 
 
 // A page with the site open. `signedInAs` seeds a stored login before the page starts. `seenWhatsNew` is the release the visitor is taken to have
 // closed already: the default is newer than any release, so the window that announces the newest one stays shut and does not stand in front of
-// the page being tested; pass null to leave it unset, as for a first visit. `gatePassword` puts the entry password page in front of the site. `goToNotes: false` leaves the page where it opened (the Notes tab is opened by default). Returns { page, context, errors, close }.
-export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, isMobile = false, pdfViewer = true, seenWhatsNew = '999.0', gatePassword = null, goToNotes = true, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
+// the page being tested; pass null to leave it unset, as for a first visit. `seenTutorial: false` is the same for the tutorial video's window. `gatePassword` puts the entry password page in front of the site. `goToNotes: false` leaves the page where it opened (the Notes tab is opened by default). Returns { page, context, errors, close }.
+export async function openSite(browser, site, fake, { path: sitePath = '/index.html', signedInAs = null, viewport = { width: 1280, height: 1600 }, hasTouch = false, isMobile = false, pdfViewer = true, seenWhatsNew = '999.0', seenTutorial = true, gatePassword = null, goToNotes = true, whoami = { status: 403, body: { error: 'owner_only', owner: false } } } = {}) {
   const context = await browser.newContext({ viewport, serviceWorkers: 'block', hasTouch, isMobile, acceptDownloads: true });
   const errors = [];
   const workerLog = []; // every request the page made to the Worker (the marking and entry-password service)
@@ -211,6 +222,7 @@ export async function openSite(browser, site, fake, { path: sitePath = '/index.h
   await context.route((u) => !/^(https?:\/\/(127\.0\.0\.1|localhost)|data:|blob:|about:)/.test(u.href) && !u.href.startsWith(fake.base) && !/marker-api\.nights1342/.test(u.href), (route) => route.abort());
   if (signedInAs) await context.addInitScript(([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, ['ah-session-v1', sessionFor(signedInAs)]);
   if (seenWhatsNew !== null) await context.addInitScript(([key, value]) => { if (!localStorage.getItem(key)) localStorage.setItem(key, value); }, ['ah-whatsnew-seen-v1', seenWhatsNew]);
+  if (seenTutorial) await context.addInitScript(() => localStorage.setItem('ah-tutorial-seen-v1', '1'));
   // Desktop browsers show a PDF inside a page; headless Chromium, like Chrome on Android, says it cannot. pdfViewer: false keeps the real answer.
   if (pdfViewer) await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'pdfViewerEnabled', { get: () => true, configurable: true }));
   const page = await context.newPage();
