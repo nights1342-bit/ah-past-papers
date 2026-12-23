@@ -11847,6 +11847,8 @@ function practiceView(subject, set) {
      ~ Another front                (or ~ !2025_P2_Q14 | Another front) another example of the same card, with its own = back. Each time the card comes back it shows the next one,
                                     so that the method is learned and not one answer. Some "check" examples must be right.
      & **Remember:** ...            a last line for the back of every example of the card
+     + m-diff-rules/chain           the card of another subject, used in this topic too, so that one method is learned once. It keeps its own id, so an answer counts in both
+     + m-int-standard/int-kind 1 5  subjects. With numbers: only those of its examples, for when the others are not in this course. The card must be higher up in the list.
 
    A line "@@name" is a sketch: CARD_ART.name in flashcardArt.js. It can be the first line of a back (= @@name).
 
@@ -14193,8 +14195,8 @@ $x$ is the extension, $l$ the natural length and $\lambda$ the modulus of elasti
 = Work done by outside forces, other than gravity, $=$ change in $(E_K+E_P)$.
 If there are none, $E_K+E_P$ is **constant**. Energy is only transferred, never created or destroyed.
 ? orbit-energy | The potential energy linked to Newton's inverse square law
-= $$E_P=\frac{GMm}{r}$$
-This is its size, as the specification gives it. It is really negative, so moving **away** gains energy. Use it when $g$ is not constant. Only the force, $\dfrac{GMm}{r^2}$, is on the formulae list.
+= $$E_P=-\frac{GMm}{r}$$
+It is 0 at infinity, the same as in Physics. The Mechanics specification leaves out the minus sign. Use it when $g$ is not constant. Only the force, $\dfrac{GMm}{r^2}$, is on the formulae list.
 ? energy-kind method | A body slides down a **smooth** curved track from rest. Find its speed at the bottom
 = **Conservation of energy**: $mgh=\tfrac12mv^2$. You cannot use the equations of motion, because the slope changes.
 ~ A body falls 20 m from rest against a resistance of 24 N. Find its speed
@@ -14368,9 +14370,17 @@ $$T=\frac{mg\sin\lambda}{\cos(\lambda-\theta)}$$
 and $\cos(\lambda-\theta)$ is then 1, its greatest value.
 
 # k-kinematics
-? calculus | Displacement, velocity and acceleration, using calculus
-= $$v=\frac{ds}{dt}\qquad a=\frac{dv}{dt}=\frac{d^2s}{dt^2}$$
-To go back, **integrate** and find the constant.
++ m-rates-optimisation/motion
++ p-kinematics/derive-v
++ p-kinematics/derive-s
++ p-kinematics/when
++ p-kinematics/constant
++ p-kinematics/grad-st
++ p-kinematics/grad-vt
++ p-kinematics/area-vt
++ p-kinematics/area-at
++ p-kinematics/sketch-increasing
++ m-rates-optimisation/motion-words
 ? a-of-x | Acceleration when it depends on displacement
 = $$a=v\,\frac{dv}{dx}$$
 It comes from the chain rule: $\dfrac{dv}{dt}=\dfrac{dv}{dx}\times\dfrac{dx}{dt}$.
@@ -14379,18 +14389,9 @@ It comes from the chain rule: $\dfrac{dv}{dt}=\dfrac{dv}{dx}\times\dfrac{dx}{dt}
 $$v^2=u^2+2as\qquad s=\tfrac12(u+v)t$$
 $$s=vt-\tfrac12at^2$$
 None of them is on the formulae list.
-? derive-v @2022_Q6 | Derive $v=u+at$, and then $s=ut+\tfrac12at^2$
-= $\dfrac{dv}{dt}=a$, so $v=at+c$. When $t=0$, $v=u$, so $c=u$.
-$\dfrac{ds}{dt}=u+at$, so $s=ut+\tfrac12at^2+c$. When $t=0$, $s=0$, so $c=0$.
-**Where marks go:** find each constant from the starting conditions.
 ? derive-vv | Derive $v^2=u^2+2as$ from the first two equations
 = Make $t$ the subject: $t=\dfrac{v-u}{a}$. Put it into $s=ut+\tfrac12at^2$ and simplify:
 $$2as=v^2-u^2$$
-? graphs | What do the gradient and the area give on each motion graph?
-= @@vt-area
-**s–t**: gradient $=v$. The area means nothing.
-**v–t**: gradient $=a$, area $=$ displacement.
-**a–t**: area $=$ change in $v$.
 ? motion-kind method | $a=3t$, starting from rest. Find the speed after 4 s
 = Acceleration depends on **time**. Integrate: $v=\displaystyle\int3t\,dt$.
 ~ A stone is thrown up at 7.7 m s⁻¹ from a cliff. Find the time to reach the sea
@@ -14406,8 +14407,6 @@ $$2as=v^2-u^2$$
 & **Always ask first:** is the acceleration constant? The course reports say this every year.
 ? motion-first first | $a=6-2t$, starting from rest. Find the **maximum speed**
 = Maximum speed means $a=0$, so $t=3$. Then integrate $a$ and put $t=3$ in.
-~ $v=3t^2-18t+15$. When is the body at rest?
-= At rest means $v=0$. Solve the quadratic and give both times.
 ~ !2024_Q15 | A motorbike sets off 5 s after a car. When does it catch up?
 = @@late-start
 Use one letter for time. If the bike has moved for $t$ seconds, the car has moved for $t+5$. Then put the **distances** equal.
@@ -14440,13 +14439,13 @@ The car **changes direction** at $Q$. Before it, the car moves backwards. After 
 **Where marks go:** it had to be about the path, not about the aircraft.
 
 # k-relative-motion
-? size-unit | The size of $\mathbf a=x\mathbf i+y\mathbf j+z\mathbf k$, and speed
-= $$|\mathbf a|=\sqrt{x^2+y^2+z^2}$$
-Speed is the size of the **velocity** vector. A unit vector has size 1.
-? scalar-product | The scalar product, in two ways
-= $$\mathbf a\cdot\mathbf b=|\mathbf a||\mathbf b|\cos\theta$$
-$$\mathbf a\cdot\mathbf b=x_1x_2+y_1y_2+z_1z_2$$
-It is 0 when the vectors are at right angles.
++ m-vector-products/magnitude
++ m-vector-products/dot
++ m-vector-products/vec-kind 1 4
++ m-diff-implicit/speed
++ m-diff-implicit/accel
++ m-diff-implicit/direction
++ m-diff-implicit/direction-first
 ? relative | The position and velocity of $A$ relative to $B$
 = @@relative
 $$\mathbf r_A-\mathbf r_B\qquad\mathbf v_A-\mathbf v_B$$
@@ -14597,30 +14596,45 @@ Use it to find the **two angles** that hit a given point.
 = The one that gives **0.76 m**. A person cannot jump 4.51 m up.
 
 # k-circular
++ p-angular-motion/radian
++ p-angular-motion/rpm
++ p-angular-motion/why
++ p-angular-motion/difference
++ p-angular-motion/nocentre
++ p-angular-motion/faster-outside
++ p-angular-motion/accel-outside
++ p-angular-motion/stone
++ p-angular-motion/rotor-wall
++ p-angular-motion/conical-forces
++ p-angular-motion/conical-slows
++ p-angular-motion/bank-v
++ p-angular-motion/bank-derive
++ p-angular-motion/banked-faster
++ p-angular-motion/skid
++ p-angular-motion/second-pea
++ p-angular-motion/vertical-tension
++ p-angular-motion/top-of-loop
++ p-angular-motion/loop-speed
++ p-angular-motion/bump
++ p-angular-motion/centrifugal
++ p-gravitation/satellite
++ p-gravitation/orbitspeed
++ p-gravitation/kepler
++ p-gravitation/centre
 ? omega | Angular velocity: what it means, and two formulae with $T$ and $f$
 = $$\omega=\frac{d\theta}{dt}\qquad\omega=\frac{2\pi}{T}\qquad\omega=2\pi f$$
-Angles are in **radians**. For revolutions per minute, multiply by $2\pi$ and divide by 60.
+Angles are in **radians**. 
+? cone-radius | A string of length $l$ makes an angle $\theta$ with the vertical as its mass moves in a horizontal circle. What is the radius?
+= $$r=l\sin\theta$$
+It is **not** the length of the string.
 ? v-r-omega | Arc length and speed on a circle
 = $$s=r\theta\qquad v=r\omega$$
 The velocity is along the **tangent**.
 ? central-a | Acceleration towards the centre, and the force it needs
 = $$a=\frac{v^2}{r}=r\omega^2$$
 $$F=\frac{mv^2}{r}=mr\omega^2$$
-? steady explain | A body goes round a circle at a steady speed. Why is it accelerating?
-= Its **direction** keeps changing, so its velocity changes.
 ? gm | At the surface of a planet of radius $R$, what can you replace $GM$ with?
 = $$mg=\frac{GMm}{R^2}\;\Rightarrow\;GM=gR^2$$
-? bank-angle | The banking angle at which there is no tendency to slip
-= @@bank-forces
-$$\tan\theta=\frac{v^2}{rg}$$
-Vertically $R\cos\theta=mg$. Towards the centre $R\sin\theta=\dfrac{mv^2}{r}$. Divide.
-? conical | The forces on a conical pendulum
-= @@string-forces
-$$T\cos\theta=mg\qquad T\sin\theta=mr\omega^2$$
-The radius is $r=l\sin\theta$, **not** the length of the string.
-? loop | The least speed at the bottom for a mass on a **string** to go all the way round
-= $$u=\sqrt{5gr}$$
-At the top $T=0$, so $v^2=gr$. Energy gives $u^2=v^2+4gr$.
 ? loop-rod | The least speed at the bottom for a bead on a **wire**, or a mass on a light rod, to go all the way round
 = $$u=2\sqrt{gr}$$
 A rod or wire can push, so the speed at the top only has to be more than 0.
@@ -14645,16 +14659,10 @@ The **reaction** points to the centre, $R=mr\omega^2$. **Friction** holds the pe
 = $\omega=\dfrac{2\pi}{T}$, then $r=\dfrac v\omega$. Take away the radius of the planet.
 ~ @2015_specimen_Q13 | You know how far two planets are from the Sun and the period of one. Find the period of the other
 = Put $\dfrac{GMm}{r^2}=mr\omega^2$ for each. $GM$ is the same, so $r^3\omega^2$ is the same.
-? circle-check check !2023_Q13 | A satellite is $5R$ **above the surface** of a planet of radius $R$. $r=5R$
-= **Wrong.** Distances are from the centre: $r=6R$.
-~ You draw the tension, the weight **and** a "centripetal force"
-= **Wrong.** It is not an extra force. It is the name for the resultant towards the centre.
-~ !2026_Q18b | "Find where the string goes slack." You put $v=0$
+? circle-check check !2026_Q18b | "Find where the string goes slack." You put $v=0$
 = **Wrong.** The **tension** is 0. The mass is still moving.
 ~ You use $v^2=u^2+2as$ round a vertical circle
 = **Wrong.** The acceleration is not constant. Use energy.
-~ A banked bend with no friction. The angle for no slipping does not depend on the mass
-= **Right.** $\tan\theta=\dfrac{v^2}{rg}$ has no $m$ in it.
 ~ 1.5 revolutions per second. $\omega=1.5\times2\pi$
 = **Right.** One revolution is $2\pi$ radians.
 ? after-slack explain !2023_Q18b | The string has just gone slack. Describe what the mass does next
@@ -14672,20 +14680,31 @@ The **reaction** points to the centre, $R=mr\omega^2$. **Friction** holds the pe
 = The orbits are **circular**, or the pull of the other planets is ignored.
 
 # k-shm
++ p-shm/define-words
++ p-shm/which
++ p-shm/show
++ p-shm/derive-v
++ p-shm/max
++ p-shm/spring
++ p-shm/consistent
++ p-shm/stiffer
++ p-shm/notshm
++ p-shm/not-shm-table
+? letters | SHM in Physics uses $y$ for displacement and $A$ for amplitude. What does Mechanics use?
+= $x$ for displacement and $a$ for **amplitude**, so take care not to mix up $a$ with acceleration, which is $\ddot x$.
+$$v^2=\omega^2(a^2-x^2)$$
+is the same formula as $v=\pm\omega\sqrt{A^2-y^2}$.
 ? define | The equation that defines simple harmonic motion
 = $$\ddot x=-\omega^2x$$
 The acceleration is proportional to the displacement from the centre, and always points back towards the centre.
 ? period | The period of SHM
 = $$T=\frac{2\pi}{\omega}$$
 It does not depend on the amplitude.
-? maxima | The greatest speed and the greatest acceleration in SHM, and where they happen
-= $$v_{\max}=\omega a\quad\text{at the centre}$$
-$$|\ddot x|_{\max}=\omega^2a\quad\text{at the ends}$$
 ? centre | Where is the centre of the motion of a mass hanging on a spring?
 = @@spring-levels
 At the **equilibrium** position, not at the natural length.
-? omega-spring | A mass $m$ on a string or spring with modulus $\lambda$ and natural length $l$. What is $\omega$?
-= $$\omega^2=\frac{\lambda}{ml}$$
+? omega-spring | Physics gives a spring's stiffness as $k$. Mechanics gives the modulus $\lambda$ and the natural length $l$. How are they linked, and what is $\omega$?
+= $$k=\frac{\lambda}{l}\qquad\omega^2=\frac km=\frac{\lambda}{ml}$$
 You must be able to prove it, not just quote it.
 ? prove first !2025_Q18a | "Show that the motion is simple harmonic." What are the steps?
 = @@spring-levels
@@ -14708,8 +14727,6 @@ Start where the two tensions are **equal**. Move it by $x$: one tension grows an
 = They are $\omega a$ and $\omega^2a$. **Divide** to get $\omega$.
 ~ @2026_Q3 | Find the greatest force on a body in SHM
 = It is at the **ends**, where the acceleration is greatest: $F=m\omega^2a$.
-~ The body starts from rest at one end. Which form is easiest?
-= $x=a\cos\omega t$. If it starts from the **centre**, use $x=a\sin\omega t$.
 ? shm-check check !2024_Q5 | Maximum acceleration is 20 m s⁻². $-\omega^2a=20$
 = **Wrong.** The maximum is a **size**, so $\omega^2a=20$.
 ~ The body is moving fastest as it passes through the centre
@@ -14724,193 +14741,103 @@ Start where the two tensions are **equal**. Move it by $x$: one tension grows an
 = It is moving in the **opposite direction** to the one chosen as positive.
 
 # k-partial-fractions
-? forms | The form of the partial fractions for each kind of factor
-= $(x-a)$: $\dfrac{A}{x-a}$
-$(x-a)^2$: $\dfrac{A}{x-a}+\dfrac{B}{(x-a)^2}$
-Quadratic that will not factorise: $\dfrac{Bx+C}{x^2+bx+c}$
-? pf-first first | $\dfrac{x^3+2x}{(x-1)(x+2)}$
-= The top has a **bigger degree** than the bottom, so divide first.
-~ @2025_Q17a | $\dfrac{12}{9-4x^2}$
-= Factorise the bottom, a **difference of two squares**: $(3-2x)(3+2x)$.
-~ $\dfrac{5x+1}{x^2-x-6}$
-= Factorise the bottom: $(x-3)(x+2)$. Then two fractions with numbers on top.
-~ $\dfrac{3x+2}{x(x^2+4)}$
-= $x^2+4$ will not factorise, so it needs $Bx+C$ on top.
-~ $\dfrac{x+4}{x(x-1)^2}$
-= The repeated factor needs **two** fractions, over $(x-1)$ and over $(x-1)^2$.
-? pf-check check !2024_Q2b | $\displaystyle\int\frac{2}{3-2v}\,dv=\ln|3-2v|+c$
-= **Wrong.** The derivative of $3-2v$ is $-2$, so it is $-\ln|3-2v|+c$.
-~ $\displaystyle\int\frac{12}{9-4v^2}\,dv=\ln|9-4v^2|+c$
-= **Wrong.** The top is not a multiple of $v$, so it is not a log of the bottom. Use partial fractions.
-~ $\displaystyle\int\frac{3}{(x-1)^2}\,dx=3\ln(x-1)^2+c$
-= **Wrong.** It is a power: $-\dfrac{3}{x-1}+c$.
-~ $\displaystyle\int\frac{4}{2x+1}\,dx=2\ln|2x+1|+c$
-= **Right.** Divide by the derivative of the bracket.
++ m-partial-fractions/templates
++ m-partial-fractions/irreducible
++ m-partial-fractions/divide-stop
++ m-partial-fractions/template
++ m-partial-fractions/pf-values
++ m-partial-fractions/pf-check
 ? why-motion | When do partial fractions turn up in a motion question?
 = When the resistance depends on $v^2$. Separating the variables gives $\displaystyle\int\frac{1}{a^2-b^2v^2}\,dv$.
 
 # k-diff
-? chain | The chain rule: $\dfrac{d}{dx}\,f\big(g(x)\big)$
-= $$f'\big(g(x)\big)\times g'(x)$$
-? product | The product rule: $y=f(x)\,g(x)$
-= $$y'=f'g+g'f$$
-? quotient | The quotient rule: $y=\dfrac{f(x)}{g(x)}$
-= $$y'=\frac{f'g-g'f}{g^2}$$
-? defs | Define $\sec x$, $\cosec x$ and $\cot x$
-= $$\sec x=\frac{1}{\cos x}\qquad\cosec x=\frac{1}{\sin x}$$
-$$\cot x=\frac{\cos x}{\sin x}$$
-? derive-sec | How do you show that the derivative of $\sec x$ is $\sec x\tan x$?
-= Write it as $(\cos x)^{-1}$ and use the chain rule:
-$$-(\cos x)^{-2}(-\sin x)=\frac{\sin x}{\cos^2x}$$
-For $\tan x$ and $\cot x$, write them with $\sin$ and $\cos$ and use the quotient rule.
-? diff-kind method | $e^{4x}\sec3x$
-= **Product** rule, with the chain rule for each part.
-~ $\dfrac{5t}{t^2+3}$
-= **Quotient** rule.
-~ $\ln(\sec2x)$
-= **Chain** rule. It simplifies to $2\tan2x$, because the $\sec2x$ cancels.
-~ $\cosec^2(3x)$
-= **Chain** rule twice: the square, then cosec, then the 3.
-~ $\ln\big((x+1)^3\big)$
-= Use a **log rule** first: $3\ln(x+1)$.
-? diff-check check | $\dfrac{d}{dx}\cosec^2(3x)=2\cosec(3x)$
-= **Wrong.** The derivative of the inside is missing:
-$$-6\cosec^2(3x)\cot(3x)$$
-~ $\dfrac{d}{dx}\,e^{4x}\sin x=4e^{4x}\cos x$
-= **Wrong.** It is a product, so there are **two** terms.
-~ $\dfrac{d}{dx}\ln(5x)=\dfrac1x$
-= **Right.** The 5 cancels.
-~ !2024_Q6 | "Evaluate $f'\!\left(\dfrac\pi4\right)$" and you stop at $f'(x)$
++ m-diff-rules/chain
++ m-diff-rules/product
++ m-diff-rules/quotient
++ m-diff-rules/linear-power
++ m-diff-rules/sin-cos
++ m-diff-rules/log-laws
++ m-diff-rules/index-laws
++ m-diff-rules/which-rule
++ m-diff-rules/rule-first
++ m-diff-rules/rules-check
++ m-diff-rules/stationary-frac
++ m-diff-functions/defs
++ m-diff-functions/pythag
++ m-diff-functions/notation
++ m-diff-functions/show-that
++ m-diff-functions/fn-method 2 5
++ m-diff-functions/fn-check 4 6
+? diff-check check !2024_Q6 | "Evaluate $f'\!\left(\dfrac\pi4\right)$" and you stop at $f'(x)$
 = **Wrong.** Put the number in, with the calculator in **radians**.
 ~ !2024_Q6 | To find $\cosec\dfrac{3\pi}{4}$ you press $\sin^{-1}$
 = **Wrong.** It is $\dfrac{1}{\sin\frac{3\pi}{4}}$.
-~ @2023_Q7 | You have used the quotient rule and want the derivative to be zero. You solve top $=0$
-= **Right.** A fraction is zero only when its top is zero.
 
 # k-diff-implicit
-? param1 | $x$ and $y$ both depend on $t$. What is $\dfrac{dy}{dx}$?
-= $$\frac{dy}{dx}=\frac{dy}{dt}\div\frac{dx}{dt}$$
-? param2 | $x$ and $y$ both depend on $t$. What is $\dfrac{d^2y}{dx^2}$?
-= $$\frac{d}{dt}\!\left(\frac{dy}{dx}\right)\div\frac{dx}{dt}$$
-? rates | You know $\dfrac{dr}{dt}$ and want $\dfrac{dA}{dt}$
-= $$\frac{dA}{dt}=\frac{dA}{dr}\times\frac{dr}{dt}$$
-Find a formula linking $A$ and $r$ first.
-? inverse-rate | You know $\dfrac{dy}{dx}$ and want $\dfrac{dx}{dy}$
-= $$\frac{dx}{dy}=1\div\frac{dy}{dx}$$
++ m-diff-implicit/param1
++ m-diff-implicit/param2
++ m-diff-rules/invert
++ m-rates-optimisation/related
++ m-diff-implicit/tangent
++ m-diff-implicit/diff-first 1 3 4 6
++ m-diff-implicit/diff-check 1 2 3 6
++ m-rates-optimisation/solids
++ m-rates-optimisation/rate-chain
++ m-rates-optimisation/rate-check
 ? imp-first first @2024_Q9 | $3v+t^2e^v=9$. Find the acceleration when $v=0$
 = Differentiate **implicitly** with respect to $t$. You also need the value of $t$, from the original equation.
 ~ !2025_Q6 | $x=4t+3$, $y=t^2-5$. When is the particle moving parallel to $y=x$?
 = When the gradient is 1, so $\dfrac{dy}{dt}=\dfrac{dx}{dt}$. Then put that $t$ back in.
-~ $x=t^2$, $y=2t^3$. In which **direction** is the particle moving when $t=1$?
-= Use the **velocity**, not the position: $\tan\theta=\dfrac{dy}{dt}\div\dfrac{dx}{dt}$.
-~ Oil spreads in a circle, and its area grows at 5 m² s⁻¹. How fast is the radius growing?
-= Start with $A=\pi r^2$ and find $\dfrac{dA}{dr}$. Then use the chain rule, linking the two rates.
 ~ @2026_Q14 | Find the stationary points of a curve given **implicitly**
 = Put $\dfrac{dy}{dx}=0$. That links $x$ and $y$. Put it back into the **original** equation.
-? imp-check check | $\dfrac{d}{dx}(3xy)=3\dfrac{dy}{dx}$
-= **Wrong.** It is a product: $3y+3x\dfrac{dy}{dx}$.
-~ You differentiate $x^2+y^2=9$ and get $2x+2y\dfrac{dy}{dx}=9$
-= **Wrong.** The 9 becomes 0.
-~ $\dfrac{d}{dt}(e^v)=e^v\dfrac{dv}{dt}$
-= **Right.** $v$ depends on $t$, so use the chain rule.
-~ !2023_Q12 | A point has $k=7$ or $k=-3$, and you need a positive gradient. You find both gradients and stop
-= **Wrong.** Write a sentence saying which $k$ you choose, and why.
+? which-k explain !2023_Q12 | A curve passes through $(2,k)$ with $k=7$ or $k=-3$, and you need the one with a positive gradient. What must you write?
+= The gradient for **each** value, and then a sentence saying which $k$ you choose and why.
 
 # k-int-methods
-? int-ab | $\displaystyle\int(ax+b)^n\,dx$ and $\displaystyle\int\frac{1}{ax+b}\,dx$
-= $$\frac{(ax+b)^{n+1}}{a(n+1)}+c$$
-$$\frac1a\ln|ax+b|+c$$
-? int-trig | $\displaystyle\int\sin(ax)\,dx$ and $\displaystyle\int\cos(ax)\,dx$
-= $$-\frac1a\cos(ax)+c$$
-$$\frac1a\sin(ax)+c$$
-? ff | $$\int\frac{f'(x)}{f(x)}\,dx$$
-= $$\ln|f(x)|+c$$
-? double | Getting rid of the square in $\sin^2x$ and $\cos^2x$
-= $$\sin^2x=\tfrac12(1-\cos2x)$$
-$$\cos^2x=\tfrac12(1+\cos2x)$$
-? parts | Integration by parts
-= $$\int f\,g'\,dx=f\,g-\int f'\,g\,dx$$
-? int-kind method @2025_Q4 | $\displaystyle\int\sin^35x\cos5x\,dx$
-= **Substitution**, with the inside function $\sin5x$. Its derivative is there too.
-~ $\displaystyle\int9x^2e^{3x}\,dx$
-= **Parts**, twice. Differentiate the $x^2$ each time, because it gets simpler.
-~ $\displaystyle\int\frac{v}{g+kv^2}\,dv$
-= The top is a multiple of the derivative of the bottom, so it is a **log**: $\dfrac{1}{2k}\ln|g+kv^2|+c$.
-~ $\displaystyle\int\sin^2x\,dx$
-= The **double angle** formula, to get rid of the square.
-~ $\displaystyle\int\frac{1}{(x-1)(x+3)}\,dx$
-= **Partial fractions**, then two logs.
-~ @2024_Q14 | Part (a) finds $\displaystyle\int3\sec3x\tan3x\,dx$. Part (b) is $\displaystyle\int3x\sec3x\tan3x\,dx$
-= **Parts**. Integrate $3\sec3x\tan3x$, using part (a), and differentiate $x$.
-? int-check check | You use a substitution in a definite integral. You change the function and the $dx$, but keep the old limits
-= **Wrong.** Change the limits too.
-~ @2025_Q15 | $\displaystyle\int9x^2e^{3x}\,dx$. You integrate the $x^2$ and differentiate the $e^{3x}$
-= **Wrong.** The power of $x$ goes up, so it gets harder. Swap them.
-~ $\displaystyle\int v\,dt$ with a starting value given. You leave out $+c$
-= **Wrong.** You need $c$, and every mark after it depends on it.
-~ $\displaystyle\int xe^{2x}\,dx=\tfrac12xe^{2x}-\tfrac14e^{2x}+c$
-= **Right.** Differentiate it to check.
++ m-int-standard/int-power
++ m-int-standard/int-recip
++ m-int-standard/int-trig
++ m-int-standard/ff
++ m-int-standard/ln-facts
++ m-int-standard/fff
++ m-int-standard/double
++ m-int-standard/int-kind 1 5 6 7
++ m-int-standard/int-first 3 4 5 6
++ m-int-standard/int-check 1 2 3 6 7 8 9
++ m-int-methods/parts
++ m-int-methods/choose
++ m-int-methods/sub-steps
++ m-int-methods/meth-kind
++ m-int-methods/meth-first 1 2 3 6
++ m-int-methods/meth-check 1 2 3 4 5 7
 
 # k-int-applications
-? volume | The volume when an area is rotated about the $x$-axis, and about the $y$-axis
-= $$V=\pi\int y^2\,dx\quad(x\text{ limits})$$
-$$V=\pi\int x^2\,dy\quad(y\text{ limits})$$
-? area-between | The area between two curves
-= $$\int(\text{top}-\text{bottom})\,dx$$
++ m-int-applications/vol-x
++ m-int-applications/vol-y
++ m-int-applications/area-between
++ m-int-applications/area-y
++ m-int-applications/app-first
++ m-int-applications/app-check
 ? area-meaning | What does the area under each graph give: $F$ against $t$, $F$ against $x$, and $v$ against $t$?
 = $F$–$t$: impulse
 $F$–$x$: work done
 $v$–$t$: displacement
-? vol-first first !2025_Q9 | $y=x^2+2$ is rotated about the $x$-axis. What do you do first?
-= Square the **whole** bracket: $y^2=x^4+4x^2+4$. Many errors in 2025 came from this line.
-~ $y=x^2-1$ is rotated about the $y$-axis. What do you do first?
-= Make $x^2$ the subject: $x^2=y+1$. Use $y$ limits.
-~ @2023_Q17 | Part (a) finds $\displaystyle\int x\sin2x\,dx$. Part (b) rotates $y=\sqrt{x\sin2x}$
-= $y^2=x\sin2x$, so it is $\pi$ times the answer to part (a), with limits.
-? vol-check check | The volume is $\displaystyle\int y^2\,dx$
-= **Wrong.** The $\pi$ is missing.
-~ $y=3\sqrt x$, so $y^2=9x$
-= **Right.** The 3 is squared too.
-~ $(x^2+2)^2=x^4+4$
-= **Wrong.** The middle term is missing: $x^4+4x^2+4$.
 ? vase explain @2015_specimen_Q11b | A vase is modelled by rotating a curve about the $y$-axis. State one improvement to the design
 = It needs a **flat base** so that it can stand up.
 
 # k-diffeq-first
-? if | The integrating factor for $\dfrac{dy}{dx}+P(x)\,y=f(x)$
-= $$I(x)=e^{\int P(x)\,dx}$$
-? next | You have the integrating factor $I(x)$. What do you write next?
-= $$I(x)\,y=\int I(x)\,f(x)\,dx$$
-? de-kind method @2024_Q13 | $\dfrac{dv}{dt}=\dfrac{2v}{1+t}$
-= **Separate** the variables: all the $v$ on one side, all the $t$ on the other.
-~ @2024_Q11 | $\dfrac{dy}{dx}-2y=3e^{2x}$
-= **Integrating factor**, $e^{-2x}$. You cannot get all the $y$ on one side.
-~ $\dfrac{dv}{dt}=g-kv$
-= **Separate**: $\displaystyle\int\frac{1}{g-kv}\,dv=\int dt$.
-~ $x\dfrac{dy}{dx}+y=x^2$
-= **Integrating factor**, after dividing by $x$.
-~ $\dfrac{dy}{dx}=e^{x+y}$
-= **Separate**: $e^{x+y}=e^x\times e^y$.
-? de-first first | $x\dfrac{dy}{dx}-3y=x^4$
-= Divide by $x$, so that $\dfrac{dy}{dx}$ has nothing in front of it.
-~ $\cos x\dfrac{dy}{dx}+y\sin x=1$
-= Divide by $\cos x$, so $P(x)=\tan x$.
-~ A body falls with resistance $kv$. Find its terminal velocity
-= Do not solve the equation. Put the acceleration equal to **zero**.
-? de-check check | $\dfrac{dy}{dx}-2y=3e^{2x}$, so the integrating factor is $e^{2x}$
-= **Wrong.** $P(x)=-2$, so it is $e^{-2x}$.
-~ $ye^{-2x}=3x+c\;$ so $\;y=3xe^{2x}+c$
-= **Wrong.** The constant is multiplied too: $y=(3x+c)e^{2x}$.
-~ !2025_Q17 | $\dfrac{dv}{dt}=g-kv$, so $v=gt-kvt$
-= **Wrong.** $v$ changes with time. Separate the variables first.
-~ $\ln|v|=2t+c\;$ so $\;v=Ae^{2t}$
-= **Right.** $A$ stands for $e^c$.
++ m-diffeq/if
++ m-diffeq/if-next
++ m-diffeq/de-kind 1 2 3 4 6
++ m-diffeq/de-first 1 2 4 5
++ m-diffeq/de-check 1 2 3 4 5
++ m-diffeq/limit
 
 # k-diffeq-second
-? distinct | The auxiliary equation has two different real roots, $m_1$ and $m_2$. What is the general solution?
-= $$y=Ae^{m_1x}+Be^{m_2x}$$
-? equal | The auxiliary equation has equal roots, $m$. What is the general solution?
-= $$y=(A+Bx)e^{mx}$$
++ m-diffeq/distinct
++ m-diffeq/equal
+? homogeneous explain | In Mechanics the right side of a second-order equation is always 0. What does that change?
+= The complementary function **is** the general solution. You never need a particular integral.
 ? damping | $\ddot x+2k\dot x+n^2x=0$. When is the damping heavy, and when is it critical?
 = The discriminant is $4k^2-4n^2$.
 **Heavy**: $k>n$, two different real roots.
@@ -14931,6 +14858,7 @@ $v$–$t$: displacement
 = **Right.** The roots are $-2$ and $-3$.
 ? damping-type explain @2015_specimen_Q16b | A door closer's auxiliary equation has equal roots. Which type of damping is it, and why?
 = **Critical** damping, because there is a repeated root.
++ p-shm/damping
 `;
 
 // ---- site/src/flashcards.js
@@ -14953,6 +14881,7 @@ const CARD_MAX_DAYS = 180;
 /* ---------- the card list ---------- */
 
 const CARD_KINDS = { method: 'Which method?', first: 'First step', mistake: 'Common mistake', check: 'Right or wrong?', explain: 'Explain it' };
+const CARD_SUBJECTS = { m: 'Maths', p: 'Physics', k: 'Mechanics' }; // by the first letter of a topic's id
 // '2025_P2_Q14b' is '2025 Paper 2, Q14(b)'.
 function sourceName(code) {
   const [year, ...rest] = code.split('_');
@@ -14993,6 +14922,18 @@ function parseFlashcards(text) {
         else if (CARD_KINDS[word]) card.kind = word;
         else if (/^[!@]\d{4}(_\w+)*$/.test(word)) Object.assign(card, from(word)); else throw new Error(`flashcard ${card.id}: "${word}" is not a kind or a source`);
       }
+      continue;
+    }
+    if ((m = /^\+ ([a-z0-9-]+\/[a-z0-9-]+)((?: \d+)*)$/.exec(line))) {
+      close();
+      const base = out.find((c) => c.id === m[1]);
+      if (!base) throw new Error(`"${line}": that card is not above it`);
+      const all = cardExamples(base);
+      const picked = m[2] ? m[2].trim().split(' ').map((n) => all[n - 1]) : all;
+      if (picked.includes(undefined)) throw new Error(`"${line}": that example does not exist`);
+      const alsoIn = CARD_SUBJECTS[base.topic[0]];
+      const [first, ...others] = picked.map((x) => ({ front: x.front, back: x.back, source: x.source && `${alsoIn} ${x.source}`, lost: x.lost }));
+      out.push({ ...base, ...first, topic, others, alsoIn });
       continue;
     }
     if (!card) throw new Error(`flashcard line outside a card: ${line}`);
@@ -15538,7 +15479,7 @@ const isDeck = (deck) => Boolean(deckSubject(deck));
 function deckCards(deck) {
   const own = cardStore ? cardStore.ownCards().filter((c) => TOPIC_BY_ID.has(c.topic)) : [];
   const all = [...FLASHCARDS, ...own];
-  if (!deck) return all;
+  if (!deck) return all.filter((c) => !c.alsoIn); // a card that two subjects share counts once
   return SUBJECTS[deck] ? all.filter((c) => TOPIC_BY_ID.get(c.topic).subject === deck) : all.filter((c) => c.topic === deck);
 }
 const deckTally = (deck) => tallyCards(deckCards(deck), cardStore ? cardStore.entries() : {}, cardToday());
@@ -15644,7 +15585,10 @@ const givenPill = (card) => (card.own ? h('span', { class: 'pill' }, 'Yours') : 
 // Three or more lines of words read better from the left than centred.
 const isLongAnswer = (text) => text.split('\n').filter((l) => l.trim() && !l.startsWith('$$') && !artName(l) && !CARD_NOTE.test(l)).length > 2;
 // Where the question on a card comes from.
-const cardSource = (card) => (card.source ? h('p', { class: `card-source ${card.lost ? 'is-lost' : ''}`.trim() }, card.lost ? `People lost marks here: ${card.source}` : `Based on ${card.source}`) : null);
+const cardSource = (card) => {
+  const words = [card.source && `${card.lost ? 'People lost marks here:' : 'Based on'} ${card.source}`, card.alsoIn && `Also a ${card.alsoIn} card`].filter(Boolean).join('. ');
+  return words ? h('p', { class: `card-source ${card.lost ? 'is-lost' : ''}`.trim() }, words) : null;
+};
 const STAGE_WORDS = { new: ['New', ''], learning: ['Learning', 'warn'], known: ['Known', 'good'] };
 
 function topicDeckView(topicId) {

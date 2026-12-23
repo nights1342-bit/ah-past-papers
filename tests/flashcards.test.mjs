@@ -21,7 +21,8 @@ await test('every topic has cards, every card belongs to a topic, and no id is u
   const used = new Set(cards.map((c) => c.topic));
   assert.deepEqual(topicIds.filter((t) => !used.has(t)), [], 'topics without cards');
   assert.deepEqual([...used].filter((t) => !topicIds.includes(t)), [], 'cards in a topic that does not exist');
-  assert.equal(new Set(cards.map((c) => c.id)).size, cards.length);
+  for (const letter of 'mpk') { const ids = cards.filter((c) => c.topic[0] === letter).map((c) => c.id); assert.equal(new Set(ids).size, ids.length, `an id twice in ${letter}`); }
+  for (const c of cards) assert.equal(c.id.startsWith(`${c.topic}/`), !c.alsoIn, c.id);
   for (const t of used) assert.ok(cards.filter((c) => c.topic === t).length >= 4, `${t} has very few cards`);
 });
 
@@ -99,10 +100,20 @@ await test('every Maths card about a method or a first step has several examples
 });
 
 await test('the same for Mechanics, where the cards that ask why have one example', () => {
-  const mechanics = cards.filter((c) => c.topic.startsWith('k-'));
+  const mechanics = cards.filter((c) => c.topic.startsWith('k-') && !c.alsoIn);
   for (const c of mechanics.filter((x) => ['method', 'first', 'check'].includes(x.kind))) assert.ok(c.others.length >= 1, `${c.id} has one example only`);
   for (const c of mechanics) { const fronts = api.cardExamples(c).map((x) => x.front); assert.equal(new Set(fronts).size, fronts.length, `${c.id} repeats an example`); }
   for (const c of mechanics.filter((x) => x.kind === 'check').flatMap((x) => api.cardExamples(x))) assert.match(c.back.replace(/^@@.*\n/, ''), /^\*\*(Right|Wrong)/, c.front);
+});
+
+await test('a card that two subjects share: one id, so one answer counts in both, and only the examples that were asked for', () => {
+  const list = '# m-a\n? x check !2024_P2_Q6 | one\n= 1\n~ two\n= 2\n~ three\n= 3\n& last\n# k-b\n+ m-a/x 1 3\n? own | f\n= b';
+  const [a, b, own] = plain(api.parseFlashcards(list));
+  assert.deepEqual([a.id, b.id, a.topic, b.topic, a.alsoIn, b.alsoIn, own.id], ['m-a/x', 'm-a/x', 'm-a', 'k-b', undefined, 'Maths', 'k-b/own']);
+  assert.deepEqual([b.kind, b.source, b.lost, b.back, b.others.map((o) => o.front)], ['check', 'Maths 2024 Paper 2, Q6', true, '1\nlast', ['three']]);
+  assert.deepEqual([a.source, a.others.length], ['2024 Paper 2, Q6', 2]);
+  assert.throws(() => api.parseFlashcards('# k-b\n+ m-a/x'), /not above it/);
+  assert.throws(() => api.parseFlashcards(list.replace('1 3', '1 4')), /does not exist/);
 });
 
 const grade = (e, g, extra = {}) => plain(api.scheduleCard(e, g, { today: TODAY, now: 5, ...extra }));
