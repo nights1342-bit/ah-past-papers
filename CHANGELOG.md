@@ -14,6 +14,16 @@ What students see is also written, in plain words, in the site's **What's new** 
 - **Nothing is lost for good.** Deleted cards are listed at the bottom of their topic with a Put back button, and a changed card has Put back the original. A card you wrote yourself is still deleted for good.
 - Changes are kept with the flashcard progress, in the browser and in the account (`edits` in the same `user_cards` document, so no SQL needs to be run). They are for the person who made them, and do not change the card for anybody else.
 
+## 2026-12-23 (PR 59)
+
+### Textbook chapters open inside the site, on the owner copy only
+
+- **The owner can add their pages of the Zeta Maths textbook and read a chapter like a past paper** (`#maths/textbook/zeta-1` to `zeta-26` on `owner.html`): each page as a picture, the sketch pad under it with its own saved working, and Show answer. Pages are added as pictures or a PDF to each chapter (and to its answers), or as one PDF of the whole book, which is split by the book's page numbers.
+- **No page of the book is in this repository or in any file of the site, and none may be added: the repository and both copies of the site are public.** The pages are files of the owner's account (category "Zeta Maths" in Notes), in the private `note-files` bucket, where the row rules of `supabase/notes-v2.sql` let only the login that added them read them. `owner.html` is a public address, so somebody else can open it, but they find no pages. Adding needs the marking service to say the login is the owner's.
+- Nothing to set up: it uses the Notes storage and its limits (100 MB a file, 600 MB and 60 files in all).
+- The student copy is unchanged: its Textbook tab still opens the ebook in a new tab.
+- New `textbookPages.js` section; checks in `tests/textbook.test.mjs` and `tests/browser/textbook-ui.mjs`.
+
 ## 2026-12-23 (PR 58)
 
 ### Every sketching flashcard shows the sketch, on the owner copy only

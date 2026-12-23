@@ -1244,6 +1244,7 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .hero-count { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--muted); }
 .hero-action { display: flex; flex-direction: column; gap: 0.5rem; }
 .hero-code { margin: 0; font-size: 0.85rem; text-align: center; color: var(--muted); }
+.book-add { margin-bottom: 1rem; }
 .hero-code strong { color: var(--text); user-select: all; }
 .hero-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.07); }
 .hero-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--glow-c), #b49cff); }
@@ -4653,21 +4654,22 @@ function buildPdf({ title, pages, images, created }) {
     pushText('\nendstream\nendobj\n');
   }
   pages.forEach((p, i) => {
+    const pageH = p.h || PDF_PAGE.h; // a page may have a height of its own
     const used = new Set();
     const body = [];
     for (const op of p.ops) {
       if (op.kind === 'text') {
-        body.push(`${pdfNum(op.gray)} g\nBT /${op.bold ? 'F2' : 'F1'} ${pdfNum(op.size)} Tf ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - op.y)} Td (`);
+        body.push(`${pdfNum(op.gray)} g\nBT /${op.bold ? 'F2' : 'F1'} ${pdfNum(op.size)} Tf ${pdfNum(op.x)} ${pdfNum(pageH - op.y)} Td (`);
         body.push(winAnsiBytes(op.text));
         body.push(') Tj ET\n');
       } else if (op.kind === 'rule') {
-        body.push(`${pdfNum(op.gray)} G 0.75 w ${pdfNum(op.x1)} ${pdfNum(PDF_PAGE.h - op.y)} m ${pdfNum(op.x2)} ${pdfNum(PDF_PAGE.h - op.y)} l S\n`);
+        body.push(`${pdfNum(op.gray)} G 0.75 w ${pdfNum(op.x1)} ${pdfNum(pageH - op.y)} m ${pdfNum(op.x2)} ${pdfNum(pageH - op.y)} l S\n`);
       } else if (op.kind === 'image') {
         const s = op.w / op.imgW;
         const fullH = op.imgH * s;
         const top = op.y - op.srcY * s; // where the top of the whole picture would be
         used.add(op.id);
-        body.push(`q ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - (op.y + op.h))} ${pdfNum(op.w)} ${pdfNum(op.h)} re W n ${pdfNum(op.w)} 0 0 ${pdfNum(fullH)} ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - top - fullH)} cm /Im${imageObj[op.id]} Do Q\n`);
+        body.push(`q ${pdfNum(op.x)} ${pdfNum(pageH - (op.y + op.h))} ${pdfNum(op.w)} ${pdfNum(op.h)} re W n ${pdfNum(op.w)} 0 0 ${pdfNum(fullH)} ${pdfNum(op.x)} ${pdfNum(pageH - top - fullH)} cm /Im${imageObj[op.id]} Do Q\n`);
       }
     }
     const bytes = [];
@@ -4682,7 +4684,7 @@ function buildPdf({ title, pages, images, created }) {
     pushText('\nendstream\nendobj\n');
     beginObject(pageObjs[i].pg);
     const xo = [...used].map((id) => `/Im${imageObj[id]} ${imageObj[id]} 0 R`).join(' ');
-    pushText(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_PAGE.w} ${PDF_PAGE.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pageObjs[i].content} 0 R >>\nendobj\n`);
+    pushText(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_PAGE.w} ${pageH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pageObjs[i].content} 0 R >>\nendobj\n`);
   });
   const xrefAt = length;
   pushText(`xref\n0 ${total}\n0000000000 65535 f \n`);
@@ -9805,7 +9807,7 @@ function startNotes(acc) {
     old.close();
     if (wasSignedIn) old.forgetIfSent();
     notesStore = makeNotesStore(acc);
-    if (state.tab === 'notes') renderPanel(); // the open tab starts again on the new store
+    if (state.tab === 'notes' || (OWNER_COPY && state.tab === 'maths' && state.sub.maths === 'textbook')) renderPanel(); // the open tab starts again on the new store
   });
 }
 
@@ -10916,7 +10918,7 @@ function bookSets(book) {
   return [];
 }
 function bookFacts(book) {
-  if (book.kind === 'textbook') return { text: `${ZETA_CHAPTERS.length} chapters, opens on Zeta\u2019s own site`, dashes: ZETA_CHAPTERS.map(() => 0), share: null };
+  if (book.kind === 'textbook') return { text: `${ZETA_CHAPTERS.length} chapters, ${OWNER_COPY ? 'with your own pages' : 'opens on Zeta\u2019s own site'}`, dashes: ZETA_CHAPTERS.map(() => 0), share: null };
   const sets = bookSets(book);
   const t = tally(paperKeys(book.subject));
   return {
@@ -16243,6 +16245,363 @@ function startCards(acc) {
   });
 }
 
+// ---- site/src/textbookPages.js
+/* The owner's own pages of the Maths textbook, on the owner copy only. The book is Zeta Press's paid ebook, so none of it is in this repository
+   or in any file of the site. The owner adds pictures or a PDF of the pages they may use, and those are kept as ordinary files of their
+   account: rows in user_notes and objects in the private note-files bucket, which only the login that added them can read
+   (supabase/notes-v2.sql). A chapter is then read a page at a time like a past paper question: the page as a picture, somewhere to write, and
+   Show answer. Anyone else who opens the owner copy finds no pages, and cannot add any.
+
+   A file is found by its subject (maths), its category (BOOK_CATEGORY) and its unit: 'Chapter 3', 'Chapter 3 answers' or 'Whole book'. */
+
+const BOOK_CATEGORY = 'Zeta Maths';
+const WHOLE_BOOK = 'Whole book';
+const BOOK_PLACE_KEY = 'ah-book-place-v1'; // { 'zeta-3': { page: 4, answer: 2 } }: where each chapter was left, on this device
+const chapterId = (n) => `zeta-${n}`;
+const chapterNumber = (id) => { const m = /^zeta-([1-9]\d?)$/.exec(String(id || '')); return m && Number(m[1]) <= 26 ? Number(m[1]) : 0; };
+
+function bookFile(notes, unit) {
+  const found = notes.filter((n) => n.kind === 'file' && n.file && n.file.type === 'application/pdf' && n.subject === 'maths' && n.category === BOOK_CATEGORY && n.unit === unit);
+  return found.sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
+}
+// The whole book says in its caption where chapter 1 is in the file, as the covers and contents may be numbered differently or left out.
+const bookStartText = (page) => `Chapter 1 starts on page ${page} of this file.`;
+const bookStart = (note, chapters) => { const m = /Chapter 1 starts on page (\d{1,4})/.exec(note.body || ''); return m && Number(m[1]) > 0 ? Number(m[1]) : chapters[0].start; };
+
+// Where the pages of chapter n (from 1) are: { note, from, to }, in pages of the file, with to null for "to the end". A file of the chapter's
+// own comes before the whole book. In the whole book the answers are what follows the last chapter. null when there is nothing.
+function chapterSource(notes, chapters, n, answers = false) {
+  const own = bookFile(notes, `Chapter ${n}${answers ? ' answers' : ''}`);
+  if (own) return { note: own, from: 1, to: null };
+  const book = bookFile(notes, WHOLE_BOOK);
+  if (!book) return null;
+  const shift = bookStart(book, chapters) - chapters[0].start;
+  if (answers) return { note: book, from: chapters[chapters.length - 1].end + shift + 1, to: null };
+  return { note: book, from: chapters[n - 1].start + shift, to: chapters[n - 1].end + shift };
+}
+// The page numbers of a source in a file of `count` pages. Pages the file does not have are left out.
+function sourcePages(source, count) {
+  const to = Math.min(source.to === null ? count : source.to, count);
+  return Array.from({ length: Math.max(0, to - Math.max(1, source.from) + 1) }, (_, i) => Math.max(1, source.from) + i);
+}
+
+const bookNotes = () => (OWNER_COPY && notesStore ? notesStore.getState().notes : []);
+const bookSignature = () => JSON.stringify([fileAllowance.owner, bookNotes().filter((n) => n.category === BOOK_CATEGORY && n.file).map((n) => [n.id, n.unit, n.file.path, n.body])]);
+// Draws the page again when a file is added, removed or arrives from the account, or when the login service says this is the owner.
+function watchBook(el) {
+  let was = bookSignature();
+  let seen = false;
+  const check = () => {
+    if (!el.isConnected) { if (seen) stop(); return; }
+    seen = true;
+    const now = bookSignature();
+    if (now !== was) { was = now; stop(); renderPanel(); }
+  };
+  const offs = [notesStore.subscribe(check), onFileAllowance(check)];
+  function stop() { for (const off of offs) off(); }
+  setTimeout(check, 0); // what changed between being drawn and being put on the page
+  return stop;
+}
+
+/* ---------- adding pages ---------- */
+
+const BOOK_ERRORS = {
+  mixed: 'Choose one PDF, or one or more pictures.',
+  pictures: 'One of those files is not a picture this browser can open. Use PNG, JPG or WebP pictures, or one PDF.',
+  not_pdf: 'That file is not a PDF, or it is damaged.',
+  too_big: 'That is too big. One file can be up to 100 MB.',
+  total: 'Your account is full: all your files together can be up to 600 MB. Remove some in Notes first.',
+  count: 'Your account already holds 60 files, the most it can. Remove some in Notes, or add the whole book as one PDF instead.',
+  limit: 'Your account already holds the most notes it can. Remove some in Notes first.',
+};
+const byFileName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
+
+// Pictures as one PDF, a picture on each page, so that a chapter is one file however many pages it has.
+async function picturesToPdf(files, title) {
+  const images = {};
+  const pages = [];
+  for (const [i, file] of files.entries()) {
+    const picture = await readPicture(file);
+    const size = pictureSize(picture);
+    const s = Math.min(1, 2000 / size.width, 2800 / size.height);
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(size.width * s));
+    c.height = Math.max(1, Math.round(size.height * s));
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(picture, 0, 0, c.width, c.height);
+    if (typeof picture.close === 'function') picture.close();
+    const blob = await canvasBlob(c, 'image/jpeg', 0.85);
+    const h1 = PDF_PAGE.w * c.height / c.width;
+    images[`p${i}`] = { w: c.width, h: c.height, jpeg: new Uint8Array(await blob.arrayBuffer()) };
+    pages.push({ h: h1, ops: [{ kind: 'image', id: `p${i}`, x: 0, y: 0, w: PDF_PAGE.w, h: h1, imgW: c.width, imgH: c.height, srcY: 0 }] });
+    c.width = 0;
+  }
+  return new Blob([buildPdf({ title, pages, images })], { type: 'application/pdf' });
+}
+
+// Keeps the chosen files as the file for `unit`, in place of the one before. Resolves '' or what went wrong, in words.
+async function addBookFile(unit, title, list) {
+  const store = notesStore;
+  const files = [...list].sort(byFileName);
+  const kinds = files.map((f) => importKind(f.name, f.type).kind);
+  if (!files.length) return '';
+  let blob;
+  if (files.length === 1 && kinds[0] === 'pdf') {
+    if (!looksLikePdf(await files[0].slice(0, 1024).arrayBuffer())) return BOOK_ERRORS.not_pdf;
+    blob = files[0];
+  } else if (kinds.every((k) => k === 'image')) {
+    try { blob = await picturesToPdf(files, title); } catch { return BOOK_ERRORS.pictures; }
+  } else return kinds.includes('pdf') ? BOOK_ERRORS.mixed : BOOK_ERRORS.pictures;
+  const old = bookFile(store.getState().notes, unit);
+  const id = old ? old.id : store.create({ subject: 'maths', unit, category: BOOK_CATEGORY, kind: 'file' });
+  if (!id) return BOOK_ERRORS.limit;
+  if (!old) store.update(id, { title });
+  const kept = await store.setFile(id, blob, { name: `${title}.pdf`, type: 'application/pdf' });
+  if (kept.ok) return '';
+  if (!old) store.remove(id);
+  return BOOK_ERRORS[kept.error] || 'The pages could not be saved. Try again.';
+}
+
+function addPagesButton(label, unit, title, say, { pdfOnly = false, main = false } = {}) {
+  const input = h('input', { type: 'file', accept: pdfOnly ? '.pdf,application/pdf' : '.pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp', hidden: true, 'data-book-unit': unit });
+  input.multiple = !pdfOnly;
+  const btn = h('button', { type: 'button', class: main ? 'btn go' : 'btn', onclick: () => input.click() }, label);
+  input.addEventListener('change', async () => {
+    const list = [...input.files];
+    input.value = '';
+    btn.disabled = true;
+    say('Adding the pages\u2026');
+    let problem;
+    try { problem = await addBookFile(unit, title, list); } catch { problem = 'The pages could not be saved. Try again.'; }
+    btn.disabled = false;
+    say(problem);
+  });
+  return [btn, input];
+}
+function removePagesButton(note, what) {
+  let sure = false;
+  const btn = h('button', { type: 'button', class: 'btn', onclick: () => {
+    if (sure) { notesStore.remove(note.id); return; }
+    sure = true;
+    btn.textContent = `Press again to remove ${what}`;
+  } }, `Remove ${what}`);
+  return btn;
+}
+
+/* ---------- the page of chapters ---------- */
+
+function bookPanel() {
+  const notes = bookNotes();
+  const whole = bookFile(notes, WHOLE_BOOK);
+  const status = h('p', { class: 'small muted', role: 'status' });
+  const say = (text) => { status.textContent = text; };
+  const start = h('input', { type: 'number', min: '1', max: '2000', inputmode: 'numeric' });
+  if (whole) {
+    start.value = String(bookStart(whole, ZETA_CHAPTERS));
+    start.addEventListener('change', () => { const n = Math.round(Number(start.value)); if (n > 0 && n <= 2000) notesStore.update(whole.id, { body: bookStartText(n) }); });
+  }
+  const openBook = () => window.open(ZETA_TEXTBOOK.url, '_blank', 'noopener');
+  const words = (n) => {
+    const pages = chapterSource(notes, ZETA_CHAPTERS, n);
+    const answers = chapterSource(notes, ZETA_CHAPTERS, n, true);
+    return pages ? `Pages${answers ? ' and answers' : ''} added` : 'No pages yet';
+  };
+  const el = h('div', {},
+    heroCard({
+      book: bookFor('maths', 'textbook'), eyebrow: 'Textbook', title: 'Zeta Maths textbook', text: 'Press a chapter to open its pages here, with answers and space to write. Only you can see them.',
+      action: [h('p', { class: 'hero-code' }, 'Access code ', h('strong', {}, ZETA_TEXTBOOK.password)), h('button', { type: 'button', class: 'btn go', onclick: openBook }, 'Open the ebook', icon('arrow', 16))],
+    }),
+    fileAllowance.owner ? h('section', { class: 'card info book-add' }, h('h2', {}, whole ? 'The whole book is added' : 'Add your pages'),
+      h('p', {}, whole ? 'Every chapter opens from it. A chapter with pages of its own shows those instead.' : 'Open a chapter to add its pages, as pictures or a PDF. If you have the whole book as one PDF, add it here and it is split into chapters for you.'),
+      whole ? field('Page of the file that chapter 1 starts on', start) : null,
+      h('div', { class: 'formulae-actions' }, addPagesButton(whole ? 'Replace the whole book' : 'Add the whole book (PDF)', WHOLE_BOOK, 'Zeta Maths, whole book', say, { pdfOnly: true }), whole ? removePagesButton(whole, 'the whole book') : null),
+      status) : h('p', { class: 'callout' }, 'Log in with the owner account to see and add pages.'),
+    h('ul', { class: 'topic-grid' }, ZETA_CHAPTERS.map((c, i) => h('li', {},
+      h('a', { class: 'topic-card ring-card', href: `#maths/textbook/${chapterId(i + 1)}` }, miniRing(chapterSource(notes, ZETA_CHAPTERS, i + 1) ? 1 : 0, i + 1),
+        h('span', { class: 'ring-words' }, h('span', { class: 'topic-name' }, c.title),
+          h('span', { class: 'topic-meta' }, `Pages ${c.start}\u2013${c.end} \u00b7 ${words(i + 1)}`)))))));
+  watchBook(el);
+  return el;
+}
+
+/* ---------- one chapter ---------- */
+
+function bookChapterView(n) {
+  const c = ZETA_CHAPTERS[n - 1];
+  const id = chapterId(n);
+  const notes = bookNotes();
+  const source = chapterSource(notes, ZETA_CHAPTERS, n);
+  const answerSource = chapterSource(notes, ZETA_CHAPTERS, n, true);
+  const status = h('p', { class: 'small muted', role: 'status' });
+  const say = (text) => { status.textContent = text; };
+  const ownFile = (unit) => bookFile(notes, unit);
+  const top = (...tools) => topBar([['Home', '#home'], [SUBJECTS.maths.label, '#maths'], [SECTION_LABEL.textbook, '#maths/textbook'], [c.title]], timerButton(), ...tools, formulaeButton('maths'));
+  const manage = () => {
+    if (!fileAllowance.owner) return [];
+    const unit = `Chapter ${n}`;
+    const title = `Zeta Maths, chapter ${n}`;
+    const [own, ownAnswers] = [ownFile(unit), ownFile(`${unit} answers`)];
+    return [
+      h('div', { class: 'formulae-actions' }, addPagesButton(own ? 'Replace pages' : 'Add pages', unit, title, say, { main: !source }), addPagesButton(ownAnswers ? 'Replace answers' : 'Add answers', `${unit} answers`, `${title}, answers`, say),
+        own ? removePagesButton(own, 'pages') : null, ownAnswers ? removePagesButton(ownAnswers, 'answers') : null),
+      status];
+  };
+
+  if (!source) {
+    const el = h('div', { class: 'page' }, top(),
+      h('div', { class: 'narrow' },
+        heroCard({ book: bookFor('maths', 'textbook'), eyebrow: `Zeta Maths \u00b7 Chapter ${n}`, title: c.title, text: `Pages ${c.start}\u2013${c.end} of the book` }),
+        h('section', { class: 'card info book-add' }, h('h2', {}, 'No pages here yet'),
+          h('p', {}, fileAllowance.owner ? 'Choose pictures of the pages (all of them at once) or one PDF. Pictures are put in order of their file names. They are kept in your account, where only you can see them.' : 'Log in with the owner account to see and add pages.'),
+          manage())));
+    watchBook(el);
+    return el;
+  }
+
+  let gone = false;
+  const docs = new Map(); // file path -> the open PDF
+  function openFile(note) {
+    const path = note.file.path;
+    if (!docs.has(path)) {
+      const doc = (async () => {
+        const got = await notesStore.getFile(note.id);
+        if (!got.ok) throw { say: got.error === 'offline' ? 'You are offline, and these pages are not on this device yet.' : 'These pages could not be fetched from your account.' };
+        const pdf = await openPdfPages(new Uint8Array(await got.blob.arrayBuffer()));
+        if (gone) { pdf.destroy(); throw { say: '' }; }
+        return pdf;
+      })();
+      docs.set(path, doc);
+      doc.catch(() => { docs.delete(path); }); // so that Try again does
+    }
+    return docs.get(path);
+  }
+
+  const place = () => { const p = readDevice(homeKey(BOOK_PLACE_KEY), {}); return p[id] && typeof p[id] === 'object' ? p[id] : {}; };
+  const keepPlace = (patch) => writeDevice(homeKey(BOOK_PLACE_KEY), { ...readDevice(homeKey(BOOK_PLACE_KEY), {}), [id]: { ...place(), ...patch } });
+
+  // One page at a time out of a source, drawn into `box`. pages is null until the file is open. onPage(index, total) runs when another page is shown.
+  function pageShower(from, box, name, onPage) {
+    let turn = 0; // a late answer to an earlier page is ignored
+    const shower = {
+      pages: null, at: 0,
+      async show(i) {
+        const mine = ++turn;
+        box.replaceChildren(h('div', { class: 'q-picture q-picture-wait', role: 'status', style: 'aspect-ratio: 210 / 297' }, 'Loading the page\u2026'));
+        try {
+          const pdf = await openFile(from.note);
+          if (mine !== turn || gone) return;
+          shower.pages = sourcePages(from, pdf.count);
+          if (!shower.pages.length) throw { say: 'The file ends before these pages. Check the page chapter 1 starts on, on the Textbook page.' };
+          shower.at = Math.min(Math.max(0, i), shower.pages.length - 1);
+          onPage(shower.at, shower.pages.length);
+          const canvas = await pdf.render(shower.pages[shower.at], 1000, Math.min(2, Math.max(1.5, window.devicePixelRatio || 1)));
+          if (mine !== turn || gone) { canvas.width = 0; return; }
+          canvas.className = 'q-canvas';
+          const label = name(shower.at);
+          const opener = h('button', { type: 'button', class: 'q-picture q-picture-btn', 'aria-label': `Enlarge ${label}`, onclick: () => openPictureViewer(canvas, label, opener, 'page') }, canvas);
+          box.replaceChildren(h('figure', { class: 'q-figure' }, opener));
+        } catch (e) {
+          if (mine !== turn || gone) return;
+          box.replaceChildren(h('p', { class: 'panel-text', role: 'alert' }, (e && e.say) || pdfFailText(e)), h('button', { type: 'button', class: 'btn', onclick: () => shower.show(i) }, 'Try again'));
+        }
+      },
+    };
+    return shower;
+  }
+
+  const bookPages = c.end - c.start + 1;
+  const pageName = (i, total) => (total === bookPages ? `Page ${c.start + i}` : `Page ${i + 1} of ${total}`); // the book's own number when the file has the chapter's every page
+  const title = h('h1', { tabindex: '-1' }, 'Page');
+  const strip = h('div', { class: 'q-strip', role: 'group', 'aria-label': 'Pages' });
+  const card = h('div', { class: 'q-card' });
+  const answer = h('section', { class: 'q-answer', 'aria-label': 'Answers' });
+  answer.hidden = true;
+  const ink = inkPad((text, ok) => { ink.saved.textContent = text; ink.saved.classList.toggle('is-bad', !ok); }, {
+    picture: () => card.querySelector('.q-canvas'), marking: () => null, changed: () => {}, fileName: () => `working-${id}-page-${pages.at + 1}.png`,
+  });
+  const pages = pageShower(source, card, (i) => `${c.title}, ${pageName(i, pages.pages.length).toLowerCase()}`, (i, total) => {
+    title.replaceChildren(pageName(i, total), total === bookPages ? h('span', {}, ` of ${c.start}\u2013${c.end}`) : '');
+    if (strip.children.length !== total) strip.replaceChildren(...Array.from({ length: total }, (_, k) => h('button', { type: 'button', 'aria-label': pageName(k, total), onclick: () => go(k) }, String(total === bookPages ? c.start + k : k + 1))));
+    [...strip.children].forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    prevBtn.disabled = i === 0;
+    nextBtn.disabled = i === total - 1;
+    keepPlace({ page: i });
+    const key = `${id}:page-${i + 1}`; // each page has its own working, kept like a question's
+    if (ink.key() !== key) ink.load(key);
+  });
+  function go(i) {
+    if (!pages.pages || i < 0 || i >= pages.pages.length || i === pages.at) return;
+    toggleAnswer(false);
+    pages.show(i);
+    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+  }
+
+  const answerBox = h('div', {});
+  const answerTitle = h('p', { class: 'label', role: 'status' }, 'Answers');
+  const answers = answerSource ? pageShower(answerSource, answerBox, (i) => `${c.title}, answers, page ${i + 1}`, (i, total) => {
+    answerTitle.textContent = total > 1 ? `Answers \u00b7 page ${i + 1} of ${total}` : 'Answers';
+    answerPrev.disabled = i === 0;
+    answerNext.disabled = i === total - 1;
+    keepPlace({ answer: i });
+  }) : null;
+  const answerPrev = h('button', { type: 'button', class: 'q-mark', 'aria-label': 'Previous answer page', onclick: () => answers.show(answers.at - 1) }, icon('back', 15));
+  const answerNext = h('button', { type: 'button', class: 'q-mark', 'aria-label': 'Next answer page', onclick: () => answers.show(answers.at + 1) }, icon('chevron', 15));
+  const answerBtn = h('button', { type: 'button', class: 'q-mark q-show', 'aria-expanded': 'false', onclick: () => toggleAnswer() }, 'Show answer');
+  function toggleAnswer(on = answer.hidden) {
+    if (on === !answer.hidden) return;
+    answer.hidden = !on;
+    answerBtn.textContent = on ? 'Hide answer' : 'Show answer';
+    answerBtn.setAttribute('aria-expanded', String(on));
+    if (!on) return;
+    if (!answers) answer.replaceChildren(answerTitle, h('p', { class: 'panel-text' }, 'No answers have been added for this chapter. Press Add answers beside the page.'));
+    else {
+      answer.replaceChildren(h('div', { class: 'formulae-actions' }, answerTitle, h('span', { class: 'q-gap' }), answerPrev, answerNext), answerBox);
+      answers.show(Number(place().answer) || 0);
+    }
+    answer.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
+  }
+
+  const noteBtn = h('button', { type: 'button', class: 'q-mark', onclick: () => { ink.note.hidden = !ink.note.hidden; if (!ink.note.hidden) ink.note.focus(); } }, icon('note', 15), 'Note');
+  const prevBtn = h('button', { type: 'button', class: 'q-mark q-prev', 'aria-label': 'Previous page', onclick: () => go(pages.at - 1) }, icon('back', 15));
+  const nextBtn = h('button', { type: 'button', class: 'btn go', onclick: () => go(pages.at + 1) }, 'Next page', icon('arrow', 16));
+  let zoom = 1;
+  const zoomBy = (d) => { zoom = Math.min(1.6, Math.max(0.6, zoom + d)); root.style.setProperty('--q-zoom', String(zoom)); };
+  const zooms = h('div', { class: 'q-zooms' }, h('button', { type: 'button', class: 'top-ic', 'aria-label': 'Smaller page', onclick: () => zoomBy(-0.1) }, '\u2212'), h('button', { type: 'button', class: 'top-ic', 'aria-label': 'Bigger page', onclick: () => zoomBy(0.1) }, '+'));
+  const from = Math.max(0, Math.min(n - 4, ZETA_CHAPTERS.length - 8));
+  const root = h('div', { class: 'practice', style: `--glow-c:${bookFor('maths', 'textbook').glow}` },
+    h('div', { class: 'q-main' },
+      h('div', { class: 'q-head' }, h('div', {}, h('p', { class: 'label' }, `Zeta Maths \u00b7 Chapter ${n}`), title)),
+      strip, workChoice(), h('div', { class: 'q-work' }, ink.bar, ink.tip, card, ink.note, ink.sheet),
+      h('div', { class: 'q-bar' }, prevBtn, noteBtn, h('span', { class: 'q-gap' }), answerBtn, nextBtn), answer),
+    h('aside', { class: 'q-side', 'aria-label': 'This chapter' },
+      h('strong', {}, c.title), manage(),
+      h('p', { class: 'label' }, 'Chapters'),
+      h('ul', { class: 'q-near' }, ZETA_CHAPTERS.slice(from, from + 8).map((x, i) => h('li', {}, h('a', { href: `#maths/textbook/${chapterId(from + i + 1)}`, 'aria-current': x === c ? 'page' : null }, x.title)))),
+      h('p', { class: 'q-keys' }, 'Keys: ', h('kbd', {}, 'A'), ' answer, ', h('kbd', {}, '\u2190'), h('kbd', {}, '\u2192'), ' move')));
+
+  const onKey = (e) => {
+    if (isTypingTarget(e.target) || document.querySelector('dialog[open]')) return;
+    const k = e.key.toLowerCase();
+    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) ink.redo(); else ink.undo(); return; }
+    if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); ink.redo(); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (k === 'a') toggleAnswer(); else if (e.key === 'ArrowRight') go(pages.at + 1); else if (e.key === 'ArrowLeft') go(pages.at - 1);
+  };
+  document.addEventListener('keydown', onKey);
+  const unwatch = watchBook(root);
+  practiceTeardown = () => {
+    gone = true;
+    unwatch();
+    document.removeEventListener('keydown', onKey);
+    ink.close();
+    for (const doc of docs.values()) doc.then((pdf) => pdf.destroy(), () => {});
+  };
+  pages.show(Number(place().page) || 0);
+  return h('div', { class: 'page is-practice' }, top(zooms), root);
+}
+
 // ---- site/src/app.js
 /* Page logic. DATA ({ topics, papers, reports }) is injected by tools/build.mjs. All text from data is added with
    textContent (through h()), never as HTML. */
@@ -16905,6 +17264,7 @@ const ZETA_CHAPTERS = [
 ];
 
 function textbookPanel() {
+  if (OWNER_COPY) return bookPanel(); // the owner's own pages (textbookPages.js)
   const launchBook = () => window.open(ZETA_TEXTBOOK.url, '_blank', 'noopener');
   return h('div', {},
     heroCard({
@@ -17397,7 +17757,7 @@ const HUB_CARDS = {
   papers: { icon: 'papers', desc: 'Every paper with its marking instructions and course report.', meta: (s, f) => `${f.papers} papers · ${yearSpan(f)}` },
   topics: { icon: 'topics', desc: 'Past paper questions sorted under each topic, with the picture of each question.', meta: (s, f) => `${formatCount(f.questions)} questions · ${f.topics} topics` },
   // Maths only: the Zeta Maths textbook, with the book's own chapters.
-  textbook: { icon: 'book', desc: 'The Zeta Maths textbook, which opens in a new tab, with its access code and chapters.', meta: () => `${ZETA_CHAPTERS.length} chapters` },
+  textbook: { icon: 'book', desc: OWNER_COPY ? 'Your pages of the Zeta Maths textbook, a chapter at a time, with answers and space to write.' : 'The Zeta Maths textbook, which opens in a new tab, with its access code and chapters.', meta: () => `${ZETA_CHAPTERS.length} chapters` },
   daily: { icon: 'daily', desc: 'One question a day, the same for everyone.', meta: () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) },
   extra: { icon: 'extra', desc: 'Extra practice questions as PDFs, sorted by topic and kept apart from Questions by Topic.', meta: (s) => (extraFileCount(s) ? `${countWords(extraFileCount(s), 'PDF', 'PDFs')} in ${countWords(extraCategories(s).length, 'category', 'categories')}` : 'Nothing added yet') },
   worksheet: { icon: 'worksheet', desc: 'Choose topics and years, gather the matching questions and make a PDF worksheet.', meta: (s, f) => `${formatCount(f.questions)} questions to choose from` },
@@ -18024,6 +18384,7 @@ function renderSubject(subject) {
   const sub = state.sub[subject];
   if (sub === 'hub') return hubView(subject);
   if (sub === 'practice') return practiceView(subject, questionSet(subject, state.topic[subject]));
+  if (sub === 'textbook' && state.topic[subject]) return bookChapterView(chapterNumber(state.topic[subject]));
   const body = h('div', {}, sectionFor(subject, sub));
   const inCategory = sub === 'extra' && state.topic[subject] ? extraCategory(subject, state.topic[subject]) : null;
   const onePaper = sub === 'papers' && state.topic[subject] ? PAPERS.find((p) => p.id === state.topic[subject]) : null;
@@ -19984,7 +20345,7 @@ function renderPanel() {
 
 /* ---------- where the page is: the address after the # ---------- */
 
-// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/papers/<paper id>, #maths/topics/<topic id>, #maths/practice/<paper or topic id>/<question>, #maths/extra/<category id>, #sketch, #notes, #tracker, #failed, #whatsnew,
+// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/papers/<paper id>, #maths/topics/<topic id>, #maths/practice/<paper or topic id>/<question>, #maths/extra/<category id>, #maths/textbook/<chapter> (owner copy), #sketch, #notes, #tracker, #failed, #whatsnew,
 // #flashcards, #flashcards/<subject or topic id>, #flashcards/study/<the same> (what is due) and #flashcards/all/<the same> (every card).
 // #maths/finder is the old name of #maths/topics.
 function parseRoute(hash) {
@@ -20003,6 +20364,7 @@ function parseRoute(hash) {
   if (!SECTION_IDS.includes(sub) || !hubCardIds(head, [sub]).length) return { tab: head, sub: 'hub', topic: null }; // no such section in this subject
   const topic = sub === 'papers' && third && PAPERS.some((p) => p.id === third && p.subject === head) ? third
     : sub === 'topics' && third && DATA.topics[head].some((t) => t.id === third) ? third
+    : sub === 'textbook' && OWNER_COPY && chapterNumber(third) ? third // the owner's own pages of a chapter
     : sub === 'extra' && third && extraCategory(head, third) ? third : null; // a category of the Extra Questions
   return { tab: head, sub, topic };
 }
@@ -20092,7 +20454,7 @@ function watchQuoteDay() {
 
 function renderAll() {
   document.body.dataset.subject = state.tab;
-  document.body.dataset.view = SUBJECTS[state.tab] ? state.sub[state.tab] : state.tab === 'flashcards' && state.cards.study ? 'study' : state.tab;
+  document.body.dataset.view = SUBJECTS[state.tab] ? (state.sub[state.tab] === 'textbook' && state.topic[state.tab] ? 'practice' : state.sub[state.tab]) : state.tab === 'flashcards' && state.cards.study ? 'study' : state.tab;
   const book = SUBJECTS[state.tab] ? bookFor(state.tab, state.sub[state.tab] === 'practice' ? questionSet(state.tab, state.topic[state.tab]).kind : state.sub[state.tab]) : state.tab === 'flashcards' && state.cards.deck ? CARD_BOOKS[deckSubject(state.cards.deck)] : null;
   if (book) document.body.style.setProperty('--glow', book.glow); else document.body.style.removeProperty('--glow');
   document.title = pageTitle(titleSection()) + (OWNER_COPY ? ' · Owner' : '');
