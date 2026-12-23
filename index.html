@@ -1018,6 +1018,7 @@ html.board-full .site-header, html.pad-full .site-header { display: none; }
    status dot, and the Textbook (Zeta Maths) page. See CHANGELOG for notes.
    ====================================================================== */
 
+.style-subjects { width: max-content; max-width: 100%; margin: 0 0 1rem; }
 /* progress ring: a circular stat used on the Past Papers and Textbook headers in place of a linear bar */
 .ring { position: relative; display: grid; place-items: center; flex: none; }
 .ring svg { transform: rotate(-90deg); }
@@ -1264,7 +1265,6 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .hero-count { margin: 0.6rem 0 0; font-size: 0.8rem; color: var(--muted); }
 .hero-action { display: flex; flex-direction: column; gap: 0.5rem; }
 .hero-code { margin: 0; font-size: 0.85rem; text-align: center; color: var(--muted); }
-.book-add { margin-bottom: 1rem; }
 .hero-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: rgba(255, 255, 255, 0.07); }
 .hero-bar span { display: block; height: 100%; background: linear-gradient(90deg, var(--glow-c), #b49cff); }
 .ring .ring-fill { stroke: var(--glow-c, var(--glow)); }
@@ -1303,6 +1303,7 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .paper-detail { padding: 1rem 1.2rem; }
 .hub-card { border-top-width: 1px; }
 .hub-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr)); }
+.hub-grid.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
 .hub-grid > li, .hub-grid.four > li { grid-column: auto; }
 .topic-jump { margin: 0 0 1rem; }
 .tab-hint, .summary-line { font-size: 0.85rem; color: var(--muted); }
@@ -1432,9 +1433,10 @@ kbd { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.2
 .q-keys { margin: 0; font-size: 0.7rem; color: var(--muted); }
 .q-keys kbd { margin-right: 0.15rem; }
 .seg { display: flex; padding: 2px; background: rgba(255, 255, 255, 0.05); border-radius: 9px; }
-.seg button { min-height: 30px; padding: 0 0.7rem; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; background: none; border: 0; border-radius: 7px; cursor: pointer; }
-.seg button:hover { color: var(--text); }
-.seg [aria-pressed="true"] { color: var(--text); background: rgba(255, 255, 255, 0.13); }
+.seg button, .seg a { display: inline-grid; place-items: center; min-height: 30px; padding: 0 0.7rem; font: inherit; font-size: 0.78rem; font-weight: 600; color: var(--muted); white-space: nowrap; background: none; border: 0; border-radius: 7px; cursor: pointer; }
+.seg a { text-decoration: none; }
+.seg button:hover, .seg a:hover { color: var(--text); }
+.seg [aria-pressed="true"], .seg [aria-current="page"] { color: var(--text); background: rgba(255, 255, 255, 0.13); }
 .page-top .btn.is-on { color: #08080c; background: #fff; border-color: transparent; }
 .q-zooms { display: flex; }
 
@@ -1682,6 +1684,7 @@ body[data-subject="flashcards"] { --accent: #c4b5fd; }
   <div class="wrap">
     <p><strong>Independent.</strong> This site is independent. It is not run or endorsed by Qualifications Scotland.</p>
     <p><strong>Credit.</strong> The past papers and marking instructions are produced by Qualifications Scotland (formerly SQA). This site links to them. For every Maths, Mechanics and Physics question it also shows a cropped picture of the question taken from the published paper, so you can work on it on the sketch pad; if a picture cannot be loaded the site draws a summary card instead. Every paper remains the work of Qualifications Scotland.</p>
+    <p><strong>Past Paper Style Questions.</strong> These questions and their mark schemes were written for this site with AI. They are not from any past paper and not from Qualifications Scotland, and they may contain mistakes.</p>
     <p><strong>Extra Questions.</strong> The PDFs under Extra Questions are not produced by Qualifications Scotland. Each one is the work of its own author.</p>
     <p><strong>Official and archive links.</strong> A link marked Official goes to a Qualifications Scotland or SQA web address. A link marked Archive goes to a school, teacher or other site that keeps older papers; it is not official and may move or disappear.</p>
     <p><strong>Check the details.</strong> Topic labels and question summaries were written for this site by reading each paper, and may contain mistakes. Marks are shown only where they could be confirmed. Always check the paper itself and the official course page.</p>
@@ -2183,6 +2186,7 @@ const SPEC_NOTES = {"maths": "Also left out because they are not in the current 
 // A short name that tells every paper apart: 'Maths 2026 Paper 1 · Q1'. Specimen, exemplar and old-course papers say so, because they share
 // a year with a normal paper. A question labelled with a letter (Maths 2003 uses A1 to B6) is shown as printed.
 function sheetName(subjectLabel, paper, n) {
+  if (paper.style) return `${subjectLabel} style, ${paper.paperLabel} · Q${n}`;
   const parts = [subjectLabel, String(paper.year)];
   if (paper.status === 'specimen') parts.push('specimen');
   if (paper.status === 'exemplar') parts.push('exemplar');
@@ -4082,7 +4086,7 @@ function failedPanel() {
 
   function paint(st) {
     banner.paint(st);
-    const rows = listFailed(PAPERS, st.failed).filter((r) => failedView.subject === 'all' || (r.paper && r.paper.subject === failedView.subject) || (!r.paper && failedView.subject === 'all'));
+    const rows = listFailed([...PAPERS, ...STYLE_PAPERS], st.failed).filter((r) => failedView.subject === 'all' || (r.paper && r.paper.subject === failedView.subject) || (!r.paper && failedView.subject === 'all'));
     const total = Object.keys(st.failed).length;
     const sig = `${failedView.subject}|${rows.map((r) => r.key).join(',')}|${total}`;
     if (sig === lastSig) return;
@@ -4737,22 +4741,21 @@ function buildPdf({ title, pages, images, created }) {
     pushText('\nendstream\nendobj\n');
   }
   pages.forEach((p, i) => {
-    const pageH = p.h || PDF_PAGE.h; // a page may have a height of its own
     const used = new Set();
     const body = [];
     for (const op of p.ops) {
       if (op.kind === 'text') {
-        body.push(`${pdfNum(op.gray)} g\nBT /${op.bold ? 'F2' : 'F1'} ${pdfNum(op.size)} Tf ${pdfNum(op.x)} ${pdfNum(pageH - op.y)} Td (`);
+        body.push(`${pdfNum(op.gray)} g\nBT /${op.bold ? 'F2' : 'F1'} ${pdfNum(op.size)} Tf ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - op.y)} Td (`);
         body.push(winAnsiBytes(op.text));
         body.push(') Tj ET\n');
       } else if (op.kind === 'rule') {
-        body.push(`${pdfNum(op.gray)} G 0.75 w ${pdfNum(op.x1)} ${pdfNum(pageH - op.y)} m ${pdfNum(op.x2)} ${pdfNum(pageH - op.y)} l S\n`);
+        body.push(`${pdfNum(op.gray)} G 0.75 w ${pdfNum(op.x1)} ${pdfNum(PDF_PAGE.h - op.y)} m ${pdfNum(op.x2)} ${pdfNum(PDF_PAGE.h - op.y)} l S\n`);
       } else if (op.kind === 'image') {
         const s = op.w / op.imgW;
         const fullH = op.imgH * s;
         const top = op.y - op.srcY * s; // where the top of the whole picture would be
         used.add(op.id);
-        body.push(`q ${pdfNum(op.x)} ${pdfNum(pageH - (op.y + op.h))} ${pdfNum(op.w)} ${pdfNum(op.h)} re W n ${pdfNum(op.w)} 0 0 ${pdfNum(fullH)} ${pdfNum(op.x)} ${pdfNum(pageH - top - fullH)} cm /Im${imageObj[op.id]} Do Q\n`);
+        body.push(`q ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - (op.y + op.h))} ${pdfNum(op.w)} ${pdfNum(op.h)} re W n ${pdfNum(op.w)} 0 0 ${pdfNum(fullH)} ${pdfNum(op.x)} ${pdfNum(PDF_PAGE.h - top - fullH)} cm /Im${imageObj[op.id]} Do Q\n`);
       }
     }
     const bytes = [];
@@ -4767,7 +4770,7 @@ function buildPdf({ title, pages, images, created }) {
     pushText('\nendstream\nendobj\n');
     beginObject(pageObjs[i].pg);
     const xo = [...used].map((id) => `/Im${imageObj[id]} ${imageObj[id]} 0 R`).join(' ');
-    pushText(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_PAGE.w} ${pageH}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pageObjs[i].content} 0 R >>\nendobj\n`);
+    pushText(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PDF_PAGE.w} ${PDF_PAGE.h}] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << ${xo} >> >> /Contents ${pageObjs[i].content} 0 R >>\nendobj\n`);
   });
   const xrefAt = length;
   pushText(`xref\n0 ${total}\n0000000000 65535 f \n`);
@@ -5770,7 +5773,7 @@ function cleanTimerState(raw, now) {
 // Change OFFLINE_VERSION together with MEDIA_CACHE in sw.js whenever any existing file in q/, m/ or formulae/ changes, or phones keep the old
 // picture. Adding new files does not need it: the saved count simply shows the new ones as not saved yet and Continue saving fetches them.
 const OFFLINE_VERSION = 4;
-const OFFLINE_APPROX_BYTES = 112157542; // size of q/, m/ and formulae/ when this was written; tests/offline.test.mjs checks it is still close
+const OFFLINE_APPROX_BYTES = 126192636; // size of q/, m/, style/ and formulae/ when this was written; tests/offline.test.mjs checks it is still close
 const OFFLINE_PARALLEL = 4;            // files fetched at once while saving
 const offlineCacheName = (version = OFFLINE_VERSION) => `ah-media-v${version}`;
 
@@ -5780,7 +5783,7 @@ const stripFile = (paperId, parts, part, folder = 'q/') => (parts === 1 ? `${fol
 
 // Every file to save, in a fixed order and without repeats: the question picture strips of every paper, then the marking instruction
 // strips, then the formula sheets.
-function offlineFiles(pictures, formulaLists, markings) {
+function offlineFiles(pictures, formulaLists, markings, style = {}) {
   const out = [];
   const seen = new Set();
   const add = (f) => { if (typeof f === 'string' && f && !seen.has(f)) { seen.add(f); out.push(f); } };
@@ -5791,6 +5794,7 @@ function offlineFiles(pictures, formulaLists, markings) {
       for (let i = 0; i < parts; i++) add(stripFile(id, parts, i, folder));
     }
   }
+  for (const id of Object.keys(style || {}).sort()) { add(`style/${id}.webp`); add(`style/${id}-answers.webp`); }
   for (const subject of Object.keys(formulaLists || {}).sort()) {
     for (const x of Array.isArray(formulaLists[subject]) ? formulaLists[subject] : []) if (x && typeof x.path === 'string') add(x.path);
   }
@@ -9890,7 +9894,7 @@ function startNotes(acc) {
     old.close();
     if (wasSignedIn) old.forgetIfSent();
     notesStore = makeNotesStore(acc);
-    if (state.tab === 'notes' || (OWNER_COPY && state.tab === 'maths' && state.sub.maths === 'textbook')) renderPanel(); // the open tab starts again on the new store
+    if (state.tab === 'notes') renderPanel(); // the open tab starts again on the new store
   });
 }
 
@@ -9902,6 +9906,15 @@ function startNotes(acc) {
    The newest release is also shown once in a window when someone opens the site, until they close it (see announceNewRelease), so a new
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
+  {
+    version: '1.28', date: '2026-12-23',
+    changes: [
+      'There is a new book on the home page: Past Paper Style Questions. It has 600 new questions for Maths, Physics and Mechanics, 10 for every topic, each with a mark scheme.',
+      'They were written for this site in the style of a past paper. You answer them, check them and mark them the same way as past paper questions.',
+      'The Maths Textbook on the home page now opens the Zeta Maths book straight away, in a new tab.',
+      'If you saved the site for offline use, save it again to get the new questions.',
+    ],
+  },
   {
     version: '1.27', date: '2026-12-23',
     changes: [
@@ -10977,7 +10990,7 @@ function workChoice() {
 }
 
 // ---- site/src/library.js
-/* The library: the seven books on the home page's shelf, the sets of questions behind them (one paper, or one topic), what has been done in
+/* The library: the eight books on the home page's shelf, the sets of questions behind them (one paper, or one topic), what has been done in
    each, the search box in the top bar, and the page furniture the subject pages share (the top bar, the header card and the ring cards).
    Marks live in the same two lists as before (progress.js): Correct is a tick, Wrong is a tick plus the Failed list, and Revisit is the
    Failed list alone. The day-by-day count and the last set opened are kept by workSync.js. */
@@ -10986,13 +10999,15 @@ function workChoice() {
 const BOOKS = [
   { id: 'maths-papers', subject: 'maths', sub: 'papers', kind: 'papers', name: 'Maths Past Papers', line: 'Mathematics', title: 'Past Papers', art: 'knot', paper: '#eef4fb', glow: '#7dd3fc', deep: '#1b5f97' },
   { id: 'maths-topics', subject: 'maths', sub: 'topics', kind: 'topics', name: 'Maths Topics', line: 'Mathematics', title: 'Topics', art: 'star', paper: '#f0f1fc', glow: '#8fa8ff', deep: '#3437a6' },
-  { id: 'maths-textbook', subject: 'maths', sub: 'textbook', kind: 'textbook', name: 'Maths Textbook', line: 'Zeta Maths', title: 'Textbook', art: 'prism', paper: '#f5f0fc', glow: '#c4a1ff', deep: '#4c1d95' },
+  { id: 'maths-textbook', subject: 'maths', sub: 'textbook', kind: 'textbook', name: 'Maths Textbook', line: 'Zeta Maths', title: 'Textbook', art: 'prism', paper: '#f5f0fc', glow: '#c4a1ff', deep: '#4c1d95' }, // opens on Zeta's own site, in a new tab
   { id: 'physics-papers', subject: 'physics', sub: 'papers', kind: 'papers', name: 'Physics Past Papers', line: 'Physics', title: 'Past Papers', art: 'planet', paper: '#fcf0f1', glow: '#ff8593', deep: '#8f1d37' },
   { id: 'physics-topics', subject: 'physics', sub: 'topics', kind: 'topics', name: 'Physics Topics', line: 'Physics', title: 'Topics', art: 'atom', paper: '#fcf0f7', glow: '#ff8fd3', deep: '#8a1a69' },
   { id: 'mechanics-papers', subject: 'mechanics', sub: 'papers', kind: 'papers', name: 'Mechanics Past Papers', line: 'Mechanics', title: 'Past Papers', art: 'gear', paper: '#fcf5ea', glow: '#ffb85c', deep: '#9a4d08' },
   { id: 'mechanics-topics', subject: 'mechanics', sub: 'topics', kind: 'topics', name: 'Mechanics Topics', line: 'Mechanics', title: 'Topics', art: 'cradle', paper: '#eef9f3', glow: '#6ee7b7', deep: '#0d6b4d' },
+  // One book for all three subjects (stylePanel): subject is only the one it opens at.
+  { id: 'style', subject: 'maths', sub: 'style', kind: 'style', name: 'Past Paper Style Questions', line: 'All three subjects', title: 'Past Paper Style Questions', art: 'pages', paper: '#edf8fa', glow: '#5fe0ee', deep: '#0b5a6b' },
 ];
-const bookFor = (subject, sub) => BOOKS.find((b) => b.subject === subject && b.sub === sub) || BOOKS.find((b) => b.subject === subject);
+const bookFor = (subject, sub) => BOOKS.find((b) => b.sub === sub && (b.subject === subject || b.kind === 'style')) || BOOKS.find((b) => b.subject === subject);
 const calmMotion = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 const wideScreen = window.matchMedia ? window.matchMedia('(min-width: 861px)') : { matches: true, addEventListener() {} };
 
@@ -11045,19 +11060,40 @@ function lastSet() {
 
 // "2025 Paper 2", "2026 Paper", "2015 Paper, old course": short, and different for every paper of a subject and year.
 function paperTitle(p) {
+  if (p.style) return `Past paper style, ${p.paperLabel}`;
   const old = /old course/.test(p.paperLabel) ? ', old course' : '';
   return `${p.year} ${shortPaperLabel(p.paperLabel).replace(/^(Question|Exam) paper$/, 'Paper').replace(/ question paper$/, ' paper')}${old}`;
 }
 
+/* The Past Paper Style Questions: written for this site in the style of an exam, not taken from any paper (tools/style/README.md). The questions
+   of one topic are kept in the shape of a paper, so that the question page, the marks, the Failed list and the sketch pad treat them like any
+   other. They are not in PAPERS, so nothing that counts past papers counts them. STYLE_QUESTIONS holds where each one is on its picture. */
+const STYLE_ID = 'style-';
+const STYLE_PAPERS = Object.entries(DATA.topics).flatMap(([subject, topics]) => topics.filter((t) => STYLE_QUESTIONS[t.id]).map((t) => ({
+  id: STYLE_ID + t.id, topicId: t.id, subject, style: true, status: 'standard', year: 'Past Paper Style Questions,', paperLabel: t.name,
+  questions: STYLE_QUESTIONS[t.id].q.map(([summary, marks], i) => ({ n: String(i + 1), summary, marks, topicIds: [t.id] })),
+})));
+// Where a question (or its mark scheme) of theirs is: [0, top, height], as pictureSpot gives it. null for any other paper.
+function styleSpot(paperId, n, answers = false) {
+  const p = STYLE_PAPERS.find((x) => x.id === paperId);
+  const at = p && STYLE_QUESTIONS[p.topicId].q[Number(n) - 1];
+  return at ? [0, ...(answers ? at.slice(4, 6) : at.slice(2, 4))] : null;
+}
+const styleAddress = (topicId, answers = false) => `style/${topicId}${answers ? '-answers' : ''}.webp`;
+const styleKeys = (subject) => STYLE_PAPERS.filter((p) => !subject || p.subject === subject).flatMap((p) => p.questions.map((q) => questionDoneKey(p.id, q.n)));
+
 const questionSets = new Map();
-// A set is what the question page works through: one paper (its questions in order) or one topic (newest first). null when there is none.
+// A set is what the question page works through: one paper (its questions in order), one topic (newest first), or one topic of the Past Paper
+// Style Questions. null when there is none.
 function questionSet(subject, id) {
   const key = `${subject}/${id}`;
   if (questionSets.has(key)) return questionSets.get(key);
-  const p = PAPERS.find((x) => x.id === id && x.subject === subject);
+  const p = [...PAPERS, ...STYLE_PAPERS].find((x) => x.id === id && x.subject === subject);
   const t = p ? null : (DATA.topics[subject] || []).find((x) => x.id === id);
   let set = null;
-  if (p && p.tagged) {
+  if (p && p.style) {
+    set = { id, subject, kind: 'style', name: p.paperLabel, unit: DATA.topics[subject].find((x) => x.id === p.topicId).unit, paper: p, rows: p.questions.map((q) => ({ p, q })) };
+  } else if (p && p.tagged) {
     set = { id, subject, kind: 'papers', name: paperTitle(p), paper: p, rows: p.questions.map((q) => ({ p, q })) };
   } else if (t) {
     set = { id, subject, kind: 'topics', name: t.name, unit: t.unit, rows: findQuestions(PAPERS, { subject, topicIds: [id] }).map((r) => ({ p: r.paper, q: r.question })) };
@@ -11099,12 +11135,13 @@ const paperKeys = (subject) => PAPERS.filter((p) => p.tagged && (!subject || p.s
 function bookSets(book) {
   if (book.kind === 'papers') return PAPERS.filter((p) => p.subject === book.subject && p.tagged).map((p) => questionSet(book.subject, p.id)).filter(Boolean);
   if (book.kind === 'topics') return DATA.topics[book.subject].map((t) => questionSet(book.subject, t.id)).filter(Boolean);
+  if (book.kind === 'style') return STYLE_PAPERS.map((p) => questionSet(p.subject, p.id));
   return [];
 }
 function bookFacts(book) {
-  if (book.kind === 'textbook') return { text: `${ZETA_CHAPTERS.length} chapters, ${OWNER_COPY ? 'with your own pages' : 'opens on Zeta\u2019s own site'}`, dashes: ZETA_CHAPTERS.map(() => 0), share: null };
+  if (book.kind === 'textbook') return { text: `${ZETA_CHAPTERS.length} chapters, opens in a new tab`, dashes: ZETA_CHAPTERS.map(() => 0), share: null };
   const sets = bookSets(book);
-  const t = tally(paperKeys(book.subject));
+  const t = tally(book.kind === 'style' ? styleKeys() : paperKeys(book.subject));
   return {
     text: `${countWords(sets.length, book.kind === 'papers' ? 'paper' : 'topic', book.kind === 'papers' ? 'papers' : 'topics')}, ${formatCount(t.done)} of ${formatCount(t.total)} questions done`,
     dashes: sets.map((s) => share(tally(s.keys))), share: share(t),
@@ -11187,6 +11224,10 @@ function buildSearchIndex() {
       put(2, 'Paper', paperTitle(p), label, `#${s}/papers/${p.id}`);
       p.questions.forEach((q, i) => put(3, 'Question', q.summary, `${label} ${paperTitle(p)}, question ${q.n}`, `#${s}/practice/${p.id}/${i + 1}`));
     }
+    for (const p of STYLE_PAPERS) {
+      if (p.subject !== s) continue;
+      p.questions.forEach((q, i) => put(3.5, 'Question', q.summary, `${label}, ${paperTitle(p)}, question ${q.n}`, `#${s}/practice/${p.id}/${i + 1}`));
+    }
   }
   return out;
 }
@@ -11266,7 +11307,7 @@ function dressSidebar(tabsEl) {
       h('span', {}, text), fraction === null ? null : h('i', { class: fraction >= 1 ? 'is-full' : fraction > 0 ? 'is-part' : '' }));
     const tree = h('div', { class: 'side-tree', id: treeId, role: 'group', 'aria-label': `${SUBJECTS[s].label} pages` });
     const fill = () => tree.replaceChildren(
-      link(`#${s}/papers`, 'Past Papers'), s === 'maths' ? link('#maths/textbook', 'Textbook') : '',
+      link(`#${s}/papers`, 'Past Papers'), s === 'maths' ? link('#maths/textbook', 'Textbook') : '', link(`#${s}/style`, SECTION_LABEL.style),
       ...DATA.topics[s].map((t) => { const set = questionSet(s, t.id); return link(`#${s}/topics/${t.id}`, t.name, set ? share(tally(set.keys)) : 0); }));
     const toggle = h('button', { type: 'button', class: 'side-toggle', 'aria-controls': treeId, 'aria-label': `${SUBJECTS[s].label} topics` }, icon('chevron', 14));
     const show = (on) => { tree.hidden = !on; toggle.setAttribute('aria-expanded', String(on)); if (on) fill(); };
@@ -11393,6 +11434,16 @@ function homeView() {
       meter(f.share, book.glow),
       h('span', { class: 'lib-foot' }, h('span', {}, `${n} ${book.kind}`), h('span', {}, `${formatCount(t.done)}/${formatCount(t.total)} questions`)));
   };
+  const styleCard = (subject) => {
+    const { glow } = bookFor(subject, 'topics');
+    const sets = STYLE_PAPERS.filter((p) => p.subject === subject).length;
+    const t = tally(styleKeys(subject));
+    return h('a', { class: 'lib-card', href: `#${subject}/style`, style: `--glow-c:${glow}` },
+      h('span', { class: 'lib-top' }, h('span', { class: 'lib-ic' }, icon('topics', 19)), h('span', { class: 'lib-pct' }, String(percent(share(t))), h('small', {}, '%'))),
+      h('span', { class: 'lib-name' }, `${SUBJECTS[subject].label} style questions`), h('span', { class: 'lib-desc' }, 'Written for this site, with mark schemes'),
+      meter(share(t), glow),
+      h('span', { class: 'lib-foot' }, h('span', {}, countWords(sets, 'topic', 'topics')), h('span', {}, `${formatCount(t.done)}/${formatCount(t.total)} questions`)));
+  };
   const tool = (ic, name, desc, href) => h('a', { class: 'lib-card is-tool', href }, h('span', { class: 'lib-ic' }, icon(ic, 19)), h('span', { class: 'lib-words' }, h('span', { class: 'lib-name' }, name), h('span', { class: 'lib-desc' }, desc)));
   const library = () => h('section', { class: 'dash-library', 'aria-labelledby': 'dash-lib' },
     h('div', { class: 'dash-lib-head' }, h('div', {}, h('p', { class: 'label' }, 'Library'), h('h2', { id: 'dash-lib' }, 'Everything you can practise')),
@@ -11411,8 +11462,10 @@ function homeView() {
         meter(t.known / t.total, glow),
         h('span', { class: 'lib-foot' }, h('span', {}, t.due ? `${t.due} due today` : countWords(t.total, 'card', 'cards')), h('span', {}, `${t.known}/${t.total} known`)));
     }))),
+    h('p', { class: 'label' }, 'Past Paper Style Questions'),
+    h('div', { class: 'lib-grid' }, Object.keys(SUBJECTS).map((s) => styleCard(s))),
     h('p', { class: 'label' }, 'Textbook and extra questions'),
-    h('div', { class: 'lib-grid' }, tool('book', 'Maths Textbook', `Zeta Maths, ${ZETA_CHAPTERS.length} chapters`, '#maths/textbook'),
+    h('div', { class: 'lib-grid' }, h('a', { class: 'lib-card is-tool', ...ZETA_LINK }, h('span', { class: 'lib-ic' }, icon('book', 19)), h('span', { class: 'lib-words' }, h('span', { class: 'lib-name' }, 'Maths Textbook'), h('span', { class: 'lib-desc' }, `Zeta Maths, ${ZETA_CHAPTERS.length} chapters, opens in a new tab`))),
       Object.keys(SUBJECTS).filter((s) => extraFileCount(s)).map((s) => tool('extra', `Extra ${SUBJECTS[s].label}`, `${countWords(extraFileCount(s), 'PDF', 'PDFs')} of extra practice`, `#${s}/extra`))),
     h('p', { class: 'label' }, 'Tools'),
     h('div', { class: 'lib-grid' }, tool('sketch', 'Sketch pad', 'Rough working space', '#sketch'), tool('note', 'Notes', 'Typed notes, whiteboards and files', '#notes'),
@@ -11429,11 +11482,13 @@ const meter = (fraction, colour = null) => h('span', { class: 'meter', 'aria-hid
 
 // The shelf. One book is always out, lit, with its details underneath; pointing at another (or tabbing to it) swaps them and turns the
 // light behind the page to its colour. Pressing a book opens it. On a touch screen the first press takes a book out and the second opens it.
+const ZETA_LINK = { get href() { return ZETA_TEXTBOOK.url; }, target: '_blank', rel: 'noopener' };
+const bookLink = (b) => (b.kind === 'textbook' ? { ...ZETA_LINK } : { href: `#${b.subject}/${b.sub}` });
 function bookShelf() {
   const FILTERS = [
     ['all', 'Whole library', countWords(BOOKS.length, 'book', 'books'), () => true],
     ['papers', 'Exam papers', 'Maths, Physics and Mechanics', (b) => b.kind === 'papers'],
-    ['topics', 'Topic practice', 'Past paper questions, one topic at a time', (b) => b.kind === 'topics'],
+    ['topics', 'Topic practice', 'One topic at a time', (b) => b.kind === 'topics' || b.kind === 'style'],
     ['textbook', 'Textbook', 'Zeta Maths, Advanced Higher', (b) => b.kind === 'textbook'],
   ];
   let filter = 'all';
@@ -11442,12 +11497,13 @@ function bookShelf() {
   const info = h('div', { class: 'shelf-info' });
   const els = new Map();
   const shelf = h('ul', { class: 'shelf' }, BOOKS.map((b) => {
-    const a = h('a', { class: 'shelf-book', href: `#${b.subject}/${b.sub}`, 'aria-label': b.name, 'data-book': b.id }, coverFace(b));
+    const a = h('a', { class: 'shelf-book', ...bookLink(b), 'aria-label': b.kind === 'textbook' ? `${b.name}, opens in a new tab` : b.name, 'data-book': b.id }, coverFace(b));
     els.set(b.id, a);
     a.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') pick(b); });
     a.addEventListener('focus', () => { if (a.matches(':focus-visible')) pick(b); });
     a.addEventListener('click', (e) => {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return;
+      if (active === b && b.kind === 'textbook') return; // the link itself opens it, in a new tab
       e.preventDefault();
       if (active !== b) { pick(b); return; }
       open(b);
@@ -11465,13 +11521,13 @@ function bookShelf() {
     const b = active;
     const f = bookFacts(b);
     const last = lastSet();
-    const go = last && last.set.subject === b.subject && last.set.kind === b.kind ? last.set : null;
+    const go = last && last.set.kind === b.kind && (last.set.subject === b.subject || b.kind === 'style') ? last.set : null;
     info.style.setProperty('--glow-c', b.glow);
     info.replaceChildren(h('div', { class: 'shelf-words' },
       h('h2', {}, b.name), h('p', {}, f.text),
       h('span', { class: 'dashes', 'aria-hidden': 'true' }, f.dashes.map((x) => h('i', { style: `--p:${x}` }))),
       h('div', { class: 'shelf-btns' },
-        h('a', { class: 'btn open-book', href: `#${b.subject}/${b.sub}`, onclick: (e) => { if (e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); open(b); } }, 'Open book'),
+        h('a', { class: 'btn open-book', ...bookLink(b), onclick: (e) => { if (b.kind === 'textbook' || e.ctrlKey || e.metaKey || e.shiftKey) return; e.preventDefault(); open(b); } }, b.kind === 'textbook' ? 'Open in a new tab' : 'Open book'),
         go ? h('a', { class: 'btn', href: practiceHref(go) }, `Continue ${go.name}`) : null)));
   }
   function pick(b) {
@@ -11527,7 +11583,7 @@ function bookShelf() {
   }));
 
   const last = lastSet();
-  pick(BOOKS.find((b) => b.id === homeBook) || (last && BOOKS.find((b) => b.subject === last.set.subject && b.kind === last.set.kind)) || BOOKS[0]);
+  pick(BOOKS.find((b) => b.id === homeBook) || (last && bookFor(last.set.subject, last.set.kind)) || BOOKS[0]);
   trackPainter(info, paintInfo);
   return { shelf, info, filters };
 }
@@ -11894,6 +11950,7 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking }) {
 function practiceView(subject, set) {
   const meta = SUBJECTS[subject];
   const topicSet = set.kind === 'topics';
+  const own = set.kind === 'style'; // the Past Paper Style Questions, which have no paper to open
   let at = Math.min(Math.max(0, state.question || 0), set.rows.length - 1);
   let showing = false; // the answer
   const book = bookFor(subject, set.kind);
@@ -11933,7 +11990,7 @@ function practiceView(subject, set) {
   const nextBtn = h('button', { type: 'button', class: 'btn go', onclick: () => next() });
   const bar = h('div', { class: 'q-bar' }, prevBtn, marks, noteBtn, h('span', { class: 'q-gap' }), answerBtn, nextBtn);
 
-  function next() { if (at < set.rows.length - 1) show(at + 1); else window.location.hash = `#${subject}/${set.kind}/${set.id}`; }
+  function next() { if (at < set.rows.length - 1) show(at + 1); else window.location.hash = own ? `#${subject}/style` : `#${subject}/${set.kind}/${set.id}`; }
   function toggleAnswer(on = !showing) {
     showing = on;
     answerBtn.textContent = on ? 'Hide answer' : 'Show answer';
@@ -11943,7 +12000,7 @@ function practiceView(subject, set) {
     const { p, q } = set.rows[at];
     const block = markingBlock(p, q);
     answer.replaceChildren(h('p', { class: 'label' }, `Answer \u00b7 Question ${q.n}`),
-      block || h('p', { class: 'panel-text' }, 'There is no picture of the marking instructions for this question. The links below open them in full.'), linkRow(p));
+      block || h('p', { class: 'panel-text' }, 'There is no picture of the marking instructions for this question. The links below open them in full.'), linkRow(p) || '');
     if (block) block.querySelector('.mk-toggle').click(); // this page has its own button for it
     answer.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
   }
@@ -11964,7 +12021,8 @@ function practiceView(subject, set) {
     const t = tally(set.keys);
     const { p, q } = set.rows[at];
     // the sets next to this one: papers of the subject newest first, or the topics of the same unit
-    const near = topicSet ? DATA.topics[subject].filter((x) => x.unit === set.unit).map((x) => questionSet(subject, x.id)).filter(Boolean)
+    const near = own ? STYLE_PAPERS.filter((x) => x.subject === subject).map((x) => questionSet(subject, x.id)).filter((x) => x.unit === set.unit)
+      : topicSet ? DATA.topics[subject].filter((x) => x.unit === set.unit).map((x) => questionSet(subject, x.id)).filter(Boolean)
       : listPapers(PAPERS, { subject }).map((x) => questionSet(subject, x.id)).filter(Boolean);
     const here = near.indexOf(set);
     const from = Math.max(0, Math.min(here - 3, near.length - 8));
@@ -11974,9 +12032,9 @@ function practiceView(subject, set) {
       h('div', { class: 'q-side-head' }, progressRing(percent(share(t)), '', 58), h('div', {}, h('strong', {}, set.name), h('span', {}, `${t.done} of ${t.total} marked`))),
       meter(share(t)),
       h('div', { class: 'q-counts' }, [['c', 'Correct'], ['w', 'Wrong'], ['r', 'Revisit']].map(([k, label]) => h('div', { class: `is-${k}` }, h('strong', {}, String(t[k])), h('span', {}, label)))),
-      h('p', { class: 'label' }, topicSet ? 'In this unit' : `${meta.label} papers`),
+      h('p', { class: 'label' }, topicSet || own ? 'In this unit' : `${meta.label} papers`),
       h('ul', { class: 'q-near' }, near.slice(from, from + 8).map((s) => h('li', {}, h('a', { href: practiceHref(s), 'aria-current': s === set ? 'page' : null }, s.name)))),
-      h('p', { class: 'label' }, topicSet ? 'From this paper' : 'Same topic elsewhere'),
+      h('p', { class: 'label' }, topicSet ? 'From this paper' : own ? 'From past papers' : 'Same topic elsewhere'),
       h('div', { class: 'q-else' }, elsewhere.map((s) => h('a', { class: 'pill', href: practiceHref(s) }, s.name))),
       h('div', { class: 'q-steps' }, step(near[here - 1], -1), step(near[here + 1], 1)),
       h('p', { class: 'q-keys' }, 'Keys: ', h('kbd', {}, 'C'), h('kbd', {}, 'W'), h('kbd', {}, 'R'), ' mark, ', h('kbd', {}, 'A'), ' answer, ', h('kbd', {}, '\u2190'), h('kbd', {}, '\u2192'), ' move'));
@@ -12033,8 +12091,8 @@ function practiceView(subject, set) {
   show(at, { first: true });
 
   return h('div', { class: 'page is-practice' },
-    topBar([['Home', '#home'], [meta.label, `#${subject}`], [SECTION_LABEL[set.kind], `#${subject}/${set.kind}`], [set.name, `#${subject}/${set.kind}/${set.id}`], ['Questions']],
-      timerButton(), views, writeBtn, soloBtn, zooms, formulaeButton(subject)),
+    topBar([['Home', '#home'], [meta.label, `#${subject}`], [SECTION_LABEL[set.kind], `#${subject}/${set.kind}`], ...(own ? [[set.name]] : [[set.name, `#${subject}/${set.kind}/${set.id}`], ['Questions']])],
+      timerButton(), own ? null : views, writeBtn, soloBtn, zooms, formulaeButton(subject)),
     root);
 }
 
@@ -16429,363 +16487,6 @@ function startCards(acc) {
   });
 }
 
-// ---- site/src/textbookPages.js
-/* The owner's own pages of the Maths textbook, on the owner copy only. The book is Zeta Press's paid ebook, so none of it is in this repository
-   or in any file of the site. The owner adds pictures or a PDF of the pages they may use, and those are kept as ordinary files of their
-   account: rows in user_notes and objects in the private note-files bucket, which only the login that added them can read
-   (supabase/notes-v2.sql). A chapter is then read a page at a time like a past paper question: the page as a picture, somewhere to write, and
-   Show answer. Anyone else who opens the owner copy finds no pages, and cannot add any.
-
-   A file is found by its subject (maths), its category (BOOK_CATEGORY) and its unit: 'Chapter 3', 'Chapter 3 answers' or 'Whole book'. */
-
-const BOOK_CATEGORY = 'Zeta Maths';
-const WHOLE_BOOK = 'Whole book';
-const BOOK_PLACE_KEY = 'ah-book-place-v1'; // { 'zeta-3': { page: 4, answer: 2 } }: where each chapter was left, on this device
-const chapterId = (n) => `zeta-${n}`;
-const chapterNumber = (id) => { const m = /^zeta-([1-9]\d?)$/.exec(String(id || '')); return m && Number(m[1]) <= 26 ? Number(m[1]) : 0; };
-
-function bookFile(notes, unit) {
-  const found = notes.filter((n) => n.kind === 'file' && n.file && n.file.type === 'application/pdf' && n.subject === 'maths' && n.category === BOOK_CATEGORY && n.unit === unit);
-  return found.sort((a, b) => b.updatedAt - a.updatedAt)[0] || null;
-}
-// The whole book says in its caption where chapter 1 is in the file, as the covers and contents may be numbered differently or left out.
-const bookStartText = (page) => `Chapter 1 starts on page ${page} of this file.`;
-const bookStart = (note, chapters) => { const m = /Chapter 1 starts on page (\d{1,4})/.exec(note.body || ''); return m && Number(m[1]) > 0 ? Number(m[1]) : chapters[0].start; };
-
-// Where the pages of chapter n (from 1) are: { note, from, to }, in pages of the file, with to null for "to the end". A file of the chapter's
-// own comes before the whole book. In the whole book the answers are what follows the last chapter. null when there is nothing.
-function chapterSource(notes, chapters, n, answers = false) {
-  const own = bookFile(notes, `Chapter ${n}${answers ? ' answers' : ''}`);
-  if (own) return { note: own, from: 1, to: null };
-  const book = bookFile(notes, WHOLE_BOOK);
-  if (!book) return null;
-  const shift = bookStart(book, chapters) - chapters[0].start;
-  if (answers) return { note: book, from: chapters[chapters.length - 1].end + shift + 1, to: null };
-  return { note: book, from: chapters[n - 1].start + shift, to: chapters[n - 1].end + shift };
-}
-// The page numbers of a source in a file of `count` pages. Pages the file does not have are left out.
-function sourcePages(source, count) {
-  const to = Math.min(source.to === null ? count : source.to, count);
-  return Array.from({ length: Math.max(0, to - Math.max(1, source.from) + 1) }, (_, i) => Math.max(1, source.from) + i);
-}
-
-const bookNotes = () => (OWNER_COPY && notesStore ? notesStore.getState().notes : []);
-const bookSignature = () => JSON.stringify([fileAllowance.owner, bookNotes().filter((n) => n.category === BOOK_CATEGORY && n.file).map((n) => [n.id, n.unit, n.file.path, n.body])]);
-// Draws the page again when a file is added, removed or arrives from the account, or when the login service says this is the owner.
-function watchBook(el) {
-  let was = bookSignature();
-  let seen = false;
-  const check = () => {
-    if (!el.isConnected) { if (seen) stop(); return; }
-    seen = true;
-    const now = bookSignature();
-    if (now !== was) { was = now; stop(); renderPanel(); }
-  };
-  const offs = [notesStore.subscribe(check), onFileAllowance(check)];
-  function stop() { for (const off of offs) off(); }
-  setTimeout(check, 0); // what changed between being drawn and being put on the page
-  return stop;
-}
-
-/* ---------- adding pages ---------- */
-
-const BOOK_ERRORS = {
-  mixed: 'Choose one PDF, or one or more pictures.',
-  pictures: 'One of those files is not a picture this browser can open. Use PNG, JPG or WebP pictures, or one PDF.',
-  not_pdf: 'That file is not a PDF, or it is damaged.',
-  too_big: 'That is too big. One file can be up to 100 MB.',
-  total: 'Your account is full: all your files together can be up to 600 MB. Remove some in Notes first.',
-  count: 'Your account already holds 60 files, the most it can. Remove some in Notes, or add the whole book as one PDF instead.',
-  limit: 'Your account already holds the most notes it can. Remove some in Notes first.',
-};
-const byFileName = (a, b) => a.name.localeCompare(b.name, undefined, { numeric: true });
-
-// Pictures as one PDF, a picture on each page, so that a chapter is one file however many pages it has.
-async function picturesToPdf(files, title) {
-  const images = {};
-  const pages = [];
-  for (const [i, file] of files.entries()) {
-    const picture = await readPicture(file);
-    const size = pictureSize(picture);
-    const s = Math.min(1, 2000 / size.width, 2800 / size.height);
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(size.width * s));
-    c.height = Math.max(1, Math.round(size.height * s));
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, c.width, c.height);
-    ctx.drawImage(picture, 0, 0, c.width, c.height);
-    if (typeof picture.close === 'function') picture.close();
-    const blob = await canvasBlob(c, 'image/jpeg', 0.85);
-    const h1 = PDF_PAGE.w * c.height / c.width;
-    images[`p${i}`] = { w: c.width, h: c.height, jpeg: new Uint8Array(await blob.arrayBuffer()) };
-    pages.push({ h: h1, ops: [{ kind: 'image', id: `p${i}`, x: 0, y: 0, w: PDF_PAGE.w, h: h1, imgW: c.width, imgH: c.height, srcY: 0 }] });
-    c.width = 0;
-  }
-  return new Blob([buildPdf({ title, pages, images })], { type: 'application/pdf' });
-}
-
-// Keeps the chosen files as the file for `unit`, in place of the one before. Resolves '' or what went wrong, in words.
-async function addBookFile(unit, title, list) {
-  const store = notesStore;
-  const files = [...list].sort(byFileName);
-  const kinds = files.map((f) => importKind(f.name, f.type).kind);
-  if (!files.length) return '';
-  let blob;
-  if (files.length === 1 && kinds[0] === 'pdf') {
-    if (!looksLikePdf(await files[0].slice(0, 1024).arrayBuffer())) return BOOK_ERRORS.not_pdf;
-    blob = files[0];
-  } else if (kinds.every((k) => k === 'image')) {
-    try { blob = await picturesToPdf(files, title); } catch { return BOOK_ERRORS.pictures; }
-  } else return kinds.includes('pdf') ? BOOK_ERRORS.mixed : BOOK_ERRORS.pictures;
-  const old = bookFile(store.getState().notes, unit);
-  const id = old ? old.id : store.create({ subject: 'maths', unit, category: BOOK_CATEGORY, kind: 'file' });
-  if (!id) return BOOK_ERRORS.limit;
-  if (!old) store.update(id, { title });
-  const kept = await store.setFile(id, blob, { name: `${title}.pdf`, type: 'application/pdf' });
-  if (kept.ok) return '';
-  if (!old) store.remove(id);
-  return BOOK_ERRORS[kept.error] || 'The pages could not be saved. Try again.';
-}
-
-function addPagesButton(label, unit, title, say, { pdfOnly = false, main = false } = {}) {
-  const input = h('input', { type: 'file', accept: pdfOnly ? '.pdf,application/pdf' : '.pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp', hidden: true, 'data-book-unit': unit });
-  input.multiple = !pdfOnly;
-  const btn = h('button', { type: 'button', class: main ? 'btn go' : 'btn', onclick: () => input.click() }, label);
-  input.addEventListener('change', async () => {
-    const list = [...input.files];
-    input.value = '';
-    btn.disabled = true;
-    say('Adding the pages\u2026');
-    let problem;
-    try { problem = await addBookFile(unit, title, list); } catch { problem = 'The pages could not be saved. Try again.'; }
-    btn.disabled = false;
-    say(problem);
-  });
-  return [btn, input];
-}
-function removePagesButton(note, what) {
-  let sure = false;
-  const btn = h('button', { type: 'button', class: 'btn', onclick: () => {
-    if (sure) { notesStore.remove(note.id); return; }
-    sure = true;
-    btn.textContent = `Press again to remove ${what}`;
-  } }, `Remove ${what}`);
-  return btn;
-}
-
-/* ---------- the page of chapters ---------- */
-
-function bookPanel() {
-  const notes = bookNotes();
-  const whole = bookFile(notes, WHOLE_BOOK);
-  const status = h('p', { class: 'small muted', role: 'status' });
-  const say = (text) => { status.textContent = text; };
-  const start = h('input', { type: 'number', min: '1', max: '2000', inputmode: 'numeric' });
-  if (whole) {
-    start.value = String(bookStart(whole, ZETA_CHAPTERS));
-    start.addEventListener('change', () => { const n = Math.round(Number(start.value)); if (n > 0 && n <= 2000) notesStore.update(whole.id, { body: bookStartText(n) }); });
-  }
-  const openBook = () => window.open(ZETA_TEXTBOOK.url, '_blank', 'noopener');
-  const words = (n) => {
-    const pages = chapterSource(notes, ZETA_CHAPTERS, n);
-    const answers = chapterSource(notes, ZETA_CHAPTERS, n, true);
-    return pages ? `Pages${answers ? ' and answers' : ''} added` : 'No pages yet';
-  };
-  const el = h('div', {},
-    heroCard({
-      book: bookFor('maths', 'textbook'), eyebrow: 'Textbook', title: 'Zeta Maths textbook', text: 'Press a chapter to open its pages here, with answers and space to write. Only you can see them.',
-      action: [h('p', { class: 'hero-code' }, 'It asks for your school\u2019s access code'), h('button', { type: 'button', class: 'btn go', onclick: openBook }, 'Open the ebook', icon('arrow', 16))],
-    }),
-    fileAllowance.owner ? h('section', { class: 'card info book-add' }, h('h2', {}, whole ? 'The whole book is added' : 'Add your pages'),
-      h('p', {}, whole ? 'Every chapter opens from it. A chapter with pages of its own shows those instead.' : 'Open a chapter to add its pages, as pictures or a PDF. If you have the whole book as one PDF, add it here and it is split into chapters for you.'),
-      whole ? field('Page of the file that chapter 1 starts on', start) : null,
-      h('div', { class: 'formulae-actions' }, addPagesButton(whole ? 'Replace the whole book' : 'Add the whole book (PDF)', WHOLE_BOOK, 'Zeta Maths, whole book', say, { pdfOnly: true }), whole ? removePagesButton(whole, 'the whole book') : null),
-      status) : h('p', { class: 'callout' }, 'Log in with the owner account to see and add pages.'),
-    h('ul', { class: 'topic-grid' }, ZETA_CHAPTERS.map((c, i) => h('li', {},
-      h('a', { class: 'topic-card ring-card', href: `#maths/textbook/${chapterId(i + 1)}` }, miniRing(chapterSource(notes, ZETA_CHAPTERS, i + 1) ? 1 : 0, i + 1),
-        h('span', { class: 'ring-words' }, h('span', { class: 'topic-name' }, c.title),
-          h('span', { class: 'topic-meta' }, `Pages ${c.start}\u2013${c.end} \u00b7 ${words(i + 1)}`)))))));
-  watchBook(el);
-  return el;
-}
-
-/* ---------- one chapter ---------- */
-
-function bookChapterView(n) {
-  const c = ZETA_CHAPTERS[n - 1];
-  const id = chapterId(n);
-  const notes = bookNotes();
-  const source = chapterSource(notes, ZETA_CHAPTERS, n);
-  const answerSource = chapterSource(notes, ZETA_CHAPTERS, n, true);
-  const status = h('p', { class: 'small muted', role: 'status' });
-  const say = (text) => { status.textContent = text; };
-  const ownFile = (unit) => bookFile(notes, unit);
-  const top = (...tools) => topBar([['Home', '#home'], [SUBJECTS.maths.label, '#maths'], [SECTION_LABEL.textbook, '#maths/textbook'], [c.title]], timerButton(), ...tools, formulaeButton('maths'));
-  const manage = () => {
-    if (!fileAllowance.owner) return [];
-    const unit = `Chapter ${n}`;
-    const title = `Zeta Maths, chapter ${n}`;
-    const [own, ownAnswers] = [ownFile(unit), ownFile(`${unit} answers`)];
-    return [
-      h('div', { class: 'formulae-actions' }, addPagesButton(own ? 'Replace pages' : 'Add pages', unit, title, say, { main: !source }), addPagesButton(ownAnswers ? 'Replace answers' : 'Add answers', `${unit} answers`, `${title}, answers`, say),
-        own ? removePagesButton(own, 'pages') : null, ownAnswers ? removePagesButton(ownAnswers, 'answers') : null),
-      status];
-  };
-
-  if (!source) {
-    const el = h('div', { class: 'page' }, top(),
-      h('div', { class: 'narrow' },
-        heroCard({ book: bookFor('maths', 'textbook'), eyebrow: `Zeta Maths \u00b7 Chapter ${n}`, title: c.title, text: `Pages ${c.start}\u2013${c.end} of the book` }),
-        h('section', { class: 'card info book-add' }, h('h2', {}, 'No pages here yet'),
-          h('p', {}, fileAllowance.owner ? 'Choose pictures of the pages (all of them at once) or one PDF. Pictures are put in order of their file names. They are kept in your account, where only you can see them.' : 'Log in with the owner account to see and add pages.'),
-          manage())));
-    watchBook(el);
-    return el;
-  }
-
-  let gone = false;
-  const docs = new Map(); // file path -> the open PDF
-  function openFile(note) {
-    const path = note.file.path;
-    if (!docs.has(path)) {
-      const doc = (async () => {
-        const got = await notesStore.getFile(note.id);
-        if (!got.ok) throw { say: got.error === 'offline' ? 'You are offline, and these pages are not on this device yet.' : 'These pages could not be fetched from your account.' };
-        const pdf = await openPdfPages(new Uint8Array(await got.blob.arrayBuffer()));
-        if (gone) { pdf.destroy(); throw { say: '' }; }
-        return pdf;
-      })();
-      docs.set(path, doc);
-      doc.catch(() => { docs.delete(path); }); // so that Try again does
-    }
-    return docs.get(path);
-  }
-
-  const place = () => { const p = readDevice(homeKey(BOOK_PLACE_KEY), {}); return p[id] && typeof p[id] === 'object' ? p[id] : {}; };
-  const keepPlace = (patch) => writeDevice(homeKey(BOOK_PLACE_KEY), { ...readDevice(homeKey(BOOK_PLACE_KEY), {}), [id]: { ...place(), ...patch } });
-
-  // One page at a time out of a source, drawn into `box`. pages is null until the file is open. onPage(index, total) runs when another page is shown.
-  function pageShower(from, box, name, onPage) {
-    let turn = 0; // a late answer to an earlier page is ignored
-    const shower = {
-      pages: null, at: 0,
-      async show(i) {
-        const mine = ++turn;
-        box.replaceChildren(h('div', { class: 'q-picture q-picture-wait', role: 'status', style: 'aspect-ratio: 210 / 297' }, 'Loading the page\u2026'));
-        try {
-          const pdf = await openFile(from.note);
-          if (mine !== turn || gone) return;
-          shower.pages = sourcePages(from, pdf.count);
-          if (!shower.pages.length) throw { say: 'The file ends before these pages. Check the page chapter 1 starts on, on the Textbook page.' };
-          shower.at = Math.min(Math.max(0, i), shower.pages.length - 1);
-          onPage(shower.at, shower.pages.length);
-          const canvas = await pdf.render(shower.pages[shower.at], 1000, Math.min(2, Math.max(1.5, window.devicePixelRatio || 1)));
-          if (mine !== turn || gone) { canvas.width = 0; return; }
-          canvas.className = 'q-canvas';
-          const label = name(shower.at);
-          const opener = h('button', { type: 'button', class: 'q-picture q-picture-btn', 'aria-label': `Enlarge ${label}`, onclick: () => openPictureViewer(canvas, label, opener, 'page') }, canvas);
-          box.replaceChildren(h('figure', { class: 'q-figure' }, opener));
-        } catch (e) {
-          if (mine !== turn || gone) return;
-          box.replaceChildren(h('p', { class: 'panel-text', role: 'alert' }, (e && e.say) || pdfFailText(e)), h('button', { type: 'button', class: 'btn', onclick: () => shower.show(i) }, 'Try again'));
-        }
-      },
-    };
-    return shower;
-  }
-
-  const bookPages = c.end - c.start + 1;
-  const pageName = (i, total) => (total === bookPages ? `Page ${c.start + i}` : `Page ${i + 1} of ${total}`); // the book's own number when the file has the chapter's every page
-  const title = h('h1', { tabindex: '-1' }, 'Page');
-  const strip = h('div', { class: 'q-strip', role: 'group', 'aria-label': 'Pages' });
-  const card = h('div', { class: 'q-card' });
-  const answer = h('section', { class: 'q-answer', 'aria-label': 'Answers' });
-  answer.hidden = true;
-  const ink = inkPad((text, ok) => { ink.saved.textContent = text; ink.saved.classList.toggle('is-bad', !ok); }, {
-    picture: () => card.querySelector('.q-canvas'), marking: () => null, changed: () => {}, fileName: () => `working-${id}-page-${pages.at + 1}.png`,
-  });
-  const pages = pageShower(source, card, (i) => `${c.title}, ${pageName(i, pages.pages.length).toLowerCase()}`, (i, total) => {
-    title.replaceChildren(pageName(i, total), total === bookPages ? h('span', {}, ` of ${c.start}\u2013${c.end}`) : '');
-    if (strip.children.length !== total) strip.replaceChildren(...Array.from({ length: total }, (_, k) => h('button', { type: 'button', 'aria-label': pageName(k, total), onclick: () => go(k) }, String(total === bookPages ? c.start + k : k + 1))));
-    [...strip.children].forEach((b, k) => { if (k === i) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-    prevBtn.disabled = i === 0;
-    nextBtn.disabled = i === total - 1;
-    keepPlace({ page: i });
-    const key = `${id}:page-${i + 1}`; // each page has its own working, kept like a question's
-    if (ink.key() !== key) ink.load(key);
-  });
-  function go(i) {
-    if (!pages.pages || i < 0 || i >= pages.pages.length || i === pages.at) return;
-    toggleAnswer(false);
-    pages.show(i);
-    if (root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
-  }
-
-  const answerBox = h('div', {});
-  const answerTitle = h('p', { class: 'label', role: 'status' }, 'Answers');
-  const answers = answerSource ? pageShower(answerSource, answerBox, (i) => `${c.title}, answers, page ${i + 1}`, (i, total) => {
-    answerTitle.textContent = total > 1 ? `Answers \u00b7 page ${i + 1} of ${total}` : 'Answers';
-    answerPrev.disabled = i === 0;
-    answerNext.disabled = i === total - 1;
-    keepPlace({ answer: i });
-  }) : null;
-  const answerPrev = h('button', { type: 'button', class: 'q-mark', 'aria-label': 'Previous answer page', onclick: () => answers.show(answers.at - 1) }, icon('back', 15));
-  const answerNext = h('button', { type: 'button', class: 'q-mark', 'aria-label': 'Next answer page', onclick: () => answers.show(answers.at + 1) }, icon('chevron', 15));
-  const answerBtn = h('button', { type: 'button', class: 'q-mark q-show', 'aria-expanded': 'false', onclick: () => toggleAnswer() }, 'Show answer');
-  function toggleAnswer(on = answer.hidden) {
-    if (on === !answer.hidden) return;
-    answer.hidden = !on;
-    answerBtn.textContent = on ? 'Hide answer' : 'Show answer';
-    answerBtn.setAttribute('aria-expanded', String(on));
-    if (!on) return;
-    if (!answers) answer.replaceChildren(answerTitle, h('p', { class: 'panel-text' }, 'No answers have been added for this chapter. Press Add answers beside the page.'));
-    else {
-      answer.replaceChildren(h('div', { class: 'formulae-actions' }, answerTitle, h('span', { class: 'q-gap' }), answerPrev, answerNext), answerBox);
-      answers.show(Number(place().answer) || 0);
-    }
-    answer.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
-  }
-
-  const noteBtn = h('button', { type: 'button', class: 'q-mark', onclick: () => { ink.note.hidden = !ink.note.hidden; if (!ink.note.hidden) ink.note.focus(); } }, icon('note', 15), 'Note');
-  const prevBtn = h('button', { type: 'button', class: 'q-mark q-prev', 'aria-label': 'Previous page', onclick: () => go(pages.at - 1) }, icon('back', 15));
-  const nextBtn = h('button', { type: 'button', class: 'btn go', onclick: () => go(pages.at + 1) }, 'Next page', icon('arrow', 16));
-  let zoom = 1;
-  const zoomBy = (d) => { zoom = Math.min(1.6, Math.max(0.6, zoom + d)); root.style.setProperty('--q-zoom', String(zoom)); };
-  const zooms = h('div', { class: 'q-zooms' }, h('button', { type: 'button', class: 'top-ic', 'aria-label': 'Smaller page', onclick: () => zoomBy(-0.1) }, '\u2212'), h('button', { type: 'button', class: 'top-ic', 'aria-label': 'Bigger page', onclick: () => zoomBy(0.1) }, '+'));
-  const from = Math.max(0, Math.min(n - 4, ZETA_CHAPTERS.length - 8));
-  const root = h('div', { class: 'practice', style: `--glow-c:${bookFor('maths', 'textbook').glow}` },
-    h('div', { class: 'q-main' },
-      h('div', { class: 'q-head' }, h('div', {}, h('p', { class: 'label' }, `Zeta Maths \u00b7 Chapter ${n}`), title)),
-      strip, workChoice(), h('div', { class: 'q-work' }, ink.bar, ink.tip, card, ink.note, ink.sheet),
-      h('div', { class: 'q-bar' }, prevBtn, noteBtn, h('span', { class: 'q-gap' }), answerBtn, nextBtn), answer),
-    h('aside', { class: 'q-side', 'aria-label': 'This chapter' },
-      h('strong', {}, c.title), manage(),
-      h('p', { class: 'label' }, 'Chapters'),
-      h('ul', { class: 'q-near' }, ZETA_CHAPTERS.slice(from, from + 8).map((x, i) => h('li', {}, h('a', { href: `#maths/textbook/${chapterId(from + i + 1)}`, 'aria-current': x === c ? 'page' : null }, x.title)))),
-      h('p', { class: 'q-keys' }, 'Keys: ', h('kbd', {}, 'A'), ' answer, ', h('kbd', {}, '\u2190'), h('kbd', {}, '\u2192'), ' move')));
-
-  const onKey = (e) => {
-    if (isTypingTarget(e.target) || document.querySelector('dialog[open]')) return;
-    const k = e.key.toLowerCase();
-    if ((e.ctrlKey || e.metaKey) && k === 'z') { e.preventDefault(); if (e.shiftKey) ink.redo(); else ink.undo(); return; }
-    if ((e.ctrlKey || e.metaKey) && k === 'y') { e.preventDefault(); ink.redo(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey) return;
-    if (k === 'a') toggleAnswer(); else if (e.key === 'ArrowRight') go(pages.at + 1); else if (e.key === 'ArrowLeft') go(pages.at - 1);
-  };
-  document.addEventListener('keydown', onKey);
-  const unwatch = watchBook(root);
-  practiceTeardown = () => {
-    gone = true;
-    unwatch();
-    document.removeEventListener('keydown', onKey);
-    ink.close();
-    for (const doc of docs.values()) doc.then((pdf) => pdf.destroy(), () => {});
-  };
-  pages.show(Number(place().page) || 0);
-  return h('div', { class: 'page is-practice' }, top(zooms), root);
-}
-
 // ---- site/src/app.js
 /* Page logic. DATA ({ topics, papers, reports }) is injected by tools/build.mjs. All text from data is added with
    textContent (through h()), never as HTML. */
@@ -16799,7 +16500,7 @@ const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'],
 // The sections of a subject, in the order the subject's navigation lists them. 'hub' is the subject's own page (the grid of cards).
 // 'sketch' and 'flashcards' are not pages of the subject: they open the sketch pad and the subject's cards on the Flashcards tab.
 const SECTIONS = [
-  ['hub', 'Overview'], ['papers', 'Past Papers'], ['topics', 'Questions by Topic'], ['textbook', 'Textbook'], ['worksheet', 'Worksheet Builder'], ['formulae', 'Formula List'],
+  ['hub', 'Overview'], ['papers', 'Past Papers'], ['topics', 'Questions by Topic'], ['textbook', 'Textbook'], ['style', 'Past Paper Style Questions'], ['worksheet', 'Worksheet Builder'], ['formulae', 'Formula List'],
   ['daily', 'Daily Question'], ['stats', 'Topic Stats'], ['info', 'Revision Info'], ['about', 'About'], ['extra', 'Extra Questions'], ...(CARDS_ON ? [['flashcards', 'Flashcards']] : []), ['sketch', 'Sketch Pad'],
 ];
 const SECTION_IDS = [...SECTIONS.map(([id]) => id).filter((id) => id !== 'sketch' && id !== 'flashcards'), 'practice']; // 'practice' is the question page of one paper or topic (practice.js)
@@ -17319,6 +17020,7 @@ function courseReportUrl(p) {
 // the reader offers them once a file is open (otherCopy). paper.solutionsUrl (handwritten worked solutions) is kept but not shown. The one exception: where no marking instructions could be found
 // (Mechanics 2002 and 2008) the worked solutions are the only way to check an answer, so they are shown beside the "not found" text.
 function linkRow(p) {
+  if (p.style) return null; // written for this site: there is no paper to open
   const context = `${p.year} ${p.paperLabel}`;
   const withCopy = (button, kind) => { const copy = otherCopy(p, kind); if (copy) button.setAttribute('data-copy', copy); return button; };
   const links = [withCopy(extLink(p.paperUrl, p.paperLinkLabel || 'Question paper', p.source, p.sourceName, context, true), 'paper')];
@@ -17446,7 +17148,6 @@ const ZETA_CHAPTERS = [
 ];
 
 function textbookPanel() {
-  if (OWNER_COPY) return bookPanel(); // the owner's own pages (textbookPages.js)
   const launchBook = () => window.open(ZETA_TEXTBOOK.url, '_blank', 'noopener');
   return h('div', {},
     heroCard({
@@ -17459,6 +17160,26 @@ function textbookPanel() {
       h('button', { type: 'button', class: 'topic-card ring-card', onclick: launchBook }, miniRing(0, i + 1),
         h('span', { class: 'ring-words' }, h('span', { class: 'topic-name' }, c.title),
           h('span', { class: 'topic-meta' }, c.start === c.end ? `Page ${c.start}` : `Pages ${c.start}\u2013${c.end}`)))))));
+}
+
+/* ---------- Past Paper Style Questions ---------- */
+
+// The topics of one subject, in the order of the course, with the other two subjects a press away.
+function stylePanel(subject) {
+  const papers = STYLE_PAPERS.filter((p) => p.subject === subject);
+  return h('div', {},
+    heroCard({
+      book: bookFor(subject, 'style'), eyebrow: 'Past paper style', title: `${SUBJECTS[subject].label} Past Paper Style Questions`,
+      text: `${countWords(styleKeys(subject).length, 'question', 'questions')} with mark schemes, topic by topic. They were written for this site, so they are not from any past paper and not from the SQA.`, keys: styleKeys(subject),
+    }),
+    h('nav', { class: 'seg style-subjects', 'aria-label': 'Subject' }, Object.keys(SUBJECTS).map((s) => h('a', { href: `#${s}/style`, 'aria-current': s === subject ? 'page' : null }, SUBJECTS[s].label))),
+    h('ul', { class: 'topic-grid' }, papers.map((p, i) => {
+      const set = questionSet(subject, p.id);
+      return h('li', {}, setCard(set, {
+        mid: i + 1, name: p.paperLabel, href: practiceHref(set), cls: 'topic-card',
+        meta: [live(() => h('span', { class: 'topic-meta' }, `${tally(set.keys).done}/${set.keys.length} done`)), h('span', { class: 'ring-note' }, set.unit)],
+      }));
+    })));
 }
 
 /* ---------- about the papers ---------- */
@@ -17940,7 +17661,8 @@ const HUB_CARDS = {
   papers: { icon: 'papers', desc: 'Every paper with its marking instructions and course report.', meta: (s, f) => `${f.papers} papers · ${yearSpan(f)}` },
   topics: { icon: 'topics', desc: 'Past paper questions sorted under each topic, with the picture of each question.', meta: (s, f) => `${formatCount(f.questions)} questions · ${f.topics} topics` },
   // Maths only: the Zeta Maths textbook, with the book's own chapters.
-  textbook: { icon: 'book', desc: OWNER_COPY ? 'Your pages of the Zeta Maths textbook, a chapter at a time, with answers and space to write.' : 'The Zeta Maths textbook, which opens in a new tab, with its chapters. You need your school\u2019s access code.', meta: () => `${ZETA_CHAPTERS.length} chapters` },
+  textbook: { icon: 'book', desc: 'The Zeta Maths textbook, which opens in a new tab, with its chapters. You need your school\u2019s access code.', meta: () => `${ZETA_CHAPTERS.length} chapters` },
+  style: { icon: 'spark', desc: 'More questions for every topic, written for this site in the style of a past paper, with mark schemes.', meta: (s) => `${formatCount(styleKeys(s).length)} questions · ${countWords(STYLE_PAPERS.filter((p) => p.subject === s).length, 'topic', 'topics')}` },
   daily: { icon: 'daily', desc: 'One question a day, the same for everyone.', meta: () => new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }) },
   extra: { icon: 'extra', desc: 'Extra practice questions as PDFs, sorted by topic and kept apart from Questions by Topic.', meta: (s) => (extraFileCount(s) ? `${countWords(extraFileCount(s), 'PDF', 'PDFs')} in ${countWords(extraCategories(s).length, 'category', 'categories')}` : 'Nothing added yet') },
   worksheet: { icon: 'worksheet', desc: 'Choose topics and years, gather the matching questions and make a PDF worksheet.', meta: (s, f) => `${formatCount(f.questions)} questions to choose from` },
@@ -17952,7 +17674,7 @@ const HUB_CARDS = {
   about: { icon: 'about', desc: 'Where the links come from, modified papers, difficulty ratings and how questions were tagged.', meta: () => 'Notes on this site' },
 };
 const HUB_GROUPS = [
-  ['Learn and practise', ['papers', 'textbook', 'topics', 'daily', 'extra'], 'four'],
+  ['Learn and practise', ['papers', 'topics', 'style', 'textbook', 'daily', 'extra'], ''],
   ['Revise and build', [...(CARDS_ON ? ['flashcards'] : []), 'worksheet', 'sketch', 'stats'], CARDS_ON ? 'four' : ''],
   ['Reference', ['formulae', 'info', 'about'], ''],
 ];
@@ -17970,7 +17692,7 @@ function hubView(subject) {
   ].filter(Boolean);
   const groups = HUB_GROUPS.map(([title, allIds, cls]) => [
     h('h2', { class: 'hub-label' }, title),
-    h('ul', { class: `hub-grid ${cls}`.trim() }, hubCardIds(subject, allIds).map((id) => {
+    h('ul', { class: `hub-grid ${hubCardIds(subject, allIds).length === 6 ? 'three' : cls}`.trim() }, hubCardIds(subject, allIds).map((id) => {
       const c = HUB_CARDS[id];
       const soon = (id === 'extra' && !extraFileCount(subject)) || (id === 'formulae' && !formulaPdfs(subject).length);
       const inside = [
@@ -18033,7 +17755,7 @@ function formulaSheetsFor(subject) {
 // Registers sw.js and saves the pictures, marking instructions and formula sheets into the cache that sw.js serves from. Everything here fails quietly into
 // "not available": a copy of the page inside another site's frame, an old browser, or a private window has no service worker or cache.
 const phoneCtl = (() => {
-  const files = [...offlineFiles(QUESTION_PICTURES, FORMULA_PDFS, MARKING_PICTURES), ...(CARDS_ON ? KATEX_FILES : [])];
+  const files = [...offlineFiles(QUESTION_PICTURES, FORMULA_PDFS, MARKING_PICTURES, STYLE_QUESTIONS), ...(CARDS_ON ? KATEX_FILES : [])];
   const state = { phase: 'checking', total: files.length, have: 0, bytes: 0, message: '' };
   const subs = new Set();
   let installEvent = null;
@@ -18550,6 +18272,7 @@ function showSub(subject, sub, topic = null) {
 function sectionFor(subject, sub) {
   if (sub === 'topics') return topicsPanel(subject);
   if (sub === 'textbook') return textbookPanel(subject);
+  if (sub === 'style') return stylePanel(subject);
   if (sub === 'worksheet') return worksheetPanel(subject);
   if (sub === 'formulae') return formulaePanel(subject);
   if (sub === 'extra') return extraPanel(subject);
@@ -18567,7 +18290,6 @@ function renderSubject(subject) {
   const sub = state.sub[subject];
   if (sub === 'hub') return hubView(subject);
   if (sub === 'practice') return practiceView(subject, questionSet(subject, state.topic[subject]));
-  if (sub === 'textbook' && state.topic[subject]) return bookChapterView(chapterNumber(state.topic[subject]));
   const body = h('div', {}, sectionFor(subject, sub));
   const inCategory = sub === 'extra' && state.topic[subject] ? extraCategory(subject, state.topic[subject]) : null;
   const onePaper = sub === 'papers' && state.topic[subject] ? PAPERS.find((p) => p.id === state.topic[subject]) : null;
@@ -18647,7 +18369,7 @@ function isTypingTarget(t) {
 
 const subjectName = (p) => (SUBJECTS[p.subject] ? SUBJECTS[p.subject].label : p.subject);
 const findQuestionData = (ref) => {
-  const p = PAPERS.find((x) => x.id === ref.paperId);
+  const p = [...PAPERS, ...STYLE_PAPERS].find((x) => x.id === ref.paperId);
   const q = p && p.questions.find((x) => x.n === ref.n);
   return p && q ? { p, q } : null;
 };
@@ -18660,8 +18382,9 @@ const marksText = (q) => (q.marks === null || q.marks === undefined ? '' : `${q.
 const PICTURE_WIDTH = 1000; // pixels across: the strips in q/ and the summary card are both this wide
 const pictureStrips = new Map(); // strip address -> Promise of the file's bytes, so each strip is fetched once
 
-const stripAddress = (paperId, part) => stripFile(paperId, QUESTION_PICTURES[paperId].parts, part);
+const stripAddress = (paperId, part) => (paperId.startsWith(STYLE_ID) ? styleAddress(paperId.slice(STYLE_ID.length)) : stripFile(paperId, QUESTION_PICTURES[paperId].parts, part));
 const pictureSpot = (paperId, n) => {
+  if (paperId.startsWith(STYLE_ID)) return styleSpot(paperId, n);
   const entry = Object.prototype.hasOwnProperty.call(QUESTION_PICTURES, paperId) ? QUESTION_PICTURES[paperId] : null;
   const at = entry && Object.prototype.hasOwnProperty.call(entry.q, n) ? entry.q[n] : null;
   return at && Number.isInteger(at[0]) && at[0] >= 0 && at[0] < entry.parts && at[1] >= 0 && at[2] > 0 && at[2] <= 6000 ? at : null;
@@ -18683,8 +18406,9 @@ const markingCorrection = (paperId, n) => {
   const notes = Object.prototype.hasOwnProperty.call(MARKING_NOTES, paperId) ? MARKING_NOTES[paperId] : null;
   return notes && Object.prototype.hasOwnProperty.call(notes, n) ? notes[n] : '';
 };
-const markingAddress = (paperId, part) => stripFile(paperId, MARKING_PICTURES[paperId].parts, part, 'm/');
+const markingAddress = (paperId, part) => (paperId.startsWith(STYLE_ID) ? styleAddress(paperId.slice(STYLE_ID.length), true) : stripFile(paperId, MARKING_PICTURES[paperId].parts, part, 'm/'));
 const markingSpot = (paperId, n) => {
+  if (paperId.startsWith(STYLE_ID)) return styleSpot(paperId, n, true);
   const entry = Object.prototype.hasOwnProperty.call(MARKING_PICTURES, paperId) ? MARKING_PICTURES[paperId] : null;
   const at = entry && Object.prototype.hasOwnProperty.call(entry.q, n) ? entry.q[n] : null;
   return at && Number.isInteger(at[0]) && at[0] >= 0 && at[0] < entry.parts && Number.isInteger(at[1]) && at[1] >= 0
@@ -18852,7 +18576,7 @@ function openSolutionViewer(p, q, opener, onClosed) {
   const spot = markingSpot(p.id, q.n);
   if (!spot) return null;
   const worked = isWorkedSolution(p.id, q.n);
-  const what = worked ? 'worked solution' : 'marking instructions';
+  const what = p.style ? 'mark scheme' : worked ? 'worked solution' : 'marking instructions';
   const correction = markingCorrection(p.id, q.n);
   const name = `Solution to question ${q.n}, ${subjectName(p)} ${p.year} ${p.paperLabel}`;
   const titleId = uid('sol');
@@ -18883,7 +18607,7 @@ function openSolutionViewer(p, q, opener, onClosed) {
       h('div', { class: 'q-zoom-head' }, h('strong', { id: titleId }, name), h('button', { type: 'button', class: 'btn', onclick: close }, 'Close')),
       correction ? h('p', { class: 'mk-correction' }, correction) : null,
       scroll,
-      h('p', { class: 'q-zoom-hint small muted' }, worked
+      h('p', { class: 'q-zoom-hint small muted' }, p.style ? 'Written for this site. Scroll to move around the picture, or pinch to zoom.' : worked
         ? 'A worked solution from another source, not the official marking instructions. Scroll to move around the picture, or pinch to zoom.'
         : 'The official marking instructions for this question. Scroll to move around the picture, or pinch to zoom.')));
   dlg.addEventListener('close', done);
@@ -19016,13 +18740,14 @@ function questionPictureBlock(p, q) {
       canvas.className = 'q-canvas';
       const opener = h('button', {
         type: 'button', class: 'q-picture q-picture-btn',
-        'aria-label': `Enlarge the picture of ${name}, as printed in the paper. ${q.summary}`,
+        'aria-label': `Enlarge the picture of ${name}${p.style ? '' : ', as printed in the paper'}. ${q.summary}`,
         onclick: () => openPictureViewer(canvas, name, opener),
       }, canvas);
-      figure.replaceChildren(opener, h('figcaption', { class: 'small muted' }, 'The question as printed in the paper. Press the picture to enlarge it.'));
+      figure.replaceChildren(opener, h('figcaption', { class: 'small muted' }, `${p.style ? 'Written for this site in the style of a past paper.' : 'The question as printed in the paper.'} Press the picture to enlarge it.`));
     } catch (err) {
       if (mine !== attempt) return;
-      showSummary('The picture of this question could not be loaded, so this is a short summary written for this site, not the question as printed. Open the question paper to read it in full.', true);
+      showSummary(p.style ? 'The picture of this question could not be loaded, so this is only its title. Check your connection and try again.'
+        : 'The picture of this question could not be loaded, so this is a short summary written for this site, not the question as printed. Open the question paper to read it in full.', true);
     }
   }
 
@@ -19040,13 +18765,14 @@ function markingBlock(p, q) {
   if (!spot) return null;
   // Where the SQA has none, the picture is a worked solution from another source, and the card says so instead of calling it official.
   const worked = isWorkedSolution(p.id, q.n);
-  const what = worked ? 'worked solution' : 'marking instructions';
-  const name = `${worked ? 'Worked solution' : 'Marking instructions'} for question ${q.n}, ${p.year} ${p.paperLabel}`;
+  const what = p.style ? 'mark scheme' : worked ? 'worked solution' : 'marking instructions';
+  const name = `${p.style ? 'Mark scheme' : worked ? 'Worked solution' : 'Marking instructions'} for question ${q.n}, ${p.year} ${p.paperLabel}`;
   const boxId = uid('mk');
   const toggle = h('button', { type: 'button', class: 'btn mk-toggle', 'aria-expanded': 'false', 'aria-controls': boxId }, `Show ${what}`);
   const pic = h('div', { class: 'mk-pic' });
   const box = h('div', { class: 'mk-box', id: boxId, role: 'region', 'aria-label': name }, pic,
-    h('p', { class: 'small muted mk-note' }, worked
+    h('p', { class: 'small muted mk-note' }, p.style
+      ? 'Written for this site: one mark for each numbered point. Another correct method earns the marks too. Press the picture to enlarge it.' : worked
       ? 'A worked solution from another source, not the official marking instructions (the SQA published none for this question). Press the picture to enlarge it.'
       : 'The rows of the official marking instructions for this question. Press the picture to enlarge it.'));
   const correction = markingCorrection(p.id, q.n);
@@ -19080,7 +18806,7 @@ function markingBlock(p, q) {
       canvas.className = 'q-canvas';
       const opener = h('button', {
         type: 'button', class: 'q-picture q-picture-btn',
-        'aria-label': worked ? `Enlarge the picture of the ${name.toLowerCase()}, a worked solution from another source` : `Enlarge the picture of the ${name.toLowerCase()}, as printed in the official marking instructions`,
+        'aria-label': p.style ? `Enlarge the picture of the ${name.toLowerCase()}` : worked ? `Enlarge the picture of the ${name.toLowerCase()}, a worked solution from another source` : `Enlarge the picture of the ${name.toLowerCase()}, as printed in the official marking instructions`,
         onclick: () => openPictureViewer(canvas, name, opener, `${what} picture`),
       }, canvas);
       pic.replaceChildren(opener);
@@ -20111,7 +19837,7 @@ function mountSketch(root) {
       h('div', { class: 'chips' }, topicChips(q)),
       linkRow(p),
       h('div', { class: 'pad-actions' }, failedButton(p, q)),
-      h('p', { class: 'small muted', style: 'margin:0' }, 'The picture of the question is shown above the pad. Open the question paper to read it in full, then write your working on the pad.')));
+      h('p', { class: 'small muted', style: 'margin:0' }, `The picture of the question is shown above the pad. ${p.style ? 'Write' : 'Open the question paper to read it in full, then write'} your working on the pad.`)));
   }
   // Puts the selected sheet on the pad: its question card, its drawing and the place it was left at.
   function loadSheet() {
@@ -20529,7 +20255,7 @@ function renderPanel() {
 
 /* ---------- where the page is: the address after the # ---------- */
 
-// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/papers/<paper id>, #maths/topics/<topic id>, #maths/practice/<paper or topic id>/<question>, #maths/extra/<category id>, #maths/textbook/<chapter> (owner copy), #sketch, #notes, #tracker, #failed, #tutorial, #whatsnew,
+// #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/papers/<paper id>, #maths/topics/<topic id>, #maths/practice/<paper or topic id>/<question>, #maths/extra/<category id>, #maths/style (the topics of the Past Paper Style Questions book; its questions are #maths/practice/style-<topic id>/<question>), #sketch, #notes, #tracker, #failed, #tutorial, #whatsnew,
 // #flashcards, #flashcards/<subject or topic id>, #flashcards/study/<the same> (what is due) and #flashcards/all/<the same> (every card).
 // #maths/finder is the old name of #maths/topics.
 function parseRoute(hash) {
@@ -20548,7 +20274,6 @@ function parseRoute(hash) {
   if (!SECTION_IDS.includes(sub) || !hubCardIds(head, [sub]).length) return { tab: head, sub: 'hub', topic: null }; // no such section in this subject
   const topic = sub === 'papers' && third && PAPERS.some((p) => p.id === third && p.subject === head) ? third
     : sub === 'topics' && third && DATA.topics[head].some((t) => t.id === third) ? third
-    : sub === 'textbook' && OWNER_COPY && chapterNumber(third) ? third // the owner's own pages of a chapter
     : sub === 'extra' && third && extraCategory(head, third) ? third : null; // a category of the Extra Questions
   return { tab: head, sub, topic };
 }
@@ -20638,7 +20363,7 @@ function watchQuoteDay() {
 
 function renderAll() {
   document.body.dataset.subject = state.tab;
-  document.body.dataset.view = SUBJECTS[state.tab] ? (state.sub[state.tab] === 'textbook' && state.topic[state.tab] ? 'practice' : state.sub[state.tab]) : state.tab === 'flashcards' && state.cards.study ? 'study' : state.tab;
+  document.body.dataset.view = SUBJECTS[state.tab] ? state.sub[state.tab] : state.tab === 'flashcards' && state.cards.study ? 'study' : state.tab;
   const book = SUBJECTS[state.tab] ? bookFor(state.tab, state.sub[state.tab] === 'practice' ? questionSet(state.tab, state.topic[state.tab]).kind : state.sub[state.tab]) : state.tab === 'flashcards' && state.cards.deck ? CARD_BOOKS[deckSubject(state.cards.deck)] : null;
   if (book) document.body.style.setProperty('--glow', book.glow); else document.body.style.removeProperty('--glow');
   document.title = pageTitle(titleSection()) + (OWNER_COPY ? ' · Owner' : '');
