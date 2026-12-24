@@ -79,7 +79,7 @@ function stemParts(stem) {
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 let katex = null;
-function maths(text) {
+export function maths(text) {
   katex = katex || createRequire(import.meta.url)('../vendor/katex-0.16.47/katex.min.js');
   return text.split(/(\$\$[\s\S]+?\$\$|\$[^$]+\$)/).map((bit) => {
     if (bit.startsWith('$$')) return `<div class="show">${katex.renderToString(bit.slice(2, -2), { throwOnError: true, displayMode: true, strict: 'error', output: 'html' })}</div>`;
@@ -171,7 +171,7 @@ function answerHtml(q, n) {
     <tr class="head"><th colspan="2">Question</th><th>What earns the mark</th><th>Working</th><th>Marks</th></tr>${body}</table>${q.plot ? plot(q.plot) : ''}</section>`;
 }
 
-const CSS = `
+export const CSS = `
   * { box-sizing: border-box; }
   body { margin: 0; width: ${WIDTH}px; background: #fff; color: #000; font: 25px/1.38 Carlito, Calibri, sans-serif; }
   .katex { font-size: 1.04em; }
@@ -203,8 +203,8 @@ const CSS = `
 const file = (id, answers) => path.join(OUT, `${id}${answers ? '-answers' : ''}.webp`);
 
 // Draws one strip and returns [top, height] of every section on it.
-async function drawStrip(page, sections, out) {
-  await page.setContent(`<!doctype html><base href="${pathToFileURL(ROOT).href}/"><link rel="stylesheet" href="${pathToFileURL(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.css')).href}"><style>${CSS}</style>${sections.join('')}`, { waitUntil: 'load' });
+export async function drawStrip(page, sections, out, css = CSS) {
+  await page.setContent(`<!doctype html><base href="${pathToFileURL(ROOT).href}/"><link rel="stylesheet" href="${pathToFileURL(path.join(ROOT, 'vendor/katex-0.16.47/katex.min.css')).href}"><style>${css}</style>${sections.join('')}`, { waitUntil: 'load' });
   const spots = await page.evaluate(async () => {
     await document.fonts.ready;
     // Working that is wider than its column is made smaller until it fits.

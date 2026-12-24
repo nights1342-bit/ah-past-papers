@@ -1,0 +1,884 @@
+== m-diff-rules
+Q Derivatives of an unknown function from a table of values
+P 1
+X inverse and composite functions
+W In 2026 Paper 2 Q16(b)(ii) only a few candidates found the correct answer when the function was not given. The rules must be applied with no formula to lean on, and (c) needs the chain rule twice.
+A function $f$ is differentiable for all $x>0$. Some of its values are shown in the table.
+T $x$ ;; $1$ ;; $4$
+T $f(x)$ ;; $4$ ;; $2$
+T $f'(x)$ ;; $3$ ;; $-\frac12$
+(a) Given $g(x)=\dfrac{x^3}{f(x)}$, find the value of $g'(1)$.
+(b) Given $h(x)=f(f(x))$, find the value of $h'(1)$.
+(c) Find the exact gradient of the tangent to the curve $y=\sqrt{f(x^2)}$ at the point where $x=2$.
+A
+a> evidence of the quotient rule with $f$ left general ;; $g'(x)=\dfrac{3x^2f(x)-x^3f'(x)}{[f(x)]^2}$
+a> substitute the values at $x=1$ and evaluate ;; $\dfrac{3(4)-3}{4^2}=\dfrac{9}{16}$
+b> apply the chain rule ;; $h'(x)=f'(f(x))\times f'(x)$
+b> use $f(1)=4$ and evaluate ;; $f'(4)\times f'(1)=-\frac12\times3=-\frac32$
+c> start the chain rule ;; $\frac12\left[f(x^2)\right]^{-1/2}\times\dots$
+c> complete the chain rule for both inner functions ;; $\dots\times f'(x^2)\times2x$
+c> substitute and evaluate exactly ;; $\frac12\times\dfrac{1}{\sqrt2}\times\left(-\frac12\right)\times4=-\dfrac{1}{\sqrt2}$
+C Rational(3*4-3,16)==Rational(9,16) and Rational(-1,2)*3==Rational(-3,2)
+C same(Rational(1,2)/sqrt(2)*Rational(-1,2)*4, -1/sqrt(2))
+Q Finding constants from a stationary point, then counting solutions
+P 1
+X graphs of rational functions
+W Working backwards from a feature of the graph to the constants is rare, and (c) must be reasoned from the shape. The 2022 report noted trouble handling the zero gradient of a rational expression.
+A function is defined by $f(x)=\dfrac{ax+b}{x^2+3}$, $x\in\mathbb R$, where $a$ and $b$ are constants.
+The graph of $y=f(x)$ has a stationary point at $(1,1)$.
+(a) Find the values of $a$ and $b$.
+(b) Find the coordinates of the other stationary point on the graph.
+(c) Given that $f(x)\to0$ as $x\to\pm\infty$, determine the values of $k$ for which the equation $f(x)=k$ has exactly two distinct solutions.
+A
+a> use the point $(1,1)$ ;; $\dfrac{a+b}{4}=1\Rightarrow a+b=4$
+a> evidence of the quotient rule ;; $\dfrac{a(x^2+3)-\dots}{(x^2+3)^2}$
+a> complete differentiation ;; $f'(x)=\dfrac{a(x^2+3)-2x(ax+b)}{(x^2+3)^2}$
+a> use $f'(1)=0$ and solve ;; $4a-2(a+b)=0\Rightarrow a=b=2$
+b> set the numerator equal to zero ;; $-2x^2-4x+6=0\Rightarrow x=1,\ x=-3$
+b> state the coordinates ;; $\left(-3,-\frac13\right)$
+c> identify the greatest and least values as limits for $k$ ;; $-\frac13<k<1$
+c> exclude the value that gives one solution, with a reason ;; $k\neq0$, since $f(x)=0$ only when $x=-1$
+C same(diff((2*x+2)/(x**2+3),x), (-2*x**2-4*x+6)/(x**2+3)**2) and Rational(2*-3+2,12)==Rational(-1,3)
+C [len(set(roots(k0*(x**2+3)-2*x-2, x, filter='R'))) for k0 in (Rational(1,2),Rational(-1,4),Rational(-1,3),1)]==[2,2,1,1]
+== m-diff-functions
+Q An inverse sine that is really an inverse tangent
+P 1
+X functions, constants of integration
+W Unsimplified answers are criticised in every report from 2024 to 2026. Here nothing works until the root is simplified, and (c) asks why the restriction $x>0$ is there.
+A function is defined by $f(x)=\sin^{-1}\!\left(\dfrac{1-x^2}{1+x^2}\right)$, where $x>0$.
+(a) Show that $f'(x)=-\dfrac{2}{1+x^2}$.
+(b) Hence show that $f(x)+2\tan^{-1}x$ is constant, and find its exact value.
+(c) Explain why the result in (a) is not true when $x<0$.
+A
+a> differentiate the quotient ;; $\dfrac{d}{dx}\left(\dfrac{1-x^2}{1+x^2}\right)=\dfrac{-4x}{(1+x^2)^2}$
+a> apply the chain rule with the derivative of $\sin^{-1}$ ;; $f'(x)=\dfrac{1}{\sqrt{1-\left(\frac{1-x^2}{1+x^2}\right)^2}}\times\dfrac{-4x}{(1+x^2)^2}$
+a> simplify under the root ;; $1-\left(\dfrac{1-x^2}{1+x^2}\right)^2=\dfrac{4x^2}{(1+x^2)^2}$
+a> use $x>0$ to take the root and complete the proof ;; $\dfrac{1+x^2}{2x}\times\dfrac{-4x}{(1+x^2)^2}=-\dfrac{2}{1+x^2}$
+b> differentiate the sum ;; $-\dfrac{2}{1+x^2}+\dfrac{2}{1+x^2}=0$
+b> conclude ;; the derivative is zero for all $x>0$, so the expression is constant
+b> substitute a value of $x$ and evaluate ;; $x=1$: $\sin^{-1}0+2\tan^{-1}1=\dfrac{\pi}{2}$
+c> explain ;; $\sqrt{4x^2}=-2x$ when $x<0$, so the sign of the derivative changes
+C same(diff(asin((1-x**2)/(1+x**2)),x), -2/(1+x**2)) and same(asin(0)+2*atan(1), pi/2)
+C near(diff(asin((1-x**2)/(1+x**2)),x).subs(x,-0.7), 2/(1+0.49))
+Q The steepest point on an inverse tangent curve
+P 2
+X points of inflection, concavity
+W In 2024 Paper 1 Q5(b) few candidates tested for a change in concavity. A few thought that a zero second derivative was enough.
+A curve has equation $y=\tan^{-1}(e^x)$, $x\in\mathbb R$.
+(a) Find $\dfrac{dy}{dx}$.
+(b) Show that $\dfrac{d^2y}{dx^2}=\dfrac{e^x(1-e^{2x})}{(1+e^{2x})^2}$.
+(c) Hence show that the curve has exactly one point of inflection and find its exact coordinates.
+(d) State the greatest gradient of the curve.
+A
+a> start the chain rule ;; $\dfrac{1}{1+(e^x)^2}\times\dots$
+a> complete differentiation ;; $\dfrac{dy}{dx}=\dfrac{e^x}{1+e^{2x}}$
+b> evidence of the quotient rule with one term correct ;; $\dfrac{e^x(1+e^{2x})-\dots}{(1+e^{2x})^2}$
+b> complete differentiation and show the result ;; $\dfrac{e^x+e^{3x}-2e^{3x}}{(1+e^{2x})^2}=\dfrac{e^x(1-e^{2x})}{(1+e^{2x})^2}$
+c> solve $\frac{d^2y}{dx^2}=0$ and explain why there is one solution ;; $e^x\neq0$, so $e^{2x}=1\Rightarrow x=0$ only
+c> show that the concavity changes ;; $\frac{d^2y}{dx^2}>0$ for $x<0$ and $\frac{d^2y}{dx^2}<0$ for $x>0$
+c> state the coordinates ;; $\left(0,\dfrac{\pi}{4}\right)$
+d> evaluate the gradient at the point of inflection ;; $\dfrac{1}{1+1}=\dfrac12$
+C same(diff(atan(exp(x)),x,2), exp(x)*(1-exp(2*x))/(1+exp(2*x))**2) and diff(atan(exp(x)),x).subs(x,0)==Rational(1,2)
+== m-diff-implicit
+Q The rectangle that just encloses a tilted curve
+P 2
+X tangents, solving equations simultaneously
+W Finding where a tangent is vertical was a weakness in 2019: candidates set the derivative equal to zero instead of finding where it is undefined.
+The curve with equation $x^2+xy+y^2=12$ is shown in the diagram. It is enclosed by a rectangle whose sides are parallel to the axes. Each side of the rectangle is a tangent to the curve.
+FIG ellipse
+(a) Find an expression for $\dfrac{dy}{dx}$ in terms of $x$ and $y$.
+(b) Find the coordinates of the points where the tangent to the curve is horizontal.
+(c) Find the area of the rectangle.
+A
+a> differentiate the product ;; $x\dfrac{dy}{dx}+y$
+a> complete differentiation ;; $2x+x\dfrac{dy}{dx}+y+2y\dfrac{dy}{dx}=0$
+a> rearrange ;; $\dfrac{dy}{dx}=-\dfrac{2x+y}{x+2y}$
+b> set the numerator equal to zero ;; $y=-2x$
+b> substitute into the equation of the curve ;; $x^2-2x^2+4x^2=12\Rightarrow x=\pm2$
+b> state both points ;; $(2,-4)$ and $(-2,4)$
+c> know where the derivative is undefined ;; $x+2y=0\Rightarrow x=-2y$
+c> find the vertical tangents ;; $3y^2=12\Rightarrow y=\pm2$, $x=\mp4$
+c> calculate the area ;; $8\times8=64$ square units
+C set(solve([x**2+x*y+y**2-12, 2*x+y],[x,y]))=={(2,-4),(-2,4)} and set(solve([x**2+x*y+y**2-12, x+2*y],[x,y]))=={(4,-2),(-4,2)}
+Q A parametric curve that needs logarithmic differentiation
+P 2
+X logarithmic and parametric differentiation together
+W In 2024 Paper 2 Q6(b) many candidates did not apply the chain rule to complete the second derivative, and only a few finished it. The question does not say that logarithmic differentiation is needed.
+A curve is defined parametrically by $x=t^2$, $y=t^{\,t}$, where $t>0$.
+(a) Show that $\dfrac{dy}{dx}=\dfrac12t^{\,t-1}(1+\ln t)$.
+(b) Find the exact coordinates of the stationary point on the curve.
+(c) Find the value of $\dfrac{d^2y}{dx^2}$ when $t=1$.
+A
+a> take logarithms of $y$ ;; $\ln y=t\ln t$
+a> differentiate implicitly ;; $\dfrac1y\dfrac{dy}{dt}=\ln t+1$
+a> find $\frac{dy}{dt}$ in terms of $t$ ;; $\dfrac{dy}{dt}=t^{\,t}(1+\ln t)$
+a> divide by $\frac{dx}{dt}$ and simplify ;; $\dfrac{t^{\,t}(1+\ln t)}{2t}=\dfrac12t^{\,t-1}(1+\ln t)$
+b> solve $\frac{dy}{dx}=0$ ;; $\ln t=-1\Rightarrow t=e^{-1}$
+b> state the coordinates ;; $\left(e^{-2},\,e^{-1/e}\right)$
+c> differentiate $t^{\,t-1}$ ;; $\dfrac{d}{dt}\left(t^{\,t-1}\right)=t^{\,t-1}\left(\ln t+\dfrac{t-1}{t}\right)$
+c> differentiate $\frac{dy}{dx}$ with respect to $t$ at $t=1$ ;; $\frac12\left[0\times1+1\times\dfrac11\right]=\dfrac12$
+c> divide by $\frac{dx}{dt}$ ;; $\dfrac{d^2y}{dx^2}=\dfrac12\div2=\dfrac14$
+C (lambda T: same(diff(T**T,T)/(2*T), T**(T-1)*(1+log(T))/2) and simplify((diff(diff(T**T,T)/(2*T),T)/(2*T)).subs(T,1))==Rational(1,4))(Symbol('T',positive=True))
+== m-rates-optimisation
+Q A leaking trough with mixed units
+P 2
+X similar triangles, units, interpreting a model
+W Converting units was a weakness in the 2023 related rates question, and in 2026 Paper 2 Q8 many candidates missed the negative rate of change of the volume. Both ideas are here, with a decision about the model at the end.
+A trough is $2$ metres long. Its cross-section is an isosceles triangle, $80$ cm wide at the top and $60$ cm deep. Water in the trough has depth $h$ cm.
+FIG trough
+(a) Show that the volume of water, $V$ cm$^3$, is given by $V=\dfrac{400h^2}{3}$.
+Water is pumped into the trough at a constant rate of $6$ litres per second. At the same time, water leaks out at a rate of $40h$ cm$^3$ per second.
+(b) Find the rate of change of the depth of the water when $h=30$.
+(c) Find the rate at which the area of the surface of the water is increasing at this instant.
+(d) Determine whether the trough will overflow. Justify your answer.
+A
+a> use similar triangles for the width of the surface ;; $w=\dfrac{80}{60}h=\dfrac{4h}{3}$
+a> find the volume of the prism in cm$^3$ ;; $V=\dfrac12\times\dfrac{4h}{3}\times h\times200=\dfrac{400h^2}{3}$
+b> convert units and combine the rates ;; $\dfrac{dV}{dt}=6000-40h$
+b> differentiate the volume ;; $\dfrac{dV}{dh}=\dfrac{800h}{3}$
+b> relate the rates ;; $\dfrac{dh}{dt}=\dfrac{dV}{dt}\div\dfrac{dV}{dh}$
+b> evaluate with units ;; $\dfrac{4800}{8000}=0.6$ cm per second
+c> find the area and differentiate ;; $A=200\times\dfrac{4h}{3}\Rightarrow\dfrac{dA}{dh}=\dfrac{800}{3}$
+c> apply the chain rule and evaluate ;; $\dfrac{800}{3}\times0.6=160$ cm$^2$ per second
+d> consider $\frac{dV}{dt}$ at the greatest depth ;; when $h=60$, $\dfrac{dV}{dt}=6000-2400=3600$
+d> conclude ;; the volume is still increasing when the trough is full, so it will overflow
+C near((6000-40*30)/(800*30/3),0.6) and near(800/3*0.6,160) and 6000-40*60==3600
+Q The quickest route, and a law from Physics
+P 2
+X Physics: refraction, Snell's law
+W The answer is a relationship, not a number, so the calculus cannot be checked on a calculator. The 2026 report again named basic algebraic manipulation as a weakness.
+A lifeguard at $A$ sees a swimmer at $B$. The lifeguard runs in a straight line across the sand to the point $P$ on the water's edge, then swims in a straight line to $B$.
+The lifeguard runs at $u$ metres per second and swims at $v$ metres per second. All distances in the diagram are in metres.
+FIG lifeguard
+(a) Show that the total time taken, $T$ seconds, is given by $T=\dfrac{\sqrt{x^2+a^2}}{u}+\dfrac{\sqrt{(d-x)^2+b^2}}{v}$.
+(b) Show that $T$ has a stationary value when $\dfrac{\sin\theta}{u}=\dfrac{\sin\phi}{v}$.
+(c) Show that $\dfrac{d^2}{dx^2}\left(\sqrt{x^2+a^2}\right)=\dfrac{a^2}{(x^2+a^2)^{3/2}}$, and hence justify that the stationary value of $T$ is a minimum.
+A
+a> find both distances ;; $AP=\sqrt{x^2+a^2}$, $PB=\sqrt{(d-x)^2+b^2}$
+a> use time $=$ distance $\div$ speed for both stages and add ;; $T=\dfrac{\sqrt{x^2+a^2}}{u}+\dfrac{\sqrt{(d-x)^2+b^2}}{v}$
+b> differentiate the first term ;; $\dfrac{x}{u\sqrt{x^2+a^2}}$
+b> differentiate the second term ;; $-\dfrac{d-x}{v\sqrt{(d-x)^2+b^2}}$
+b> identify the sines ;; $\sin\theta=\dfrac{x}{\sqrt{x^2+a^2}}$, $\sin\phi=\dfrac{d-x}{\sqrt{(d-x)^2+b^2}}$
+b> set the derivative equal to zero and complete ;; $\dfrac{\sin\theta}{u}-\dfrac{\sin\phi}{v}=0$
+c> evidence of the quotient or product rule ;; $\dfrac{\sqrt{x^2+a^2}-x^2(x^2+a^2)^{-1/2}}{x^2+a^2}$
+c> simplify to the given result ;; $\dfrac{(x^2+a^2)-x^2}{(x^2+a^2)^{3/2}}=\dfrac{a^2}{(x^2+a^2)^{3/2}}$
+c> apply to both terms and conclude ;; $\dfrac{d^2T}{dx^2}=\dfrac{a^2}{u(x^2+a^2)^{3/2}}+\dfrac{b^2}{v((d-x)^2+b^2)^{3/2}}>0$, so it is a minimum
+C same(diff(sqrt(x**2+a**2),x,2), a**2/(x**2+a**2)**Rational(3,2)) and same(diff(sqrt((d-x)**2+b**2),x,2), b**2/((d-x)**2+b**2)**Rational(3,2))
+== m-int-standard
+Q Two volumes from one identity
+P 1
+X volumes of revolution, trigonometric identities
+W No integral is given in standard form: each must be rewritten first. The 2024 and 2026 reports both list exact trigonometric values as a common loss of marks.
+(a) Show that $(1+\tan x)^2=\sec^2x+2\tan x$.
+The region bounded by the curve $y=1+\tan x$, the $x$-axis, the $y$-axis and the line $x=\frac{\pi}{4}$ is rotated through $2\pi$ radians about the $x$-axis.
+(b) Find the exact volume of the solid formed.
+The diagram shows the region enclosed by the curves $y=1+\tan x$ and $y=1-\tan x$ and the line $x=\frac{\pi}{4}$.
+FIG tancurves
+(c) Find the exact volume of the solid formed when this region is rotated through $2\pi$ radians about the $x$-axis.
+A
+a> expand and use the identity ;; $1+2\tan x+\tan^2x=\sec^2x+2\tan x$
+b> know the form of the volume and substitute ;; $V=\pi\displaystyle\int_0^{\pi/4}(\sec^2x+2\tan x)\,dx$
+b> integrate $\sec^2x$ ;; $\tan x$
+b> integrate $\tan x$ by recognising $\frac{f'(x)}{f(x)}$ ;; $-2\ln|\cos x|$
+b> evaluate exactly ;; $\pi\left(1-2\ln\dfrac{1}{\sqrt2}\right)=\pi(1+\ln2)$
+c> know to subtract the volumes ;; $\pi\displaystyle\int_0^{\pi/4}\left[(1+\tan x)^2-(1-\tan x)^2\right]dx$
+c> simplify the integrand ;; $\pi\displaystyle\int_0^{\pi/4}4\tan x\,dx$
+c> evaluate exactly ;; $4\pi\ln\sqrt2=2\pi\ln2$
+C near(pi*Integral((1+tan(x))**2,(x,0,pi/4)).evalf(), (pi*(1+log(2))).evalf(),1e-6) and near(pi*Integral(4*tan(x),(x,0,pi/4)).evalf(), (2*pi*log(2)).evalf(),1e-6)
+Q A particle that approaches a limit
+P 2
+X Mechanics: motion with variable acceleration
+W Inverse tangent integrals, a limit and an optimisation in one context. Part (b) needs a reason, not a calculation, and lack of clear communication is criticised in the 2025 report.
+A particle moves in a straight line from a fixed point $O$. Its velocity, $v$ metres per second, at time $t$ seconds is $v=\dfrac{12}{9+t^2}$, $t\ge0$.
+(a) Find an expression for the displacement, $s$ metres, of the particle from $O$ at time $t$.
+(b) (i) Explain why the particle never reaches the point $P$, which is $2\pi$ metres from $O$.
+(b) (ii) Find the time at which the particle is half-way between $O$ and $P$.
+(c) Find the exact time at which the deceleration of the particle is greatest.
+A
+a> integrate using a standard result ;; $s=12\times\dfrac13\tan^{-1}\left(\dfrac t3\right)+c$
+a> evaluate the constant and state $s$ ;; $s=0$ when $t=0$, so $s=4\tan^{-1}\left(\dfrac t3\right)$
+b.i> refer to the range of the inverse tangent ;; $\tan^{-1}\left(\dfrac t3\right)<\dfrac{\pi}{2}$ for all $t$, so $s<2\pi$
+b.ii> equate the displacement to $\pi$ ;; $4\tan^{-1}\left(\dfrac t3\right)=\pi$
+b.ii> solve ;; $t=3\tan\dfrac{\pi}{4}=3$ seconds
+c> differentiate the velocity ;; $a=-\dfrac{24t}{(9+t^2)^2}$
+c> differentiate again with one term correct ;; $\dfrac{-24(9+t^2)^2+\dots}{(9+t^2)^4}$
+c> complete differentiation ;; $\dfrac{da}{dt}=\dfrac{-24(9+t^2)+96t^2}{(9+t^2)^3}$
+c> solve for the time ;; $72t^2=216\Rightarrow t=\sqrt3$ seconds
+C same(diff(4*atan(t/3),t), 12/(9+t**2)) and simplify(diff(12/(9+t**2),t,2).subs(t,sqrt(3)))==0
+== m-int-methods
+Q One cyclic integral used to find another
+P 1
+X exact values, equations between integrals
+W In 2025 Paper 2 Q16 some candidates saw the original integral reappear and decided that there was no solution. Part (b) needs the link between two integrals rather than a second long calculation.
+Let $I=\displaystyle\int_0^{\pi/2}e^{2x}\cos x\,dx$ and $J=\displaystyle\int_0^{\pi/2}e^{2x}\sin x\,dx$.
+(a) Use integration by parts to show that $I=\dfrac{e^{\pi}-2}{5}$.
+(b) Hence find the exact value of $J$.
+A
+a> start integration by parts ;; $I=\left[e^{2x}\sin x\right]_0^{\pi/2}-\dots$
+a> complete the first application ;; $I=e^{\pi}-2\displaystyle\int_0^{\pi/2}e^{2x}\sin x\,dx$
+a> second application ;; $\displaystyle\int_0^{\pi/2}e^{2x}\sin x\,dx=\left[-e^{2x}\cos x\right]_0^{\pi/2}+2\int_0^{\pi/2}e^{2x}\cos x\,dx$
+a> recognise the original integral ;; $I=e^{\pi}-2(1+2I)$
+a> solve for $I$ ;; $5I=e^{\pi}-2\Rightarrow I=\dfrac{e^{\pi}-2}{5}$
+b> use an equation that links $I$ and $J$ ;; $J=1+2I$ (or $I=e^{\pi}-2J$)
+b> evaluate exactly ;; $J=1+\dfrac{2e^{\pi}-4}{5}=\dfrac{2e^{\pi}+1}{5}$
+C near(Integral(exp(2*x)*cos(x),(x,0,pi/2)).evalf(), ((exp(pi)-2)/5).evalf(),1e-6) and near(Integral(exp(2*x)*sin(x),(x,0,pi/2)).evalf(), ((2*exp(pi)+1)/5).evalf(),1e-6)
+Q A substitution, integration by parts, and a check by geometry
+P 1
+X circles, sectors and exact area
+W Candidates often keep the old limits after a substitution (noted in the 2022 report). The geometry in (c) gives a full check, but only to someone who sees that the curve is a circle.
+(a) Use the substitution $x=3\sin\theta$ to show that $\displaystyle\int_0^{3/2}\dfrac{x^2}{\sqrt{9-x^2}}\,dx=\dfrac{3\pi}{4}-\dfrac{9\sqrt3}{8}$.
+The diagram shows part of the curve $y=\sqrt{9-x^2}$ and the line $x=\frac32$.
+FIG circleseg
+(b) Use integration by parts, and your answer to (a), to find the exact value of $\displaystyle\int_0^{3/2}\sqrt{9-x^2}\,dx$.
+(c) By considering a sector and a triangle, explain why your answer to (b) is correct.
+A
+a> differentiate and change the limits ;; $dx=3\cos\theta\,d\theta$; $\theta=0$ and $\theta=\dfrac{\pi}{6}$
+a> replace all terms ;; $\displaystyle\int_0^{\pi/6}\dfrac{9\sin^2\theta}{3\cos\theta}\,3\cos\theta\,d\theta$
+a> use a double angle formula ;; $\dfrac92\displaystyle\int_0^{\pi/6}(1-\cos2\theta)\,d\theta$
+a> integrate ;; $\dfrac92\left[\theta-\dfrac12\sin2\theta\right]_0^{\pi/6}$
+a> evaluate and complete ;; $\dfrac92\left(\dfrac{\pi}{6}-\dfrac{\sqrt3}{4}\right)=\dfrac{3\pi}{4}-\dfrac{9\sqrt3}{8}$
+b> write as a product and start integration by parts ;; $\displaystyle\int_0^{3/2}1\times\sqrt{9-x^2}\,dx=\left[x\sqrt{9-x^2}\right]_0^{3/2}-\dots$
+b> complete integration by parts ;; $\dots+\displaystyle\int_0^{3/2}\dfrac{x^2}{\sqrt{9-x^2}}\,dx$
+b> use (a) and simplify ;; $\dfrac{9\sqrt3}{4}+\dfrac{3\pi}{4}-\dfrac{9\sqrt3}{8}=\dfrac{3\pi}{4}+\dfrac{9\sqrt3}{8}$
+c> find the area of the sector ;; the curve is part of a circle of radius $3$: $\dfrac12\times3^2\times\dfrac{\pi}{6}=\dfrac{3\pi}{4}$
+c> find the area of the triangle and conclude ;; $\dfrac12\times\dfrac32\times\dfrac{3\sqrt3}{2}=\dfrac{9\sqrt3}{8}$, and the two areas add to the answer in (b)
+C near(Integral(x**2/sqrt(9-x**2),(x,0,Rational(3,2))).evalf(), (3*pi/4-9*sqrt(3)/8).evalf(),1e-6) and near(Integral(sqrt(9-x**2),(x,0,Rational(3,2))).evalf(), (3*pi/4+9*sqrt(3)/8).evalf(),1e-6)
+== m-int-applications
+Q Filling a vase to half of its capacity
+P 2
+X related rates, exponentials and logarithms
+W Rotation about the $y$-axis is tested far less often than rotation about the $x$-axis, and here it feeds a logarithmic equation and a related rate.
+The inside of a vase is modelled by rotating the part of the curve $y=2\ln x$ between $y=0$ and $y=2$ through $2\pi$ radians about the $y$-axis. One unit on each axis represents one centimetre.
+FIG lnvase
+(a) Show that when the depth of water in the vase is $h$ cm, the volume of water is $\pi(e^h-1)$ cm$^3$.
+(b) Find the depth of the water when the vase is filled to half of its capacity.
+Water is poured into the vase at a constant rate of $5$ cm$^3$ per second.
+(c) Find the rate at which the depth of the water is increasing when the vase is filled to half of its capacity.
+A
+a> know the form of the volume about the $y$-axis ;; $V=\pi\displaystyle\int_0^hx^2\,dy$
+a> express $x^2$ in terms of $y$ ;; $x=e^{y/2}\Rightarrow x^2=e^y$
+a> integrate and complete ;; $\pi\left[e^y\right]_0^h=\pi(e^h-1)$
+b> form an equation using half of the capacity ;; $\pi(e^h-1)=\dfrac12\pi(e^2-1)$
+b> rearrange ;; $e^h=\dfrac{e^2+1}{2}$
+b> solve ;; $h=\ln\left(\dfrac{e^2+1}{2}\right)=1.43$ cm
+c> differentiate the volume ;; $\dfrac{dV}{dh}=\pi e^h$
+c> relate the rates ;; $\dfrac{dh}{dt}=\dfrac{5}{\pi e^h}$
+c> evaluate with units ;; $\dfrac{10}{\pi(e^2+1)}=0.379$ cm per second
+C near(log((exp(2)+1)/2),1.434,1e-3) and near(10/(pi*(exp(2)+1)),0.3794,1e-3)
+Q Integrating with respect to y to avoid integration by parts
+P 1
+X inverse functions
+W Integration with respect to $y$ is in the specification but hardly ever tested. Part (b) can then be written down by comparing areas.
+The diagram shows the curve $y=\tan^{-1}x$ and the line $y=\frac{\pi}{4}$. The region $R$ is bounded by the curve, the line and the $y$-axis.
+FIG arctan
+(a) By integrating with respect to $y$, show that the area of $R$ is $\frac12\ln2$.
+(b) Hence find the exact value of $\displaystyle\int_0^1\tan^{-1}x\,dx$.
+(c) Find the exact volume of the solid formed when $R$ is rotated through $2\pi$ radians about the $y$-axis.
+A
+a> express the area as an integral with respect to $y$ ;; $\displaystyle\int_0^{\pi/4}\tan y\,dy$
+a> integrate ;; $\left[-\ln|\cos y|\right]_0^{\pi/4}$
+a> evaluate and complete ;; $-\ln\dfrac{1}{\sqrt2}=\dfrac12\ln2$
+b> use the area of the rectangle ;; $1\times\dfrac{\pi}{4}-\text{area of }R$
+b> state the value ;; $\dfrac{\pi}{4}-\dfrac12\ln2$
+c> state the volume as an integral ;; $V=\pi\displaystyle\int_0^{\pi/4}\tan^2y\,dy$
+c> use the identity ;; $\pi\displaystyle\int_0^{\pi/4}(\sec^2y-1)\,dy$
+c> integrate ;; $\pi\left[\tan y-y\right]_0^{\pi/4}$
+c> evaluate exactly ;; $\pi\left(1-\dfrac{\pi}{4}\right)$
+C near(Integral(atan(x),(x,0,1)).evalf(), (pi/4-log(2)/2).evalf(),1e-6) and near(pi*Integral(tan(y)**2,(y,0,pi/4)).evalf(), (pi*(1-pi/4)).evalf(),1e-6)
+== m-diffeq
+Q A mixing tank whose volume is changing
+P 2
+X modelling, integrating factor
+W In 2025 Paper 2 Q14 some candidates lost the negative sign in the integrating factor. Here the equation must be explained from the context and rearranged before one can be found.
+A tank with a capacity of $150$ litres contains $100$ litres of pure water. At time $t=0$, salt solution containing $0.3$ kilograms of salt per litre starts to flow in at $4$ litres per minute. The mixture is stirred and flows out at $3$ litres per minute.
+The mass of salt in the tank after $t$ minutes is $S$ kilograms.
+(a) Explain why $\dfrac{dS}{dt}=1.2-\dfrac{3S}{100+t}$.
+(b) Solve this differential equation to express $S$ in terms of $t$.
+(c) Find the concentration of the salt solution, in kilograms per litre, at the instant when the tank is full.
+A
+a> explain the first term ;; salt flows in at $4\times0.3=1.2$ kg per minute
+a> explain the second term ;; the volume is $100+t$ litres, so salt flows out at $3\times\dfrac{S}{100+t}$ kg per minute
+b> write in standard form ;; $\dfrac{dS}{dt}+\dfrac{3}{100+t}S=1.2$
+b> find the integrating factor ;; $e^{\int\frac{3}{100+t}dt}=(100+t)^3$
+b> write as an integral equation ;; $(100+t)^3S=\displaystyle\int1.2(100+t)^3\,dt$
+b> integrate ;; $(100+t)^3S=0.3(100+t)^4+c$
+b> use $S=0$ when $t=0$ ;; $c=-0.3\times100^4=-3\times10^7$
+b> express $S$ in terms of $t$ ;; $S=0.3(100+t)-\dfrac{3\times10^7}{(100+t)^3}$
+c> find the time and the mass of salt ;; $t=50$: $S=45-8.89=36.1$ kg
+c> find the concentration ;; $\dfrac{36.1}{150}=0.241$ kg per litre
+C (lambda S: same(diff(S,t), Rational(12,10)-3*S/(100+t)) and S.subs(t,0)==0 and near(S.subs(t,50)/150,0.2407,1e-3))(Rational(3,10)*(100+t)-3*10**7/(100+t)**3)
+Q Forced and damped: what happens in the end
+P 2
+X Physics and Mechanics: damped oscillations
+W The 2023 report names slips in the algebra of second order equations. Parts (b) and (c) then ask what the solution means.
+A mass hangs on a spring. A constant force is applied to the mass, and its displacement, $x$ centimetres, $t$ seconds later satisfies
+$$\frac{d^2x}{dt^2}+2\frac{dx}{dt}+5x=10.$$
+When $t=0$, $x=0$ and $\dfrac{dx}{dt}=0$.
+(a) Find $x$ in terms of $t$.
+(b) State the value that $x$ approaches as $t\to\infty$. Justify your answer.
+(c) Show that $\dfrac{dx}{dt}=5e^{-t}\sin2t$ and hence find the greatest displacement of the mass.
+A
+a> solve the auxiliary equation ;; $m^2+2m+5=0\Rightarrow m=-1\pm2i$
+a> state the complementary function ;; $x=e^{-t}(A\cos2t+B\sin2t)$
+a> find the particular integral ;; $x=2$
+a> use $x=0$ when $t=0$ ;; $A+2=0\Rightarrow A=-2$
+a> differentiate the general solution ;; $\dfrac{dx}{dt}=-e^{-t}(A\cos2t+B\sin2t)+e^{-t}(-2A\sin2t+2B\cos2t)$
+a> use $\frac{dx}{dt}=0$ when $t=0$ ;; $-A+2B=0\Rightarrow B=-1$
+a> state the particular solution ;; $x=2-e^{-t}(2\cos2t+\sin2t)$
+b> state and justify the limit ;; $x\to2$, because $e^{-t}\to0$ and $2\cos2t+\sin2t$ is bounded
+c> substitute and simplify the derivative ;; $e^{-t}(2\cos2t+\sin2t)+e^{-t}(4\sin2t-2\cos2t)=5e^{-t}\sin2t$
+c> find the first positive time when the mass is at rest ;; $\sin2t=0\Rightarrow t=\dfrac{\pi}{2}$
+c> evaluate the greatest displacement ;; $x=2+2e^{-\pi/2}=2.42$ cm
+C (lambda X: same(diff(X,t,2)+2*diff(X,t)+5*X,10) and X.subs(t,0)==0 and diff(X,t).subs(t,0)==0 and same(diff(X,t),5*exp(-t)*sin(2*t)) and near(X.subs(t,pi/2),2.4158,1e-3))(2-exp(-t)*(2*cos(2*t)+sin(2*t)))
+== m-partial-fractions
+Q An improper fraction with an irreducible quadratic
+P 1
+X standard integrals, exact values
+W Division, an irreducible quadratic and three types of integral in one question, without a calculator. Reports often mention missed division (2022) and wrong coefficients (2025 Paper 1 Q7).
+(a) Express $\dfrac{x^3-x^2+8x+8}{x(x^2+4)}$ in the form $A+\dfrac Bx+\dfrac{Cx+D}{x^2+4}$, where $A,B,C,D\in\mathbb Z$.
+(b) Hence find the exact value of $\displaystyle\int_2^{2\sqrt3}\dfrac{x^3-x^2+8x+8}{x(x^2+4)}\,dx$.
+A
+a> divide or compare the leading coefficients ;; $A=1$
+a> form an identity for the remaining fraction ;; $-x^2+4x+8=B(x^2+4)+(Cx+D)x$
+a> find one constant ;; $B=2$
+a> find the remaining constants ;; $C=-3$, $D=4$
+b> integrate the first two terms ;; $x+2\ln|x|$
+b> split the third term and integrate the logarithmic part ;; $-\dfrac32\ln(x^2+4)$
+b> integrate the inverse tangent part ;; $2\tan^{-1}\left(\dfrac x2\right)$
+b> substitute the limits ;; $\left(2\sqrt3+2\ln2\sqrt3-\frac32\ln16+\frac{2\pi}{3}\right)-\left(2+2\ln2-\frac32\ln8+\frac{\pi}{2}\right)$
+b> simplify ;; $2\sqrt3-2+\ln3-\dfrac32\ln2+\dfrac{\pi}{6}$
+C same(1+2/x+(4-3*x)/(x**2+4), (x**3-x**2+8*x+8)/(x*(x**2+4)))
+C near(Integral((x**3-x**2+8*x+8)/(x*(x**2+4)),(x,2,2*sqrt(3))).evalf(), (2*sqrt(3)-2+log(3)-1.5*log(2)+pi/6).evalf(),1e-6)
+Q A rumour, a repeated factor and an answer for t
+P 2
+X differential equations, optimisation
+W The familiar logistic equation has two distinct factors. Here one is repeated, so $x$ cannot be made the subject and candidates have to notice that the question asks for $t$.
+(a) Express $\dfrac{1}{x^2(1-x)}$ in partial fractions.
+A rumour spreads through a school. After $t$ days, the proportion of pupils who have heard the rumour is $x$, where $\dfrac{dx}{dt}=x^2(1-x)$, $0<x<1$. Initially, half of the pupils have heard the rumour.
+(b) Express $t$ in terms of $x$.
+(c) Find the time taken for $90\%$ of the pupils to have heard the rumour.
+(d) Find the proportion of pupils who have heard the rumour at the instant when it is spreading most quickly.
+A
+a> state the correct form ;; $\dfrac Ax+\dfrac{B}{x^2}+\dfrac{C}{1-x}$
+a> find one constant ;; $B=1$
+a> find the other constants ;; $A=1$, $C=1$
+b> separate the variables and use (a) ;; $\displaystyle\int\left(\dfrac1x+\dfrac1{x^2}+\dfrac{1}{1-x}\right)dx=\int dt$
+b> integrate the logarithmic terms, including the sign ;; $\ln x-\ln(1-x)$
+b> integrate the remaining terms ;; $-\dfrac1x$ and $t+c$
+b> use the initial condition ;; $x=\frac12$, $t=0$: $c=-2$
+b> express $t$ in terms of $x$ ;; $t=2-\dfrac1x+\ln\left(\dfrac{x}{1-x}\right)$
+c> evaluate ;; $t=2-\dfrac{1}{0.9}+\ln9=3.09$ days
+d> differentiate the rate with respect to $x$ ;; $\dfrac{d}{dx}(x^2-x^3)=2x-3x^2$
+d> solve and choose the valid value ;; $x=\dfrac23$ (since $x\neq0$)
+C same(1/x+1/x**2+1/(1-x),1/(x**2*(1-x))) and same(diff(2-1/x+log(x/(1-x)),x),1/(x**2*(1-x))) and (2-1/x+log(x/(1-x))).subs(x,Rational(1,2))==0
+C near(2-1/0.9+log(9),3.086,1e-3)
+== m-asymptotes-graphs
+Q From asymptotes back to the function
+P 1
+X modulus graphs, exact values
+W Some candidates in 2025 Paper 1 Q6(b) forgot to state the non-vertical asymptote. This question starts from the asymptotes instead, and ends with a modulus graph.
+The function $f$ is defined on a suitable domain by $f(x)=\dfrac{x^2+px+q}{x+r}$, where $p$, $q$ and $r$ are constants.
+The graph of $y=f(x)$ has asymptotes $x=2$ and $y=x+3$, and passes through the point $(0,-1)$.
+(a) Find the values of $p$, $q$ and $r$.
+(b) Find the exact coordinates of the stationary points on the graph.
+(c) State the values of $k$ for which the equation $f(x)=k$ has no real solutions.
+(d) Sketch the graph of $y=|f(x)|$ and hence state the number of solutions of the equation $|f(x)|=1$.
+A
+a> write $f$ in terms of its asymptotes ;; $f(x)=x+3+\dfrac{c}{x-2}$
+a> use the given point ;; $3-\dfrac c2=-1\Rightarrow c=8$
+a> combine and state the constants ;; $\dfrac{x^2+x+2}{x-2}$: $p=1$, $q=2$, $r=-2$
+b> differentiate ;; $f'(x)=1-\dfrac{8}{(x-2)^2}$
+b> solve $f'(x)=0$ ;; $x=2\pm2\sqrt2$
+b> find both $y$-coordinates ;; $\left(2+2\sqrt2,\ 5+4\sqrt2\right)$, $\left(2-2\sqrt2,\ 5-4\sqrt2\right)$
+c> state the range ;; $5-4\sqrt2<k<5+4\sqrt2$
+d> reflect the left-hand branch in the $x$-axis, with its asymptote $y=-x-3$ ;; left-hand branch above the axis, lowest point $\left(2-2\sqrt2,\ 4\sqrt2-5\right)$
+d> right-hand branch unchanged, with asymptotes $x=2$ and $y=x+3$ ;; see the graph below
+d> state the number of solutions ;; $4\sqrt2-5\approx0.66<1$, so there are two solutions
+AFIG modgraph
+C same(x+3+8/(x-2),(x**2+x+2)/(x-2)) and set(solve(diff(x+3+8/(x-2),x),x))=={2+2*sqrt(2),2-2*sqrt(2)} and same((x+3+8/(x-2)).subs(x,2-2*sqrt(2)),5-4*sqrt(2))
+C len(roots(x**2+x+2-(x-2),x,filter='R'))==0 and len(roots(x**2+x+2+(x-2),x,filter='R'))==2
+Q Reading a function from the graph of its derivative
+P 1
+X closed intervals, odd functions
+W Extrema on a closed interval are in the specification but are rarely examined. The endpoints decide the answer, and candidates who only use stationary points get it wrong.
+The function $f$ is defined for all real $x$ and $f(0)=2$. The diagram shows the graph of $y=f'(x)$, which is a parabola.
+FIG fprime
+(a) State the $x$-coordinates of the stationary points on the graph of $y=f(x)$, and justify the nature of each.
+(b) Explain why the graph of $y=f(x)$ has a point of inflection when $x=0$.
+(c) Find the maximum and minimum values of $f$ on the closed interval $-2\le x\le3$.
+(d) State the value of $c$ for which the function $f(x)+c$ is odd.
+A
+a> state the stationary points ;; $x=-1$ and $x=1$, where $f'(x)=0$
+a> justify the nature of each ;; at $x=-1$, $f'$ changes from negative to positive, so a minimum; at $x=1$, from positive to negative, so a maximum
+b> refer to the second derivative ;; $f''(0)=0$, since the graph of $f'$ has a stationary point at $x=0$
+b> refer to a change in concavity ;; the gradient of $f'$ changes from positive to negative at $x=0$, so the concavity of $f$ changes
+c> find $f'(x)$ from the graph ;; $f'(x)=3-3x^2$
+c> integrate and use $f(0)=2$ ;; $f(x)=3x-x^3+2$
+c> evaluate at the stationary points and at the endpoints ;; $f(-2)=4$, $f(-1)=0$, $f(1)=4$, $f(3)=-16$
+c> state the maximum and minimum ;; maximum $4$, minimum $-16$
+d> state the value ;; $c=-2$
+C (lambda f: [f.subs(x,j) for j in (-2,-1,0,1,3)]==[4,0,2,4,-16] and same(diff(f,x),3-3*x**2))(3*x-x**3+2)
+== m-binomial
+Q Two unknowns in one expansion
+P 2
+X simultaneous equations, products of expansions
+W With $n$ unknown the coefficients cannot be read from a calculator. The product in (c) is where marks go: in 2024 Paper 2 Q5(a) some candidates mishandled the negative term when simplifying.
+In the binomial expansion of $(1+ax)^n$, where $a>0$ and $n\in\mathbb N$, the coefficient of $x$ is $14$ and the coefficient of $x^2$ is $84$.
+(a) Write down two equations connecting $a$ and $n$.
+(b) Find the values of $a$ and $n$.
+(c) Hence find the coefficient of $x^3$ in the expansion of $(1-3x)(1+ax)^n$.
+A
+a> use the coefficient of $x$ ;; $na=14$
+a> use the coefficient of $x^2$ ;; $\dfrac{n(n-1)}{2}a^2=84$
+b> eliminate one variable ;; $\dfrac{n(n-1)}{2}\times\dfrac{196}{n^2}=84$
+b> simplify to a linear equation ;; $98(n-1)=84n$
+b> state both values ;; $n=7$, $a=2$
+c> find the coefficient of $x^3$ in $(1+2x)^7$ ;; $\dbinom73\times2^3=280$
+c> identify both contributions ;; $1\times280+(-3)\times84$
+c> evaluate ;; $28$
+C expand((1+2*x)**7).coeff(x,1)==14 and expand((1+2*x)**7).coeff(x,2)==84 and expand((1-3*x)*(1+2*x)**7).coeff(x,3)==28
+Q When is there a constant term?
+P 2
+X proof by contrapositive, divisibility
+W A standard general term leads into a proof. The 2019 and 2026 reports say that candidates could not state a contrapositive correctly.
+Consider the binomial expansion of $\left(3x^2+\dfrac2x\right)^n$, where $n\in\mathbb N$.
+(a) Write down and simplify the general term.
+(b) Find the term independent of $x$ when $n=6$.
+(c) Consider the statement: “If $n$ is not divisible by $3$ then the expansion has no term independent of $x$.”
+(c) (i) Write down the contrapositive of this statement.
+(c) (ii) Hence prove that the statement is true.
+A
+a> state the unsimplified general term ;; $\dbinom nr(3x^2)^{n-r}\left(\dfrac2x\right)^r$
+a> simplify the coefficients or the powers of $x$ ;; $3^{n-r}2^r$ or $x^{2n-3r}$
+a> complete ;; $\dbinom nr3^{n-r}2^rx^{2n-3r}$
+b> find $r$ ;; $12-3r=0\Rightarrow r=4$
+b> evaluate the term ;; $\dbinom64\times3^2\times2^4=2160$
+c.i> state the contrapositive ;; if the expansion has a term independent of $x$, then $n$ is divisible by $3$
+c.ii> use the general term ;; there is an integer $r$ with $2n-3r=0$, so $2n=3r$
+c.ii> complete the proof with a conclusion ;; $3$ divides $2n$ and $3$ is prime and does not divide $2$, so $3$ divides $n$. The contrapositive is true, so the statement is true
+C expand((3*x**2+2/x)**6).coeff(x,0)==2160 and all((expand((3*x**2+2/x)**j).coeff(x,0)!=0)==(j%3==0) for j in range(1,10))
+== m-sequences
+Q A bouncing ball that stops after finitely many seconds
+P 2
+X Physics and Mechanics: equations of motion
+W Two different common ratios come from one situation. In 2026 Paper 2 Q6(b) some candidates lost marks by raising a common ratio to a power without brackets, or by multiplying it by a constant first.
+A ball is dropped from rest and first hits the ground after $0.5$ seconds. Each time it bounces, its speed immediately after the bounce is $0.8$ times its speed immediately before the bounce.
+A ball which leaves the ground with speed $v$ m s$^{-1}$ returns to the ground after $\dfrac{2v}{9.8}$ seconds and rises to a height of $\dfrac{v^2}{19.6}$ metres.
+(a) The ball first hits the ground at $4.9$ m s$^{-1}$. Show that the time between the first and second bounces is $0.8$ seconds.
+(b) Explain why the times between successive bounces form a geometric sequence, and state its common ratio.
+(c) Find the total time from when the ball is dropped until it stops bouncing.
+(d) Find the least number of bounces after which the time between successive bounces is less than $0.05$ seconds.
+(e) Find the total distance travelled by the ball.
+A
+a> find the speed after the bounce and the time ;; $v=0.8\times4.9=3.92$, $\dfrac{2\times3.92}{9.8}=0.8$ s
+b> explain and state the ratio ;; the time is proportional to $v$, and each $v$ is $0.8$ times the last, so $r=0.8$
+c> find the sum to infinity ;; $S_\infty=\dfrac{0.8}{1-0.8}=4$
+c> add the time of the first fall ;; $4+0.5=4.5$ seconds
+d> form an inequality ;; $0.8\times0.8^{n-1}<0.05$
+d> use logarithms, reversing the inequality ;; $n>\dfrac{\ln0.05}{\ln0.8}=13.4\dots$
+d> interpret ;; $14$ bounces
+e> find the heights of the first fall and first rebound ;; $\dfrac{4.9^2}{19.6}=1.225$ m and $\dfrac{3.92^2}{19.6}=0.784$ m
+e> use the correct ratio for the heights ;; $r=0.8^2=0.64$
+e> find the total distance ;; $1.225+2\times\dfrac{0.784}{1-0.64}=5.58$ m
+C near(0.8/0.2+0.5,4.5) and near(log(0.05)/log(0.8),13.425,1e-3) and near(1.225+2*0.784/0.36,5.5806,1e-3) and 0.8**14<0.05<0.8**13
+Q When does a series in x converge?
+P 1
+X rational inequalities
+W Every recent paper asks why a sum to infinity exists. Here the condition itself has to be solved, and multiplying by an expression that might be negative loses the marks.
+An infinite geometric series has first term $1$ and common ratio $\dfrac{2x}{x+3}$, where $x\neq-3$.
+(a) Find the range of values of $x$ for which the series has a sum to infinity.
+(b) Show that, for these values of $x$, the sum to infinity is $S=\dfrac{3+x}{3-x}$.
+(c) Find the value of $x$ for which $S=5$.
+(d) Show that $S>\dfrac12$ for all values of $x$ in the range found in (a).
+A
+a> state the condition ;; $-1<\dfrac{2x}{x+3}<1$, or $\left|\dfrac{2x}{x+3}\right|<1$
+a> square, or otherwise deal with the sign of $x+3$ ;; $4x^2<(x+3)^2$
+a> simplify and factorise ;; $3x^2-6x-9<0\Rightarrow3(x-3)(x+1)<0$
+a> state the range ;; $-1<x<3$
+b> substitute and simplify ;; $\dfrac{1}{1-\frac{2x}{x+3}}=\dfrac{x+3}{x+3-2x}=\dfrac{3+x}{3-x}$
+c> solve and check that $x$ is in the range ;; $3+x=15-5x\Rightarrow x=2$, which lies in $-1<x<3$
+d> compare with $\frac12$ ;; $\dfrac{3+x}{3-x}-\dfrac12=\dfrac{3+3x}{2(3-x)}$
+d> use the range to complete the argument ;; $x>-1$ makes the numerator positive and $x<3$ makes the denominator positive, so $S>\dfrac12$
+C same((3+x)/(3-x)-Rational(1,2),(3+3*x)/(2*(3-x))) and solve((3+x)/(3-x)-5,x)==[2] and same((x+3)**2-4*x**2,-3*(x-3)*(x+1))
+== m-series
+Q Comparing two halves of a sum of squares
+P 1
+X factorising, limits
+W Partial ranges of a sum were a weak area in 2019 and 2023. In 2025 Paper 2 Q10 many candidates multiplied everything out, and only a few recovered all of the factors.
+(a) Show that $\displaystyle\sum_{r=n+1}^{2n}r^2=\dfrac16n(2n+1)(7n+1)$.
+Let $R(n)=\dfrac{\displaystyle\sum_{r=n+1}^{2n}r^2}{\displaystyle\sum_{r=1}^{n}r^2}$.
+(b) Find the value of $n$ for which $R(n)=6$.
+(c) Prove that $R(n)<7$ for all positive integers $n$.
+A
+a> know to subtract two sums ;; $\displaystyle\sum_{r=1}^{2n}r^2-\sum_{r=1}^{n}r^2$
+a> substitute into the formula ;; $\dfrac{2n(2n+1)(4n+1)}{6}-\dfrac{n(n+1)(2n+1)}{6}$
+a> take out common factors ;; $\dfrac{n(2n+1)}{6}\left[2(4n+1)-(n+1)\right]$
+a> complete ;; $\dfrac16n(2n+1)(7n+1)$
+b> simplify the ratio ;; $R(n)=\dfrac{7n+1}{n+1}$
+b> solve ;; $7n+1=6n+6\Rightarrow n=5$
+c> rewrite the ratio ;; $\dfrac{7n+1}{n+1}=7-\dfrac{6}{n+1}$
+c> complete the argument ;; $\dfrac{6}{n+1}>0$ for all positive integers $n$, so $R(n)<7$
+C all(sum(r0*r0 for r0 in range(j+1,2*j+1))*6==j*(2*j+1)*(7*j+1) for j in range(1,20)) and Rational(36,6)==6
+Q Estimating a logarithm, then differentiating a series
+P 2
+X approximation, percentage error
+W Building one series from another was the weakest part of 2024 Paper 2 Q7 and 2026 Paper 2 Q3, where candidates multiplied expansions that should have been composed, or used the earlier series without changing it correctly.
+(a) Find and simplify the Maclaurin expansion for $\ln(1+x)$, up to and including the term in $x^3$.
+(b) Hence show that $\ln\left(\dfrac{1+x}{1-x}\right)=2x+\dfrac23x^3+\dots$ for $-1<x<1$.
+(c) (i) By choosing a suitable value of $x$, use (b) to estimate $\ln1.5$ to four decimal places.
+(c) (ii) Calculate the percentage error in this estimate.
+(d) Use (b) to find the first two non-zero terms in the Maclaurin expansion for $\dfrac{1}{1-x^2}$.
+A
+a> find the derivatives and evaluate at $x=0$ ;; $f(0)=0$, $f'(0)=1$, $f''(0)=-1$, $f'''(0)=2$
+a> state the expansion ;; $x-\dfrac{x^2}{2}+\dfrac{x^3}{3}$
+b> use a law of logarithms and replace $x$ by $-x$ ;; $\ln(1+x)-\ln(1-x)$, with $\ln(1-x)=-x-\dfrac{x^2}{2}-\dfrac{x^3}{3}-\dots$
+b> subtract and complete ;; $2x+\dfrac23x^3+\dots$
+c.i> find the value of $x$ ;; $\dfrac{1+x}{1-x}=1.5\Rightarrow x=0.2$
+c.i> evaluate ;; $0.4+\dfrac23(0.008)=0.4053$
+c.ii> compare with the calculator value ;; $\dfrac{0.405465-0.405333}{0.405465}\times100=0.03\%$
+d> differentiate the left-hand side ;; $\dfrac{d}{dx}\left[\ln(1+x)-\ln(1-x)\right]=\dfrac{1}{1+x}+\dfrac{1}{1-x}=\dfrac{2}{1-x^2}$
+d> differentiate the series and halve ;; $\dfrac{1}{1-x^2}=1+x^2+\dots$
+C same(series(log((1+x)/(1-x)),x,0,5).removeO(),2*x+2*x**3/3) and near(0.4+2/3*0.008,0.405333,1e-5) and near((log(1.5)-0.4053333)/log(1.5)*100,0.0325,0.02)
+== m-proof
+Q Divisibility by 7 with two different bases
+P 2
+X number theory, primes
+W Induction that is not a summation is less familiar. The 2026 report stresses that missing words can invalidate a proof, and that not every induction question is about a sum.
+(a) Prove by induction that $3^{2n+1}+2^{n+2}$ is divisible by $7$ for all positive integers $n$.
+(b) Hence prove that $3^{2n+1}+2^{n+2}$ is never prime when $n$ is a positive integer.
+A
+a> show that the result is true for $n=1$ ;; $3^3+2^3=35=7\times5$
+a> state the assumption and consider $n=k+1$ ;; assume $3^{2k+1}+2^{k+2}=7m$ for some $m\in\mathbb Z$; consider $3^{2k+3}+2^{k+3}$
+a> write in terms of the assumption ;; $9\times3^{2k+1}+2\times2^{k+2}=9(7m-2^{k+2})+2\times2^{k+2}$
+a> show divisibility ;; $63m-7\times2^{k+2}=7(9m-2^{k+2})$, where $9m-2^{k+2}\in\mathbb Z$
+a> state a complete conclusion ;; if true for $n=k$ then true for $n=k+1$; since it is true for $n=1$, by induction it is true for all positive integers $n$
+b> use the result of (a) ;; the expression equals $7m$, where $m$ is a positive integer
+b> show that the other factor is not 1 ;; for $n\ge1$ the expression is at least $35$, so $m\ge5$. It has the factors $7$ and $m$, both greater than $1$, so it is not prime
+C all((3**(2*j+1)+2**(j+2))%7==0 for j in range(1,30))
+Q Negation, contrapositive, converse and contradiction
+P 1
+X rational and irrational numbers, prime factorisation
+W In 2026 Paper 2 Q15 many candidates could not state a contrapositive, and only a few said that the numerator and denominator must be integers. This question separates four ideas that are often confused.
+Consider the statement, where $x$ and $y$ are real numbers:
+$$\text{If }x+y\text{ is irrational, then }x\text{ is irrational or }y\text{ is irrational.}$$
+(a) Write down the contrapositive of the statement.
+(b) Hence prove that the statement is true.
+(c) Write down the converse of the statement, and use a counterexample to show that the converse is false.
+(d) Prove by contradiction that $\log_23$ is irrational.
+A
+a> state the contrapositive, with “and” ;; if $x$ is rational and $y$ is rational, then $x+y$ is rational
+b> write both numbers in the correct form ;; $x=\dfrac ab$, $y=\dfrac cd$, where $a,b,c,d\in\mathbb Z$ and $b,d\neq0$
+b> add ;; $x+y=\dfrac{ad+bc}{bd}$
+b> complete the argument ;; $ad+bc$ and $bd$ are integers and $bd\neq0$, so $x+y$ is rational. The contrapositive is true, so the statement is true
+c> state the converse ;; if $x$ is irrational or $y$ is irrational, then $x+y$ is irrational
+c> give a counterexample and communicate it ;; $x=\sqrt2$, $y=-\sqrt2$: both are irrational but $x+y=0$ is rational
+d> state the assumption ;; assume $\log_23$ is rational: $\log_23=\dfrac pq$, where $p,q$ are positive integers (since $\log_23>0$)
+d> change to index form ;; $2^{p/q}=3\Rightarrow2^p=3^q$
+d> find a contradiction and conclude ;; $2^p$ is even but $3^q$ is odd, which is a contradiction, so $\log_23$ is irrational
+== m-number-theory
+Q Cutting pipe exactly: only one solution makes sense
+P 2
+X inequalities, interpreting integers in context
+W Recent papers stop at one pair of integers. Here that pair is negative, so candidates have to use a family of solutions and the context to find the one that works.
+(a) Use the Euclidean algorithm to find $d$, the greatest common divisor of $221$ and $169$.
+(b) Find integers $a$ and $b$ such that $221a+169b=d$.
+A plumber joins pipes that are $221$ mm long and pipes that are $169$ mm long, end to end, to make a length of exactly $1898$ mm. The plumber uses $x$ of the longer pipes and $y$ of the shorter pipes.
+(c) Show that $x=-438+13t$, $y=584-17t$ satisfies $221x+169y=1898$ for all integers $t$.
+(d) Given that every solution has this form, find how many of each pipe the plumber uses.
+(e) Explain why it is not possible to make a length of exactly $2000$ mm using these pipes.
+A
+a> complete the algorithm ;; $221=1\times169+52$; $169=3\times52+13$; $52=4\times13$, so $d=13$
+b> start back substitution ;; $13=169-3\times52=169-3(221-169)$
+b> state the integers ;; $13=221(-3)+169(4)$: $a=-3$, $b=4$
+c> substitute and simplify ;; $221(-438+13t)+169(584-17t)=-96\,798+98\,696+2873t-2873t=1898$
+d> use the condition $x\ge0$ ;; $t\ge\dfrac{438}{13}=33.6\dots$
+d> use the condition $y\ge0$ ;; $t\le\dfrac{584}{17}=34.3\dots$
+d> find the solution ;; $t=34$: $4$ long pipes and $6$ short pipes
+e> explain ;; $13$ divides every number of the form $221x+169y$, but $13$ does not divide $2000$
+C igcd(221,169)==13 and 221*-3+169*4==13 and 221*-438+169*584==1898 and 221*4+169*6==1898 and 2000%13!=0
+C [(i0,j0) for i0 in range(0,20) for j0 in range(0,20) if 221*i0+169*j0==1898]==[(4,6)]
+Q The same number in two bases with its digits reversed
+P 2
+X Diophantine reasoning
+W Base questions are normally a routine conversion for 2 or 3 marks. This one turns the meaning of a base into algebra, with the size of a digit as the key.
+A positive integer $N$ is written as $abc$ in base $7$ and as $cba$ in base $9$, where $a$, $b$ and $c$ are digits and $a\neq0$, $c\neq0$.
+(a) Write down two expressions for $N$ in terms of $a$, $b$ and $c$.
+(b) Show that $b=8(3a-5c)$.
+(c) Hence find the values of $a$, $b$ and $c$, giving a reason for each step.
+(d) Express $N$ in base $12$.
+A
+a> use base 7 ;; $N=49a+7b+c$
+a> use base 9 ;; $N=81c+9b+a$
+b> equate and simplify ;; $48a-80c=2b\Rightarrow b=24a-40c=8(3a-5c)$
+c> use the size of a digit in base 7 ;; $b$ is a multiple of $8$ and $0\le b\le6$, so $b=0$
+c> use divisibility ;; $3a=5c$, so $5$ divides $a$ and $3$ divides $c$
+c> state the digits ;; $a$ and $c$ are at most $6$ and not zero, so $a=5$, $b=0$, $c=3$
+d> find $N$ in base 10 ;; $N=49\times5+3=248$
+d> convert to base 12 ;; $248=1\times144+8\times12+8$, so $N=188_{12}$
+C [(i0,j0,k0) for i0 in range(1,7) for j0 in range(7) for k0 in range(1,7) if 49*i0+7*j0+k0==81*k0+9*j0+i0]==[(5,0,3)] and 144+96+8==248
+== m-gaussian
+Q Two parameters: one, none or infinitely many solutions
+P 1
+X intersection of planes
+W Interpreting the outcome of elimination was a weakness in 2023. Two parameters test all three outcomes at once.
+A system of equations is given by
+$$\begin{aligned}x+2y-z&=1\\2x+5y+z&=4\\x+y+az&=b\end{aligned}$$
+where $a,b\in\mathbb R$.
+(a) Use Gaussian elimination to show that $(a+4)z=b+1$.
+(b) State the conditions on $a$ and $b$ for which the system has:
+(b) (i) a unique solution.
+(b) (ii) no solutions.
+(b) (iii) infinitely many solutions.
+(c) When there are infinitely many solutions, the three equations represent planes that meet in a line. Find parametric equations for this line.
+(d) Describe how the three planes are arranged when $a=-4$ and $b=2$.
+A
+a> set up an augmented matrix ;; $\left(\begin{array}{ccc|c}1&2&-1&1\\2&5&1&4\\1&1&a&b\end{array}\right)$
+a> obtain two zeros ;; $\left(\begin{array}{ccc|c}1&2&-1&1\\0&1&3&2\\0&-1&a+1&b-1\end{array}\right)$
+a> complete the elimination and state the result ;; $\left(\begin{array}{ccc|c}1&2&-1&1\\0&1&3&2\\0&0&a+4&b+1\end{array}\right)$, so $(a+4)z=b+1$
+b.i> state the condition ;; $a\neq-4$
+b.ii> state the conditions ;; $a=-4$ and $b\neq-1$
+b.iii> state the conditions ;; $a=-4$ and $b=-1$
+c> introduce a parameter and find $y$ ;; $z=t$, $y=2-3t$
+c> find $x$ and state the equations ;; $x=1-2(2-3t)+t$: $x=-3+7t$, $y=2-3t$, $z=t$
+d> describe ;; there is no common point: no two planes are parallel, so they meet in pairs in three parallel lines (a triangular prism)
+C (lambda M: same(M.det(), a+4))(Matrix([[1,2,-1],[2,5,1],[1,1,a]])) and same((-3+7*t)+2*(2-3*t)-t,1) and same(2*(-3+7*t)+5*(2-3*t)+t,4) and same((-3+7*t)+(2-3*t)-4*t,-1)
+Q Small change, large effect
+P 2
+X inverse matrices, experimental measurements
+W Ill-conditioning is in the specification but is hardly ever examined, so it is easy to leave out of revision. Linking it to the inverse matrix is unfamiliar.
+A scientist measures two quantities and models the results with the system of equations
+$$\begin{aligned}100x+99y&=398\\99x+98y&=394.\end{aligned}$$
+(a) Solve this system of equations.
+The second measurement is repeated, and the $394$ is replaced by $393.9$.
+(b) Solve the new system of equations.
+(c) State the name given to a system that behaves in this way, and explain the behaviour in terms of the graphs of the two equations.
+The system can be written as $A\begin{pmatrix}x\\y\end{pmatrix}=\begin{pmatrix}398\\394\end{pmatrix}$.
+(d) Find $A^{-1}$ and use it to explain the size of the changes in $x$ and $y$.
+A
+a> eliminate one variable ;; $9900x+9801y=39\,402$, $9900x+9800y=39\,400$
+a> solve ;; $y=2$, $x=2$
+b> eliminate one variable ;; $y=39\,402-39\,390=12$
+b> solve ;; $x=-7.9$, $y=12$
+c> name the behaviour ;; the system is ill-conditioned
+c> explain ;; the lines are almost parallel, so a small shift in one line moves the point of intersection a long way
+d> find the inverse ;; $\det A=9800-9801=-1$, so $A^{-1}=\begin{pmatrix}-98&99\\99&-100\end{pmatrix}$
+d> use the inverse to explain ;; the change of $-0.1$ is multiplied by $99$ and by $-100$, so $x$ changes by $-9.9$ and $y$ changes by $+10$
+C Matrix([[100,99],[99,98]]).inv()==Matrix([[-98,99],[99,-100]]) and Matrix([[-98,99],[99,-100]])*Matrix([398,394])==Matrix([2,2]) and near((Matrix([[-98,99],[99,-100]])*Matrix([398,Rational(3939,10)]))[0],-7.9) and near((Matrix([[-98,99],[99,-100]])*Matrix([398,Rational(3939,10)]))[1],12)
+== m-matrices
+Q An orthogonal matrix hiding a reflection and a rotation
+P 2
+X geometry of transformations
+W In 2024 Paper 1 Q6(c) many candidates multiplied transformation matrices in the wrong order. Orthogonal matrices are in the specification but are rarely examined.
+A matrix is given by $M=\dfrac15\begin{pmatrix}3&p\\4&q\end{pmatrix}$, where $p,q\in\mathbb R$. $M$ is orthogonal and $\det M<0$.
+(a) Find the values of $p$ and $q$.
+(b) Show that $M^2=I$, and state what this tells you about the transformation associated with $M$.
+$F$ is the matrix associated with reflection in the $x$-axis. $R$ is the matrix associated with an anti-clockwise rotation about the origin through an angle $\theta$, where $0^\circ<\theta<90^\circ$.
+(c) Given that $M=RF$, find $R$ and hence find the size of $\theta$.
+(d) State, in the correct order, the two transformations that are equivalent to the transformation associated with $M$.
+A
+a> use $M'M=I$ ;; $3p+4q=0$ and $p^2+q^2=25$
+a> solve ;; $p=4,q=-3$ or $p=-4,q=3$
+a> use the determinant to choose ;; $\det M=\dfrac{3q-4p}{25}<0$, so $p=4$, $q=-3$
+b> show the result ;; $\dfrac{1}{25}\begin{pmatrix}9+16&12-12\\12-12&16+9\end{pmatrix}=I$
+b> interpret ;; applying the transformation twice returns every point to its original position
+c> use $F^2=I$ to make $R$ the subject ;; $R=MF$, with $F=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$
+c> evaluate in the correct order ;; $R=\dfrac15\begin{pmatrix}3&-4\\4&3\end{pmatrix}$
+c> compare with the rotation matrix ;; $\cos\theta=\dfrac35$, $\sin\theta=\dfrac45\Rightarrow\theta=53.1^\circ$
+d> state the transformations in order ;; reflection in the $x$-axis, followed by an anti-clockwise rotation of $53.1^\circ$ about the origin
+C (lambda M: M*M==eye(2) and M.T*M==eye(2) and M.det()==-1 and M*Matrix([[1,0],[0,-1]])==Matrix([[3,-4],[4,3]])/5)(Matrix([[3,4],[4,-3]])/5) and near(acos(0.6)*180/pi,53.13,1e-3)
+Q A matrix equation that does not factorise like algebra
+P 1
+X proof by contradiction, singular matrices
+W The 2026 report warns against “dividing” one matrix by another. In 2025 Paper 2 Q8(b) most could not find a first step for the inverse. Part (d) turns that misconception into a proof.
+A $2\times2$ matrix $A$ satisfies $A^2=A+2I$, where $I$ is the identity matrix.
+(a) Express $A^3$ in the form $pA+qI$, where $p,q\in\mathbb Z$.
+(b) Show that $A$ is non-singular and express $A^{-1}$ in terms of $A$ and $I$.
+(c) Show that $(A-2I)(A+I)=O$, where $O$ is the zero matrix.
+(d) Given that $A\neq2I$, prove by contradiction that $A+I$ is singular.
+(e) Given that $A=\begin{pmatrix}k&2\\1&0\end{pmatrix}$, find the value of $k$.
+A
+a> multiply by $A$ ;; $A^3=A^2+2A$
+a> substitute again ;; $A^3=(A+2I)+2A=3A+2I$
+b> rearrange to a product equal to $I$ ;; $A^2-A=2I\Rightarrow A\left[\tfrac12(A-I)\right]=I$
+b> state the inverse ;; $A$ has an inverse, so it is non-singular, and $A^{-1}=\tfrac12(A-I)$
+c> expand and use the given equation ;; $A^2+A-2A-2I=A^2-A-2I=O$
+d> state the assumption ;; assume that $A+I$ is non-singular, so $(A+I)^{-1}$ exists
+d> multiply on the right by the inverse ;; $(A-2I)(A+I)(A+I)^{-1}=O(A+I)^{-1}\Rightarrow A-2I=O$
+d> find the contradiction and conclude ;; $A=2I$, which contradicts $A\neq2I$, so $A+I$ is singular
+e> compare entries ;; $A^2=\begin{pmatrix}k^2+2&2k\\k&2\end{pmatrix}=\begin{pmatrix}k+2&2\\1&2\end{pmatrix}\Rightarrow k=1$
+C (lambda A: A*A==A+2*eye(2) and A**3==3*A+2*eye(2) and A.inv()==(A-eye(2))/2 and (A+eye(2)).det()==0)(Matrix([[1,2],[1,0]]))
+== m-vector-products
+Q Volume, area and height of a parallelepiped
+P 2
+X planes, modulus equations
+W The scalar triple product is in the specification but is hardly ever tested. Its absolute value gives two answers in (b), and (c) can be done in two lines by anyone who sees what the vector product measures.
+The points $A(1,0,2)$, $B(3,1,0)$, $C(2,2,4)$ and $D(5,-1,p)$ are four vertices of the parallelepiped shown.
+FIG parallelepiped
+The volume of a parallelepiped with edges $\mathbf a$, $\mathbf b$ and $\mathbf c$ from one vertex is $|\mathbf a\cdot(\mathbf b\times\mathbf c)|$. The area of its face with edges $\mathbf b$ and $\mathbf c$ is $|\mathbf b\times\mathbf c|$.
+(a) Find $\overrightarrow{AB}\times\overrightarrow{AC}$ and hence find the area of the base.
+(b) Find the two possible values of $p$ for which the volume of the parallelepiped is $36$ cubic units.
+(c) Hence find the perpendicular distance from $D$ to the plane $ABC$.
+(d) State the value of $p$ for which $A$, $B$, $C$ and $D$ all lie in the same plane.
+A
+a> find both vectors ;; $\overrightarrow{AB}=\begin{pmatrix}2\\1\\-2\end{pmatrix}$, $\overrightarrow{AC}=\begin{pmatrix}1\\2\\2\end{pmatrix}$
+a> find the vector product ;; $\begin{pmatrix}6\\-6\\3\end{pmatrix}$
+a> find the area ;; $\sqrt{36+36+9}=9$ square units
+b> find the scalar triple product ;; $\begin{pmatrix}4\\-1\\p-2\end{pmatrix}\cdot\begin{pmatrix}6\\-6\\3\end{pmatrix}=30+3(p-2)=3p+24$
+b> use the modulus ;; $3p+24=\pm36$
+b> state both values ;; $p=4$ or $p=-20$
+c> use volume $=$ base area $\times$ height ;; $36=9h\Rightarrow h=4$ units
+d> set the volume equal to zero ;; $3p+24=0\Rightarrow p=-8$
+C Matrix([2,1,-2]).cross(Matrix([1,2,2]))==Matrix([6,-6,3]) and all(abs(Matrix([4,-1,j-2]).dot(Matrix([6,-6,3])))==36 for j in (4,-20)) and Matrix([4,-1,-10]).dot(Matrix([6,-6,3]))==0
+Q Finding a velocity from a magnetic force
+P 2
+X Physics: force on a moving charge; redundancy
+W The vector product is used in reverse, and the three equations it gives are not independent. Candidates have to recognise redundancy instead of trying to force a unique solution.
+The force $\mathbf F$ on a particle with unit charge moving with velocity $\mathbf v$ in a magnetic field $\mathbf B$ is given by $\mathbf F=\mathbf v\times\mathbf B$.
+For one particle, $\mathbf B=\begin{pmatrix}1\\2\\-1\end{pmatrix}$ and $\mathbf F=\begin{pmatrix}-7\\5\\3\end{pmatrix}$, in suitable units. Let $\mathbf v=\begin{pmatrix}x\\y\\z\end{pmatrix}$.
+(a) Show that $\mathbf F\cdot\mathbf B=0$, and explain why this must be true for any $\mathbf v$.
+(b) Show that $y+2z=7$, $x+z=5$ and $2x-y=3$.
+(c) Show that these equations do not have a unique solution.
+(d) Given also that $\mathbf v\cdot\mathbf B=1$, find $\mathbf v$.
+A
+a> evaluate the scalar product ;; $-7+10-3=0$
+a> explain ;; $\mathbf v\times\mathbf B$ is perpendicular to $\mathbf B$, so its scalar product with $\mathbf B$ is zero
+b> start the vector product ;; $\begin{vmatrix}\mathbf i&\mathbf j&\mathbf k\\x&y&z\\1&2&-1\end{vmatrix}$
+b> evaluate the components ;; $\begin{pmatrix}-y-2z\\x+z\\2x-y\end{pmatrix}$
+b> equate to $\mathbf F$ ;; $-y-2z=-7$, $x+z=5$, $2x-y=3$
+c> combine two of the equations ;; $2(x+z)-(y+2z)=2x-y$ and $2(5)-7=3$
+c> interpret ;; the third equation is a combination of the other two, so there is redundancy and there are infinitely many solutions
+d> express two variables in terms of the third ;; $x=5-z$, $y=7-2z$
+d> substitute into $\mathbf v\cdot\mathbf B=1$ ;; $(5-z)+2(7-2z)-z=1\Rightarrow z=3$
+d> state $\mathbf v$ ;; $\mathbf v=\begin{pmatrix}2\\1\\3\end{pmatrix}$
+C Matrix([2,1,3]).cross(Matrix([1,2,-1]))==Matrix([-7,5,3]) and Matrix([2,1,3]).dot(Matrix([1,2,-1]))==1
+== m-lines-planes
+Q A ray of light reflected in a mirror
+P 2
+X Physics: reflection
+W Some candidates use normal and direction vectors interchangeably (2026 Paper 2 Q14). There is no formula for a reflected line, so the image point has to be built from a perpendicular.
+A plane mirror has equation $2x-y+2z=9$. A ray of light leaves the point $A(4,-2,4)$ and travels along the line
+$$\frac{x-4}{-1}=\frac{y+2}{3}=\frac{z-4}{-2}.$$
+The ray meets the mirror at $P$ and is reflected.
+FIG mirror
+(a) Find the coordinates of $P$.
+$A'$ is the image of $A$ in the mirror, so that the line $AA'$ is perpendicular to the mirror and the mirror passes through the midpoint of $AA'$.
+(b) Show that $A'$ is the origin.
+(c) The reflected ray lies on the line through $A'$ and $P$. Find parametric equations for this line.
+(d) Calculate the size of the acute angle between the ray of light and the mirror.
+A
+a> write the line in parametric form ;; $x=4-t$, $y=-2+3t$, $z=4-2t$
+a> substitute into the plane ;; $2(4-t)-(-2+3t)+2(4-2t)=9\Rightarrow18-9t=9$
+a> state the coordinates ;; $t=1$: $P(3,1,2)$
+b> use the normal as the direction of $AA'$ ;; $x=4+2s$, $y=-2-s$, $z=4+2s$
+b> find where this line meets the mirror ;; $18+9s=9\Rightarrow s=-1$, giving $M(2,-1,2)$
+b> use the midpoint and complete ;; $A'=2M-A=(4-4,\,-2+2,\,4-4)=(0,0,0)$
+c> state the equations ;; $\overrightarrow{A'P}=\begin{pmatrix}3\\1\\2\end{pmatrix}$: $x=3\lambda$, $y=\lambda$, $z=2\lambda$
+d> use the scalar product with the normal ;; $\left|\begin{pmatrix}-1\\3\\-2\end{pmatrix}\cdot\begin{pmatrix}2\\-1\\2\end{pmatrix}\right|=9$
+d> find the angle between the ray and the normal ;; $\cos^{-1}\left(\dfrac{9}{3\sqrt{14}}\right)=36.7^\circ$
+d> find the angle between the ray and the mirror ;; $90^\circ-36.7^\circ=53.3^\circ$
+C 2*3-1+4==9 and 2*2+1+4==9 and near(acos(9/(3*sqrt(14)))*180/pi,36.70,1e-3)
+Q Two pipes that do not meet
+P 2
+X shortest distance, vector product
+W Most past questions have lines that meet. Skew lines need an argument for “no intersection” that is complete, and then a plane chosen for a purpose.
+Two straight pipes in a factory lie along the lines
+$$L_1:\ \begin{cases}x=1+2\lambda\\y=\lambda\\z=2+2\lambda\end{cases}\qquad L_2:\ \begin{cases}x=-1+\mu\\y=3+2\mu\\z=4-2\mu\end{cases}$$
+where one unit represents one metre.
+(a) Show that the pipes do not meet.
+(b) Find the Cartesian equation of the plane which contains $L_1$ and is parallel to $L_2$.
+(c) $Q(-1,3,4)$ is a point on $L_2$. Find the point where the line through $Q$ perpendicular to this plane meets the plane, and hence find the shortest distance between the pipes.
+A
+a> equate two pairs of coordinates ;; $1+2\lambda=-1+\mu$, $\lambda=3+2\mu$
+a> solve for the parameters ;; $\lambda=-\dfrac73$, $\mu=-\dfrac83$
+a> check the third pair and conclude ;; $z=-\dfrac83$ on $L_1$ but $z=\dfrac{28}{3}$ on $L_2$, so the pipes do not meet
+b> know to use the vector product of the directions ;; $\begin{pmatrix}2\\1\\2\end{pmatrix}\times\begin{pmatrix}1\\2\\-2\end{pmatrix}$
+b> evaluate the normal ;; $\begin{pmatrix}-6\\6\\3\end{pmatrix}$, or $\begin{pmatrix}-2\\2\\1\end{pmatrix}$
+b> use a point on $L_1$ ;; $(1,0,2)$: $-2x+2y+z=0$
+c> find the line through $Q$ perpendicular to the plane ;; $x=-1-2s$, $y=3+2s$, $z=4+s$
+c> find where it meets the plane ;; $12+9s=0\Rightarrow s=-\dfrac43$: $\left(\dfrac53,\dfrac13,\dfrac83\right)$
+c> find the distance ;; $\dfrac43\sqrt{(-2)^2+2^2+1^2}=4$ metres
+C Matrix([2,1,2]).cross(Matrix([1,2,-2]))==Matrix([-6,6,3]) and solve([1+2*x+1-y,x-3-2*y],[x,y])=={x:Rational(-7,3),y:Rational(-8,3)} and sqrt((Rational(5,3)+1)**2+(Rational(1,3)-3)**2+(Rational(8,3)-4)**2)==4
+== m-complex-algebra
+Q Four roots, a trapezium and a circle
+P 2
+X coordinate geometry, Argand diagrams
+W Finding the roots is well practised, so (c) and (d) use them: the geometry of the four points has to be described and then written as an equation in $z$.
+The polynomial $P(z)=z^4-2z^3+pz^2+qz+45$, where $p,q\in\mathbb R$, has $z=1+2i$ as a root.
+(a) Find the values of $p$ and $q$.
+(b) Find all the roots of $P(z)=0$.
+(c) The roots are plotted on an Argand diagram and joined to form a quadrilateral. Find its area.
+(d) Show that all four roots lie on a circle whose centre is on the real axis. Express the equation of this circle in the form $|z-c|=r$.
+A
+a> use the conjugate root ;; $1-2i$ is also a root
+a> find a quadratic factor ;; $z^2-2z+5$
+a> compare the constant and $z^3$ terms ;; $(z^2-2z+5)(z^2+0z+9)$
+a> expand and state the constants ;; $p=14$, $q=-18$
+b> state all the roots ;; $z=1\pm2i$, $z=\pm3i$
+c> identify the shape ;; trapezium with parallel sides of length $6$ and $4$, a distance of $1$ apart
+c> find the area ;; $\dfrac12(6+4)\times1=5$ square units
+d> equate the distances from the centre $c$ to two of the roots ;; $(1-c)^2+2^2=c^2+3^2$
+d> find the centre and radius ;; $c=-2$, $r=\sqrt{13}$. By symmetry in the real axis the conjugates are the same distance away
+d> state the equation ;; $|z+2|=\sqrt{13}$
+C same(expand((x**2-2*x+5)*(x**2+9)),x**4-2*x**3+14*x**2-18*x+45) and same(Abs(1+2*I+2),sqrt(13)) and same(Abs(3*I+2),sqrt(13))
+Q When does squaring a number give its conjugate?
+P 2
+X polar form, roots of unity
+W In 2025 Paper 2 Q18(b) only a few candidates found both solutions of a complex number problem. Dividing by $y$ loses two of the four solutions here.
+Let $z=x+iy$, where $x,y\in\mathbb R$, and let $\bar z$ denote the complex conjugate of $z$.
+(a) Find all the solutions of the equation $z^2=\bar z$.
+(b) By multiplying both sides of the equation by $z$, show that every non-zero solution satisfies $z^3=1$.
+(c) The non-zero solutions are plotted on an Argand diagram. Find the exact area of the triangle that they form.
+A
+a> substitute and expand ;; $x^2-y^2+2ixy=x-iy$
+a> equate real and imaginary parts ;; $x^2-y^2=x$, $2xy=-y$
+a> factorise the second equation ;; $y(2x+1)=0\Rightarrow y=0$ or $x=-\dfrac12$
+a> find the solutions with $y=0$ ;; $x^2=x\Rightarrow z=0$, $z=1$
+a> find the solutions with $x=-\frac12$ ;; $y^2=\dfrac34\Rightarrow z=-\dfrac12\pm\dfrac{\sqrt3}{2}i$
+b> multiply and use $z\bar z=|z|^2$ ;; $z^3=|z|^2$
+b> take the modulus of both sides ;; $|z|^3=|z|^2$, and $|z|\neq0$, so $|z|=1$
+b> complete the argument ;; $z^3=|z|^2=1$
+c> find the base and the height ;; base $\sqrt3$, height $1+\dfrac12=\dfrac32$
+c> find the area ;; $\dfrac12\times\sqrt3\times\dfrac32=\dfrac{3\sqrt3}{4}$ square units
+C all(same(expand(w0**2),conjugate(w0)) for w0 in (Integer(0),Integer(1),Rational(-1,2)+sqrt(3)/2*I,Rational(-1,2)-sqrt(3)/2*I)) and same(expand((Rational(-1,2)+sqrt(3)/2*I)**3),1)
+== m-complex-polar
+Q Using complex numbers to integrate a power of sine
+P 2
+X binomial theorem, integration
+W The link between de Moivre's theorem and the binomial theorem is named as a weakness in the 2022 report. This question adds a negative sign inside the expansion and an integral at the end.
+Let $z=\cos\theta+i\sin\theta$.
+(a) Use de Moivre's theorem to show that $z^n-\dfrac{1}{z^n}=2i\sin n\theta$, where $n$ is a positive integer.
+(b) By expanding $\left(z-\dfrac1z\right)^5$, show that $\sin^5\theta=\dfrac{1}{16}\left(\sin5\theta-5\sin3\theta+10\sin\theta\right)$.
+(c) Hence find the exact value of $\displaystyle\int_0^{\pi/2}\sin^5\theta\,d\theta$.
+A
+a> use de Moivre's theorem for both terms ;; $z^n=\cos n\theta+i\sin n\theta$, $z^{-n}=\cos(-n\theta)+i\sin(-n\theta)=\cos n\theta-i\sin n\theta$
+a> subtract ;; $z^n-\dfrac{1}{z^n}=2i\sin n\theta$
+b> state the binomial expansion ;; $z^5-5z^3+10z-\dfrac{10}{z}+\dfrac{5}{z^3}-\dfrac{1}{z^5}$
+b> group the terms ;; $\left(z^5-\dfrac{1}{z^5}\right)-5\left(z^3-\dfrac{1}{z^3}\right)+10\left(z-\dfrac1z\right)$
+b> use (a) on the right-hand side ;; $2i\sin5\theta-10i\sin3\theta+20i\sin\theta$
+b> use (a) on the left-hand side ;; $(2i\sin\theta)^5=32i\sin^5\theta$
+b> divide and complete ;; $\sin^5\theta=\dfrac{1}{16}(\sin5\theta-5\sin3\theta+10\sin\theta)$
+c> integrate ;; $\dfrac{1}{16}\left[-\dfrac15\cos5\theta+\dfrac53\cos3\theta-10\cos\theta\right]_0^{\pi/2}$
+c> substitute the limits ;; $\dfrac{1}{16}\left[0-\left(-\dfrac15+\dfrac53-10\right)\right]$
+c> evaluate ;; $\dfrac{1}{16}\times\dfrac{128}{15}=\dfrac{8}{15}$
+C same((sin(5*x)-5*sin(3*x)+10*sin(x))/16, sin(x)**5) and integrate(sin(x)**5,(x,0,pi/2))==Rational(8,15)
+Q A circle that does not look like one
+P 2
+X loci, de Moivre's theorem, roots
+W The equation of a locus normally gives its centre and radius directly. Here a ratio of distances hides them, and the points of intersection turn out to be cube roots.
+(a) Show that the locus of points in the complex plane satisfying $|z-4|=2|z-1|$ is a circle. State its centre and radius.
+(b) (i) Describe the locus of points satisfying $|z|=|z-2|$.
+(b) (ii) Find the complex numbers, $w$ and $\bar w$, that satisfy both $|z-4|=2|z-1|$ and $|z|=|z-2|$, where the imaginary part of $w$ is positive.
+(c) Express $w$ in polar form, and hence show that $w^3$ is real and state its value.
+(d) Sketch both loci on an Argand diagram and mark all of the solutions of the equation $z^3=-8$.
+A
+a> write in terms of $x$ and $y$ ;; $(x-4)^2+y^2=4\left[(x-1)^2+y^2\right]$
+a> expand and simplify ;; $3x^2+3y^2=12\Rightarrow x^2+y^2=4$
+a> state the centre and radius ;; centre $0$ (the origin), radius $2$
+b.i> describe the line ;; the vertical line $x=1$ (the perpendicular bisector of the line joining $0$ and $2$)
+b.ii> substitute into the circle and solve ;; $1+y^2=4\Rightarrow w=1+\sqrt3\,i$, $\bar w=1-\sqrt3\,i$
+c> express in polar form ;; $w=2\left(\cos\dfrac{\pi}{3}+i\sin\dfrac{\pi}{3}\right)$
+c> use de Moivre's theorem ;; $w^3=8(\cos\pi+i\sin\pi)=-8$
+d> sketch both loci ;; circle, centre the origin, radius $2$; vertical line through $1$
+d> mark the three solutions on the circle ;; $1+\sqrt3\,i$, $1-\sqrt3\,i$ and $-2$
+AFIG argand
+C same((x-4)**2+y**2-4*((x-1)**2+y**2),12-3*x**2-3*y**2) and expand((1+sqrt(3)*I)**3)==-8

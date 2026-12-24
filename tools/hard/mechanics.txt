@@ -1,0 +1,815 @@
+== k-momentum
+Q Greatest force on a ball that is hit at an angle
+X integration, vectors
+W Impulse is normally force times time. Here the force varies and the ball changes direction, so an integral and a vector triangle have to be combined before the final proof.
+A ball of mass $0.15$ kg is moving with velocity $18\mathbf i$ m s$^{-1}$ when it is struck by a bat. Its velocity immediately after being struck is $(-12\mathbf i+9\mathbf j)$ m s$^{-1}$.
+(a) Calculate the magnitude of the impulse on the ball, and the angle that the impulse makes with the original direction of motion of the ball.
+The ball is in contact with the bat for $T$ seconds. The magnitude of the force, $F$ newtons, at time $t$ seconds after contact begins is modelled by $F=kt(T-t)$, where $k$ is a constant. The direction of the force does not change.
+FIG forcetime
+(b) Show that the greatest force is $1.5$ times the average force during the contact.
+(c) Given $T=0.04$, calculate the greatest force on the ball.
+A
+a> use impulse $=$ change in momentum, as vectors ;; $\mathbf I=0.15\left[(-12\mathbf i+9\mathbf j)-18\mathbf i\right]=-4.5\mathbf i+1.35\mathbf j$
+a> calculate the magnitude ;; $\sqrt{4.5^2+1.35^2}=4.70$ N s
+a> calculate the angle ;; $180^\circ-\tan^{-1}\left(\dfrac{1.35}{4.5}\right)=163^\circ$
+b> integrate the force ;; $I=\displaystyle\int_0^Tk(Tt-t^2)\,dt=\dfrac{kT^3}{6}$
+b> find the average force ;; $\dfrac IT=\dfrac{kT^2}{6}$
+b> find the greatest force, when $t=\frac T2$ ;; $F_{\max}=k\left(\dfrac T2\right)^2=\dfrac{kT^2}{4}$
+b> compare ;; $\dfrac{kT^2}{4}\div\dfrac{kT^2}{6}=\dfrac32$
+c> use the average force and (b) ;; $1.5\times\dfrac{4.70}{0.04}$
+c> evaluate ;; $176$ N
+C near(sqrt(4.5**2+1.35**2),4.698,1e-3) and near(1.5*4.698/0.04,176.2,1e-3) and near(180-atan(0.3)*180/pi,163.3,1e-3) and same(integrate(k*t*(p-t),(t,0,p)),k*p**3/6)
+Q A line of railway trucks that couple together
+X Maths: summation formulae, inequalities
+W The 2023 report says that candidates confused general masses with the masses in the question. Here the mass changes after each collision and the times form a series.
+A truck of mass $m$ kg moves at $u$ m s$^{-1}$ along a smooth straight track towards a line of identical stationary trucks. There is a gap of $d$ metres between each truck and the next. Each time a collision occurs, the trucks couple together and move on as one.
+FIG trucks
+(a) Show that after $n$ collisions the speed of the coupled trucks is $\dfrac{u}{n+1}$ m s$^{-1}$.
+(b) Find, in terms of $n$, the fraction of the original kinetic energy that has been lost after $n$ collisions.
+(c) Find the least number of collisions after which more than $95\%$ of the original kinetic energy has been lost.
+(d) Show that the time from the first collision to the $(n+1)$th collision is $\dfrac{dn(n+3)}{2u}$ seconds.
+A
+a> use conservation of momentum with $n+1$ trucks ;; $mu=(n+1)mv\Rightarrow v=\dfrac{u}{n+1}$
+b> find the kinetic energy after $n$ collisions ;; $\dfrac12(n+1)m\left(\dfrac{u}{n+1}\right)^2=\dfrac{mu^2}{2(n+1)}$
+b> find the fraction lost ;; $1-\dfrac{1}{n+1}=\dfrac{n}{n+1}$
+c> form and solve an inequality ;; $\dfrac{1}{n+1}<0.05\Rightarrow n>19$, so $20$ collisions
+d> find the time between the $r$th and $(r+1)$th collisions ;; $d\div\dfrac{u}{r+1}=\dfrac{d(r+1)}{u}$
+d> add the times ;; $\dfrac du\displaystyle\sum_{r=1}^{n}(r+1)=\dfrac du\left[\dfrac{n(n+1)}{2}+n\right]$
+d> simplify ;; $\dfrac du\times\dfrac{n^2+3n}{2}=\dfrac{dn(n+3)}{2u}$
+C all(sum(r0+1 for r0 in range(1,j+1))*2==j*(j+3) for j in range(1,9)) and Rational(20,21)>Rational(95,100) and not Rational(19,20)>Rational(95,100)
+== k-work-power
+Q Work done by a variable force on a curved path
+X vectors, integration
+W In 2026 Q5(b) some candidates used $W=Fd$ or constant acceleration equations for a variable force. The two methods here must agree, so an error can be found.
+A particle of mass $2$ kg moves in a horizontal plane under the action of a force $\mathbf F=(6t\,\mathbf i+4\,\mathbf j)$ N at time $t$ seconds. When $t=0$ the velocity of the particle is $(\mathbf i-2\,\mathbf j)$ m s$^{-1}$.
+(a) Find the velocity of the particle at time $t$.
+(b) Calculate the work done by the force during the first $2$ seconds by evaluating $\displaystyle\int\mathbf F\cdot\mathbf v\,dt$.
+(c) Verify your answer to (b) by considering the energy of the particle.
+(d) Calculate the power of the force at the instant when the particle is moving parallel to $\mathbf i$.
+A
+a> find the acceleration ;; $\mathbf a=3t\,\mathbf i+2\,\mathbf j$
+a> integrate and use the initial velocity ;; $\mathbf v=\left(1+\dfrac{3t^2}{2}\right)\mathbf i+(2t-2)\,\mathbf j$
+b> find the scalar product ;; $\mathbf F\cdot\mathbf v=6t+9t^3+8t-8$
+b> integrate ;; $\left[7t^2+\dfrac{9t^4}{4}-8t\right]_0^2$
+b> evaluate ;; $28+36-16=48$ J
+c> find the initial and final kinetic energies ;; $\frac12(2)(1^2+2^2)=5$ J; $\mathbf v(2)=7\mathbf i+2\,\mathbf j$ gives $\frac12(2)(49+4)=53$ J
+c> compare ;; $53-5=48$ J, which agrees with (b)
+d> find the time ;; $2t-2=0\Rightarrow t=1$
+d> evaluate the power ;; $\mathbf F\cdot\mathbf v=6(2.5)+4(0)=15$ W
+C integrate(6*t*(1+3*t**2/2)+4*(2*t-2),(t,0,2))==48
+Q Three greatest speeds for one lorry
+X simultaneous equations
+W Nothing is given about the resistance except its form. The equations for going up and down the hill have to be set up algebraically and solved together before any number appears.
+A lorry of mass $1500$ kg has an engine that works at a constant rate of $P$ watts. When the lorry is moving at $v$ m s$^{-1}$, the resistance to its motion is $kv$ newtons, where $k$ is a constant.
+The greatest speed of the lorry up a hill inclined at $\theta$ to the horizontal, where $\sin\theta=\frac1{20}$, is $15$ m s$^{-1}$. Its greatest speed down the same hill is $30$ m s$^{-1}$.
+(a) Show that $P=450k$.
+(b) Find the values of $k$ and $P$.
+(c) Find the greatest speed of the lorry on a level road.
+(d) Find the acceleration of the lorry on a level road when its speed is $10$ m s$^{-1}$.
+A
+a> balance the forces up the hill ;; $\dfrac{P}{15}=15k+1500g\sin\theta$
+a> balance the forces down the hill ;; $\dfrac{P}{30}+1500g\sin\theta=30k$
+a> eliminate the weight component ;; $\dfrac{P}{15}+\dfrac{P}{30}=45k\Rightarrow\dfrac{P}{10}=45k\Rightarrow P=450k$
+b> substitute back ;; $30k=15k+735\Rightarrow k=49$
+b> find $P$ ;; $P=22\,050$ W
+c> balance the forces and solve ;; $\dfrac{450k}{v}=kv\Rightarrow v=\sqrt{450}=21.2$ m s$^{-1}$
+d> use Newton's second law ;; $\dfrac{22\,050}{10}-49(10)=1500a$
+d> evaluate ;; $a=1.14$ m s$^{-2}$
+C near(22050/15,15*49+1500*9.8/20) and near(22050/30+735,30*49) and near((2205-490)/1500,1.143)
+== k-energy
+Q Where does the block finally stop?
+X friction, quadratic equations
+W In 2026 Q16 many candidates did not calculate the elastic potential energy correctly. Friction acts in both directions here, and only one root of the quadratic makes sense.
+A block of mass $2$ kg is on a rough horizontal surface. It is projected at $4$ m s$^{-1}$ towards a light spring of stiffness $200$ N m$^{-1}$, which is fixed at one end and is at its natural length. The block is $1$ metre from the free end of the spring when it is projected. The coefficient of friction between the block and the surface is $0.25$. The block does not become attached to the spring.
+FIG blockspring
+(a) Find the greatest compression of the spring.
+(b) Show that the block does not remain at rest when the spring is at its greatest compression.
+(c) Find the distance between the block and the free end of the spring when the block finally comes to rest.
+A
+a> find the friction force ;; $F=0.25\times2g=4.9$ N
+a> state the elastic potential energy at compression $x$ ;; $\dfrac12(200)x^2=100x^2$
+a> use the work-energy principle over a distance $1+x$ ;; $\dfrac12(2)(4^2)=4.9(1+x)+100x^2$
+a> solve and choose the positive root ;; $100x^2+4.9x-11.1=0\Rightarrow x=0.310$ m
+b> compare the spring force with the greatest friction ;; $200\times0.310=61.9$ N $>4.9$ N, so the block moves away from the wall
+c> use energy for the return journey ;; $100(0.3096)^2=4.9d$
+c> find the distance travelled ;; $d=1.956$ m
+c> subtract the compression ;; $1.956-0.310=1.65$ m from the free end of the spring
+C near((-4.9+sqrt(4.9**2+4*100*11.1))/200,0.3096,1e-3) and near(100*0.3096**2/4.9-0.3096,1.6466,2e-3)
+Q When one of the connected particles lands
+X friction on a slope
+W A second stage starts when the string goes slack. In 2026 Q13 some candidates left out forces on the slope, and here an omitted force spoils both stages.
+Particle $A$, of mass $5$ kg, and particle $B$, of mass $3$ kg, are joined by a light inextensible string over a smooth pulley at the top of a rough slope inclined at $30^\circ$ to the horizontal. The coefficient of friction between $B$ and the slope is $0.2$. The system is released from rest with $A$ hanging $1.5$ metres above the floor.
+FIG pulleyslope
+(a) Use an energy method to find the speed of $A$ just before it hits the floor.
+$A$ does not rebound, and $B$ does not reach the pulley.
+(b) Find the total distance that $B$ moves up the slope before it comes to rest for the first time.
+(c) Determine whether $B$ remains at rest at this point.
+A
+a> find the potential energy lost by $A$ and gained by $B$ ;; $5g(1.5)=73.5$ J and $3g(1.5\sin30^\circ)=22.05$ J
+a> find the work done against friction ;; $0.2\times3g\cos30^\circ\times1.5=7.64$ J
+a> use the energy of the whole system ;; $73.5-22.05-7.64=\dfrac12(5+3)v^2$
+a> evaluate ;; $v=3.31$ m s$^{-1}$
+b> recognise that the string is slack and consider $B$ alone ;; $\dfrac12(3)v^2=3g\sin30^\circ d+0.2(3g\cos30^\circ)d$
+b> find the extra distance ;; $d=\dfrac{v^2}{2g(\sin30^\circ+0.2\cos30^\circ)}=0.830$ m
+b> find the total ;; $1.5+0.83=2.33$ m
+c> compare the weight component with limiting friction ;; $3g\sin30^\circ=14.7$ N and $0.2\times3g\cos30^\circ=5.1$ N
+c> conclude ;; $14.7>5.1$, so $B$ slides back down
+C (lambda v2: near(sqrt(v2),3.309,1e-3) and near(v2/(19.6*(0.5+0.2*sqrt(3)/2)),0.830,2e-3))((73.5-22.05-0.2*3*9.8*sqrt(3)/2*1.5)/4)
+== k-moments
+Q Using two points of tilting to find a mass
+X simultaneous equations
+W Each tilting condition removes one reaction. Candidates have to see that two unknowns are hidden in two sentences, and then use the results for a different load.
+A non-uniform plank $AB$ is $6$ metres long and has mass $m$ kg. It rests horizontally on supports at $C$ and $D$, where $AC=1$ metre and $AD=4.5$ metres. The centre of mass of the plank is $x$ metres from $A$.
+FIG plank
+When a mass of $36$ kg is placed at $A$, the plank is on the point of tilting. When this mass is removed and a mass of $32$ kg is placed at $B$, the plank is again on the point of tilting.
+(a) Explain why the reaction at $D$ is zero when the plank is on the point of tilting with the mass at $A$.
+(b) Find the values of $m$ and $x$.
+The mass at $B$ is removed. A box of mass $20$ kg is placed on the plank so that the reactions at $C$ and $D$ are equal.
+(c) Find the distance of the box from $A$.
+A
+a> explain ;; the plank is about to turn about $C$ and to lift off the support at $D$, so there is no contact force at $D$
+b> take moments about $C$ ;; $36g(1)=mg(x-1)$
+b> take moments about $D$ ;; $32g(1.5)=mg(4.5-x)$
+b> eliminate $x$ ;; adding: $36+48=3.5m\Rightarrow m=24$
+b> find $x$ ;; $x-1=1.5\Rightarrow x=2.5$
+c> resolve vertically ;; $2R=44g\Rightarrow R=22g$
+c> take moments about $A$ ;; $22g(1)+22g(4.5)=24g(2.5)+20g\,y$
+c> solve ;; $y=3.05$ metres
+C 36==24*Rational(3,2) and 48==24*2 and Rational(22)*Rational(11,2)==60+20*Rational(305,100)
+Q Slide or topple?
+X friction, inequalities
+W In 2026 Q7(b) only a few candidates stated that the force must be greater than the value they calculated. The answers here are conditions and comparisons, not single numbers.
+A uniform crate of mass $40$ kg has a square base of side $0.8$ metres and is $1.8$ metres high. It stands on a rough horizontal floor. The coefficient of friction between the crate and the floor is $0.4$.
+A horizontal force of $P$ newtons is applied to the crate at a height of $h$ metres above the floor. The line of action of the force passes through the vertical line through the centre of the crate.
+FIG crate
+(a) Show that the crate will slide before it topples when $h<1$.
+(b) Describe fully what happens to the crate as $P$ is gradually increased from zero when $h=1.5$.
+The force is removed. The floor is now slowly tilted about an axis parallel to one edge of the base of the crate, until the crate moves.
+(c) Determine whether the crate slides or topples first, and state the angle of the floor to the horizontal when this happens.
+A
+a> find the force on the point of sliding ;; $P=0.4\times40g=156.8$ N
+a> take moments about the lower edge for the point of toppling ;; $Ph=40g\times0.4\Rightarrow P=\dfrac{156.8}{h}$
+a> compare ;; when $h<1$, $\dfrac{156.8}{h}>156.8$, so the sliding force is reached first
+b> find the toppling force ;; $\dfrac{156.8}{1.5}=104.5$ N, which is less than $156.8$ N
+b> describe, using an inequality ;; the crate stays at rest until $P=104.5$ N, and topples without sliding when $P$ is greater than $104.5$ N
+c> state the condition for sliding ;; $\tan\alpha=0.4\Rightarrow\alpha=21.8^\circ$
+c> state the condition for toppling ;; $\tan\alpha=\dfrac{0.4}{0.9}\Rightarrow\alpha=24.0^\circ$
+c> conclude ;; the crate slides first, when the floor is at $21.8^\circ$ to the horizontal
+C near(0.4*40*9.8,156.8) and near(156.8/1.5,104.53) and near(atan(0.4)*180/pi,21.80,1e-3) and near(atan(0.4/0.9)*180/pi,23.96,1e-3)
+== k-centre-of-mass
+Q A curved sign hung from its corner
+X Maths: integration, simultaneous conditions
+W Integration for the centre of mass and suspension from a point are usually separate questions. Part (c) then works backwards to a mass that gives a chosen angle.
+A uniform lamina of mass $M$ is bounded by the curve $y=x^2$, the $x$-axis and the line $x=3$. $O$ is the origin, $B$ is the point $(3,0)$ and $C$ is the point $(3,9)$.
+FIG laminacurve
+(a) Use integration to show that the centre of mass of the lamina is at $(2.25,\,2.7)$.
+(b) The lamina is freely suspended from $B$ and hangs in equilibrium. Calculate the angle between $BC$ and the vertical.
+A particle of mass $kM$ is now attached to the lamina at $O$. When the lamina is freely suspended from $B$, the edge $OB$ makes an angle of $45^\circ$ with the vertical.
+(c) Find the value of $k$.
+A
+a> find the area ;; $\displaystyle\int_0^3x^2\,dx=9$
+a> find the $x$-coordinate ;; $\bar x=\dfrac19\displaystyle\int_0^3x^3\,dx=\dfrac19\times\dfrac{81}{4}=2.25$
+a> state the integral for the $y$-coordinate ;; $\bar y=\dfrac19\displaystyle\int_0^3\dfrac12(x^2)^2\,dx$
+a> evaluate ;; $\dfrac{1}{18}\times\dfrac{243}{5}=2.7$
+b> know that the centre of mass is vertically below $B$ and find the distances ;; $0.75$ from $BC$ and $2.7$ from $OB$
+b> calculate the angle ;; $\tan^{-1}\left(\dfrac{0.75}{2.7}\right)=15.5^\circ$
+c> find the new centre of mass ;; $\bar x=\dfrac{2.25}{1+k}$, $\bar y=\dfrac{2.7}{1+k}$
+c> use the $45^\circ$ angle ;; $3-\bar x=\bar y$
+c> solve ;; $3(1+k)=2.25+2.7\Rightarrow k=0.65$
+C integrate(x**3,(x,0,3))/9==Rational(9,4) and integrate(x**4/2,(x,0,3))/9==Rational(27,10) and near(3-2.25/1.65,2.7/1.65) and near(atan(0.75/2.7)*180/pi,15.52,1e-3)
+Q A disc with a hole of unknown size
+X algebraic fractions, limits
+W The algebraic questions are the ones that cost marks every year (2023, 2024). A difference of two squares makes the result simple, but only for candidates who do not expand it.
+A uniform circular disc has centre $O$ and radius $a$. A circular hole of radius $ka$, where $0<k<1$, is cut from the disc. The edge of the hole touches the edge of the disc at $T$. The remaining shape is $S$.
+FIG discwithhole
+(a) Show that the centre of mass of $S$ is at a distance of $\dfrac{k^2a}{1+k}$ from $O$.
+(b) Find the value of $k$ for which this distance is $\dfrac a6$.
+(c) When $k$ has the value found in (b), the mass of $S$ is $M$. A particle is attached to $S$ at $T$ so that the centre of mass of $S$ and the particle together is at $O$. Find the mass of the particle in terms of $M$.
+(d) State the value that the distance in (a) approaches as $k\to1$, and explain why the centre of mass is then outside the material of $S$.
+A
+a> state the areas and the distance of the centre of the hole from $O$ ;; $\pi a^2$, $\pi k^2a^2$ and $a-ka$
+a> take moments about $O$ ;; $\pi a^2(1-k^2)\bar x=\pi k^2a^2\times a(1-k)$
+a> factorise and simplify ;; $\bar x=\dfrac{k^2a(1-k)}{(1-k)(1+k)}=\dfrac{k^2a}{1+k}$, on the side of $O$ away from $T$
+b> form a quadratic equation ;; $6k^2=1+k\Rightarrow6k^2-k-1=0$
+b> solve and choose the valid root ;; $(2k-1)(3k+1)=0\Rightarrow k=\dfrac12$
+c> take moments about $O$ ;; $ma=M\times\dfrac a6\Rightarrow m=\dfrac M6$
+d> state the limit ;; $\dfrac a2$
+d> explain ;; $S$ becomes a thin crescent. The point at a distance $\frac a2$ from $O$ is inside the hole, because the hole then covers almost all of the disc
+C solve(6*k**2-k-1,k)==[Rational(-1,3),Rational(1,2)] and same(k**2*(1-k)/(1-k**2),k**2/(1+k))
+== k-equilibrium
+Q A shelf supported by an elastic string
+X concurrent forces, reasoning
+W In 2026 Q10 some candidates made errors in resolving forces in strings, springs and rods at angles. Part (c) can be answered in one sentence by someone who thinks about lines of action.
+A uniform rod $AB$ has length $2$ metres and mass $6$ kg. It is freely hinged to a vertical wall at $A$. A light elastic string of natural length $2$ metres joins $B$ to the point $C$ on the wall, $1.5$ metres vertically above $A$. The rod is horizontal and in equilibrium.
+FIG shelf
+(a) Find the tension in the string, and hence find its modulus of elasticity.
+(b) Find the magnitude and direction of the force exerted on the rod by the hinge.
+(c) Explain, without calculation, why the line of action of the force at the hinge passes through the midpoint of $BC$.
+(d) A mass is now hung from $B$, and $C$ is moved up the wall until the rod is horizontal again. Explain why the horizontal part of the force at the hinge must have changed.
+A
+a> take moments about $A$ ;; $T\sin\theta\times2=6g\times1$, where $\sin\theta=\dfrac{1.5}{2.5}=0.6$
+a> find the tension ;; $T=49$ N
+a> use Hooke's law ;; $49=\dfrac{\lambda\times0.5}{2}\Rightarrow\lambda=196$ N
+b> resolve horizontally ;; $H=49\cos\theta=39.2$ N, away from the wall
+b> resolve vertically ;; $V=6g-49\sin\theta=29.4$ N, upwards
+b> combine ;; $\sqrt{39.2^2+29.4^2}=49$ N at $36.9^\circ$ above the horizontal
+c> explain ;; three non-parallel forces in equilibrium meet at one point. The weight acts along the vertical through the midpoint of $AB$, which meets $BC$ at its midpoint, so the third force passes through this point too
+d> explain ;; the string is longer, so its tension $T$ and the angle $\theta$ have both changed. $H=T\cos\theta=\lambda\dfrac{(2\sec\theta-2)}{2}\cos\theta=\lambda(1-\cos\theta)$, which increases as $\theta$ increases
+C near(6*9.8/1.2,49) and near(49*2/0.5,196) and near(sqrt((49*0.8)**2+(58.8-29.4)**2),49) and near(49*0.8,196*(1-0.8))
+Q Two strings or one string and a ring
+X trigonometry, optimisation of a load
+W The two arrangements look alike but follow different rules: two tensions in the first, one in the second. In (c) the length of the string gives an equation before any force is considered.
+$P$ and $Q$ are fixed points at the same height, $5$ metres apart. Any string used below breaks if its tension exceeds $120$ N.
+A lamp is hung from $P$ by a light string of length $3$ metres and from $Q$ by a light string of length $4$ metres, as shown in Figure 1.
+FIG twostrings
+(a) Show that the greatest weight that the lamp can have is $150$ N, and state which string breaks if the weight is any greater.
+The two strings are replaced by a single string of length $7$ metres joining $P$ to $Q$. The lamp hangs from a smooth ring which is free to slide on the string.
+(b) Find the greatest weight that the lamp can now have.
+A lamp of weight $W$ newtons hangs from the ring. A horizontal force of $F$ newtons is applied to the ring, so that the ring is held vertically below $P$, as shown in Figure 2.
+FIG ringstring
+(c) (i) Show that the ring is $\dfrac{12}{7}$ metres below $P$.
+(c) (ii) Find $F$ in terms of $W$.
+A
+a> use the right angle at the lamp and resolve ;; $3^2+4^2=5^2$, so resolving along each string gives $T_P=W\times\dfrac45$ and $T_Q=W\times\dfrac35$
+a> identify the greater tension ;; $T_P>T_Q$, so the string attached to $P$ breaks first
+a> find the greatest weight ;; $0.8W=120\Rightarrow W=150$ N
+b> know that the tension is the same on both sides, so the ring is midway ;; each part of the string has length $3.5$ m
+b> resolve vertically ;; $W=2T\times\dfrac{\sqrt{3.5^2-2.5^2}}{3.5}$
+b> evaluate ;; $W=240\times0.69985=168$ N
+c.i> use the length of the string and Pythagoras ;; $y^2+5^2=(7-y)^2\Rightarrow14y=24\Rightarrow y=\dfrac{12}{7}$
+c.ii> resolve vertically ;; sloping part has length $\dfrac{37}{7}$, so $T+\dfrac{12}{37}T=W\Rightarrow T=\dfrac{37W}{49}$
+c.ii> resolve horizontally ;; $F=T\times\dfrac{5}{37/7}=\dfrac{35}{37}T$
+c.ii> substitute ;; $F=\dfrac57W$
+C near(240*sqrt(3.5**2-2.5**2)/3.5,167.96,1e-3) and Rational(35,37)*Rational(37,49)==Rational(5,7) and Rational(12,7)**2+25==(7-Rational(12,7))**2
+== k-friction-static
+Q A push that can never succeed
+X inequalities, limits
+W In 2026 Q13 some candidates missed forces on the slope, and a horizontal push also changes the normal reaction. Part (c) asks for a condition that does not depend on the size of the force at all.
+A box of mass $m$ kg rests on a rough plane inclined at $\theta$ to the horizontal. The coefficient of friction between the box and the plane is $\mu$. A horizontal force of $P$ newtons pushes the box towards the plane.
+FIG inclinepush
+(a) Show that, when the box is on the point of moving up the plane, $P(\cos\theta-\mu\sin\theta)=mg(\sin\theta+\mu\cos\theta)$.
+(b) Given $m=8$, $\theta=35^\circ$ and $\mu=0.3$, find the range of values of $P$ for which the box remains at rest.
+(c) The plane is now made steeper. Show that when $\tan\theta\ge\dfrac1\mu$ the box cannot be pushed up the plane, however large the force.
+A
+a> resolve perpendicular to the plane ;; $R=mg\cos\theta+P\sin\theta$
+a> resolve parallel to the plane, with friction down the plane ;; $P\cos\theta=mg\sin\theta+F$
+a> use $F=\mu R$ and rearrange ;; $P\cos\theta=mg\sin\theta+\mu(mg\cos\theta+P\sin\theta)$, giving the result
+b> evaluate the greatest force ;; $P=\dfrac{8g(\sin35^\circ+0.3\cos35^\circ)}{\cos35^\circ-0.3\sin35^\circ}=99.3$ N
+b> reverse the direction of friction for the least force ;; $P(\cos\theta+\mu\sin\theta)=mg(\sin\theta-\mu\cos\theta)$
+b> evaluate and state the range ;; $25.9\le P\le99.3$
+c> state what is needed for the box to move up the plane ;; $P(\cos\theta-\mu\sin\theta)>mg(\sin\theta+\mu\cos\theta)$, where the right-hand side is positive
+c> show that this is impossible ;; $\tan\theta\ge\dfrac1\mu\Rightarrow\cos\theta-\mu\sin\theta\le0$, so the left-hand side is never positive for any $P>0$
+C near(78.4*(sin(35*deg)+0.3*cos(35*deg))/(cos(35*deg)-0.3*sin(35*deg)),99.27,1e-3) and near(78.4*(sin(35*deg)-0.3*cos(35*deg))/(cos(35*deg)+0.3*sin(35*deg)),25.94,1e-3)
+Q Helping someone to the top of a ladder
+X moments, algebra
+W With no numbers for mass or length, the unknowns have to cancel. Part (b) needs candidates to see that a person on the bottom step increases the friction but adds no turning effect.
+A uniform ladder of mass $m$ and length $2a$ rests with one end on rough horizontal ground and the other end against a smooth vertical wall. The ladder makes an angle $\theta$ with the ground, where $\tan\theta=2$. The coefficient of friction between the ladder and the ground is $0.4$.
+FIG ladder
+A decorator of mass $4m$ climbs the ladder.
+(a) Find the greatest distance, in terms of $a$, that the decorator can climb along the ladder without it slipping.
+An assistant of mass $km$ stands on the bottom of the ladder so that the decorator can climb to the top.
+(b) Find the least value of $k$.
+(c) State one assumption, other than those given in the question, that you have made about the decorator.
+A
+a> resolve vertically and find the limiting friction ;; $R=5mg$, $F=0.4\times5mg=2mg$
+a> resolve horizontally ;; the reaction at the wall is $S=2mg$
+a> take moments about the foot of the ladder ;; $S\times2a\sin\theta=mg\,a\cos\theta+4mg\,x\cos\theta$
+a> divide by $\cos\theta$ and use $\tan\theta=2$ ;; $8a=a+4x$
+a> solve ;; $x=\dfrac{7a}{4}$
+b> take moments with the decorator at the top ;; $S\times2a\times2=a\,mg+8a\,mg\Rightarrow S=\dfrac94mg$
+b> use friction with the new normal reaction ;; $0.4(5+k)mg\ge\dfrac94mg$
+b> solve ;; $k\ge0.625$, so the least value is $0.625$
+c> state an assumption ;; the decorator is treated as a particle, so that the whole weight acts at one point of the ladder
+C Rational(2,5)*(5+Rational(5,8))==Rational(9,4) and 8==1+4*Rational(7,4)
+== k-kinematics
+Q Two sprinters and a gap that never closes
+X exponential functions, limits
+W In 2024 Q12 many candidates drew a straight line for an exponential velocity and did not integrate to find the distance. The comparison in (c) needs the limit of an exponential.
+A sprinter, $S$, starts from rest and runs in a straight line. The velocity, $v$ m s$^{-1}$, of the sprinter $t$ seconds after starting is modelled by $v=12\left(1-e^{-t/2}\right)$.
+(a) Sketch the velocity-time graph for the sprinter, showing the greatest velocity that the model allows.
+(b) Show that the acceleration of the sprinter is $\left(6-\dfrac v2\right)$ m s$^{-2}$.
+(c) A robot, $R$, moves at a constant velocity of $12$ m s$^{-1}$ along a parallel track and passes $S$ at the instant when $S$ starts to run.
+(c) (i) Find an expression for the distance between $R$ and $S$ at time $t$.
+(c) (ii) Show that this distance is always less than $24$ metres.
+(d) Calculate how far $S$ has run at the instant when the acceleration of $S$ is $1.5$ m s$^{-2}$.
+A
+a> curve from the origin with decreasing gradient ;; exponential curve, concave down, starting at $(0,0)$
+a> show the limiting velocity ;; horizontal asymptote at $v=12$
+b> differentiate ;; $a=6e^{-t/2}$
+b> express in terms of $v$ ;; $e^{-t/2}=1-\dfrac{v}{12}\Rightarrow a=6-\dfrac v2$
+c.i> integrate the velocity ;; $s=12t+24e^{-t/2}+c$, with $s=0$ when $t=0$ giving $c=-24$
+c.i> subtract from $12t$ ;; $12t-(12t+24e^{-t/2}-24)=24\left(1-e^{-t/2}\right)$
+c.ii> justify ;; $e^{-t/2}>0$ for all $t$, so $24\left(1-e^{-t/2}\right)<24$
+d> find the time ;; $6e^{-t/2}=1.5\Rightarrow t=2\ln4=2.77$ s
+d> evaluate the distance ;; $s=12(2.773)+24(0.25)-24=15.3$ m
+C near(24*log(4)+6-24,15.27,1e-3) and same(diff(12*(1-exp(-t/2)),t),6-6*(1-exp(-t/2)))
+Q Collision in mid-air
+X inequalities, simultaneous motion
+W In 2024 Q15 many candidates made errors with different start times. Parts (a) to (c) are algebraic, and the neat cancelling in (a) disappears in (d).
+A stone $A$ is released from rest at the top of a tower of height $H$ metres. At the same instant a stone $B$ is projected vertically upwards from the foot of the tower with speed $u$ m s$^{-1}$, directly below $A$.
+(a) Show that the stones meet after $\dfrac Hu$ seconds.
+(b) Show that the stones meet before $B$ returns to the ground provided that $u>\sqrt{\dfrac{gH}{2}}$.
+(c) Find, in terms of $g$ and $H$, the values of $u$ for which $B$ is moving upwards when the stones meet.
+In another experiment $H=40$, $u=25$ and $B$ is projected $1$ second after $A$ is released.
+(d) Find the height above the ground at which the stones meet.
+A
+a> find the height of each stone ;; $A$: $H-\frac12gt^2$; $B$: $ut-\frac12gt^2$
+a> equate and solve ;; $H=ut\Rightarrow t=\dfrac Hu$
+b> find when $B$ returns to the ground ;; $t=\dfrac{2u}{g}$
+b> form the inequality and complete ;; $\dfrac Hu<\dfrac{2u}{g}\Rightarrow u^2>\dfrac{gH}{2}\Rightarrow u>\sqrt{\dfrac{gH}{2}}$, since $u>0$
+c> use the velocity of $B$ ;; $u-gt>0$ when $t=\dfrac Hu$, so $u>\sqrt{gH}$
+d> use the correct times ;; $40-4.9t^2=25(t-1)-4.9(t-1)^2$
+d> simplify and solve ;; $34.8t=69.9\Rightarrow t=2.009$ s
+d> find the height ;; $40-4.9(2.009)^2=20.2$ m
+C (lambda T0: near(T0,2.0086,1e-3) and near(40-4.9*T0**2,20.23,1e-3) and near(25*(T0-1)-4.9*(T0-1)**2,20.23,1e-3))(69.9/34.8)
+== k-relative-motion
+Q The slowest speed that still makes the rescue
+X vectors, geometry
+W Interception is well practised (2026 Q4), but the least possible speed is not. In 2025 Q10 many candidates did not set up the situation correctly.
+A yacht is $14$ km due north of a lifeboat station. The yacht is drifting at a constant $20$ km h$^{-1}$ on a bearing of $120^\circ$. A lifeboat leaves the station immediately and travels in a straight line at a constant speed of $V$ km h$^{-1}$ to intercept the yacht.
+(a) By considering the components of velocity in the east direction, show that the lifeboat can reach the yacht only if $V\ge10\sqrt3$.
+(b) Given $V=25$, find:
+(b) (i) the bearing on which the lifeboat should travel.
+(b) (ii) the time taken to reach the yacht, to the nearest minute.
+(c) Another lifeboat has $V=18$. Show that there are two bearings on which it could travel to reach the yacht, and state which gives the shorter time.
+A
+a> find the component of the yacht's velocity to the east ;; $20\sin60^\circ=10\sqrt3$
+a> equate the east components, since the boats start on a north-south line ;; $V\sin\beta=10\sqrt3$, where $\beta$ is the bearing of the lifeboat
+a> complete the argument ;; $\sin\beta\le1\Rightarrow V\ge10\sqrt3$
+b.i> calculate the angle ;; $\sin\beta=\dfrac{10\sqrt3}{25}$
+b.i> state the bearing ;; $\beta=043.9^\circ$
+b.ii> find the closing speed along the north-south line ;; $25\cos43.9^\circ+20\cos60^\circ=28.0$ km h$^{-1}$
+b.ii> find the time ;; $\dfrac{14}{28.0}=0.499$ h $=30$ minutes
+c> find both angles ;; $\sin\beta=\dfrac{10\sqrt3}{18}\Rightarrow\beta=74.2^\circ$ or $105.8^\circ$
+c> check that both close the gap and compare ;; $18\cos\beta+10=14.9$ or $5.1$, both positive. The bearing $074.2^\circ$ gives the shorter time
+C near(asin(10*sqrt(3)/25)*180/pi,43.85,1e-3) and near(14/(25*cos(asin(10*sqrt(3)/25))+10),0.4995,1e-3) and near(asin(10*sqrt(3)/18)*180/pi,74.2,1e-3) and near(18*cos(asin(10*sqrt(3)/18)),4.90,2e-3)
+Q Cycling to feel the least wind
+X vectors, optimisation
+W Two observers are a familiar way to find the wind. Using the answer to choose a speed, on a road in a third direction, is not, and it is a closest approach problem in disguise.
+The velocity of the wind is constant. When a cyclist rides due north at $5$ m s$^{-1}$, the wind appears to blow from the west. When the cyclist rides due north at $10$ m s$^{-1}$, the wind appears to blow from the north-west.
+The unit vectors $\mathbf i$ and $\mathbf j$ point due east and due north.
+(a) Show that the velocity of the wind is $(5\mathbf i+5\mathbf j)$ m s$^{-1}$.
+(b) State the direction from which the wind is blowing and calculate its speed.
+The cyclist now rides at $v$ m s$^{-1}$ along a straight road on a bearing of $030^\circ$.
+(c) Show that the square of the speed of the wind relative to the cyclist is $v^2-5\left(1+\sqrt3\right)v+50$.
+(d) Hence find the value of $v$ for which the wind feels least strong, and the speed of the wind relative to the cyclist at this value.
+A
+a> use the first observation ;; wind $=p\mathbf i+q\mathbf j$; relative velocity $p\mathbf i+(q-5)\mathbf j$ has no north component, so $q=5$
+a> use the second observation ;; $p\mathbf i+(q-10)\mathbf j=p\mathbf i-5\mathbf j$ is towards the south-east, so $p=5$
+b> state the direction and speed ;; from the south-west, $\sqrt{50}=7.07$ m s$^{-1}$
+c> state the velocity of the cyclist ;; $v\sin30^\circ\,\mathbf i+v\cos30^\circ\,\mathbf j$
+c> find the relative velocity ;; $\left(5-\dfrac v2\right)\mathbf i+\left(5-\dfrac{\sqrt3v}{2}\right)\mathbf j$
+c> square, add and simplify ;; $50-5v-5\sqrt3v+\dfrac{v^2}{4}+\dfrac{3v^2}{4}=v^2-5\left(1+\sqrt3\right)v+50$
+d> minimise ;; $2v-5\left(1+\sqrt3\right)=0\Rightarrow v=6.83$ m s$^{-1}$
+d> evaluate the least relative speed ;; $\sqrt{50-46.65}=1.83$ m s$^{-1}$
+C same((5-v/2)**2+(5-sqrt(3)*v/2)**2, v**2-5*(1+sqrt(3))*v+50) and near(2.5*(1+sqrt(3)),6.830,1e-3) and near(sqrt(50-(2.5*(1+sqrt(3)))**2),1.830,1e-3)
+== k-newton-second
+Q When does the top block slip?
+X friction, relative acceleration
+W Candidates must decide for themselves whether the blocks move together. In 2026 Q13 some candidates did not account for all the forces, and here one friction force acts on both blocks.
+Block $A$, of mass $2$ kg, rests on top of block $B$, of mass $3$ kg, which is on a smooth horizontal surface. The coefficient of friction between the blocks is $0.4$. A horizontal force of $P$ newtons is applied to one of the blocks.
+FIG twoblocks
+(a) The force is applied to $B$. Find the greatest value of $P$ for which the blocks move together.
+(b) The force is applied to $A$ instead. Show that the greatest value of $P$ for which the blocks move together is $\frac23$ of the value found in (a).
+(c) The force is applied to $B$, with $P=30$. Block $A$ is initially at rest relative to $B$, and its rear edge is $0.5$ metres from the rear edge of $B$.
+(c) (i) Calculate the acceleration of each block.
+(c) (ii) Calculate the time taken for the rear edge of $A$ to reach the rear edge of $B$.
+A
+a> find the greatest acceleration of $A$, caused by friction only ;; $0.4\times2g=2a\Rightarrow a=0.4g=3.92$ m s$^{-2}$
+a> apply Newton's second law to both blocks ;; $P=5\times3.92=19.6$ N
+b> find the greatest acceleration of $B$, caused by friction only ;; $0.4\times2g=3a\Rightarrow a=\dfrac{0.8g}{3}$
+b> find $P$ and compare ;; $P=5\times\dfrac{0.8g}{3}=13.07=\dfrac23\times19.6$
+c.i> recognise that $A$ slips and find its acceleration ;; $30>19.6$, so $a_A=3.92$ m s$^{-2}$
+c.i> find the acceleration of $B$, including the friction from $A$ ;; $30-7.84=3a_B\Rightarrow a_B=7.39$ m s$^{-2}$
+c.ii> use the relative acceleration ;; $0.5=\dfrac12(7.387-3.92)t^2$
+c.ii> evaluate ;; $t=0.537$ s
+C near(5*0.8*9.8/3,19.6*2/3) and near(sqrt(1/((30-7.84)/3-3.92)),0.537,1e-3)
+Q Up slowly, down more slowly
+X Maths: differential equations, partial results
+W In 2025 some candidates used constant acceleration equations when the acceleration varied. Here the sign of the resistance also changes between the two stages.
+A particle of mass $m$ kg is projected vertically upwards from the ground with speed $u$ m s$^{-1}$. When its speed is $v$ m s$^{-1}$ the air resistance is $mkv^2$ newtons, where $k$ is a positive constant.
+(a) Show that, while the particle is rising, $v\dfrac{dv}{dx}=-(g+kv^2)$, where $x$ metres is the height above the ground.
+(b) Show that the greatest height reached is $\dfrac{1}{2k}\ln\left(1+\dfrac{ku^2}{g}\right)$ metres.
+(c) Write down the corresponding equation of motion for the particle as it falls, where $y$ metres is the distance fallen from the highest point.
+(d) Hence show that the particle returns to the ground with speed $w$, where $w^2=\dfrac{u^2}{1+\frac{ku^2}{g}}$.
+A
+a> use Newton's second law with both forces downwards and $a=v\frac{dv}{dx}$ ;; $mv\dfrac{dv}{dx}=-mg-mkv^2$
+b> separate the variables ;; $\displaystyle\int\dfrac{v}{g+kv^2}\,dv=-\int dx$
+b> integrate ;; $\dfrac{1}{2k}\ln(g+kv^2)=-x+c$
+b> use the initial conditions ;; $c=\dfrac{1}{2k}\ln(g+ku^2)$
+b> put $v=0$ and complete ;; $H=\dfrac{1}{2k}\ln\left(\dfrac{g+ku^2}{g}\right)=\dfrac{1}{2k}\ln\left(1+\dfrac{ku^2}{g}\right)$
+c> state the equation, with resistance upwards ;; $v\dfrac{dv}{dy}=g-kv^2$
+d> separate and integrate ;; $-\dfrac{1}{2k}\ln(g-kv^2)=y-\dfrac{1}{2k}\ln g$
+d> put $y=H$ and $v=w$ ;; $\ln\left(\dfrac{g}{g-kw^2}\right)=\ln\left(1+\dfrac{ku^2}{g}\right)$
+d> rearrange ;; $kw^2=g-\dfrac{g^2}{g+ku^2}=\dfrac{gku^2}{g+ku^2}\Rightarrow w^2=\dfrac{u^2}{1+\frac{ku^2}{g}}$
+C same(p-p**2/(p+k*u**2), k*u**2/(1+k*u**2/p))
+== k-projectiles
+Q When the velocity has turned through a right angle
+X vectors: scalar product
+W The report on 2026 Q19(b) says that few candidates gained full marks and many missed the symmetry of the motion. A scalar product replaces a page of trigonometry here.
+A particle is projected from a point on horizontal ground with speed $V$ m s$^{-1}$ at an angle $\theta$ above the horizontal.
+(a) Write down the velocity of the particle after $t$ seconds in component form.
+(b) Use the scalar product to show that the direction of motion is perpendicular to the direction of projection after $\dfrac{V}{g\sin\theta}$ seconds.
+(c) Show that this happens before the particle lands only if $\theta>45^\circ$.
+(d) Show that the speed of the particle at this instant is $\dfrac{V}{\tan\theta}$.
+(e) Given $V=30$ and $\theta=60^\circ$, calculate the height of the particle at this instant.
+A
+a> state the velocity ;; $\mathbf v=V\cos\theta\,\mathbf i+(V\sin\theta-gt)\,\mathbf j$
+b> set the scalar product with the initial velocity equal to zero ;; $V^2\cos^2\theta+V\sin\theta(V\sin\theta-gt)=0$
+b> simplify and solve ;; $V^2=Vgt\sin\theta\Rightarrow t=\dfrac{V}{g\sin\theta}$
+c> compare with the time of flight ;; $\dfrac{V}{g\sin\theta}<\dfrac{2V\sin\theta}{g}$
+c> complete the argument ;; $\sin^2\theta>\dfrac12\Rightarrow\sin\theta>\dfrac{1}{\sqrt2}\Rightarrow\theta>45^\circ$
+d> find the vertical component at this instant ;; $V\sin\theta-\dfrac{V}{\sin\theta}=-\dfrac{V\cos^2\theta}{\sin\theta}$
+d> find the speed ;; $\sqrt{V^2\cos^2\theta+\dfrac{V^2\cos^4\theta}{\sin^2\theta}}=\dfrac{V\cos\theta}{\sin\theta}=\dfrac{V}{\tan\theta}$
+e> calculate the time and substitute ;; $t=\dfrac{30}{9.8\sin60^\circ}=3.535$ s; $h=30\sin60^\circ(3.535)-4.9(3.535)^2$
+e> evaluate ;; $30.6$ m
+C (lambda T0: near(30*sin(60*deg)*T0-4.9*T0**2,30.6,2e-3))(30/(9.8*sin(60*deg)))
+Q Two angles, one target and the least speed
+X quadratic equations, discriminant
+W In 2026 Q19(b) few candidates gained full marks. Here the discriminant decides whether the target can be reached at all.
+A ball is thrown at $V$ m s$^{-1}$ from a point $O$ at an angle $\theta$ above the horizontal. It passes through the point $T$, which is $30$ metres horizontally from $O$ and $10$ metres above the level of $O$. The equation of the path of the ball is
+$$y=x\tan\theta-\frac{gx^2}{2V^2}\left(1+\tan^2\theta\right).$$
+FIG twopaths
+(a) Given $V=25$, find the two possible values of $\theta$.
+(b) Two balls are thrown from $O$ at $25$ m s$^{-1}$, one at each of these angles, so that they reach $T$ together. Calculate the time between the throws.
+(c) Find the least speed at which a ball can be thrown from $O$ so that it passes through $T$.
+A
+a> substitute and form a quadratic in $\tan\theta$ ;; $7.056\tan^2\theta-30\tan\theta+17.056=0$
+a> solve ;; $\tan\theta=3.576$ or $0.676$
+a> state both angles ;; $\theta=74.4^\circ$ or $34.1^\circ$
+b> find the time for each path ;; $\dfrac{30}{25\cos74.4^\circ}=4.46$ s and $\dfrac{30}{25\cos34.1^\circ}=1.45$ s
+b> subtract ;; $3.01$ s
+c> form a quadratic with $c=\dfrac{gx^2}{2V^2}$ ;; $c\tan^2\theta-30\tan\theta+(c+10)=0$
+c> use the discriminant ;; $900-4c(c+10)\ge0$
+c> solve for the greatest value of $c$ ;; $c^2+10c-225\le0\Rightarrow c\le10.81$
+c> find the least speed ;; $V^2=\dfrac{4410}{10.81}\Rightarrow V=20.2$ m s$^{-1}$
+C (lambda a1,a2: near(atan(a1)*180/pi,74.4,1e-3) and near(atan(a2)*180/pi,34.05,2e-3) and near(1.2*(sqrt(1+a1**2)-sqrt(1+a2**2)),3.008,2e-3))((30+sqrt(900-4*7.056*17.056))/14.112,(30-sqrt(900-4*7.056*17.056))/14.112) and near(sqrt(4410/(-5+sqrt(250))),20.2,2e-3)
+== k-circular
+Q Sliding off a dome and landing
+X projectiles, energy
+W The 2026 report says that many candidates did not apply conservation of energy in a vertical circle or include the force towards the centre. After that, a second kind of motion begins.
+A smooth hemisphere of radius $a$ metres is fixed with its flat face on horizontal ground. A particle is placed at the highest point and slides from rest down the surface. The angle between the upward vertical and the line from the centre $O$ to the particle is $\theta$.
+FIG dome
+(a) Show that the speed of the particle while it is on the surface is given by $v^2=2ga(1-\cos\theta)$.
+(b) Show that the particle leaves the surface when $\cos\theta=\dfrac23$.
+(c) Find, in terms of $a$, the distance from $O$ of the point where the particle hits the ground.
+A
+a> use conservation of energy ;; $\dfrac12mv^2=mga(1-\cos\theta)\Rightarrow v^2=2ga(1-\cos\theta)$
+b> apply Newton's second law towards the centre ;; $mg\cos\theta-R=\dfrac{mv^2}{a}$
+b> use $R=0$ ;; $g\cos\theta=2g(1-\cos\theta)$
+b> complete ;; $3\cos\theta=2\Rightarrow\cos\theta=\dfrac23$
+c> find the speed and position when it leaves ;; $v=\sqrt{\dfrac{2ga}{3}}$, at height $\dfrac{2a}{3}$ and horizontal distance $\dfrac{\sqrt5a}{3}$ from $O$
+c> find the components of the velocity ;; $\dfrac23v$ horizontally and $\dfrac{\sqrt5}{3}v$ downwards
+c> form an equation for the time to reach the ground ;; $\dfrac{2a}{3}=\dfrac{\sqrt5}{3}vt+\dfrac12gt^2$
+c> solve ;; $t=0.697\sqrt{\dfrac ag}$
+c> find the distance ;; $\dfrac{\sqrt5a}{3}+\dfrac23\sqrt{\dfrac{2ga}{3}}\times0.697\sqrt{\dfrac ag}=1.12a$
+C (lambda v0: (lambda T0: near(T0,0.6967,1e-3) and near(sqrt(5)/3+2/3*v0*T0,1.1246,1e-3))(-sqrt(5)/3*v0+sqrt(5/9*v0**2+4/3)))(sqrt(2/3).evalf() if hasattr(sqrt(2/3),'evalf') else sqrt(2/3))
+Q A mass between two strings: when is the lower one tight?
+X inequalities, equilibrium
+W It is tempting to assume that both strings are in tension. The least angular speed for this has to be found, and (d) is about what happens below it.
+A particle of mass $0.5$ kg is attached by two light inextensible strings, each of length $1.25$ metres, to points $A$ and $B$ on a vertical pole. $A$ is $1.5$ metres above $B$. The pole rotates and the particle moves in a horizontal circle with constant angular speed $\omega$ radians per second.
+FIG poletwostrings
+(a) Show that the radius of the circle is $1$ metre when both strings are taut.
+(b) Find the least value of $\omega$ for which both strings are taut.
+(c) Find the value of $\omega$ for which the tension in the upper string is twice the tension in the lower string.
+(d) Calculate the angle between the upper string and the pole when $\omega=3.2$.
+A
+a> use Pythagoras ;; $\sqrt{1.25^2-0.75^2}=1$ metre
+b> resolve vertically with no tension in the lower string ;; $T\times0.6=0.5g$
+b> apply Newton's second law horizontally ;; $T\times0.8=0.5\times1\times\omega^2$
+b> solve ;; $\omega^2=\dfrac{0.8g}{0.6}\Rightarrow\omega=3.61$ rad s$^{-1}$
+c> resolve vertically with $T_A=2T_B$ ;; $0.6(2T_B-T_B)=0.5g\Rightarrow T_B=8.17$ N
+c> apply Newton's second law horizontally ;; $0.8(3T_B)=0.5\omega^2$
+c> solve ;; $\omega=6.26$ rad s$^{-1}$
+d> recognise that the lower string is slack, so the radius changes ;; $3.2<3.61$: $T\sin\alpha=0.5(1.25\sin\alpha)(3.2)^2$ and $T\cos\alpha=0.5g$
+d> solve ;; $\cos\alpha=\dfrac{9.8}{1.25\times3.2^2}\Rightarrow\alpha=40.0^\circ$
+C near(sqrt(0.8*9.8/0.6),3.615,1e-3) and near(sqrt(0.8*3*4.9/0.6/0.5),6.261,1e-3) and near(acos(9.8/12.8)*180/pi,40.04,1e-3)
+== k-shm
+Q Simple harmonic motion that is interrupted
+X motion under gravity, elastic strings
+W In 2025 most candidates did not show that an object moved with simple harmonic motion. Here the motion is simple harmonic only while the string is taut, and that has to be noticed.
+A particle of mass $0.5$ kg hangs from a fixed point $O$ on a light elastic string of natural length $1$ metre and modulus of elasticity $49$ N.
+(a) Show that the string is stretched by $0.1$ metres when the particle hangs in equilibrium at $E$.
+(b) The particle is pulled down $0.25$ metres below $E$ and released from rest. Show that, while the string is taut, the particle moves with simple harmonic motion with $\omega=\sqrt{98}$.
+(c) Find the speed of the particle at the instant when the string becomes slack.
+(d) Find the time from release until the particle first returns to the point from which it was released.
+A
+a> use Hooke's law and equilibrium ;; $\dfrac{49e}{1}=0.5g\Rightarrow e=0.1$ m
+b> apply Newton's second law at a displacement $x$ below $E$ ;; $0.5g-49(0.1+x)=0.5\ddot x$
+b> simplify and conclude ;; $\ddot x=-98x$, which has the form $\ddot x=-\omega^2x$, so the motion is simple harmonic with $\omega=\sqrt{98}$
+c> identify the displacement when the string becomes slack ;; $x=-0.1$
+c> use $v^2=\omega^2(a^2-x^2)$ ;; $v^2=98(0.25^2-0.1^2)\Rightarrow v=2.27$ m s$^{-1}$
+d> find the time to reach this position ;; $-0.1=0.25\cos\left(\sqrt{98}\,t\right)\Rightarrow t=0.200$ s
+d> find the time for which the string is slack ;; $\dfrac{2\times2.268}{9.8}=0.463$ s
+d> add, using symmetry ;; $2(0.200)+0.463=0.863$ s
+C near(sqrt(98*(0.25**2-0.01)),2.268,1e-3) and near(2*acos(-0.4)/sqrt(98)+2*2.2683/9.8,0.8634,1e-3)
+Q A box on a shaking platform
+X friction, contact forces
+W The reaction changes with position, and in (c) contact ends before the top of the motion. A 2024 report point also matters here: greatest values are magnitudes, so signs must be handled with care.
+A box of mass $0.6$ kg rests on a horizontal platform. The platform moves vertically with simple harmonic motion at a frequency of $2$ Hz.
+(a) The amplitude of the motion is $0.05$ metres. Find the greatest and least values of the reaction between the box and the platform.
+(b) Find the greatest amplitude for which the box stays in contact with the platform.
+(c) The amplitude is increased to $0.08$ metres.
+(c) (i) Find the speed of the box at the instant when it loses contact with the platform.
+(c) (ii) Find the greatest height that the box reaches above the centre of the motion.
+(d) The platform now moves horizontally with simple harmonic motion of amplitude $0.05$ metres. The coefficient of friction between the box and the platform is $0.4$. Find the greatest frequency for which the box does not slip.
+A
+a> find $\omega$ and the greatest acceleration ;; $\omega=4\pi$; $\omega^2a=157.9\times0.05=7.90$ m s$^{-2}$
+a> apply Newton's second law at both ends ;; $R-0.6g=\pm0.6(7.90)$
+a> evaluate both ;; $10.6$ N at the bottom and $1.14$ N at the top
+b> use $R=0$ at the top ;; $\omega^2a=g\Rightarrow a=0.0621$ m
+c.i> know that contact is lost when the downward acceleration is $g$ ;; $\omega^2x=g\Rightarrow x=0.0621$ m above the centre
+c.i> find the speed ;; $v=\sqrt{157.9(0.08^2-0.0621^2)}=0.634$ m s$^{-1}$
+c.ii> use motion under gravity ;; $0.0621+\dfrac{0.634^2}{2g}=0.0826$ m
+d> equate the greatest acceleration to the limiting value ;; $\omega^2(0.05)=0.4g\Rightarrow\omega=8.85$ rad s$^{-1}$
+d> find the frequency ;; $\dfrac{8.85}{2\pi}=1.41$ Hz
+C (lambda W2: near(0.6*(9.8+W2*0.05),10.62,1e-3) and near(0.6*(9.8-W2*0.05),1.143,2e-3) and near(9.8/W2,0.06206,1e-3) and near(sqrt(W2*(0.08**2-(9.8/W2)**2)),0.634,2e-3) and near(9.8/W2+(W2*(0.08**2-(9.8/W2)**2))/19.6,0.0826,2e-3))((16*pi**2).evalf()) and near(sqrt(78.4)/(2*pi),1.409,1e-3)
+== k-partial-fractions
+Q Pulling away against resistance
+X first order differential equations, logarithms
+W Partial fractions usually come ready made. Here they have to be recognised as the way to integrate, and then the logarithm has to be undone.
+A car moves in a straight line on a level road. Its velocity, $v$ m s$^{-1}$, at time $t$ seconds satisfies $\dfrac{dv}{dt}=\dfrac{900-v^2}{150}$. The car starts from rest.
+(a) State the greatest velocity that the car approaches.
+(b) Express $\dfrac{1}{900-v^2}$ in partial fractions.
+(c) Hence show that $t=\dfrac52\ln\left(\dfrac{30+v}{30-v}\right)$.
+(d) Express $v$ in terms of $t$.
+(e) Calculate the time taken for the car to reach $90\%$ of its greatest velocity.
+A
+a> state the velocity for zero acceleration ;; $30$ m s$^{-1}$
+b> factorise and state the form ;; $\dfrac{A}{30-v}+\dfrac{B}{30+v}$
+b> find the constants ;; $\dfrac{1}{60(30-v)}+\dfrac{1}{60(30+v)}$
+c> separate the variables and integrate ;; $\dfrac{1}{60}\left[-\ln(30-v)+\ln(30+v)\right]=\dfrac{t}{150}+c$
+c> use the initial condition ;; $v=0$, $t=0$: $c=0$
+c> combine the logarithms ;; $t=\dfrac{150}{60}\ln\left(\dfrac{30+v}{30-v}\right)=\dfrac52\ln\left(\dfrac{30+v}{30-v}\right)$
+d> remove the logarithm ;; $30+v=e^{0.4t}(30-v)$
+d> make $v$ the subject ;; $v=\dfrac{30\left(e^{0.4t}-1\right)}{e^{0.4t}+1}$
+e> substitute $v=27$ and evaluate ;; $t=\dfrac52\ln19=7.36$ s
+C (lambda F0: same(diff(F0,t),(900-F0**2)/150) and F0.subs(t,0)==0)(30*(exp(2*t/5)-1)/(exp(2*t/5)+1)) and near(2.5*log(19),7.361,1e-3)
+Q Work done by a force with a repeated factor
+X work-energy principle, integration
+W In 2024 some candidates could not integrate a term with $2x$ in the denominator. Here the denominator has a repeated factor, and constant force formulae do not apply.
+A particle of mass $0.5$ kg moves along the positive $x$-axis. When it is $x$ metres from the origin, the only force acting on it is $F=\dfrac{3x^2+6x+8}{x(x+2)^2}$ newtons in the direction of $x$ increasing.
+(a) Express $F$ in partial fractions.
+(b) Hence show that the work done by the force as the particle moves from $x=2$ to $x=6$ is $\left(\ln18-\dfrac12\right)$ joules.
+(c) The particle has speed $1$ m s$^{-1}$ when $x=2$. Calculate its speed when $x=6$.
+(d) Show that the speed of the particle is always increasing.
+A
+a> state the correct form ;; $\dfrac Ax+\dfrac{B}{x+2}+\dfrac{C}{(x+2)^2}$
+a> find two constants ;; $A=2$, $C=-4$
+a> find the third constant ;; $B=1$
+b> know that work is the integral of the force and integrate the logarithmic terms ;; $W=\displaystyle\int_2^6F\,dx=\left[2\ln x+\ln(x+2)+\dots\right]_2^6$
+b> integrate the third term ;; $+\dfrac{4}{x+2}$
+b> substitute and simplify ;; $2\ln3+\ln2+\dfrac12-1=\ln18-\dfrac12$
+c> use the work-energy principle ;; $\dfrac12(0.5)v^2-\dfrac12(0.5)(1)^2=2.390$
+c> evaluate ;; $v=3.25$ m s$^{-1}$
+d> show that the force is always positive ;; for $x>0$, $3x^2+6x+8>0$ and $x(x+2)^2>0$, so $F>0$ in the direction of motion and the speed increases
+C same(2/x+1/(x+2)-4/(x+2)**2,(3*x**2+6*x+8)/(x*(x+2)**2)) and near(Integral((3*x**2+6*x+8)/(x*(x+2)**2),(x,2,6)).evalf(),(log(18)-0.5).evalf(),1e-6) and near(sqrt(1+4*(log(18)-0.5)),3.250,1e-3)
+== k-diff
+Q The total distance of a dying oscillation
+X Maths: geometric series
+W The turning points form a pattern that nobody points out. In 2026 many candidates did not use displacement correctly, and here displacement and distance must be kept apart.
+A particle moves in a straight line. Its displacement, $x$ metres, from a fixed point $O$ at time $t$ seconds is $x=e^{-t}\sin t$, $t\ge0$.
+FIG dampedwave
+(a) Show that the velocity of the particle is $v=e^{-t}(\cos t-\sin t)$ and find its acceleration.
+(b) Show that the particle is instantaneously at rest when $t=\dfrac{\pi}{4}+n\pi$, where $n=0,1,2,\dots$
+(c) Show that the distances from $O$ of the successive positions of rest form a geometric sequence with common ratio $e^{-\pi}$.
+(d) Hence find the total distance travelled by the particle.
+A
+a> use the product rule ;; $v=-e^{-t}\sin t+e^{-t}\cos t=e^{-t}(\cos t-\sin t)$
+a> differentiate again ;; $a=-e^{-t}(\cos t-\sin t)+e^{-t}(-\sin t-\cos t)$
+a> simplify ;; $a=-2e^{-t}\cos t$
+b> set the velocity equal to zero and solve ;; $e^{-t}\neq0$, so $\tan t=1\Rightarrow t=\dfrac{\pi}{4}+n\pi$
+c> find the distance from $O$ ;; $|x_n|=e^{-(\pi/4+n\pi)}\times\dfrac{1}{\sqrt2}$
+c> find the ratio ;; $\dfrac{|x_{n+1}|}{|x_n|}=e^{-\pi}$, which is constant
+d> recognise the pattern of distances ;; from $O$ to $x_0$, back through $O$ to $x_1$, and so on: total $=2\left(|x_0|+|x_1|+|x_2|+\dots\right)$
+d> use the sum to infinity ;; $2\times\dfrac{\frac{1}{\sqrt2}e^{-\pi/4}}{1-e^{-\pi}}$
+d> evaluate ;; $0.674$ m
+C near(2*exp(-pi/4)/sqrt(2)/(1-exp(-pi)),0.6739,1e-3) and near(sum(float(Integral(exp(-t)*(cos(t)-sin(t)),(t,(0 if j==0 else pi/4+(j-1)*pi),pi/4+j*pi)).evalf())*(-1)**j for j in range(5)),0.6739,1e-3)
+Q The easiest way to drag a crate
+X friction, optimisation
+W The calculus is a single quotient, but the function has to be built from two resolved forces first. The justification in (c) needs no second derivative.
+A crate of mass $m$ kg is at rest on rough horizontal ground. The coefficient of friction between the crate and the ground is $\mu$. A force of $P$ newtons is applied at an angle $\theta$ above the horizontal, where $0\le\theta<\frac{\pi}{2}$, and the crate is on the point of moving.
+FIG dragcrate
+(a) Show that $P=\dfrac{\mu mg}{\cos\theta+\mu\sin\theta}$.
+(b) Show that $\dfrac{dP}{d\theta}=0$ when $\tan\theta=\mu$.
+(c) Justify that $P$ has its minimum value at this angle.
+(d) Show that the minimum value of $P$ is $mg\sin\lambda$, where $\tan\lambda=\mu$.
+(e) Given $\mu=0.75$, find the percentage by which this minimum is less than the horizontal force that would be needed to move the crate.
+A
+a> resolve in both directions ;; $R=mg-P\sin\theta$ and $P\cos\theta=\mu R$
+a> eliminate $R$ ;; $P(\cos\theta+\mu\sin\theta)=\mu mg$, giving the result
+b> differentiate ;; $\dfrac{dP}{d\theta}=\dfrac{-\mu mg(-\sin\theta+\mu\cos\theta)}{(\cos\theta+\mu\sin\theta)^2}$
+b> set equal to zero ;; $\sin\theta=\mu\cos\theta\Rightarrow\tan\theta=\mu$
+c> consider the sign of the derivative ;; if $\tan\theta<\mu$ then $\dfrac{dP}{d\theta}<0$, and if $\tan\theta>\mu$ then $\dfrac{dP}{d\theta}>0$, so this is a minimum
+d> substitute $\theta=\lambda$ and $\mu=\frac{\sin\lambda}{\cos\lambda}$ ;; $P=\dfrac{mg\frac{\sin\lambda}{\cos\lambda}}{\cos\lambda+\frac{\sin^2\lambda}{\cos\lambda}}$
+d> simplify ;; $\dfrac{mg\sin\lambda}{\cos^2\lambda+\sin^2\lambda}=mg\sin\lambda$
+e> compare ;; $\sin\lambda=0.6$: $\dfrac{0.75mg-0.6mg}{0.75mg}\times100=20\%$
+C near(0.75/(cos(atan(0.75))+0.75*sin(atan(0.75))),0.6) and same(diff(m/(cos(theta)+m*sin(theta)),theta).subs(m,tan(theta)),0)
+== k-diff-implicit
+Q A sliding ladder whose acceleration is not zero
+X related rates, limits of a model
+W The rate of change is standard. The second derivative is not: candidates have to differentiate a relationship between rates, and then explain why the model breaks down.
+A ladder of length $5$ metres rests against a vertical wall. The foot of the ladder is pulled away from the wall along horizontal ground at a constant $0.5$ m s$^{-1}$. At time $t$ seconds the foot is $x$ metres from the wall, the top is $y$ metres above the ground and the ladder makes an angle $\theta$ radians with the ground.
+FIG slidingladder
+(a) Find the velocity of the top of the ladder when $x=3$.
+(b) Show that $\left(\dfrac{dx}{dt}\right)^2+\left(\dfrac{dy}{dt}\right)^2+y\dfrac{d^2y}{dt^2}=0$.
+(c) Hence find the acceleration of the top of the ladder when $x=3$, and state its direction.
+(d) Find $\dfrac{d\theta}{dt}$ when $x=3$.
+(e) Explain why this model cannot be valid as $y\to0$.
+A
+a> differentiate with respect to time ;; $x^2+y^2=25\Rightarrow2x\dfrac{dx}{dt}+2y\dfrac{dy}{dt}=0$
+a> substitute $x=3$, $y=4$ ;; $\dfrac{dy}{dt}=-\dfrac{3(0.5)}{4}=-0.375$, so $0.375$ m s$^{-1}$ downwards
+b> differentiate the products ;; $\left(\dfrac{dx}{dt}\right)^2+x\dfrac{d^2x}{dt^2}+\left(\dfrac{dy}{dt}\right)^2+y\dfrac{d^2y}{dt^2}=0$
+b> use the constant velocity of the foot ;; $\dfrac{d^2x}{dt^2}=0$, giving the result
+c> substitute ;; $0.5^2+0.375^2+4\dfrac{d^2y}{dt^2}=0$
+c> evaluate with a direction ;; $\dfrac{d^2y}{dt^2}=-0.0977$, so $0.0977$ m s$^{-2}$ downwards
+d> differentiate $x=5\cos\theta$ and evaluate ;; $0.5=-5\sin\theta\dfrac{d\theta}{dt}$, $\sin\theta=\dfrac45\Rightarrow\dfrac{d\theta}{dt}=-0.125$ rad s$^{-1}$
+e> explain ;; $\dfrac{dy}{dt}=-\dfrac{x}{y}\dfrac{dx}{dt}$, so the speed of the top would become infinitely large as $y\to0$
+C near(-(0.25+0.140625)/4,-0.09766,1e-3) and near(-0.5/(5*0.8),-0.125)
+Q How fast can the car take the hill?
+X Newton's second law, implicit second derivative
+W Contact is lost when gravity can no longer provide the acceleration, a familiar idea in circles. The curve here is not a circle, so the vertical acceleration must come from the implicit second derivative.
+A model car of mass $m$ kg moves along a track in a vertical plane. The track has equation $x^2y+y^3=10$, where $x$ and $y$ are in metres and the $y$-axis is vertically upwards.
+(a) Show that $\dfrac{dy}{dx}=-\dfrac{2xy}{x^2+3y^2}$.
+(b) When the car is at the point $(1,2)$, the horizontal component of its velocity is $6.5$ m s$^{-1}$. Calculate the speed of the car at this point.
+(c) Show that the highest point of the track is where $x=0$.
+(d) (i) Show that, at the highest point, $\dfrac{d^2y}{dx^2}=-\dfrac{2}{3y}$.
+(d) (ii) The car passes over the highest point with horizontal velocity $u$ m s$^{-1}$. Its vertical acceleration there is $\dfrac{d^2y}{dx^2}u^2$. Find the greatest value of $u$ for which the car stays on the track.
+A
+a> differentiate implicitly ;; $2xy+x^2\dfrac{dy}{dx}+3y^2\dfrac{dy}{dx}=0$
+a> rearrange ;; $\dfrac{dy}{dx}=-\dfrac{2xy}{x^2+3y^2}$
+b> relate the components of velocity ;; $\dfrac{dy}{dt}=\dfrac{dy}{dx}\times\dfrac{dx}{dt}=-\dfrac{4}{13}\times6.5=-2$
+b> find the speed ;; $\sqrt{6.5^2+2^2}=6.80$ m s$^{-1}$
+c> use the sign of the gradient ;; $y(x^2+y^2)=10$, so $y>0$. Then $\dfrac{dy}{dx}>0$ for $x<0$, zero at $x=0$ and negative for $x>0$, so this is a maximum
+d.i> differentiate again ;; $2y+2x\dfrac{dy}{dx}+2x\dfrac{dy}{dx}+6y\left(\dfrac{dy}{dx}\right)^2+(x^2+3y^2)\dfrac{d^2y}{dx^2}=0$
+d.i> substitute $x=0$ and $\frac{dy}{dx}=0$ ;; $2y+3y^2\dfrac{d^2y}{dx^2}=0\Rightarrow\dfrac{d^2y}{dx^2}=-\dfrac{2}{3y}$
+d.ii> use Newton's second law with zero reaction ;; $mg-R=m\times\dfrac{2u^2}{3y}$ and $R=0$, with $y=\sqrt[3]{10}$
+d.ii> evaluate ;; $u^2=\dfrac{3g\sqrt[3]{10}}{2}\Rightarrow u=5.63$ m s$^{-1}$
+C near(sqrt(1.5*9.8*10**(1/3)),5.627,1e-3) and near(sqrt(6.5**2+4),6.80,1e-3) and 1*2+8==10
+== k-int-methods
+Q A force that rises and dies away
+X limits, impulse
+W Integration by parts is needed twice, once for velocity and once for displacement. Most candidates integrate the technique questions well, so the difficulty here is keeping the constants and the mechanics right.
+A particle of mass $0.5$ kg is initially at rest at the origin on a smooth horizontal surface. At time $t$ seconds a horizontal force of $8te^{-2t}$ newtons acts on it.
+(a) Find the time at which the force is greatest.
+(b) Show that the velocity of the particle is $v=4-4(1+2t)e^{-2t}$ m s$^{-1}$.
+(c) Hence state the total impulse given to the particle by the force as $t\to\infty$.
+(d) Find the displacement of the particle from the origin when $t=2$.
+A
+a> differentiate and solve ;; $8e^{-2t}(1-2t)=0\Rightarrow t=0.5$ s
+b> use Newton's second law and start integration by parts ;; $v=\displaystyle\int16te^{-2t}\,dt=16\left[-\dfrac t2e^{-2t}\right]+\dots$
+b> complete integration by parts ;; $-8te^{-2t}-4e^{-2t}+c$
+b> use the initial condition ;; $c=4$, so $v=4-4(1+2t)e^{-2t}$
+c> use the limiting velocity ;; $v\to4$, so impulse $=0.5\times4=2$ N s
+d> integrate the velocity, using parts for one term ;; $s=4t+2e^{-2t}-8\displaystyle\int te^{-2t}\,dt$
+d> complete the integration ;; $s=4t+4te^{-2t}+4e^{-2t}+k$
+d> use $s=0$ when $t=0$ ;; $k=-4$
+d> evaluate ;; $s=8+12e^{-4}-4=4.22$ m
+C (lambda S0: same(diff(S0,t),4-4*(1+2*t)*exp(-2*t)) and same(diff(S0,t,2),16*t*exp(-2*t)) and S0.subs(t,0)==0 and near(S0.subs(t,2),4.2198,1e-3))(4*t+4*t*exp(-2*t)+4*exp(-2*t)-4)
+Q A velocity that depends on position
+X integration by substitution, variable acceleration
+W In 2025 some candidates used constant acceleration equations for variable acceleration. Here velocity is given in terms of $x$, so even the acceleration is easy to get wrong.
+A particle moves along the $x$-axis. When it is $x$ metres from the origin its velocity is $v=1+\sqrt x$ m s$^{-1}$. The particle is at the origin when $t=0$.
+(a) Explain why the time taken to reach $x=9$ is given by $\displaystyle\int_0^9\dfrac{1}{1+\sqrt x}\,dx$ seconds.
+(b) Use the substitution $u=1+\sqrt x$ to find the exact value of this time.
+(c) Show that the acceleration of the particle is $\dfrac12\left(1+\dfrac{1}{\sqrt x}\right)$ m s$^{-2}$, $x>0$.
+(d) Find the velocity of the particle when its acceleration is $0.75$ m s$^{-2}$.
+(e) State the value that the acceleration approaches as the particle moves further from the origin.
+A
+a> explain ;; $v=\dfrac{dx}{dt}\Rightarrow\dfrac{dt}{dx}=\dfrac{1}{1+\sqrt x}$, which is integrated from $0$ to $9$
+b> differentiate the substitution and change the limits ;; $x=(u-1)^2\Rightarrow dx=2(u-1)\,du$; $u=1$ and $u=4$
+b> replace all terms ;; $\displaystyle\int_1^4\dfrac{2(u-1)}{u}\,du=\int_1^4\left(2-\dfrac2u\right)du$
+b> integrate and evaluate ;; $\left[2u-2\ln u\right]_1^4=6-2\ln4$ seconds
+c> use the correct form of acceleration ;; $a=v\dfrac{dv}{dx}$
+c> differentiate and complete ;; $\left(1+\sqrt x\right)\times\dfrac{1}{2\sqrt x}=\dfrac12\left(1+\dfrac{1}{\sqrt x}\right)$
+d> solve for $x$ ;; $1+\dfrac{1}{\sqrt x}=1.5\Rightarrow\sqrt x=2$
+d> find the velocity ;; $3$ m s$^{-1}$
+e> state the limit ;; $0.5$ m s$^{-2}$
+C near(Integral(1/(1+sqrt(x)),(x,0,9)).evalf(),(6-2*log(4)).evalf(),1e-6)
+== k-int-applications
+Q Will the solid balance on its curved face?
+X centre of mass, toppling
+W A volume of revolution is a routine integral, and 2025 candidates did it well. Here the same integral gives a centre of mass, which decides whether an object falls over.
+The region bounded by the curve $y^2=4x$, the $x$-axis and the line $x=9$ is rotated through $2\pi$ radians about the $x$-axis to form a uniform solid, $S$. One unit is $1$ centimetre.
+FIG paraboloid
+(a) Show that the volume of $S$ is $162\pi$ cm$^3$.
+(b) Show that the centre of mass of $S$ is $3$ cm from its plane face.
+(c) $S$ is placed with its plane face on a rough slope, which is then made steeper. The slope is rough enough to prevent sliding. Find the angle of the slope at which $S$ is on the point of toppling.
+A uniform solid cylinder of radius $6$ cm and height $h$ cm, made of the same material, is joined to the plane face of $S$, so that the plane faces coincide.
+(d) Find the value of $h$ for which the centre of mass of the combined solid lies in the common plane face.
+A
+a> state and evaluate the integral ;; $V=\pi\displaystyle\int_0^94x\,dx=\pi\left[2x^2\right]_0^9=162\pi$
+b> state the integral for the centre of mass ;; $162\pi\bar x=\pi\displaystyle\int_0^9x(4x)\,dx$
+b> evaluate ;; $\bar x=\dfrac{1}{162}\left[\dfrac{4x^3}{3}\right]_0^9=6$
+b> find the distance from the plane face ;; $9-6=3$ cm
+c> find the radius of the plane face ;; $y^2=36\Rightarrow6$ cm
+c> use the vertical through the centre of mass passing through the lower edge ;; $\tan\alpha=\dfrac63\Rightarrow\alpha=63.4^\circ$
+d> find the volume of the cylinder and the position of its centre of mass ;; $36\pi h$, at $\dfrac h2$ from the common face
+d> take moments about the common face ;; $162\pi\times3=36\pi h\times\dfrac h2$
+d> solve ;; $h^2=27\Rightarrow h=5.20$ cm
+C integrate(4*x,(x,0,9))==162 and integrate(4*x**2,(x,0,9))/162==6 and near(sqrt(27),5.196) and near(atan(2)*180/pi,63.43,1e-3)
+Q How wrong is it to assume that g is constant?
+X Physics: gravitation, escape velocity
+W The 2023 and 2024 reports say that algebraic gravitation questions are where candidates miss marks. Using the surface value of $g$ to remove $G$ and $M$ is the key first step.
+A planet has mass $M$ kg and radius $R$ metres. The magnitude of the gravitational force on a body of mass $m$ kg at a distance of $x$ metres from the centre of the planet, where $x\ge R$, is $\dfrac{GMm}{x^2}$ newtons. The acceleration due to gravity at the surface is $g$.
+(a) Show that $GM=gR^2$.
+A body is projected vertically upwards from the surface with speed $u$ m s$^{-1}$. Air resistance is ignored.
+(b) Use integration to show that its speed, $v$, at a distance $x$ from the centre satisfies $v^2=u^2-2gR+\dfrac{2gR^2}{x}$.
+(c) Given $R=6.4\times10^6$, $g=9.8$ and $u=5000$, calculate the greatest height that the body reaches above the surface.
+(d) Calculate the height that would be predicted if $g$ were assumed to be constant, and express the error as a percentage of your answer to (c).
+(e) Find the least value of $u$ for which the body never returns.
+A
+a> equate the force at the surface to the weight ;; $\dfrac{GMm}{R^2}=mg\Rightarrow GM=gR^2$
+b> use the work-energy principle with an integral ;; $\dfrac12mv^2-\dfrac12mu^2=-\displaystyle\int_R^x\dfrac{mgR^2}{x^2}\,dx$
+b> integrate ;; $\left[\dfrac{mgR^2}{x}\right]_R^x$
+b> substitute the limits and simplify ;; $v^2=u^2-2gR+\dfrac{2gR^2}{x}$
+c> put $v=0$ and substitute ;; $\dfrac{2gR^2}{x}=1.2544\times10^8-2.5\times10^7\Rightarrow x=7.993\times10^6$
+c> find the height ;; $1.59\times10^6$ m
+d> use a constant $g$ ;; $\dfrac{u^2}{2g}=1.28\times10^6$ m
+d> find the percentage error ;; $\dfrac{1.593-1.276}{1.593}\times100=19.9\%$
+e> let $x\to\infty$ with $v\ge0$ ;; $u=\sqrt{2gR}=1.12\times10^4$ m s$^{-1}$
+C (lambda X0: near(X0-6.4e6,1.593e6,1e-3) and near((X0-6.4e6-2.5e7/19.6)/(X0-6.4e6)*100,19.93,2e-3))(2*9.8*6.4e6**2/(1.2544e8-2.5e7)) and near(sqrt(2*9.8*6.4e6),1.12e4,1e-3)
+== k-diffeq-first
+Q Fading thrust and a limit on distance
+X exponential functions, optimisation
+W An integrating factor is well known from Maths. In 2026 most candidates managed one, so this question asks for the meaning of the solution as well.
+A toy boat of mass $0.5$ kg starts from rest and moves in a straight line. At time $t$ seconds its motor provides a force of $3e^{-t}$ newtons, and the resistance to its motion is $v$ newtons, where $v$ m s$^{-1}$ is its velocity.
+(a) Show that $\dfrac{dv}{dt}+2v=6e^{-t}$.
+(b) Use an integrating factor to show that $v=6\left(e^{-t}-e^{-2t}\right)$.
+(c) Find the greatest velocity of the boat.
+(d) Show that the boat never travels further than $3$ metres.
+A
+a> use Newton's second law ;; $0.5\dfrac{dv}{dt}=3e^{-t}-v$, and multiply by $2$
+b> state the integrating factor ;; $e^{2t}$
+b> integrate ;; $e^{2t}v=\displaystyle\int6e^t\,dt=6e^t+c$
+b> use the initial condition and complete ;; $c=-6\Rightarrow v=6\left(e^{-t}-e^{-2t}\right)$
+c> differentiate and solve ;; $-e^{-t}+2e^{-2t}=0\Rightarrow e^{-t}=\dfrac12$
+c> evaluate ;; $6\left(\dfrac12-\dfrac14\right)=1.5$ m s$^{-1}$
+d> integrate the velocity ;; $x=-6e^{-t}+3e^{-2t}+3$
+d> rewrite in a form that shows the limit ;; $x=3-3e^{-t}\left(2-e^{-t}\right)$
+d> justify ;; $0<e^{-t}\le1$, so $e^{-t}\left(2-e^{-t}\right)>0$ and $x<3$ for all $t$
+C (lambda F0: same(diff(F0,t)+2*F0,6*exp(-t)) and integrate(F0,(t,0,oo))==3)(6*(exp(-t)-exp(-2*t)))
+Q A boat that never stops but does not go far
+X partial fractions, interpreting a model
+W In 2025 some candidates did not separate the variables. This question needs two different forms of acceleration, and the answers seem to contradict each other until they are explained.
+The engine of a boat of mass $500$ kg is switched off when the boat is moving at $15$ m s$^{-1}$. The resistance to the motion of the boat is then $(100v+20v^2)$ newtons, where $v$ m s$^{-1}$ is its velocity.
+(a) Show that $\dfrac{dv}{dx}=-\dfrac{5+v}{25}$, where $x$ metres is the distance travelled after the engine is switched off.
+(b) Hence show that the boat travels no more than $25\ln4$ metres.
+(c) Show that the time taken for the velocity to fall to $v$ m s$^{-1}$ is $t=5\ln\left(\dfrac{3(v+5)}{4v}\right)$ seconds.
+(d) Explain what the model predicts about the time taken for the boat to stop, and how this can be consistent with (b).
+A
+a> use Newton's second law with $a=v\frac{dv}{dx}$ ;; $500v\dfrac{dv}{dx}=-(100v+20v^2)$
+a> simplify ;; divide by $500v$: $\dfrac{dv}{dx}=-\dfrac{5+v}{25}$
+b> separate and integrate ;; $\ln(5+v)=-\dfrac{x}{25}+c$, with $c=\ln20$
+b> use $v>0$ ;; $x=25\ln\left(\dfrac{20}{5+v}\right)$, and as $v\to0$, $x\to25\ln4=34.7$ m
+c> use $a=\frac{dv}{dt}$ and separate the variables ;; $\displaystyle\int\dfrac{25}{v(5+v)}\,dv=-\int dt$
+c> use partial fractions ;; $\dfrac{25}{v(5+v)}=\dfrac5v-\dfrac{5}{5+v}$
+c> integrate and use $v=15$ when $t=0$ ;; $5\ln\left(\dfrac{v}{v+5}\right)=-t+5\ln\dfrac34$
+c> rearrange ;; $t=5\ln\left(\dfrac34\times\dfrac{v+5}{v}\right)=5\ln\left(\dfrac{3(v+5)}{4v}\right)$
+d> interpret the time ;; $t\to\infty$ as $v\to0$, so the model predicts that the boat never stops
+d> explain ;; the velocity becomes so small that the total distance still approaches $34.7$ m
+C (lambda T0: same(1/diff(T0,v),-(v*(5+v))/25) and T0.subs(v,15)==0)(5*log(3*(v+5)/(4*v))) and near(25*log(4),34.66,1e-3)
+== k-diffeq-second
+Q Choosing the damping for a door
+X optimisation, comparing models
+W Second order equations are among the best answered questions, so the difficulty has moved to what the solutions mean. Two solutions are needed here and then compared.
+A sprung door is modelled by a mass of $2$ kg with displacement $x$ metres from its closed position at time $t$ seconds, where
+$$2\frac{d^2x}{dt^2}+c\frac{dx}{dt}+18x=0$$
+and $c$ is a positive constant. The door is at its closed position when it is pushed, so that when $t=0$, $x=0$ and $\dfrac{dx}{dt}=12$.
+(a) Find the value of $c$ for which the auxiliary equation has equal roots.
+(b) For this value of $c$, find $x$ in terms of $t$, and find the greatest displacement of the door.
+(c) Given instead that $c=20$, show that $x=\dfrac32\left(e^{-t}-e^{-9t}\right)$.
+(d) Determine which value of $c$ leaves the door closer to its closed position $2$ seconds after it is pushed.
+A
+a> use the discriminant ;; $c^2-4(2)(18)=0\Rightarrow c=12$
+b> solve the auxiliary equation and state the general solution ;; $m=-3$: $x=(A+Bt)e^{-3t}$
+b> use the initial conditions ;; $A=0$, $B=12$: $x=12te^{-3t}$
+b> find when the door is at rest ;; $12e^{-3t}(1-3t)=0\Rightarrow t=\dfrac13$
+b> evaluate the greatest displacement ;; $4e^{-1}=1.47$ m
+c> solve the auxiliary equation ;; $2m^2+20m+18=0\Rightarrow m=-1,\,-9$
+c> use the initial conditions ;; $A+B=0$, $-A-9B=12$
+c> complete ;; $B=-\dfrac32$, $A=\dfrac32$, giving the result
+d> evaluate both and conclude ;; $24e^{-6}=0.059$ m and $\dfrac32\left(e^{-2}-e^{-18}\right)=0.203$ m, so $c=12$
+C (lambda F0: same(2*diff(F0,t,2)+12*diff(F0,t)+18*F0,0) and diff(F0,t).subs(t,0)==12)(12*t*exp(-3*t)) and (lambda F0: same(2*diff(F0,t,2)+20*diff(F0,t)+18*F0,0) and simplify(diff(F0,t).subs(t,0))==12)(Rational(3,2)*(exp(-t)-exp(-9*t))) and near(24*exp(-6),0.0595,2e-3) and near(1.5*exp(-2),0.203,1e-3)
+Q Will the bead reach the centre?
+X exponential equations, conditions on a constant
+W The equation has a plus sign where candidates expect a minus, so the motion is not simple harmonic. The initial speed decides which of three things happens.
+A smooth straight tube rotates in a horizontal plane about its centre $O$. A bead inside the tube is $x$ metres from $O$ at time $t$ seconds, and its motion along the tube satisfies $\dfrac{d^2x}{dt^2}=4x$.
+FIG rotatingtube
+When $t=0$, $x=0.6$ and the bead is moving towards $O$ with speed $u$ m s$^{-1}$ relative to the tube.
+(a) Explain how you can tell from the differential equation that the motion is not simple harmonic.
+(b) Show that $x=\dfrac{(6-5u)e^{2t}+(6+5u)e^{-2t}}{20}$.
+(c) Describe the motion of the bead when $u=1.2$.
+(d) Given $u=1.5$, find the time at which the bead reaches $O$.
+(e) Given $u=0.9$, find the shortest distance between the bead and $O$.
+A
+a> explain ;; the acceleration is in the same direction as the displacement, away from $O$. Simple harmonic motion needs $\ddot x=-\omega^2x$
+b> solve the auxiliary equation and state the general solution ;; $m^2=4$: $x=Ae^{2t}+Be^{-2t}$
+b> use the initial conditions, with the correct sign ;; $A+B=0.6$, $2A-2B=-u$
+b> solve and complete ;; $A=0.3-\dfrac u4=\dfrac{6-5u}{20}$, $B=0.3+\dfrac u4=\dfrac{6+5u}{20}$
+c> substitute and describe ;; $x=0.6e^{-2t}$: the bead keeps moving towards $O$ more and more slowly, and never reaches it
+d> set $x=0$ ;; $-1.5e^{2t}+13.5e^{-2t}=0\Rightarrow e^{4t}=9$
+d> solve ;; $t=\dfrac14\ln9=0.549$ s
+e> find when the bead is at rest relative to the tube ;; $2(1.5)e^{2t}-2(10.5)e^{-2t}=0\Rightarrow e^{4t}=7$
+e> evaluate the distance ;; $\dfrac{1.5\sqrt7+\frac{10.5}{\sqrt7}}{20}=0.397$ m
+C (lambda F0: same(diff(F0,t,2),4*F0) and F0.subs(t,0)==Rational(3,5) and simplify(diff(F0,t).subs(t,0)+u)==0)(((6-5*u)*exp(2*t)+(6+5*u)*exp(-2*t))/20) and near(log(9)/4,0.5493,1e-3) and near((1.5*sqrt(7)+10.5/sqrt(7))/20,0.3969,1e-3)
