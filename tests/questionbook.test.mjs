@@ -1,9 +1,8 @@
-// Checks the PDF writer of the question book (site/src/questionBook.js) and the pictures of the flashcards it uses. Run with: node tests/questionbook.test.mjs
+// Checks the PDF writer of the question book (site/src/questionBook.js) and the topics of the pages of Extra Questions. Run with: node tests/questionbook.test.mjs
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 import zlib from 'node:zlib';
-import { problems } from '../tools/build-cards.mjs';
 
 const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const section = (name) => { const a = html.indexOf(`// ---- site/src/${name}.js`); assert.ok(a > 0, name); return html.slice(a, html.indexOf('// ---- site/src/', a + 10)); };
@@ -66,6 +65,34 @@ await test('a picture taller than a page is carried over, and nothing of it is l
   assert.match(text, /Answer \\\(continued\\\)|Answer \(continued\)/);
 });
 
-await test('the pictures of the flashcards are drawn from the cards as they are now', () => assert.deepEqual(problems(html), []));
+const literal = (name) => { const a = html.indexOf(`const ${name} = `); assert.ok(a > 0, name); return vm.runInNewContext(`(${html.slice(a + `const ${name} = `.length, html.indexOf(name === 'EXTRA_REPEATS' ? '\n]);' : '\n};', a) + (name === 'EXTRA_REPEATS' ? 3 : 2))})`); };
+await test('every PDF of Extra Questions has its topics page by page, and they are topics of its subject', () => {
+  const files = literal('EXTRA_QUESTIONS');
+  const topics = literal('EXTRA_TOPICS');
+  const repeats = literal('EXTRA_REPEATS');
+  const data = html.split('\n').find((l) => l.includes('"topics":{"maths":['));
+  const known = new Set([...data.matchAll(/"id":"([a-z-]+)","name":/g)].map((m) => m[1]));
+  const seen = new Set();
+  for (const [subject, letter] of [['maths', 'm'], ['physics', 'p'], ['mechanics', 'k']]) {
+    for (const file of files[subject].flatMap((c) => c.files)) {
+      const name = file.path.split('/').pop().replace('.pdf', '');
+      assert.ok(!seen.has(name), `${name} is the name of two PDFs`);
+      seen.add(name);
+      if (repeats.has(name)) { assert.ok(topics[name.replace(/-ws$/, '-qa')] && !topics[name], `${name} repeats no PDF`); continue; }
+      assert.ok(topics[name], `${name} has no topics: add it to EXTRA_TOPICS`);
+      let last = 0;
+      for (const part of topics[name].split('; ')) {
+        const [range, ...ids] = part.split(' ');
+        assert.match(range, /^\d+(-\d+)?$/, name);
+        const [from, to = from] = range.split('-').map(Number);
+        assert.ok(from > last && to >= from && to <= file.pages, `${name}: pages ${range} of ${file.pages}`);
+        last = to;
+        assert.ok(ids.length && new Set(ids).size === ids.length, `${name}: ${part}`);
+        for (const id of ids) assert.ok(id.startsWith(`${letter}-`) && known.has(id), `${name}: ${id}`);
+      }
+    }
+  }
+  assert.deepEqual([...Object.keys(topics), ...repeats].filter((name) => !seen.has(name)), [], 'topics of a PDF that is gone');
+});
 
 process.exitCode = failed ? 1 : 0;
