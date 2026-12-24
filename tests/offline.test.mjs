@@ -21,11 +21,13 @@ const markingLine = lines.find((l) => l.startsWith('const MARKING_PICTURES = '))
 assert.ok(markingLine, 'MARKING_PICTURES not found');
 const styleBlock = /const STYLE_QUESTIONS = \{\n[\s\S]*?\n\};/.exec(html);
 assert.ok(styleBlock, 'STYLE_QUESTIONS not found');
+const hardBlock = /const HARD_QUESTIONS = \{\n[\s\S]*?\n\};/.exec(html);
+assert.ok(hardBlock, 'HARD_QUESTIONS not found');
 const formulaBlock = /const FORMULA_PDFS = \{[\s\S]*?\n\};/.exec(html);
 assert.ok(formulaBlock, 'FORMULA_PDFS not found');
 const ctx = vm.createContext({ console });
-vm.runInContext([lines.slice(start, end).join('\n'), picturesLine, markingLine, styleBlock[0], formulaBlock[0],
-  'globalThis.api = { OFFLINE_VERSION, OFFLINE_APPROX_BYTES, OFFLINE_PARALLEL, offlineCacheName, stripFile, offlineFiles, megabytes, offlineView, installAdvice, QUESTION_PICTURES, MARKING_PICTURES, STYLE_QUESTIONS, FORMULA_PDFS };'].join('\n'), ctx);
+vm.runInContext([lines.slice(start, end).join('\n'), picturesLine, markingLine, styleBlock[0], hardBlock[0], formulaBlock[0],
+  'globalThis.api = { OFFLINE_VERSION, OFFLINE_APPROX_BYTES, OFFLINE_PARALLEL, offlineCacheName, stripFile, offlineFiles, megabytes, offlineView, installAdvice, QUESTION_PICTURES, MARKING_PICTURES, STYLE_QUESTIONS, HARD_QUESTIONS, FORMULA_PDFS };'].join('\n'), ctx);
 const api = ctx.api;
 const sw = createRequire(import.meta.url)(path.join(root, 'sw.js'));
 
@@ -33,13 +35,13 @@ let passed = 0;
 const test = (name, fn) => { fn(); passed++; console.log('ok  ', name); };
 const exists = (rel) => fs.existsSync(path.join(root, rel));
 
-test('the list to save is every strip in q/, m/ and style/ and every formula PDF, once each, and each file exists', () => {
-  const files = api.offlineFiles(api.QUESTION_PICTURES, api.FORMULA_PDFS, api.MARKING_PICTURES, api.STYLE_QUESTIONS);
+test('the list to save is every strip in q/, m/, style/ and hard/ and every formula PDF, once each, and each file exists', () => {
+  const files = api.offlineFiles(api.QUESTION_PICTURES, api.FORMULA_PDFS, api.MARKING_PICTURES, api.STYLE_QUESTIONS, api.HARD_QUESTIONS);
   assert.equal(new Set(files).size, files.length, 'no repeats');
   for (const f of files) assert.ok(exists(f), `${f} is missing from the repository`);
   const folder = (name) => fs.readdirSync(path.join(root, name)).map((f) => `${name}/${f}`);
-  const onDisk = [...folder('q'), ...folder('m'), ...folder('style'), ...folder('formulae')].sort();
-  assert.deepEqual([...files].sort(), onDisk, 'the list and the four folders agree exactly');
+  const onDisk = [...folder('q'), ...folder('m'), ...folder('style'), ...folder('hard'), ...folder('formulae')].sort();
+  assert.deepEqual([...files].sort(), onDisk, 'the list and the five folders agree exactly');
   assert.ok(files.some((f) => f.startsWith('m/')), 'the marking strips are on the list');
 });
 
@@ -48,7 +50,7 @@ test('stripFile gives the same address the page uses for a picture', () => {
   assert.equal(api.stripFile('physics-2023', 10, 9), 'q/physics-2023-10.webp');
   assert.equal(api.stripFile('maths-2024-p1', 1, 0, 'm/'), 'm/maths-2024-p1.webp');
   assert.equal(api.stripFile('maths-2019', 3, 2, 'm/'), 'm/maths-2019-3.webp');
-  assert.ok(/stripAddress = \(paperId, part\) => \(paperId\.startsWith\(STYLE_ID\) \? [^:]+ : stripFile\(paperId, QUESTION_PICTURES\[paperId\]\.parts, part\)/.test(html), 'stripAddress must go through stripFile');
+  assert.ok(/stripAddress = \(paperId, part\) => \(isOwnPaper\(paperId\) \? [^:]+ : stripFile\(paperId, QUESTION_PICTURES\[paperId\]\.parts, part\)/.test(html), 'stripAddress must go through stripFile');
 });
 
 test('offlineFiles ignores broken entries instead of listing them', () => {
@@ -58,7 +60,7 @@ test('offlineFiles ignores broken entries instead of listing them', () => {
   assert.deepEqual(Array.from(api.offlineFiles({ a: { parts: 1 } }, null)), ['q/a.webp'], 'the marking list is optional');
 });
 
-test('the size written in the page is close to the real size of q/, m/, style/ and formulae/', () => {
+test('the size written in the page is close to the real size of q/, m/, style/ and formulae/, which every student saves', () => {
   let real = 0;
   for (const dir of ['q', 'm', 'style', 'formulae']) for (const f of fs.readdirSync(path.join(root, dir))) real += fs.statSync(path.join(root, dir, f)).size;
   const off = Math.abs(real - api.OFFLINE_APPROX_BYTES) / real;
@@ -68,7 +70,7 @@ test('the size written in the page is close to the real size of q/, m/, style/ a
 test('the page and sw.js use the same media cache name', () => {
   assert.equal(api.offlineCacheName(), sw.MEDIA_CACHE);
   assert.equal(api.offlineCacheName(7), 'ah-media-v7');
-  assert.ok(sw.MEDIA_FOLDERS.includes('q/') && sw.MEDIA_FOLDERS.includes('m/') && sw.MEDIA_FOLDERS.includes('style/') && sw.MEDIA_FOLDERS.includes('formulae/'));
+  assert.ok(sw.MEDIA_FOLDERS.includes('q/') && sw.MEDIA_FOLDERS.includes('m/') && sw.MEDIA_FOLDERS.includes('style/') && sw.MEDIA_FOLDERS.includes('hard/') && sw.MEDIA_FOLDERS.includes('formulae/'));
 });
 
 test('offlineView: each state says the right thing and offers the right buttons', () => {

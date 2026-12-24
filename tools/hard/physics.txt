@@ -1,0 +1,971 @@
+== p-kinematics
+Q An acceleration that fades to zero
+X Maths: integration, graphs
+W Constant acceleration equations give a believable wrong answer here. Part (d) asks why two motions with the same average velocity finish so differently.
+The graph shows how the acceleration, $a$, of a drag racing car varies with time, $t$, as it moves from rest along a straight track.
+FIG atgraph
+CAP A
+(a) Show that the velocity of the car during this time is given by $v=12t-0.75t^2$.
+(b) Determine the displacement of the car at $t=8.0$ s.
+(c) Sketch a graph of the velocity of the car against time from $t=0$ to $t=8.0$ s. A numerical value is required on the velocity axis.
+(d) A second car starts from rest at the same time and has a constant acceleration. It has the same displacement as the first car at $t=8.0$ s.
+(d) (i) Show that the velocity of the second car at $t=8.0$ s is $64$ m s$^{-1}$.
+(d) (ii) State which car has the greater displacement at $t=4.0$ s. Justify your answer.
+A
+a> obtain the acceleration from the graph ;; $a=12-1.5t$
+a> integrate, showing that the constant is zero ;; $v=\displaystyle\int(12-1.5t)\,dt=12t-0.75t^2+c$; at $t=0$, $v=0$ so $c=0$
+b> integrate the velocity ;; $s=6t^2-0.25t^3$
+b> substitute ;; $s=6\times8.0^2-0.25\times8.0^3$
+b> state the final answer ;; $s=260$ m
+c> curve from the origin with a gradient that decreases to zero at $8.0$ s ;; steepest at $t=0$ and horizontal at $t=8.0$ s
+c> value on the axis ;; $48$ m s$^{-1}$ at $t=8.0$ s
+d.i> find the final velocity from the average velocity ;; $256=\dfrac{(0+v)}{2}\times8.0$, so $v=64$ m s$^{-1}$
+d.ii> state the first car ;; the first car
+d.ii> justify by calculation or from areas ;; first car: $6\times4.0^2-0.25\times4.0^3=80$ m; second car: $\frac12\times8.0\times4.0^2=64$ m
+C integrate(12*t-Rational(3,4)*t**2,(t,0,8))==256 and integrate(12*t-Rational(3,4)*t**2,(t,0,4))==80 and 2*256/8==64
+Q One second late on the Moon
+X calculus derivation, forces
+W Deriving an equation of motion is standard. Using it twice, with a small delay that has a large effect, is not, and (d) needs physics instead of another calculation.
+(a) An object has a constant acceleration, $a$, and an initial velocity, $u$. Starting from $a=\dfrac{dv}{dt}$ and $v=\dfrac{ds}{dt}$, use calculus methods to show that $v^2=u^2+2as$.
+A lunar lander of mass $1.50\times10^4$ kg is moving vertically downwards at $80.0$ m s$^{-1}$ when it is $1200$ m above the surface of the Moon. The gravitational field strength is $1.6$ N kg$^{-1}$. At this height the engine is fired so that the lander has a constant deceleration and just comes to rest at the surface.
+(b) Determine the upward force produced by the engine.
+(c) On another occasion the engine is fired $1.00$ s later, but it produces the same force. Determine the speed of the lander when it reaches the surface. The change in mass of the lander can be ignored.
+(d) The delay is only a small part of the total time taken to descend. Explain, in terms of energy, why the lander still reaches the surface at such a high speed.
+A
+a> integrate the acceleration and evaluate the constant ;; $v=\displaystyle\int a\,dt=at+c$; at $t=0$, $v=u$ so $v=u+at$
+a> integrate the velocity and evaluate the constant ;; $s=\displaystyle\int(u+at)\,dt=ut+\frac12at^2$, with $s=0$ at $t=0$
+a> square and substitute ;; $v^2=u^2+2a(ut+\frac12at^2)=u^2+2as$
+b> find the deceleration ;; $0=80.0^2+2a(1200)\Rightarrow a=-2.667$ m s$^{-2}$
+b> relate the unbalanced force to the engine force ;; $F-mg=ma$, taking upwards as positive
+b> state the final answer ;; $F=1.50\times10^4(1.6+2.667)=6.4\times10^4$ N
+c> find the speed and distance fallen in the delay ;; $v=80.0+1.6=81.6$ m s$^{-1}$, $s=80.8$ m
+c> use the remaining height ;; $v^2=81.6^2-2(2.667)(1200-80.8)$
+c> state the final answer ;; $v=26$ m s$^{-1}$
+d> compare the work done by the engine ;; the engine acts through $80.8$ m less, so it does less work on the lander
+d> relate this to the kinetic energy that remains ;; the lander still loses all of its gravitational potential energy, so the energy not removed remains as kinetic energy. The speed depends on the square root of this energy, so it is not small
+C near(15000*(1.6+80**2/2400),6.4e4,1e-3) and near(sqrt(81.6**2-2*(80**2/2400)*(1200-80.8)),26.26,1e-3)
+== p-angular-motion
+Q Why is the tension six weights greater?
+X conservation of energy
+W The 2026 report names Q2(b)(ii), the tension at the bottom of a vertical circle, as one of the most challenging parts of the paper. Here the result is derived in general and then tested in a different situation.
+A ball of mass $m$ is attached to a light string and moves in a vertical circle of radius $r$. The ball moves freely. Its speed is $v_1$ at the top of the circle and $v_2$ at the bottom.
+FIG verticalcircle
+CAP A
+(a) By considering conservation of energy, show that $v_2^2=v_1^2+4gr$.
+(b) Hence show that the tension in the string at the bottom of the circle is greater than the tension at the top by $6mg$.
+(c) The mass of the ball is $0.20$ kg and the radius of the circle is $0.80$ m.
+(c) (i) Determine the minimum speed of the ball at the top of the circle.
+(c) (ii) The string breaks if the tension in it is greater than $15$ N. Determine the greatest possible speed of the ball at the top of the circle.
+(d) The ball is now fixed to a light rigid rod, which is turned by a motor so that the ball moves in the same circle with a constant speed. State the difference between the forces exerted by the rod on the ball at the bottom and at the top, in terms of $m$ and $g$. Justify your answer.
+A
+a> equate the energies, with a height difference of $2r$ ;; $\frac12mv_2^2=\frac12mv_1^2+mg(2r)\Rightarrow v_2^2=v_1^2+4gr$
+b> relationship at the top ;; $T_1+mg=\dfrac{mv_1^2}{r}$
+b> relationship at the bottom ;; $T_2-mg=\dfrac{mv_2^2}{r}$
+b> subtract and substitute ;; $T_2-T_1=2mg+\dfrac{m(4gr)}{r}=6mg$
+c.i> recognise that the tension is zero ;; $mg=\dfrac{mv_1^2}{r}$
+c.i> state the final answer ;; $v_1=\sqrt{9.8\times0.80}=2.8$ m s$^{-1}$
+c.ii> find the tension at the top when $T_2=15$ N ;; $T_1=15-6(0.20)(9.8)=3.24$ N
+c.ii> substitute ;; $3.24+0.20\times9.8=\dfrac{0.20v_1^2}{0.80}$
+c.ii> state the final answer ;; $v_1=4.6$ m s$^{-1}$
+d> state the difference ;; $2mg$
+d> justify ;; the centripetal force $\frac{mv^2}{r}$ is the same at both points, so $F_2-mg=F_1+mg$
+C near(sqrt(9.8*0.8),2.8) and near(sqrt((15-6*0.2*9.8+1.96)*4),4.56,2e-3)
+Q The chairs of a fairground ride
+X forces, small steps to a big radius
+W The radius of the circle is not the length of the chain, which is the usual slip in conical pendulum questions. Some candidates in 2024 could not derive the relationship for the angle.
+The chairs of a fairground ride hang by chains of length $6.0$ m from the edge of a horizontal disc of radius $4.0$ m. When the disc rotates at a constant angular velocity, the chains make an angle $\theta$ with the vertical, as shown.
+FIG chairride
+CAP A
+(a) Show that the angular velocity, $\omega$, is given by $\omega^2=\dfrac{g\tan\theta}{4.0+6.0\sin\theta}$.
+(b) When the ride is at full speed, $\theta=35^\circ$. Determine the time for one revolution.
+(c) The ride reaches this angular velocity from rest with a constant angular acceleration of $0.045$ rad s$^{-2}$. Determine the number of revolutions made in this time.
+(d) An empty chair and a chair with a child in it hang at the same angle. Explain this observation.
+(e) A student suggests that the chains would become horizontal if the disc rotated quickly enough. Explain why the student is incorrect.
+A
+a> consider vertical forces ;; $T\cos\theta=mg$
+a> consider horizontal forces ;; $T\sin\theta=mr\omega^2$
+a> use the correct radius and combine ;; $r=4.0+6.0\sin\theta$, so $\tan\theta=\dfrac{r\omega^2}{g}$, giving the result
+b> substitute ;; $\omega^2=\dfrac{9.8\tan35^\circ}{4.0+6.0\sin35^\circ}\Rightarrow\omega=0.960$ rad s$^{-1}$
+b> state the final answer ;; $T=\dfrac{2\pi}{\omega}=6.5$ s
+c> relationship and substitution ;; $0.960^2=0^2+2\times0.045\times\theta$
+c> convert to revolutions ;; $\theta=10.2$ rad, so $\dfrac{10.2}{2\pi}=1.6$ revolutions
+d> explain ;; the weight and the centripetal force needed are both proportional to the mass, so the mass cancels and $\theta$ depends only on $\omega$ and $r$
+e> explain ;; the vertical component of the tension must balance the weight. If the chain were horizontal there would be no vertical component
+C (lambda W2: near(2*pi/sqrt(W2),6.543,1e-3) and near(W2/0.09/(2*pi),1.631,2e-3))(9.8*tan(35*deg)/(4+6*sin(35*deg)))
+== p-rotational-dynamics
+Q Clay striking a hanging rod
+X conservation of energy, linear and angular momentum
+W Three conservation laws could be used and only one is valid at each stage. In 2025 only some candidates could state the principle of conservation of angular momentum.
+A uniform rod of mass $0.60$ kg and length $0.50$ m hangs vertically from a frictionless pivot at its upper end. A piece of clay of mass $0.040$ kg moving horizontally at $12$ m s$^{-1}$ hits the lower end of the rod and sticks to it.
+FIG rodclay
+CAP A
+(a) Show that the moment of inertia of the rod and clay about the pivot is $0.060$ kg m$^2$.
+(b) Determine the angular velocity of the rod immediately after the collision.
+(c) Show by calculation that kinetic energy is not conserved in the collision.
+(d) Explain why the total linear momentum of the rod and clay is not conserved in the collision, although their total angular momentum about the pivot is conserved.
+(e) Determine the maximum angle between the rod and the vertical after the collision.
+A
+a> use both moments of inertia ;; $I=\dfrac13ML^2+mL^2$
+a> substitute ;; $\dfrac13(0.60)(0.50)^2+(0.040)(0.50)^2=0.050+0.010=0.060$ kg m$^2$
+b> use conservation of angular momentum ;; $mvr=I\omega$
+b> substitute ;; $0.040\times12\times0.50=0.060\,\omega$
+b> state the final answer ;; $\omega=4.0$ rad s$^{-1}$
+c> find both kinetic energies ;; before: $\frac12(0.040)(12)^2=2.9$ J; after: $\frac12(0.060)(4.0)^2=0.48$ J, so kinetic energy is lost
+d> consider the force at the pivot ;; the pivot exerts an external horizontal force on the rod during the collision, so linear momentum is not conserved
+d> consider the torque ;; this force acts at the pivot, so it has no torque about the pivot
+e> equate rotational kinetic energy to the gain in gravitational potential energy ;; $0.48=Mg\dfrac L2(1-\cos\theta)+mgL(1-\cos\theta)$
+e> substitute ;; $0.48=(1.47+0.196)(1-\cos\theta)$
+e> state the final answer ;; $\theta=45^\circ$
+C near(0.04*12*0.5/0.06,4) and near(acos(1-0.48/1.666)*180/pi,44.62,1e-3)
+Q The slow fall of a yo-yo
+X linear and rotational motion together
+W Both forms of Newton's second law are needed at once, with a tension that is not equal to the weight. The energy split in (d) surprises most people.
+A yo-yo is modelled as a uniform disc of mass $m$ and radius $R$ with a light axle of radius $r$. A light string is wound round the axle. The upper end of the string is held at rest and the yo-yo is released, so that it falls vertically as the string unwinds.
+FIG yoyo
+CAP A
+(a) By considering the forces and the torque acting on the yo-yo, show that its linear acceleration is given by
+$$a=\frac{g}{1+\frac{R^2}{2r^2}}.$$
+(b) The yo-yo has $m=0.060$ kg, $R=30$ mm and $r=5.0$ mm. Determine:
+(b) (i) the linear acceleration of the yo-yo.
+(b) (ii) the tension in the string.
+(b) (iii) the angular velocity of the yo-yo after it has fallen $0.80$ m from rest.
+(c) Show that the fraction of the total kinetic energy of the yo-yo that is rotational is $\dfrac{18}{19}$ at all times during the fall.
+(d) Another yo-yo has the same mass and the same axle, but more of its mass is close to the rim. State the effect of this change on the time taken to fall $0.80$ m. Justify your answer.
+A
+a> consider the linear motion ;; $mg-T=ma$
+a> consider the torque ;; $Tr=I\alpha$, where $I=\frac12mR^2$
+a> use $a=r\alpha$ and combine ;; $T=\dfrac{mR^2a}{2r^2}\Rightarrow mg=ma\left(1+\dfrac{R^2}{2r^2}\right)$, giving the result
+b.i> state the final answer ;; $a=\dfrac{9.8}{1+18}=0.52$ m s$^{-2}$
+b.ii> substitute into $mg-T=ma$ ;; $T=0.060(9.8-0.516)=0.56$ N
+b.iii> find the linear speed ;; $v^2=2\times0.516\times0.80\Rightarrow v=0.908$ m s$^{-1}$
+b.iii> state the final answer ;; $\omega=\dfrac vr=1.8\times10^2$ rad s$^{-1}$
+c> write the ratio of the kinetic energies ;; $\dfrac{\frac12I\omega^2}{\frac12mv^2}=\dfrac{\frac12mR^2\omega^2}{mr^2\omega^2}=\dfrac{R^2}{2r^2}=18$
+c> complete ;; rotational fraction $=\dfrac{18}{18+1}=\dfrac{18}{19}$, which does not depend on speed
+d> state the effect ;; the time is longer
+d> justify ;; the moment of inertia is greater, so a greater share of the energy lost is rotational kinetic energy and the linear acceleration is smaller
+C near(9.8/19,0.5158,1e-3) and near(0.06*(9.8-9.8/19),0.557,1e-3) and near(sqrt(2*9.8/19*0.8)/0.005,181.7,1e-3)
+== p-gravitation
+Q Using energy to slow down
+X energy, circular motion
+W The 2026 report names Q4(b)(ii), a change of potential energy between orbits, as one of the most challenging parts. Few candidates in 2024 could explain a change of potential energy.
+A satellite of mass $m$ is in a circular orbit of radius $r$ around a planet of mass $M$.
+(a) Show that the total energy of the satellite is $E=-\dfrac{GMm}{2r}$.
+(b) A satellite of mass $850$ kg is moved from an orbit of radius $7.00\times10^6$ m around the Earth to an orbit of radius $4.22\times10^7$ m.
+(b) (i) Determine the change in the total energy of the satellite.
+(b) (ii) Determine the change in the kinetic energy of the satellite, and state whether this is an increase or a decrease.
+(c) A student says, “The rocket engine did work on the satellite, so the satellite must be moving faster.” Explain, in terms of the changes in energy, why the student is incorrect.
+(d) A satellite in the lower orbit experiences a small drag force. State and explain what happens to its speed.
+A
+a> equate the gravitational force to the centripetal force ;; $\dfrac{GMm}{r^2}=\dfrac{mv^2}{r}\Rightarrow\frac12mv^2=\dfrac{GMm}{2r}$
+a> state the potential energy ;; $E_p=-\dfrac{GMm}{r}$
+a> add ;; $E=\dfrac{GMm}{2r}-\dfrac{GMm}{r}=-\dfrac{GMm}{2r}$
+b.i> state the change in terms of both radii ;; $\Delta E=\dfrac{GMm}{2}\left(\dfrac{1}{r_1}-\dfrac{1}{r_2}\right)$
+b.i> substitute ;; $1.70\times10^{17}\left(\dfrac{1}{7.00\times10^6}-\dfrac{1}{4.22\times10^7}\right)$ with $\dfrac{GMm}{2}=1.70\times10^{17}$
+b.i> state the final answer ;; $+2.0\times10^{10}$ J
+b.ii> relate kinetic energy to total energy ;; $E_k=-E$
+b.ii> state the change ;; $2.0\times10^{10}$ J, a decrease
+c> refer to the potential energy ;; the gravitational potential energy increases by $4.1\times10^{10}$ J, which is more than the work done by the engine
+c> complete the explanation ;; the rest of the increase comes from the kinetic energy, so the satellite moves more slowly
+d> state what happens and explain ;; its speed increases, because its total energy decreases, so its orbital radius decreases and $v=\sqrt{\dfrac{GM}{r}}$ increases
+C near(G*ME*850/2*(1/7.0e6-1/4.22e7),2.027e10,1e-3)
+Q The hill between the Earth and the Moon
+X potential, conservation of energy
+W Potential from two bodies has to be added, and the least launch speed comes from the top of a graph, not from an escape velocity. Explaining escape velocity was a weak area in 2025.
+The graph shows how the gravitational potential, $V$, varies with distance along the line from the Earth to the surface of the Moon. The part of the line close to the Earth is not shown. At point $X$ the resultant gravitational field strength is zero.
+FIG potentialhill
+CAP A
+(a) State why gravitational potential is negative at all points on the graph.
+(b) Show that the distance from the centre of the Earth to $X$ is $3.46\times10^8$ m.
+(c) The gravitational potential at the surface of the Moon, due to both bodies, is $-3.91\times10^6$ J kg$^{-1}$.
+(c) (i) Show that the gravitational potential at $X$ is $-1.28\times10^6$ J kg$^{-1}$.
+(c) (ii) Determine the minimum speed with which a rock must leave the surface of the Moon in order to reach the Earth.
+(d) Explain why this speed is less than the escape velocity from the surface of the Moon.
+(e) A rock is launched from the Moon at this minimum speed. State how its speed changes between leaving the Moon and reaching the top of the Earth's atmosphere.
+A
+a> explain ;; potential is defined as zero at infinity, and work must be done on a mass to move it from any point to infinity
+b> equate the field strengths ;; $\dfrac{GM_E}{x^2}=\dfrac{GM_M}{(3.84\times10^8-x)^2}$
+b> take the square root ;; $\dfrac{x}{3.84\times10^8-x}=\sqrt{\dfrac{6.0\times10^{24}}{7.3\times10^{22}}}=9.066$
+b> complete ;; $x=\dfrac{9.066\times3.84\times10^8}{10.066}=3.46\times10^8$ m
+c.i> add the two potentials ;; $V=-\dfrac{GM_E}{x}-\dfrac{GM_M}{3.84\times10^8-x}$
+c.i> substitute ;; $-6.67\times10^{-11}\left(\dfrac{6.0\times10^{24}}{3.46\times10^8}+\dfrac{7.3\times10^{22}}{3.8\times10^7}\right)=-1.28\times10^6$ J kg$^{-1}$
+c.ii> use conservation of energy from the Moon to $X$ ;; $\frac12mv^2=m\left[-1.28\times10^6-(-3.91\times10^6)\right]$
+c.ii> state the final answer ;; $v=2.3\times10^3$ m s$^{-1}$
+d> explain ;; the rock only has to reach the potential at $X$, which is lower (more negative) than zero, the potential at infinity
+e> describe the change ;; it decreases to (almost) zero at $X$ and then increases until the rock reaches the Earth
+C (lambda K: near(3.84e8*K/(1+K),3.458e8,1e-3) and near(-G*(ME/(3.84e8*K/(1+K))+7.3e22/(3.84e8/(1+K))),-1.285e6,1e-3))(sqrt(6.0e24/7.3e22)) and near(-G*(7.3e22/1.7e6+ME/(3.84e8-1.7e6)),-3.911e6,1e-3) and near(sqrt(2*(3.91e6-1.28e6)),2293,1e-3)
+== p-general-relativity
+Q Clocks and light in an accelerating rocket
+X equations of motion, order of magnitude
+W The 2026 report names Q5(b), clocks in an accelerating ship, as one of the most challenging parts. Only a few candidates in 2024 gave a correct reason for a clock running slower.
+A rocket is far from any mass. It has a constant acceleration of $15$ m s$^{-2}$ in the direction shown. Identical clocks, $P$ and $Q$, are fixed at the front and at the rear, $120$ m apart.
+FIG rocketclocks
+CAP A
+(a) State the equivalence principle.
+(b) An astronaut beside clock $Q$ compares the two clocks. State which clock the astronaut observes to be running more slowly. Justify your answer.
+(c) The fractional difference between the rates of the clocks is given by
+$$\frac{\Delta t}{t}=\frac{ah}{c^2}$$
+& where the symbols have their usual meaning and $h$ is the distance between the clocks.
+(c) (i) Determine the time difference between the clocks after $30$ days.
+(c) (ii) Determine the height of a tower at the surface of the Earth at which clocks at the top and bottom would show the same time difference after $30$ days.
+(d) A pulse of light is sent across the rocket, at right angles to its acceleration. The rocket is $4.0$ m wide.
+(d) (i) Describe the path of the pulse as observed by the astronaut.
+(d) (ii) Show by calculation why this effect would not be noticed.
+A
+a> state the principle ;; it is not possible to distinguish between the effects of a uniform gravitational field and the effects of a constant acceleration (within a small region)
+b> state the clock ;; $Q$, the clock at the rear
+b> justify ;; the acceleration is equivalent to a gravitational field acting towards the rear, and clocks run more slowly at a lower altitude (stronger gravitational effect)
+c.i> substitute ;; $\dfrac{\Delta t}{30\times24\times60\times60}=\dfrac{15\times120}{(3.00\times10^8)^2}$
+c.i> state the final answer ;; $\Delta t=5.2\times10^{-8}$ s
+c.ii> equate the products ;; $9.8h=15\times120$
+c.ii> state the final answer ;; $h=180$ m
+d.i> describe the path ;; a curve (parabola) towards the rear of the rocket
+d.ii> find the time to cross ;; $t=\dfrac{4.0}{3.00\times10^8}=1.33\times10^{-8}$ s
+d.ii> find the deflection and compare ;; $\frac12\times15\times(1.33\times10^{-8})^2=1.3\times10^{-15}$ m, which is about the size of a proton and far too small to observe
+C near(1800/9e16*30*86400,5.184e-8,1e-3) and near(1800/9.8,183.7,1e-3) and near(0.5*15*(4/3e8)**2,1.333e-15,1e-3)
+Q Weighing the black hole at the centre of the galaxy
+X gravitation, density, proportion
+W Gravitation from one topic supplies the mass for another. Part (c) gives a surprising result by proportion, and (d) is open-ended, which reports name as a weak area every year.
+A star orbits the black hole at the centre of our galaxy with a period of $16.0$ years. The orbit can be treated as a circle of radius $1.50\times10^{14}$ m.
+(a) Determine the mass of the black hole.
+(b) (i) State what is meant by the Schwarzschild radius of a black hole.
+(b) (ii) Calculate the Schwarzschild radius of this black hole.
+(c) The mean density, $\rho$, of a black hole is its mass divided by the volume of a sphere with a radius equal to its Schwarzschild radius.
+(c) (i) Show that $\rho=\dfrac{3c^6}{32\pi G^3M^2}$.
+(c) (ii) Determine the mass of a black hole that has the same mean density as water, $1.00\times10^3$ kg m$^{-3}$.
+(d) A student states, “Nothing can get out of a black hole, so there is no way for us to know that black holes exist.”
+& Using your knowledge of physics, comment on this statement.
+A
+a> equate the gravitational force to the centripetal force ;; $\dfrac{GMm}{r^2}=mr\left(\dfrac{2\pi}{T}\right)^2$
+a> substitute ;; $M=\dfrac{4\pi^2(1.50\times10^{14})^3}{6.67\times10^{-11}\times(16.0\times365.25\times24\times60\times60)^2}$
+a> state the final answer ;; $M=7.8\times10^{36}$ kg
+b.i> state the meaning ;; the distance from the centre of a black hole at which not even light can escape (the radius of the event horizon)
+b.ii> substitute ;; $r=\dfrac{2\times6.67\times10^{-11}\times7.8\times10^{36}}{(3.00\times10^8)^2}$
+b.ii> state the final answer ;; $1.2\times10^{10}$ m
+c.i> substitute the Schwarzschild radius into the volume ;; $\rho=\dfrac{M}{\frac43\pi\left(\frac{2GM}{c^2}\right)^3}$
+c.i> simplify ;; $\dfrac{3Mc^6}{4\pi\times8G^3M^3}=\dfrac{3c^6}{32\pi G^3M^2}$
+c.ii> substitute ;; $M^2=\dfrac{3\times(3.00\times10^8)^6}{32\pi\times(6.67\times10^{-11})^3\times1.00\times10^3}$
+c.ii> state the final answer ;; $M=2.7\times10^{38}$ kg
+d> limited understanding: at least one relevant statement ;; for example, light cannot escape from inside the event horizon
+d> reasonable understanding: relevant statements that are linked to the student's claim ;; for example, stars orbit an object that cannot be seen, and its mass can be found as in (a)
+d> good understanding: a clear, connected explanation ;; for example, gravitational lensing of light from more distant objects, radiation from matter outside the event horizon and gravitational waves are all evidence from outside the black hole
+C (lambda M0: near(M0,7.84e36,2e-3) and near(2*G*M0/9e16,1.162e10,2e-3))(4*pi*pi*1.5e14**3/(G*(16*365.25*86400)**2)) and near(sqrt(3*(3e8)**6/(32*pi*G**3*1000)),2.708e38,2e-3)
+== p-stellar
+Q Two stars that look equally bright
+X proportion, black-body radiation
+W Everything is given as a ratio, so no star's data can be put into a formula. In 2025 only some candidates could match black-body spectra to stars.
+Stars $X$ and $Y$ have the same apparent brightness when viewed from the Earth. Star $X$ is three times as far from the Earth as star $Y$. The surface temperature of $X$ is $4500$ K and the surface temperature of $Y$ is $9000$ K.
+(a) (i) Show that the luminosity of $X$ is nine times the luminosity of $Y$.
+(a) (ii) Determine the ratio $\dfrac{\text{radius of }X}{\text{radius of }Y}$.
+(b) The graph shows how the power per unit area per unit wavelength emitted by one square metre of the surface of star $Y$ varies with wavelength.
+FIG blackbody
+CAP A
+& Copy the graph and add a line to represent star $X$.
+(c) Star $Y$ is a main sequence star. State the region of a Hertzsprung-Russell diagram in which star $X$ is found. Justify your answer.
+(d) Explain, in terms of the processes in its core, how a main sequence star becomes a star similar to $X$.
+A
+a.i> use the relationship for apparent brightness ;; $b=\dfrac{L}{4\pi d^2}$, so $L\propto d^2$ when $b$ is the same
+a.i> complete ;; $\dfrac{L_X}{L_Y}=3^2=9$
+a.ii> use the relationship for luminosity ;; $L=4\pi r^2\sigma T^4$
+a.ii> form the ratio ;; $\dfrac{r_X^2}{r_Y^2}=\dfrac{L_X}{L_Y}\times\dfrac{T_Y^4}{T_X^4}=9\times2^4$
+a.ii> state the final answer ;; $12$
+b> peak at a longer wavelength ;; peak of the line for $X$ is to the right of the peak for $Y$
+b> lower at every wavelength ;; line for $X$ is below the line for $Y$ throughout and does not cross it
+c> state the region ;; giants (red giants)
+c> justify ;; it is cooler than $Y$ but more luminous, so it is above the main sequence and to the right of $Y$
+d> refer to the end of hydrogen fusion in the core ;; hydrogen in the core is used up, so fusion in the core stops and the core contracts and heats up
+d> refer to the shell and the outer layers ;; hydrogen fusion increases in a shell round the core, so thermal pressure exceeds the gravitational force and the outer layers expand and cool
+C sqrt(9*2**4)==12
+Q How long will the Sun last?
+X energy, exponents, particle counting
+W Several short calculations have to be planned without being told the order. In 2024 only some candidates could explain why deuterium does not build up.
+The power per unit area of sunlight arriving at the Earth is $1.36\times10^3$ W m$^{-2}$. The distance from the Earth to the Sun is $1.50\times10^{11}$ m.
+(a) Show that the luminosity of the Sun is $3.8\times10^{26}$ W.
+(b) In the proton-proton chain, four protons are converted into one helium nucleus, and $4.28\times10^{-12}$ J of energy is released. About $10\%$ of the mass of the Sun is hydrogen that will take part in fusion while the Sun is a main sequence star. Estimate, in years, the time that the Sun will spend as a main sequence star.
+(c) Two neutrinos are released for each helium nucleus formed. Determine the number of these neutrinos passing through each square metre at the Earth every second.
+(d) The luminosity of a main sequence star is approximately proportional to $M^{3.5}$, where $M$ is its mass. Determine the time that a star with ten times the mass of the Sun will spend on the main sequence.
+(e) Deuterium is formed in the first stage of the proton-proton chain, but it does not build up in the core of the Sun. Suggest why.
+A
+a> use the relationship ;; $L=4\pi d^2b$
+a> substitute ;; $4\pi\times(1.50\times10^{11})^2\times1.36\times10^3=3.8\times10^{26}$ W
+b> find the number of helium nuclei formed ;; $\dfrac{0.10\times2.0\times10^{30}}{4\times1.673\times10^{-27}}=2.99\times10^{55}$
+b> find the total energy released ;; $2.99\times10^{55}\times4.28\times10^{-12}=1.28\times10^{44}$ J
+b> find the time in seconds ;; $\dfrac{1.28\times10^{44}}{3.8\times10^{26}}=3.4\times10^{17}$ s
+b> state the final answer in years ;; $1.1\times10^{10}$ years
+c> find the energy released for each neutrino, or the number of reactions each second ;; $\dfrac{4.28\times10^{-12}}{2}=2.14\times10^{-12}$ J
+c> divide the power per unit area by this energy ;; $\dfrac{1.36\times10^3}{2.14\times10^{-12}}=6.4\times10^{14}$ per square metre per second
+d> relate the time to mass and luminosity ;; $t\propto\dfrac ML\propto M^{-2.5}$
+d> state the final answer ;; $1.1\times10^{10}\times10^{-2.5}=3.5\times10^7$ years
+e> suggest a reason ;; deuterium fuses with a proton to form helium-3 almost as soon as it is formed, so it is used up as quickly as it is made
+C near(4*pi*(1.5e11)**2*1.36e3,3.845e26,1e-3) and near(0.1*2e30/(4*1.673e-27)*4.28e-12/3.8e26/(365.25*86400),1.067e10,2e-3) and near(1.36e3/2.14e-12,6.355e14,1e-3) and near(1.1e10*10**-2.5,3.48e7,2e-3)
+== p-quantum
+Q Building the hydrogen atom from two relationships
+X electric fields, circular motion, photons
+W The 2026 report names Q7(a), the derivation and meaning of $2\pi r=n\lambda$, as one of the most challenging parts. This question follows the same idea through to a spectral line that can be checked.
+In the Bohr model of the hydrogen atom, an electron of mass $m$ and charge $-e$ moves with speed $v$ in a circular orbit of radius $r$ around a proton.
+(a) (i) Use the quantisation of angular momentum to show that $2\pi r=n\lambda$, where $\lambda$ is the de Broglie wavelength of the electron.
+(a) (ii) Explain what this relationship implies about the orbits that are allowed.
+(b) By also considering the electrostatic force on the electron, show that $r=\dfrac{\varepsilon_0h^2n^2}{\pi me^2}$.
+(c) Calculate the radius of the orbit for which $n=1$.
+(d) The total energy of the electron is given by $E_n=-\dfrac{2.17\times10^{-18}}{n^2}$ J. Determine the wavelength of the photon emitted when the electron moves from $n=3$ to $n=2$.
+A
+a.i> state the quantisation of angular momentum and the de Broglie relationship ;; $mvr=\dfrac{nh}{2\pi}$ and $\lambda=\dfrac{h}{mv}$
+a.i> combine ;; $2\pi r=n\dfrac{h}{mv}=n\lambda$
+a.ii> explain ;; the circumference must be a whole number of electron wavelengths, so that a stationary wave forms. Only certain radii are allowed
+b> equate the electrostatic force to the centripetal force ;; $\dfrac{e^2}{4\pi\varepsilon_0r^2}=\dfrac{mv^2}{r}$
+b> substitute for the speed ;; $v=\dfrac{nh}{2\pi mr}$, so $\dfrac{e^2}{4\pi\varepsilon_0r}=\dfrac{n^2h^2}{4\pi^2mr^2}$
+b> rearrange ;; $r=\dfrac{\varepsilon_0h^2n^2}{\pi me^2}$
+c> substitute ;; $r=\dfrac{8.85\times10^{-12}\times(6.63\times10^{-34})^2\times1^2}{\pi\times9.11\times10^{-31}\times(1.60\times10^{-19})^2}$
+c> state the final answer ;; $5.31\times10^{-11}$ m
+d> find the energy of the photon ;; $2.17\times10^{-18}\left(\dfrac14-\dfrac19\right)=3.01\times10^{-19}$ J
+d> relationship and substitution ;; $\lambda=\dfrac{hc}{E}=\dfrac{6.63\times10^{-34}\times3.00\times10^8}{3.01\times10^{-19}}$
+d> state the final answer ;; $6.61\times10^{-7}$ m
+C near(e0*hP**2/(pi*me*qe**2),5.31e-11,1e-3) and near(hP*c0/3.01e-19,6.608e-7,1e-3)
+Q Can an electron live inside a nucleus?
+X momentum, kinetic energy, the speed limit
+W Uncertainty calculations usually end with a number. Here the number is impossible, and candidates have to say what that means. A 2025 report point is leaving “$\ge$” in or out correctly.
+The diameter of a nucleus is $1.0\times10^{-14}$ m. This can be taken as the uncertainty in the position of a particle that is inside the nucleus.
+(a) State the Heisenberg uncertainty principle in terms of position and momentum.
+(b) (i) Show that the minimum uncertainty in the momentum of the particle is $5.3\times10^{-21}$ kg m s$^{-1}$.
+(b) (ii) An electron and a proton could each have a momentum of this size. Use the relationship $p=mv$ to determine the speed of each particle.
+(b) (iii) Explain what your answers suggest about whether electrons and protons can be confined in a nucleus.
+(c) An alpha particle can escape from a nucleus even though it does not have enough energy to overcome the forces that hold it there.
+(c) (i) State the name of this effect.
+(c) (ii) Explain how this effect is consistent with the uncertainty principle.
+(d) A nucleus stays in an excited state for an average time of $1.2\times10^{-12}$ s before it emits a gamma ray of energy $2.0\times10^{-13}$ J. Determine the minimum uncertainty in the energy of the gamma ray, as a percentage of its energy.
+A
+a> state the principle ;; it is not possible to know both the exact position and the exact momentum of a particle at the same instant
+b.i> substitute and complete ;; $\Delta p_{\min}=\dfrac{h}{4\pi\Delta x}=\dfrac{6.63\times10^{-34}}{4\pi\times1.0\times10^{-14}}=5.3\times10^{-21}$ kg m s$^{-1}$
+b.ii> speed of the electron ;; $\dfrac{5.3\times10^{-21}}{9.11\times10^{-31}}=5.8\times10^9$ m s$^{-1}$
+b.ii> speed of the proton ;; $\dfrac{5.3\times10^{-21}}{1.673\times10^{-27}}=3.2\times10^6$ m s$^{-1}$
+b.iii> consider the electron ;; the electron's speed is greater than the speed of light, so $p=mv$ is not valid and the electron has far too much energy to be confined
+b.iii> consider the proton ;; the proton's speed is much less than the speed of light, so a proton can be confined
+c.i> name the effect ;; quantum tunnelling
+c.ii> refer to the uncertainty in energy and time, or in position ;; for a short time the uncertainty in the alpha particle's energy (or position) is large enough for it to be found on the other side of the barrier
+d> substitute ;; $\Delta E_{\min}=\dfrac{6.63\times10^{-34}}{4\pi\times1.2\times10^{-12}}=4.4\times10^{-23}$ J
+d> state the final answer ;; $\dfrac{4.4\times10^{-23}}{2.0\times10^{-13}}\times100=2.2\times10^{-8}\%$
+C near(hP/(4*pi*1e-14),5.276e-21,1e-3) and near(5.3e-21/me,5.82e9,1e-3) and near(5.3e-21/mp,3.168e6,1e-3) and near(hP/(4*pi*1.2e-12)/2e-13*100,2.198e-8,1e-3)
+== p-particles-space
+Q A helix that gets tighter
+X vectors, energy
+W Helical paths are named as weak in the 2019, 2024 and 2025 reports, mostly because the components of the velocity are not linked to the field. The path here is measured and then changed.
+A proton from the Sun enters a uniform magnetic field of magnetic induction $4.0\times10^{-5}$ T. The velocity of the proton is $2.5\times10^6$ m s$^{-1}$ at an angle of $30^\circ$ to the field, as shown. The proton follows a helical path.
+FIG helix
+CAP A
+(a) Explain, in terms of the components of its velocity, why the proton follows a helical path.
+(b) Determine:
+(b) (i) the radius of the helix.
+(b) (ii) the pitch, $d$, of the helix.
+(c) An alpha particle enters the field with the same velocity. Determine the ratio $\dfrac{\text{pitch for the alpha particle}}{\text{pitch for the proton}}$.
+(d) Near the poles of the Earth, the magnetic field is stronger. A student suggests that the magnetic force does work on the proton as it moves into the stronger field, so its speed increases. Explain why the student is incorrect.
+A
+a> component perpendicular to the field ;; this component gives rise to a force perpendicular to the velocity, which causes circular motion
+a> component parallel to the field ;; there is no force parallel to the field, so this component is constant and the circle is drawn out into a helix
+b.i> use the perpendicular component ;; $v_\perp=2.5\times10^6\sin30^\circ=1.25\times10^6$ m s$^{-1}$
+b.i> relationship and substitution ;; $r=\dfrac{mv_\perp}{qB}=\dfrac{1.673\times10^{-27}\times1.25\times10^6}{1.60\times10^{-19}\times4.0\times10^{-5}}$
+b.i> state the final answer ;; $330$ m
+b.ii> find the time for one revolution ;; $T=\dfrac{2\pi m}{qB}=1.64\times10^{-3}$ s
+b.ii> use the parallel component ;; $d=2.5\times10^6\cos30^\circ\times1.64\times10^{-3}$
+b.ii> state the final answer ;; $3.6\times10^3$ m
+c> relate the pitch to mass and charge ;; $d\propto\dfrac mq$
+c> state the final answer ;; $\dfrac{6.645\times10^{-27}}{1.673\times10^{-27}}\times\dfrac12=1.99$
+d> explain ;; the magnetic force is always perpendicular to the velocity, so it does no work and the kinetic energy and speed do not change
+C near(mp*1.25e6/(qe*4e-5),326.8,1e-3) and near(2*pi*mp/(qe*4e-5)*2.5e6*cos(30*deg),3556,1e-3) and near(6.645/1.673/2,1.986,1e-3)
+Q Will the two isotopes be separated?
+X electric fields, resolving power, uncertainty
+W In 2025 Q14(b) few candidates could find the separation of two paths, because it is twice the difference of the radii. Here the separation has to be judged as well as calculated.
+Singly charged ions of neon-20 and neon-22 pass undeflected through a velocity selector, in which the electric field strength is $6.0\times10^4$ V m$^{-1}$ and the magnetic induction is $0.40$ T. They then enter a region of uniform magnetic induction $0.25$ T, as shown, and strike a detector.
+FIG spectrometer
+CAP A
+The mass of a neon-20 ion is $3.32\times10^{-26}$ kg. The mass of a neon-22 ion is $3.65\times10^{-26}$ kg.
+(a) Show that the speed of the ions leaving the velocity selector is $1.5\times10^5$ m s$^{-1}$.
+(b) Explain why this speed is the same for both isotopes.
+(c) Determine the distance, $\Delta x$, between the points where the two types of ion strike the detector.
+(d) In practice, the ions that leave the selector have a small range of speeds. Determine the percentage by which the speed of a neon-20 ion would have to be greater than $1.5\times10^5$ m s$^{-1}$ for it to strike the detector at the same point as a neon-22 ion with a speed of $1.5\times10^5$ m s$^{-1}$.
+(e) Some of the neon-20 ions are doubly charged. State whether these ions pass undeflected through the velocity selector, and compare their path in the second region with that of the singly charged ions.
+A
+a> equate the electric and magnetic forces ;; $qE=qvB$
+a> substitute ;; $v=\dfrac EB=\dfrac{6.0\times10^4}{0.40}=1.5\times10^5$ m s$^{-1}$
+b> explain ;; both forces are proportional to the charge and neither depends on the mass, so $v$ depends only on $E$ and $B$
+c> relationship for the radius ;; $qvB=\dfrac{mv^2}{r}\Rightarrow r=\dfrac{mv}{qB}$
+c> find both radii ;; $r_{20}=0.1245$ m and $r_{22}=0.1369$ m
+c> know that the separation is the difference between the diameters ;; $\Delta x=2(r_{22}-r_{20})$
+c> state the final answer ;; $0.025$ m
+d> equate the radii ;; $m_{20}v'=m_{22}v$
+d> state the final answer ;; $\dfrac{3.65}{3.32}=1.099$, so $9.9\%$ greater
+e> state that they pass through ;; they are undeflected, since $v=\dfrac EB$ does not depend on charge
+e> compare the paths ;; the radius is halved, since $r\propto\dfrac1q$
+C near(2*(3.65e-26-3.32e-26)*1.5e5/(qe*0.25),0.02475,1e-3) and near((3.65/3.32-1)*100,9.94,1e-3)
+== p-shm
+Q A tunnel through the Earth
+X gravitation, circular motion
+W Proving simple harmonic motion is named as weak in the 2025 report. The force here is gravitational, and the link to a satellite in (d) joins two topics that are taught separately.
+A straight tunnel is imagined through the centre of the Earth. The Earth is treated as a sphere of mass $M$, radius $R$ and uniform density. When an object of mass $m$ is at a distance $x$ from the centre, the gravitational force on it has magnitude $\dfrac{GMmx}{R^3}$ and is directed towards the centre.
+FIG earthtunnel
+CAP A
+(a) Show that an object released from rest at one end of the tunnel moves with simple harmonic motion.
+(b) Show that the time taken to travel from one end of the tunnel to the other is approximately $42$ minutes.
+(c) Determine the maximum speed of the object.
+(d) Another object is in a circular orbit just above the surface of the Earth. Air resistance is ignored.
+(d) (i) Show that the period of this orbit is the same as the period of the object in the tunnel.
+(d) (ii) The orbiting object passes one end of the tunnel at the instant when the other object is released there. Compare the distances of the two objects from the plane that passes through the centre of the Earth and is perpendicular to the tunnel. Justify your answer.
+A
+a> apply Newton's second law with the direction shown by the sign ;; $m\dfrac{d^2x}{dt^2}=-\dfrac{GMm}{R^3}x$
+a> conclude ;; $\dfrac{d^2x}{dt^2}=-\omega^2x$ with $\omega^2=\dfrac{GM}{R^3}$ constant. The unbalanced force is proportional to displacement and acts in the opposite direction, so the motion is SHM
+b> find the angular frequency ;; $\omega=\sqrt{\dfrac{6.67\times10^{-11}\times6.0\times10^{24}}{(6.4\times10^6)^3}}=1.24\times10^{-3}$ rad s$^{-1}$
+b> find the period ;; $T=\dfrac{2\pi}{\omega}=5.08\times10^3$ s
+b> halve the period ;; $2.54\times10^3$ s $=42$ minutes
+c> relationship and substitution ;; $v_{\max}=\omega A=1.24\times10^{-3}\times6.4\times10^6$
+c> state the final answer ;; $7.9\times10^3$ m s$^{-1}$
+d.i> equate the gravitational force to the centripetal force at $r=R$ ;; $\dfrac{GMm}{R^2}=mR\omega^2$
+d.i> compare ;; $\omega^2=\dfrac{GM}{R^3}$, which is the same as for the tunnel, so the periods are the same
+d.ii> state that the distances are always the same ;; the two distances are equal at every instant
+d.ii> justify ;; the distance of the satellite from the plane is $R\cos\omega t$, which is the displacement of the object in the tunnel
+C near(2*pi*sqrt(RE**3/(G*ME))/120,42.4,2e-3) and near(sqrt(G*ME/RE),7908,1e-3)
+Q Energy, timing and decay from one graph
+X geometric decay, graphs
+W The angular frequency has to be taken from an energy graph, and then a displacement from a ratio of energies. The time in (c) is not a simple fraction found by proportion, which is the tempting mistake.
+An object of mass $0.25$ kg oscillates with simple harmonic motion. The graph shows how its kinetic energy varies with its displacement.
+FIG energygraph
+CAP A
+(a) Show that the angular frequency of the object is $7.9$ rad s$^{-1}$.
+(b) Determine the displacements at which the kinetic energy of the object is three times its potential energy.
+(c) Determine the time taken for the object to move from its equilibrium position to one of these displacements for the first time.
+(d) The object now oscillates in a liquid. The amplitude after each complete oscillation is $90\%$ of the amplitude at the start of that oscillation.
+(d) (i) State the name given to this type of damping.
+(d) (ii) Determine the percentage of the initial energy of the system that remains after $5$ complete oscillations.
+(e) Another liquid gives critical damping. Describe the motion of the object when it is released from rest at a displacement of $0.080$ m.
+A
+a> use values from the graph ;; $E_{k(\max)}=0.050$ J, $A=0.080$ m
+a> relationship and substitution ;; $0.050=\frac12\times0.25\times\omega^2\times0.080^2\Rightarrow\omega=7.9$ rad s$^{-1}$
+b> relate the potential energy to the total energy ;; $E_p=\dfrac E4$, so $\frac12m\omega^2y^2=\frac14\times\frac12m\omega^2A^2$
+b> state the final answer ;; $y=\pm0.040$ m
+c> select the correct relationship ;; $y=A\sin\omega t$
+c> substitute ;; $0.040=0.080\sin(7.9t)$
+c> state the final answer ;; $t=0.066$ s
+d.i> name the damping ;; underdamping (light damping)
+d.ii> know that energy is proportional to amplitude squared ;; $E\propto A^2$
+d.ii> state the final answer ;; $(0.90^5)^2=0.35$, so $35\%$
+e> describe ;; it returns to its equilibrium position in the shortest possible time without oscillating (without overshooting)
+C near(sqrt(2*0.05/(0.25*0.08**2)),7.906,1e-3) and near(pi/6/7.9,0.0663,1e-3) and near(0.9**10,0.3487,1e-3)
+== p-waves
+Q A reflection that is not complete
+X superposition, energy
+W Writing the equation of a reflected wave is named as weak in the 2022 and 2025 reports. Here some energy is lost, so the pattern is not a perfect stationary wave.
+A wave travels along a string. Its displacement, $y$, is given by
+$$y=4.0\times10^{-3}\sin2\pi(25t-1.25x)$$
+where $y$ and $x$ are in metres and $t$ is in seconds.
+(a) Determine the speed of the wave.
+(b) Determine the maximum speed of a point on the string.
+(c) Calculate the phase difference between two points on the string that are $0.30$ m apart.
+(d) The wave reaches the end of the string and is reflected. The reflected wave has $64\%$ of the energy of the original wave. Ignoring any change of phase on reflection, determine the equation that represents the reflected wave.
+(e) The original and reflected waves overlap. A student expects to observe a stationary wave with points on the string that do not move. State the least amplitude of oscillation that is observed at any point on the string. Justify your answer.
+A
+a> find the frequency and wavelength ;; $f=25$ Hz, $\lambda=\dfrac{1}{1.25}=0.80$ m
+a> state the final answer ;; $v=f\lambda=20$ m s$^{-1}$
+b> differentiate, or use $v_{\max}=\omega A$ ;; $v_{\max}=2\pi\times25\times4.0\times10^{-3}$
+b> state the final answer ;; $0.63$ m s$^{-1}$
+c> relationship and substitution ;; $\phi=\dfrac{2\pi x}{\lambda}=\dfrac{2\pi\times0.30}{0.80}$
+c> state the final answer, with the unit ;; $2.4$ rad
+d> use energy proportional to amplitude squared ;; $\dfrac{A_2^2}{A_1^2}=0.64\Rightarrow A_2=0.80\times4.0\times10^{-3}=3.2\times10^{-3}$ m
+d> change the sign for the opposite direction ;; $+1.25x$
+d> state the full equation ;; $y=3.2\times10^{-3}\sin2\pi(25t+1.25x)$
+e> state the least amplitude ;; $0.8\times10^{-3}$ m
+e> justify ;; where the waves meet exactly out of phase the resultant amplitude is $4.0\times10^{-3}-3.2\times10^{-3}$. The amplitudes are different, so they do not cancel completely
+C near(25/1.25,20) and near(2*pi*25*0.004,0.628,1e-3) and near(2*pi*0.3/0.8,2.356,1e-3) and near(4*sqrt(0.64),3.2)
+Q Fewer loops for a bigger mass
+X proportion, tension, equilibrium
+W The number of loops falls when the tension rises, which many people expect to be the other way round. Part (c) needs a value that nobody states: the next possible number of loops.
+A string passes over a pulley and a mass is hung from it. A vibration generator is connected to the other end of the string, as shown. The length of the string between the generator and the pulley is $1.20$ m.
+FIG stringpulley
+CAP A
+The speed of a wave on the string is given by $v=\sqrt{\dfrac T\mu}$, where $T$ is the tension in the string and $\mu$ is the mass per unit length of the string, which is $4.00\times10^{-4}$ kg m$^{-1}$.
+When the frequency of the generator is $120$ Hz, the stationary wave shown is produced.
+(a) Explain how the stationary wave is produced.
+(b) Determine the mass that is hung from the string.
+(c) The frequency is kept constant. Some of the mass is removed until the next stationary wave is produced.
+(c) (i) Explain why there are now more loops on the string.
+(c) (ii) Determine the mass that was removed.
+(d) The hanging mass is now lowered into a beaker of water, so that it is completely covered. State the effect that this has on the wavelength of the waves on the string. Justify your answer.
+A
+a> refer to reflection and superposition ;; the wave reflects at the pulley, and the original and reflected waves interfere (superpose) as they travel in opposite directions
+a> refer to nodes and antinodes ;; nodes form where they always interfere destructively, and antinodes where they interfere constructively
+b> find the wavelength and the speed ;; two loops: $\lambda=1.20$ m, so $v=120\times1.20=144$ m s$^{-1}$
+b> substitute ;; $144=\sqrt{\dfrac{T}{4.00\times10^{-4}}}\Rightarrow T=8.29$ N
+b> state the final answer ;; $m=\dfrac{8.29}{9.8}=0.846$ kg
+c.i> explain ;; the tension is less, so the wave speed is less. The frequency is constant, so the wavelength is shorter and more half wavelengths fit on the string
+c.ii> recognise three loops ;; $\lambda=\dfrac{2\times1.20}{3}=0.80$ m, $v=96$ m s$^{-1}$
+c.ii> find the new mass ;; $T=4.00\times10^{-4}\times96^2=3.69$ N, $m=0.376$ kg
+c.ii> state the final answer ;; $0.846-0.376=0.470$ kg
+d> state the effect ;; the wavelength decreases
+d> justify ;; the upthrust of the water reduces the tension, so the wave speed is less while the frequency stays the same
+C near(4e-4*144**2/9.8,0.8464,1e-3) and near(4e-4*(144**2-96**2)/9.8,0.4702,1e-3)
+== p-interference
+Q A wedge that measures expansion
+X thermal expansion, optical path difference
+W In 2026 Q10(a)(ii), explaining bright fringes was one of the most challenging parts. Fringes are explained here at the thin end, where the gap is zero, and then used as a ruler.
+Two glass plates of length $0.100$ m touch at one end. A thin wire separates them at the other end, forming an air wedge. The plates are illuminated from above with light of wavelength $589$ nm and are viewed from above.
+FIG wedge
+CAP A
+(a) Explain why a dark fringe is seen where the plates touch.
+(b) The distance across $20$ fringe separations is $14.2$ mm. Determine the diameter of the wire.
+(c) The wire is heated and its diameter increases. While this happens, a student counts $10$ extra bright fringes appearing on the plates. Determine the increase in the diameter of the wire.
+(d) The wire is cooled to its original temperature. The wedge is then filled with water of refractive index $1.33$, which is less than the refractive index of the glass.
+(d) (i) Determine the new fringe separation.
+(d) (ii) State whether the fringe where the plates touch is bright or dark. Justify your answer.
+A
+a> refer to the change of phase ;; light reflected at the top of the lower plate undergoes a phase change of $\pi$, and light reflected at the bottom of the upper plate does not
+a> complete the explanation ;; the path difference where the plates touch is zero, so the two reflected waves are exactly out of phase and interfere destructively
+b> find the fringe separation ;; $\Delta x=\dfrac{14.2\times10^{-3}}{20}=7.10\times10^{-4}$ m
+b> relationship and substitution ;; $7.10\times10^{-4}=\dfrac{589\times10^{-9}\times0.100}{2d}$
+b> state the final answer ;; $d=4.15\times10^{-5}$ m
+c> relate one extra fringe to a change of half a wavelength ;; an extra optical path of $\lambda$ needs an extra thickness of $\dfrac\lambda2$
+c> state the final answer ;; $10\times\dfrac{589\times10^{-9}}{2}=2.95\times10^{-6}$ m
+d.i> use the wavelength in water ;; $\lambda_w=\dfrac{\lambda}{n}$, so $\Delta x=\dfrac{7.10\times10^{-4}}{1.33}$
+d.i> state the final answer ;; $5.34\times10^{-4}$ m
+d.ii> state and justify ;; dark, because glass still has the greater refractive index, so there is still a phase change of $\pi$ at one surface only
+C near(589e-9*0.1/(2*7.1e-4),4.148e-5,1e-3) and near(7.1e-4/1.33,5.338e-4,1e-3)
+Q Moving the pattern with a sheet of plastic
+X optical path difference, coherence
+W The difference between optical path and geometrical path is a weak area in the 2019 report. The standard formula for the fringe spacing does not contain the plastic at all, so it has to be reasoned from the central fringe.
+Light of wavelength $633$ nm from a laser is incident on two slits $0.250$ mm apart. Fringes are formed on a screen $2.40$ m from the slits.
+FIG doubleslitfilm
+CAP A
+(a) State why the light from the two slits is coherent.
+(b) Calculate the separation of the bright fringes.
+A thin sheet of transparent plastic of refractive index $1.50$ is now placed over the upper slit only. The whole pattern moves by exactly $12$ fringe separations.
+(c) Explain why the central bright fringe is no longer formed at the point $O$, which is the same distance from both slits.
+(d) State whether the pattern moves up or down the screen. Justify your answer.
+(e) (i) Show that a sheet of thickness $t$ and refractive index $n$ introduces an optical path difference of $(n-1)t$.
+(e) (ii) Determine the thickness of the plastic.
+(f) The plastic absorbs some of the light that passes through it. Describe the effect of this on the dark fringes.
+A
+a> state the reason ;; the light at both slits comes from the same source (wavefront), so there is a constant phase relationship
+b> relationship and substitution ;; $\Delta x=\dfrac{\lambda D}{d}=\dfrac{633\times10^{-9}\times2.40}{0.250\times10^{-3}}$
+b> state the final answer ;; $6.08\times10^{-3}$ m
+c> explain ;; the optical path through the plastic is longer than through the same thickness of air, so the optical path difference at $O$ is not zero
+d> state the direction ;; up
+d> justify ;; the central fringe is where the optical paths are equal. The path from the lower slit must be longer to make up for the plastic, so this point is nearer to the upper slit
+e.i> compare the optical paths ;; optical path in plastic is $nt$ and in air is $t$, so the difference is $nt-t=(n-1)t$
+e.ii> equate to $12$ wavelengths ;; $(1.50-1)t=12\times633\times10^{-9}$
+e.ii> state the final answer ;; $t=1.52\times10^{-5}$ m
+f> describe the effect ;; they are not completely dark, because the two waves no longer have equal amplitudes and do not cancel completely
+C near(633e-9*2.4/0.25e-3,6.077e-3,1e-3) and near(12*633e-9/0.5,1.519e-5,1e-3)
+== p-polarisation
+Q Adding a filter lets more light through
+X vectors, graphs
+W The result looks impossible, so it tests whether polarisation is understood or only remembered. The relationship is given, as in recent papers, and the graph in (d) needs its intercept explained (2022 report).
+When plane-polarised light of irradiance $I_0$ is incident on a polarising filter, the irradiance of the light transmitted is given by $I=I_0\cos^2\theta$, where $\theta$ is the angle between the plane of polarisation and the transmission axis of the filter.
+Unpolarised light of irradiance $8.0$ W m$^{-2}$ is incident on filter $A$. Filter $B$ has its transmission axis at $90^\circ$ to that of $A$. Ideal filters transmit half of the irradiance of unpolarised light.
+FIG threefilters
+CAP A
+(a) State what is meant by plane-polarised light.
+(b) State the irradiance of the light transmitted by $B$.
+(c) A third filter, $C$, is placed between $A$ and $B$, with its transmission axis at $45^\circ$ to that of $A$.
+(c) (i) Determine the irradiance of the light that is now transmitted by $B$.
+(c) (ii) Explain why light is now transmitted by $B$, although $C$ is itself a filter.
+(d) In another experiment, a student uses two filters and a light meter and plots the meter reading, $I$, against $\cos^2\theta$. The line of best fit is straight but does not pass through the origin.
+(d) (i) Suggest a reason for the non-zero intercept.
+(d) (ii) Explain why the gradient of the line can still be used to find $I_0$.
+A
+a> state the meaning ;; the electric field vector of the light oscillates (vibrates) in one plane only
+b> state the irradiance ;; $0$ W m$^{-2}$
+c.i> find the irradiance after $A$ ;; $4.0$ W m$^{-2}$
+c.i> apply the relationship at $C$ ;; $4.0\cos^245^\circ=2.0$ W m$^{-2}$
+c.i> apply the relationship at $B$ and state the final answer ;; angle between $C$ and $B$ is $45^\circ$: $2.0\cos^245^\circ=1.0$ W m$^{-2}$
+c.ii> explain ;; the light leaving $C$ is polarised in the plane of the axis of $C$, which is no longer at $90^\circ$ to the axis of $B$, so it has a component along the axis of $B$
+d.i> suggest a reason ;; background light reaches the light meter (or the filters are not perfect)
+d.ii> explain ;; the background adds the same amount to every reading, so it changes the intercept but not the gradient
+C near(4*cos(45*deg)**4,1.0)
+Q Brewster's angle, twice
+X geometry, refraction between two materials
+W In 2025 Q12(b)(i) few candidates found the refractive index, because the measured angle was twice the angle of incidence. The second half uses the law where neither material is air.
+A narrow beam of unpolarised light is incident on a plastic block. The block is turned until the reflected light is completely plane polarised. The angle between the incident beam and the reflected beam is then $112^\circ$, as shown.
+FIG brewster
+CAP A
+(a) Determine the refractive index of the plastic.
+(b) (i) State the size of the angle between the reflected beam and the refracted beam.
+(b) (ii) Hence show that, for light travelling from a material of refractive index $n_1$ to a material of refractive index $n_2$, the Brewster angle is given by $\tan i_p=\dfrac{n_2}{n_1}$. Snell's law may be written as $n_1\sin i=n_2\sin r$.
+(c) The block is now placed at the bottom of a tank of water of refractive index $1.33$. Determine the Brewster angle for light in the water that is incident on the plastic.
+(d) A photographer uses a polarising filter to reduce the glare from the surface of a lake. Explain why the filter removes most of the glare only when the camera is held at a particular angle to the surface.
+A
+a> recognise that the angle is twice the Brewster angle ;; $i_p=\dfrac{112^\circ}{2}=56^\circ$
+a> relationship and substitution ;; $n=\tan i_p=\tan56^\circ$
+a> state the final answer ;; $n=1.48$
+b.i> state the angle ;; $90^\circ$
+b.ii> use the geometry ;; $r=90^\circ-i_p$
+b.ii> substitute into Snell's law ;; $n_1\sin i_p=n_2\sin(90^\circ-i_p)=n_2\cos i_p$, so $\tan i_p=\dfrac{n_2}{n_1}$
+c> substitute ;; $\tan i_p=\dfrac{1.48}{1.33}$
+c> state the final answer ;; $48.1^\circ$
+d> refer to complete polarisation at the Brewster angle ;; reflected light is completely plane polarised only when the angle of incidence is the Brewster angle, and then a filter with its transmission axis at $90^\circ$ to the plane of polarisation absorbs it all
+d> refer to other angles ;; at other angles the reflected light is only partially polarised, so some is transmitted for every position of the filter
+C near(tan(56*deg),1.4826,1e-3) and near(atan(1.48/1.33)*180/pi,48.06,1e-3)
+== p-fields
+Q Two spheres that push each other apart
+X equilibrium, potential energy
+W In 2025 Q13(c) few candidates could find an electrostatic force from the angle of a thread. Part (d) separates field strength from potential, which is a weak area in the 2019 report.
+Two small identical spheres, each of mass $2.0\times10^{-3}$ kg, hang from the same point on light insulating threads of length $0.50$ m. When each sphere is given the same charge, $Q$, the spheres come to rest with each thread at $8.0^\circ$ to the vertical.
+FIG chargedspheres
+CAP A
+(a) Show that the electrostatic force between the spheres is $2.8\times10^{-3}$ N.
+(b) Determine the magnitude of $Q$.
+(c) The charges are now changed so that one sphere has a charge of $2Q$ and the other has a charge of $\dfrac Q2$. State what happens to the angle that each thread makes with the vertical. Justify your answer.
+(d) The original charges are restored. $P$ is the point midway between the spheres.
+(d) (i) State the electric field strength at $P$. Justify your answer.
+(d) (ii) Determine the electrical potential at $P$.
+A
+a> consider the components of the tension ;; $T\sin8.0^\circ=F$ and $T\cos8.0^\circ=mg$
+a> substitute ;; $F=mg\tan8.0^\circ=2.0\times10^{-3}\times9.8\times\tan8.0^\circ=2.8\times10^{-3}$ N
+b> find the separation ;; $r=2\times0.50\sin8.0^\circ=0.139$ m
+b> relationship and substitution ;; $2.8\times10^{-3}=\dfrac{Q^2}{4\pi\times8.85\times10^{-12}\times0.139^2}$
+b> state the final answer ;; $Q=7.8\times10^{-8}$ C
+c> state the effect ;; both angles stay at $8.0^\circ$
+c> justify ;; the product of the charges is still $Q^2$, and the force on each sphere is equal in size (Newton's third law)
+d.i> state and justify ;; $0$ N C$^{-1}$, because the fields due to the two charges are equal in size and opposite in direction
+d.ii> add the two potentials ;; $V=2\times\dfrac{Q}{4\pi\varepsilon_0r}$ with $r=0.0695$ m
+d.ii> substitute ;; $2\times\dfrac{7.8\times10^{-8}}{4\pi\times8.85\times10^{-12}\times0.0695}$
+d.ii> state the final answer ;; $2.0\times10^4$ V
+C near(0.002*9.8*tan(8*deg),2.755e-3,1e-3) and near(sqrt(2.8e-3*4*pi*e0*0.139**2),7.757e-8,1e-3) and near(2*7.8e-8/(4*pi*e0*0.0695),2.018e4,1e-3)
+Q Floating a wire above a wire
+X equilibrium, superposition of fields
+W The force per unit length is a weak area in the 2022 report. Stability and the point of zero field in (d) cannot be answered from a formula, only from the directions of two fields.
+A long horizontal wire $W_1$ is fixed and carries a current of $50.0$ A. A second long wire, $W_2$, is parallel to $W_1$ and directly above it. $W_2$ carries a current of $20.0$ A, is free to move vertically and has a mass per unit length of $2.00\times10^{-3}$ kg m$^{-1}$. $W_2$ is in equilibrium at a distance $r$ above $W_1$.
+FIG floatingwire
+CAP A
+(a) State whether the currents in the wires are in the same direction or in opposite directions. Justify your answer.
+(b) Show that $r=1.02\times10^{-2}$ m.
+(c) $W_2$ is pushed down a small distance and released. Explain why it moves back towards its original position.
+(d) (i) Explain why there is no point between the wires at which the resultant magnetic induction is zero.
+(d) (ii) Determine the distance above $W_2$ of the line along which the resultant magnetic induction is zero.
+A
+a> state the directions and justify ;; opposite directions, because the wires must repel for the force on $W_2$ to be upwards
+b> relationship for the force per unit length ;; $\dfrac Fl=\dfrac{\mu_0I_1I_2}{2\pi r}$
+b> equate to the weight per unit length ;; $\dfrac{4\pi\times10^{-7}\times50.0\times20.0}{2\pi r}=2.00\times10^{-3}\times9.8$
+b> complete ;; $r=\dfrac{2.00\times10^{-4}}{1.96\times10^{-2}}=1.02\times10^{-2}$ m
+c> compare the forces ;; the separation is smaller, so the magnetic force is greater than the weight and there is an unbalanced force upwards
+d.i> explain ;; the currents are in opposite directions, so their magnetic fields are in the same direction at every point between the wires and cannot cancel
+d.ii> equate the magnitudes of the magnetic induction ;; $\dfrac{\mu_0\times20.0}{2\pi x}=\dfrac{\mu_0\times50.0}{2\pi(x+1.02\times10^{-2})}$
+d.ii> solve ;; $20.0(x+1.02\times10^{-2})=50.0x$
+d.ii> state the final answer ;; $x=6.80\times10^{-3}$ m
+C near(2e-7*1000/(0.002*9.8),1.0204e-2,1e-3) and near(20*1.02e-2/30,6.8e-3,1e-3)
+== p-circuits
+Q One inductor, three situations
+X energy, electromagnetic induction, resonance
+W Explaining back EMF is a weak area in the 2023 and 2025 reports, and a diode used for protection was one of the hardest parts of the 2026 paper. The same inductor is used here in three ways.
+An inductor of inductance $0.60$ H and negligible resistance is connected in the circuit shown. The battery has an EMF of $12$ V and negligible internal resistance.
+FIG rlcircuit
+CAP A
+(a) Explain why the current does not reach its maximum value immediately after switch $S$ is closed.
+(b) Determine the rate of change of current:
+(b) (i) at the instant when $S$ is closed.
+(b) (ii) at the instant when the current is $0.30$ A.
+(c) When the current has reached its maximum value, $S$ is opened. A neon lamp connected across the inductor needs at least $80$ V to light, and it lights briefly.
+(c) (i) Explain why the neon lamp lights, although the EMF of the battery is only $12$ V.
+(c) (ii) Determine the energy that was stored in the inductor just before $S$ was opened.
+(d) The inductor is now connected in series with a capacitor and a variable frequency supply. The current in this circuit is greatest when the frequency is $50.0$ Hz. By equating the reactances of the capacitor and the inductor, determine the capacitance of the capacitor.
+A
+a> refer to the changing magnetic field ;; the increasing current produces a changing magnetic field, which induces an EMF across the inductor
+a> refer to the direction of the EMF ;; this back EMF opposes the change that causes it, so the current increases gradually
+b.i> relationship and substitution ;; the current is zero, so the back EMF is $12$ V: $-12=-0.60\dfrac{dI}{dt}$
+b.i> state the final answer ;; $20$ A s$^{-1}$
+b.ii> find the back EMF ;; $12-0.30\times24=4.8$ V
+b.ii> state the final answer ;; $\dfrac{4.8}{0.60}=8.0$ A s$^{-1}$
+c.i> refer to the rate of change of current ;; the current (magnetic field) falls to zero in a very short time, so the rate of change is very large and the induced EMF is greater than $80$ V
+c.ii> find the maximum current ;; $I=\dfrac{12}{24}=0.50$ A
+c.ii> state the final answer ;; $E=\frac12LI^2=\frac12\times0.60\times0.50^2=0.075$ J
+d> equate the reactances ;; $2\pi fL=\dfrac{1}{2\pi fC}$
+d> substitute ;; $C=\dfrac{1}{4\pi^2\times50.0^2\times0.60}$
+d> state the final answer ;; $1.7\times10^{-5}$ F
+C near(4.8/0.6,8) and near(1/(4*pi*pi*2500*0.6),1.689e-5,1e-3)
+Q Where does half of the energy go?
+X exponential change, power
+W The time constant gives a percentage of the charge, not of the energy, and the energy lost while charging does not depend on the resistor. Few candidates in 2024 could explain what the resistance changes and what it does not.
+A defibrillator contains a $150$ µF capacitor. The capacitor is charged from a $2.0$ kV supply through a resistor and is then discharged through the chest of a patient, which has a resistance of $50$ $\Omega$.
+FIG defibrillator
+CAP A
+(a) Show that the energy stored in the fully charged capacitor is $300$ J.
+(b) (i) Calculate the time constant for the discharge.
+(b) (ii) State the percentage of the initial charge that remains on the capacitor after one time constant.
+(b) (iii) Determine the average power delivered to the patient during the first time constant.
+(c) Each time that the capacitor is charged, a charge of $0.30$ C passes through the supply.
+(c) (i) Determine the energy transferred by the supply, and account for the difference between this and the energy stored in the capacitor.
+(c) (ii) The charging resistor is replaced by one with a smaller resistance. State the effect on the time taken to charge the capacitor, and on the energy stored when it is fully charged. Justify your answers.
+A
+a> substitute ;; $E=\frac12CV^2=\frac12\times150\times10^{-6}\times(2.0\times10^3)^2=300$ J
+b.i> relationship and substitution ;; $t=RC=50\times150\times10^{-6}$
+b.i> state the final answer ;; $7.5\times10^{-3}$ s
+b.ii> state the percentage ;; $37\%$
+b.iii> know that energy is proportional to charge squared ;; energy remaining $=0.37^2\times300=41$ J
+b.iii> find the energy delivered ;; $300-41=259$ J
+b.iii> state the final answer ;; $P=\dfrac{259}{7.5\times10^{-3}}=3.5\times10^4$ W
+c.i> find the energy from the supply ;; $E=QV=0.30\times2.0\times10^3=600$ J
+c.i> account for the difference ;; $300$ J is transferred to heat in the resistor (and the wires) while the capacitor charges
+c.ii> effect on the time ;; the time is shorter, because the time constant $RC$ is smaller (the charging current is greater)
+c.ii> effect on the energy ;; the energy stored is unchanged, because the final voltage and the capacitance are the same
+C near(0.5*150e-6*4e6,300) and near((1-0.37**2)*300/7.5e-3,3.45e4,2e-3) and near(150e-6*2000,0.3)
+== p-em-radiation
+Q The speed of light without any light
+X uncertainties, units
+W The square root in the relationship halves the percentage uncertainty, which is easily missed. In 2023 the uncertainty in the permeability of free space was a weak area.
+Two groups of students measure the permittivity and the permeability of free space. Their results are:
+$$\varepsilon_0=(8.6\pm0.3)\times10^{-12}\text{ F m}^{-1}\qquad\mu_0=(1.28\pm0.04)\times10^{-6}\text{ H m}^{-1}$$
+(a) Use these results to determine a value for the speed of light in a vacuum.
+(b) (i) Determine the absolute uncertainty in this value.
+(b) (ii) State whether the result is consistent with the accepted value of the speed of light. Justify your answer.
+(c) One henry is equivalent to one volt second per ampere, and one farad is equivalent to one ampere second per volt. Use this information to show that $\dfrac{1}{\sqrt{\varepsilon_0\mu_0}}$ has the unit m s$^{-1}$.
+(d) The uncertainty in $\varepsilon_0$ could be reduced to one third of its present value, or the uncertainty in $\mu_0$ could be reduced to one half of its present value. Determine which change would give the smaller uncertainty in the speed of light.
+(e) Explain the importance of the relationship $c=\dfrac{1}{\sqrt{\varepsilon_0\mu_0}}$ in showing the nature of light.
+A
+a> substitute ;; $c=\dfrac{1}{\sqrt{8.6\times10^{-12}\times1.28\times10^{-6}}}$
+a> state the final answer ;; $3.0\times10^8$ m s$^{-1}$
+b.i> find both percentage uncertainties ;; $\dfrac{0.3}{8.6}\times100=3.5\%$ and $\dfrac{0.04}{1.28}\times100=3.1\%$
+b.i> combine and halve for the square root ;; $\frac12\sqrt{3.5^2+3.1^2}=2.3\%$
+b.i> state the final answer ;; $\pm0.07\times10^8$ m s$^{-1}$
+b.ii> state and justify ;; consistent, because $3.00\times10^8$ m s$^{-1}$ lies within $(3.01\pm0.07)\times10^8$ m s$^{-1}$
+c> multiply the units ;; $\dfrac{\text{A s}}{\text{V m}}\times\dfrac{\text{V s}}{\text{A m}}=\dfrac{\text{s}^2}{\text{m}^2}$
+c> complete ;; $\dfrac{1}{\sqrt{\text{s}^2\text{ m}^{-2}}}=\text{m s}^{-1}$
+d> calculate both combinations ;; $\frac12\sqrt{1.2^2+3.1^2}=1.7\%$ and $\frac12\sqrt{3.5^2+1.6^2}=1.9\%$
+d> state the conclusion ;; reducing the uncertainty in $\varepsilon_0$ gives the smaller uncertainty
+e> explain ;; electric and magnetic constants alone give the speed of light, which shows that light is an electromagnetic wave (it unifies electricity and magnetism)
+C near(1/sqrt(8.6e-12*1.28e-6),3.014e8,1e-3) and near(0.5*sqrt((30/8.6)**2+(4/1.28)**2),2.342,1e-3) and near(0.5*sqrt((10/8.6)**2+(4/1.28)**2),1.667,1e-3) and near(0.5*sqrt((30/8.6)**2+(2/1.28)**2),1.911,1e-3)
+Q Pushing with light
+X quantum theory, momentum
+W Wave and particle models are both used for one beam. In 2025 few candidates could explain what is meant by the momentum of a photon, and (d) depends on it.
+A laser beam has a power of $5.0$ mW, a wavelength of $633$ nm and a uniform circular cross-section of diameter $2.0$ mm.
+(a) The irradiance, $I$, of an electromagnetic wave in a vacuum is given by $I=\frac12\varepsilon_0cE_0^2$, where $E_0$ is the amplitude of the electric field strength.
+(a) (i) Show that the irradiance of the beam is $1.6\times10^3$ W m$^{-2}$.
+(a) (ii) Determine the amplitude of the electric field strength.
+(b) The amplitude of the magnetic induction, $B_0$, is given by $B_0=\dfrac{E_0}{c}$. Calculate $B_0$.
+(c) State the angle between the directions of the electric field and the magnetic field, and the angle between each field and the direction of travel of the beam.
+(d) The beam is incident on a black surface, which absorbs all of the light.
+(d) (i) Show that the momentum of each photon is $1.05\times10^{-27}$ kg m s$^{-1}$.
+(d) (ii) Determine the force exerted by the beam on the surface.
+(e) The black surface is replaced by a perfect mirror. State the effect that this has on the force. Justify your answer.
+A
+a.i> substitute ;; $I=\dfrac PA=\dfrac{5.0\times10^{-3}}{\pi\times(1.0\times10^{-3})^2}=1.6\times10^3$ W m$^{-2}$
+a.ii> substitute ;; $1.6\times10^3=\frac12\times8.85\times10^{-12}\times3.00\times10^8\times E_0^2$
+a.ii> state the final answer ;; $E_0=1.1\times10^3$ V m$^{-1}$
+b> state the final answer ;; $B_0=\dfrac{1.1\times10^3}{3.00\times10^8}=3.7\times10^{-6}$ T
+c> state both angles ;; all of the angles are $90^\circ$
+d.i> substitute ;; $p=\dfrac h\lambda=\dfrac{6.63\times10^{-34}}{633\times10^{-9}}=1.05\times10^{-27}$ kg m s$^{-1}$
+d.ii> find the number of photons each second ;; $N=\dfrac{P\lambda}{hc}=\dfrac{5.0\times10^{-3}\times633\times10^{-9}}{6.63\times10^{-34}\times3.00\times10^8}=1.59\times10^{16}$
+d.ii> use rate of change of momentum ;; $F=1.59\times10^{16}\times1.05\times10^{-27}$
+d.ii> state the final answer ;; $1.7\times10^{-11}$ N
+e> state and justify ;; the force doubles, because each photon rebounds with equal and opposite momentum, so its change in momentum is twice as great
+C near(5e-3/(pi*1e-6),1591.5,1e-3) and near(sqrt(2*1.6e3/(e0*c0)),1097.8,1e-3) and near(5e-3/c0,1.667e-11,1e-3) and near(hP/633e-9,1.047e-27,1e-3)
+== p-units
+Q The smallest black hole
+X dimensional analysis, quantum theory, relativity
+W Units are used to discover a relationship, not to check one. The question then asks what units cannot tell you, which is rarely discussed.
+A student wants to combine the constants $G$, $h$ and $c$ to form a quantity that has the unit of length.
+(a) Show that the unit of $G$ can be written as m$^3$ kg$^{-1}$ s$^{-2}$.
+(b) The length is given by $l=\sqrt{\dfrac{Gh}{c^n}}$, where $n$ is an integer.
+(b) (i) Show, by considering units, that $n=3$.
+(b) (ii) Calculate this length.
+(c) The student states, “Using units proves that the relationship is correct.” Explain why this statement is not correct.
+(d) A particle of mass $m$ has a characteristic wavelength $\lambda=\dfrac{h}{mc}$.
+(d) (i) Show that $\dfrac{h}{mc}$ has the unit of length.
+(d) (ii) Determine the mass for which this wavelength is equal to the Schwarzschild radius of the particle.
+A
+a> use a relationship that contains $G$ ;; $F=\dfrac{GMm}{r^2}$, so $G$ has the unit N m$^2$ kg$^{-2}$
+a> replace the newton ;; $1$ N $=1$ kg m s$^{-2}$, giving m$^3$ kg$^{-1}$ s$^{-2}$
+b.i> find the unit of $Gh$ ;; $h$: J s $=$ kg m$^2$ s$^{-1}$, so $Gh$: m$^5$ s$^{-3}$
+b.i> compare with m$^2$ ;; $\dfrac{\text{m}^5\text{ s}^{-3}}{(\text{m s}^{-1})^n}=\text{m}^2$ only when $n=3$
+b.ii> substitute ;; $l=\sqrt{\dfrac{6.67\times10^{-11}\times6.63\times10^{-34}}{(3.00\times10^8)^3}}$
+b.ii> state the final answer ;; $4.05\times10^{-35}$ m
+c> explain ;; units cannot show whether there is a constant with no unit, such as $2\pi$, in the relationship (or whether the relationship describes anything real)
+d.i> substitute units ;; $\dfrac{\text{kg m}^2\text{ s}^{-1}}{\text{kg}\times\text{m s}^{-1}}=\text{m}$
+d.ii> equate the two lengths ;; $\dfrac{h}{mc}=\dfrac{2Gm}{c^2}$
+d.ii> rearrange and substitute ;; $m=\sqrt{\dfrac{hc}{2G}}=\sqrt{\dfrac{6.63\times10^{-34}\times3.00\times10^8}{2\times6.67\times10^{-11}}}$
+d.ii> state the final answer ;; $3.86\times10^{-8}$ kg
+C near(sqrt(G*hP/c0**3),4.047e-35,1e-3) and near(sqrt(hP*c0/(2*G)),3.861e-8,1e-3)
+Q The resistance of empty space
+X inductors, capacitors, electromagnetic waves
+W Units from three parts of the electricity topic meet in one chain. Each step looks strange but follows from a relationship in the course.
+(a) (i) Use the relationship $\varepsilon=-L\dfrac{dI}{dt}$ to show that one henry is equivalent to one ohm second.
+(a) (ii) Use the relationship for the time constant of a capacitor to show that one farad is equivalent to one second per ohm.
+(b) An inductor of inductance $L$ is connected to a capacitor of capacitance $C$. A student cannot remember which of these relationships gives the resonant frequency of the circuit:
+$$f=\frac{1}{2\pi}\sqrt{\frac LC}\qquad f=\frac{1}{2\pi\sqrt{LC}}\qquad f=\frac{\sqrt{LC}}{2\pi}$$
+& Use units to determine which relationship is correct.
+(c) The quantity $Z=\sqrt{\dfrac{\mu_0}{\varepsilon_0}}$ is a property of a vacuum.
+(c) (i) Show that the unit of $Z$ is the ohm.
+(c) (ii) Calculate $Z$.
+(c) (iii) For an electromagnetic wave, $E=cB$. Show that $\dfrac{\mu_0E}{B}=Z$.
+A
+a.i> rearrange and substitute units ;; $L=\dfrac{\varepsilon}{dI/dt}$: $\dfrac{\text{V}}{\text{A s}^{-1}}=\dfrac{\text{V}}{\text{A}}\text{ s}$
+a.i> complete ;; $\dfrac{\text V}{\text A}=\Omega$, so $1$ H $=1$ $\Omega$ s
+a.ii> use the time constant ;; $t=RC\Rightarrow C=\dfrac tR$, so $1$ F $=1$ s $\Omega^{-1}$
+b> find the unit of $LC$ ;; $\Omega\text{ s}\times\text{s }\Omega^{-1}=\text{s}^2$, so $\sqrt{LC}$ is in seconds
+b> compare with hertz and select ;; frequency is in s$^{-1}$, so $f=\dfrac{1}{2\pi\sqrt{LC}}$
+c.i> find the unit of the ratio ;; $\dfrac{\text{H m}^{-1}}{\text{F m}^{-1}}=\dfrac{\Omega\text{ s}}{\text{s }\Omega^{-1}}=\Omega^2$, so $Z$ is in $\Omega$
+c.ii> substitute ;; $Z=\sqrt{\dfrac{4\pi\times10^{-7}}{8.85\times10^{-12}}}$
+c.ii> state the final answer ;; $377$ $\Omega$
+c.iii> substitute for $\frac EB$ and for $c$ ;; $\mu_0c=\dfrac{\mu_0}{\sqrt{\varepsilon_0\mu_0}}$
+c.iii> simplify ;; $\sqrt{\dfrac{\mu_0^2}{\varepsilon_0\mu_0}}=\sqrt{\dfrac{\mu_0}{\varepsilon_0}}=Z$
+C near(sqrt(mu0/e0),376.8,1e-3) and near(mu0*c0,377,1e-3)
+== p-uncertainties
+Q Two routes to the same spring constant
+X simple harmonic motion, comparing results
+W In 2024 many candidates did not realise that times were for ten oscillations, and only a few could go on to the uncertainty in the period. Practical questions are among the weakest every year.
+A student hangs a mass of $(0.250\pm0.002)$ kg from a spring and uses a stopwatch to measure the time for $20$ complete vertical oscillations. The results are:
+T Time for $20$ oscillations (s) ;; $14.32$ ;; $14.41$ ;; $14.28$ ;; $14.37$ ;; $14.37$
+The scale reading uncertainty in each time is $\pm0.01$ s and the calibration uncertainty of the stopwatch is $\pm0.05$ s.
+The spring constant, $k$, is given by $k=\dfrac{4\pi^2m}{T^2}$, where $T$ is the period.
+(a) Determine the period and its absolute uncertainty.
+(b) Determine the spring constant and its absolute uncertainty.
+(c) The student also measures the extension of the spring when the mass is hung from it at rest. The extension is $(0.125\pm0.002)$ m. The spring constant is given by $k=\dfrac{mg}{x}$. Determine the value of the spring constant and its absolute uncertainty from this method. The uncertainty in $g$ can be ignored.
+(d) State whether the two results are consistent with each other. Justify your answer.
+(e) The student wants to reduce the uncertainty in the result from the oscillations and decides to time $100$ oscillations. Explain why this has very little effect.
+A
+a> find the mean and the random uncertainty ;; mean $=14.35$ s; $\dfrac{14.41-14.28}{5}=0.026$ s
+a> combine the uncertainties in the time ;; $\sqrt{0.026^2+0.01^2+0.05^2}=0.06$ s
+a> divide both by $20$ ;; $T=(0.718\pm0.003)$ s
+b> calculate the value ;; $k=\dfrac{4\pi^2\times0.250}{0.7175^2}=19.2$ N m$^{-1}$
+b> find the percentage uncertainties, doubling for $T^2$ ;; $m$: $0.8\%$; $T^2$: $2\times0.4\%=0.8\%$
+b> combine and state the absolute uncertainty ;; $\sqrt{0.8^2+0.8^2}=1.1\%$, so $k=(19.2\pm0.2)$ N m$^{-1}$
+c> calculate the value ;; $k=\dfrac{0.250\times9.8}{0.125}=19.6$ N m$^{-1}$
+c> find and combine the uncertainties ;; $\sqrt{0.8^2+1.6^2}=1.8\%$, so $k=(19.6\pm0.4)$ N m$^{-1}$
+d> state and justify ;; consistent, because the ranges $19.0$ to $19.4$ and $19.2$ to $20.0$ overlap
+e> explain ;; the percentage uncertainty in the period becomes very small, but the uncertainty in the mass ($0.8\%$) is unchanged and is now the main one
+C near(0.05*0+(14.32+14.41+14.28+14.37+14.37)/5,14.35) and near(sqrt(0.026**2+0.01**2+0.05**2),0.0572,2e-3) and near(4*pi*pi*0.25/0.7175**2,19.17,1e-3) and near(19.17*sqrt(0.8**2+0.797**2)/100,0.2165,3e-3) and near(19.6*sqrt(0.64+2.56)/100,0.3506,2e-3)
+Q When subtraction makes everything worse
+X geometry, identifying a material
+W Percentage uncertainties are safe for products but not for differences. Few candidates in 2025 handled a power in an uncertainty, and here a power comes before a subtraction.
+A student wants to find out whether a metal tube is made of copper or brass. The student measures the tube and obtains these results.
+T Mass (kg) ;; $0.667\pm0.001$
+T Length (m) ;; $1.000\pm0.001$
+T Outer diameter, $D$ (mm) ;; $22.10\pm0.05$
+T Inner diameter, $d$ (mm) ;; $19.84\pm0.05$
+The cross-sectional area of the metal is $A=\dfrac\pi4\left(D^2-d^2\right)$.
+(a) Show that the density of the metal is $8.96\times10^3$ kg m$^{-3}$.
+(b) (i) Show that the absolute uncertainty in $D^2$ is $2.2$ mm$^2$.
+(b) (ii) Determine the percentage uncertainty in $\left(D^2-d^2\right)$.
+(c) Hence determine the absolute uncertainty in the density.
+(d) The density of brass is $8.5\times10^3$ kg m$^{-3}$ and the density of copper is $8.96\times10^3$ kg m$^{-3}$. State whether the student can conclude that the tube is not made of brass. Justify your answer.
+(e) The percentage uncertainty in each diameter is less than $0.3\%$. Explain why the percentage uncertainty in the area is so much greater.
+A
+a> calculate the area ;; $\dfrac\pi4(22.10^2-19.84^2)=74.4$ mm$^2$ $=7.44\times10^{-5}$ m$^2$
+a> calculate the density ;; $\dfrac{0.667}{7.44\times10^{-5}\times1.000}=8.96\times10^3$ kg m$^{-3}$
+b.i> double the percentage uncertainty ;; $2\times\dfrac{0.05}{22.10}\times100=0.452\%$, and $0.452\%$ of $488.4=2.2$ mm$^2$
+b.ii> find the absolute uncertainty in $d^2$ ;; $2\times\dfrac{0.05}{19.84}\times393.6=2.0$ mm$^2$
+b.ii> combine the absolute uncertainties ;; $\sqrt{2.2^2+2.0^2}=3.0$ mm$^2$
+b.ii> state the final answer ;; $\dfrac{3.0}{94.8}\times100=3.2\%$
+c> show that the other uncertainties can be ignored ;; mass $0.15\%$ and length $0.1\%$ are each less than one third of $3.2\%$
+c> state the final answer ;; $3.2\%$ of $8.96\times10^3=\pm0.3\times10^3$ kg m$^{-3}$
+d> state and justify ;; yes, because $8.5\times10^3$ is outside the range $8.7\times10^3$ to $9.3\times10^3$ kg m$^{-3}$
+e> explain ;; the absolute uncertainties are combined, but the subtraction gives a result that is much smaller than either squared diameter, so the uncertainty is a larger percentage of it
+C (lambda A0,U0: near(pi/4*A0,74.44,1e-3) and near(0.667/(pi/4*A0*1e-6),8960,1e-3) and near(U0,2.97,2e-3) and near(U0/A0*100,3.13,2e-3))(22.1**2-19.84**2,sqrt((2*0.05*22.1)**2+(2*0.05*19.84)**2)) and near(3/94.8*100,3.165,1e-3)
+== p-data-analysis
+Q The gradient is good but the intercept is not
+X rotational motion, uncertainties
+W A line of best fit gives two results here, and one of them disagrees with theory. In 2025 candidates used a single point instead of the gradient, which fails when there is an intercept.
+Two small objects, each of mass $m$, are fixed to a thin uniform rod at the same distance, $d$, on each side of an axle through its centre. A student measures the moment of inertia, $I$, of the arrangement for different values of $d$.
+FIG slidingmasses
+CAP A
+The moment of inertia is given by $I=I_0+2md^2$, where $I_0$ is the moment of inertia of the rod and axle.
+The student uses software to draw a graph of $I$ against $d^2$.
+FIG inertiagraph
+CAP B
+The software gives the gradient as $(0.402\pm0.006)$ kg and the intercept as $(1.21\pm0.04)\times10^{-3}$ kg m$^2$.
+(a) Determine the mass, $m$, of one object and its absolute uncertainty.
+(b) Another student calculates $m$ by using the coordinates of one point on the line in the relationship $I=2md^2$. State whether this gives a value for $m$ that is too large, too small or correct. Justify your answer.
+(c) The rod has a mass of $0.100$ kg and a length of $0.360$ m.
+(c) (i) Calculate the moment of inertia of the rod about its centre.
+(c) (ii) State whether this value is consistent with the intercept. Justify your answer.
+(c) (iii) Suggest a reason for any difference.
+(d) The arrangement rotates at $12$ rad s$^{-1}$ with $d=0.100$ m. The objects then slide out to $d=0.170$ m. No external torque acts. Use the results from the graph to determine the new angular velocity.
+A
+a> relate the gradient to the mass ;; gradient $=2m$
+a> state the value and its uncertainty ;; $m=(0.201\pm0.003)$ kg
+b> state and justify ;; too large, because $I$ includes $I_0$, so $\dfrac{I}{2d^2}$ is greater than $m$
+c.i> substitute ;; $\dfrac{1}{12}ML^2=\dfrac{1}{12}\times0.100\times0.360^2$
+c.i> state the final answer ;; $1.08\times10^{-3}$ kg m$^2$
+c.ii> state and justify ;; not consistent, because it is outside the range $1.17\times10^{-3}$ to $1.25\times10^{-3}$ kg m$^2$
+c.iii> suggest a reason ;; the axle also has a moment of inertia, which is included in $I_0$ (or friction at the axle gives a systematic effect)
+d> find both moments of inertia ;; $1.21\times10^{-3}+0.402\times0.100^2=5.23\times10^{-3}$ kg m$^2$ and $1.21\times10^{-3}+0.402\times0.170^2=1.283\times10^{-2}$ kg m$^2$
+d> use conservation of angular momentum ;; $5.23\times10^{-3}\times12=1.283\times10^{-2}\,\omega$
+d> state the final answer ;; $4.9$ rad s$^{-1}$
+C near(0.1*0.36**2/12,1.08e-3) and near(5.23e-3*12/(1.21e-3+0.402*0.0289),4.892,2e-3)
+Q Weighing Jupiter with logarithms
+X Maths: logarithms, gravitation
+W A log graph finds the power in a relationship very well but gives a poor value for the constant. Explaining why is a test of what an uncertainty in an intercept really means.
+The period, $T$, and orbital radius, $r$, of four moons of Jupiter are measured.
+T Moon ;; Io ;; Europa ;; Ganymede ;; Callisto
+T $r$ (m) ;; $4.22\times10^8$ ;; $6.71\times10^8$ ;; $1.07\times10^9$ ;; $1.88\times10^9$
+T $T$ (s) ;; $1.53\times10^5$ ;; $3.07\times10^5$ ;; $6.18\times10^5$ ;; $1.44\times10^6$
+A student suggests that $T=kr^n$, where $k$ and $n$ are constants, and plots a graph of $\lg T$ against $\lg r$.
+FIG loggraph
+CAP A
+(a) (i) Show that $\lg T=n\lg r+\lg k$.
+(a) (ii) Use the data for Io and Callisto to determine $n$.
+(b) (i) By considering the gravitational force on a moon, show that $T^2=\dfrac{4\pi^2}{GM}r^3$, where $M$ is the mass of Jupiter.
+(b) (ii) State whether the value of $n$ in (a)(ii) is consistent with this relationship. Justify your answer.
+(c) The intercept on the $\lg T$ axis is $-7.75\pm0.05$. Determine the mass of Jupiter given by this intercept.
+(d) The uncertainty in the intercept is less than $1\%$. Show that the greatest value of $k^2$ is about $26\%$ more than the value used in (c), and state what this means for the use of the log graph to find the mass of Jupiter.
+(e) Suggest a graph that the student could draw to find a more reliable value for the mass of Jupiter, and state how the mass could be found from it.
+A
+a.i> take logarithms ;; $\lg T=\lg(kr^n)=\lg k+\lg r^n=n\lg r+\lg k$
+a.ii> substitute ;; $n=\dfrac{\lg(1.44\times10^6)-\lg(1.53\times10^5)}{\lg(1.88\times10^9)-\lg(4.22\times10^8)}$
+a.ii> state the final answer ;; $n=1.50$
+b.i> equate the gravitational force to the centripetal force ;; $\dfrac{GMm}{r^2}=mr\left(\dfrac{2\pi}{T}\right)^2$
+b.i> rearrange ;; $T^2=\dfrac{4\pi^2r^3}{GM}$
+b.ii> state and justify ;; consistent, because $T\propto r^{3/2}$, so $n$ should be $1.5$
+c> relate the intercept to the mass ;; $k^2=\dfrac{4\pi^2}{GM}$ and $k^2=\left(10^{-7.75}\right)^2=3.16\times10^{-16}$
+c> state the final answer ;; $M=\dfrac{4\pi^2}{6.67\times10^{-11}\times3.16\times10^{-16}}=1.9\times10^{27}$ kg
+d> find the greatest value of $k^2$ ;; $\left(10^{-7.70}\right)^2=3.98\times10^{-16}$, and $\dfrac{3.98}{3.16}=1.26$
+d> state the meaning ;; a small uncertainty in a logarithm is a large percentage uncertainty in the quantity itself, so the mass found in this way is not precise
+e> suggest a graph and state how to use it ;; $T^2$ against $r^3$, for which the gradient is $\dfrac{4\pi^2}{GM}$
+C near(log(1.44e6/1.53e5)/log(1.88e9/4.22e8),1.5005,2e-3) and near(4*pi*pi/(G*10**-15.5),1.872e27,2e-3) and near(10**0.1,1.2589,1e-3)
+== p-evaluation
+Q A timer that starts too early
+X straight-line graphs, calculus of errors
+W Few candidates in 2025 could suggest a source for a systematic uncertainty. This question shows how a graph can remove one, and asks for precision and accuracy to be separated.
+A student drops a steel ball from rest from different heights, $s$, and uses an electronic timer to measure the time, $t$, to fall. The timer starts a short time, $t_0$, before the ball is released.
+(a) Show that the measured time is given by $t=\sqrt{\dfrac2g}\sqrt s+t_0$.
+The student plots a graph of $t$ against $\sqrt s$.
+FIG dropgraph
+CAP A
+The gradient of the line is $(0.452\pm0.003)$ s m$^{-1/2}$ and the intercept is $(0.015\pm0.002)$ s.
+(b) (i) Determine the value of $g$ given by the graph.
+(b) (ii) Determine the absolute uncertainty in this value.
+(c) A second student uses one height, $s=0.500$ m, repeats the measurement many times and obtains a mean time of $0.334$ s. The student uses the relationship $s=\frac12gt^2$ to find $g$.
+(c) (i) Calculate the value of $g$ that this student obtains.
+(c) (ii) The student repeats the measurement another $50$ times and obtains almost the same mean. Explain why this does not improve the result. Your answer should refer to precision and accuracy.
+(d) Without using a graph, suggest how the second student could use the same apparatus to obtain an accurate value of $g$.
+A
+a> use the actual time of fall ;; $s=\frac12g(t-t_0)^2$
+a> rearrange ;; $t-t_0=\sqrt{\dfrac{2s}{g}}\Rightarrow t=\sqrt{\dfrac2g}\sqrt s+t_0$
+b.i> relate $g$ to the gradient ;; $g=\dfrac{2}{\text{gradient}^2}=\dfrac{2}{0.452^2}$
+b.i> state the final answer ;; $9.79$ m s$^{-2}$
+b.ii> double the percentage uncertainty ;; $2\times\dfrac{0.003}{0.452}\times100=1.3\%$
+b.ii> state the final answer ;; $\pm0.13$ m s$^{-2}$
+c.i> state the final answer ;; $g=\dfrac{2\times0.500}{0.334^2}=8.96$ m s$^{-2}$
+c.ii> refer to precision ;; repeating reduces the random uncertainty, so the result is precise
+c.ii> refer to accuracy ;; every time is too long by $t_0$, a systematic effect that is not changed by repeating, so the result is not accurate
+d> suggest a method ;; measure the times for two different heights and subtract the times, so that $t_0$ cancels: $t_2-t_1=\sqrt{\dfrac2g}\left(\sqrt{s_2}-\sqrt{s_1}\right)$
+C near(2/0.452**2,9.789,1e-3) and near(2*0.003/0.452*9.789,0.130,2e-3) and near(1/0.334**2,8.964,1e-3) and near(sqrt(1/9.8)+0.015,0.3344,2e-3)
+Q Spending effort in the right place
+X interference, planning
+W Reports criticise evaluations that are too general. A strong answer uses the uncertainties to decide what to change, and this question asks for exactly that.
+A student determines the wavelength of light from a laser with a double slit. The results are:
+T Slit separation, $d$ (mm) ;; $0.28\pm0.01$
+T Distance across $10$ fringe separations (mm) ;; $22.5\pm0.5$
+T Distance from slits to screen, $D$ (m) ;; $1.000\pm0.005$
+(a) Determine the wavelength of the light.
+(b) Determine the absolute uncertainty in the wavelength.
+(c) The student suggests moving the screen to $D=3.000$ m, with the same absolute uncertainties in all of the measurements.
+(c) (i) State one disadvantage of moving the screen further away.
+(c) (ii) Show by calculation that this change reduces the uncertainty in the wavelength by only a small amount.
+(d) Suggest a change to the experiment that would give a much smaller uncertainty in the wavelength. Justify your answer using your results.
+(e) The manufacturer states that the wavelength is $(633\pm1)$ nm. Comment on the accuracy and the precision of the student's result.
+A
+a> substitute, using one fringe separation ;; $\lambda=\dfrac{\Delta x\,d}{D}=\dfrac{2.25\times10^{-3}\times0.28\times10^{-3}}{1.000}$
+a> state the final answer ;; $6.3\times10^{-7}$ m
+b> find the percentage uncertainties ;; $d$: $3.6\%$; $\Delta x$: $2.2\%$; $D$: $0.5\%$
+b> combine ;; $\sqrt{3.6^2+2.2^2+0.5^2}=4.2\%$
+b> state the final answer ;; $\pm0.3\times10^{-7}$ m
+c.i> state a disadvantage ;; the fringes are less bright (and harder to see), because the light is spread over a larger area
+c.ii> find the new percentage uncertainties ;; $10$ fringe separations are now $67.5$ mm, so $\Delta x$: $0.74\%$; $D$: $0.17\%$; $d$ is still $3.6\%$
+c.ii> compare ;; the total is $3.7\%$, compared with $4.2\%$
+d> suggest and justify ;; measure the slit separation with a more precise instrument, such as a travelling microscope, because $d$ has the largest percentage uncertainty and limits the result
+e> comment on both ;; accurate, because $633$ nm lies within the student's range, but much less precise than the manufacturer's value because the uncertainty is much larger
+C near(2.25e-3*0.28e-3,6.3e-7) and near(sqrt((1/0.28)**2+(0.5/0.225)**2+0.25),4.236,2e-3) and near(sqrt((1/0.28)**2+(0.5/0.675)**2+(0.5/3)**2),3.651,2e-3)

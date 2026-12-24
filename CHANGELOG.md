@@ -6,6 +6,24 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-24 (PR 65)
+
+### A question book with every question on the site (owner copy only)
+
+- **Question book, in the menu and among the tools on the home page**, has every question on the site with its answer: 1,297 past paper questions, the 600 Past Paper Style Questions, the 120 of the Grade A Challenge, all 187 PDFs of Extra Questions (2,164 pages) and 1,177 flashcard questions. Only the Zeta textbook is missing, because it is on another website.
+- **It opens like a past paper**, one book for each subject: a box for each question at the top, the question, the sketch pad, Mark my working below the pad, Show answer, and Correct, Wrong or Revisit. Three lists above the boxes choose the subject, the source, and the paper, topic or PDF. Marks and working are the same ones as on the rest of the site.
+- **It can also be made into one PDF**, with the answers under each question or all at the back, and bookmarks. Subjects and sources can be left out. The PDF is made in the browser and nothing is sent anywhere. All of it is several thousand pages, so it takes some minutes and works best on a computer.
+- The PDFs of Extra Questions are not cut into questions, so there each box is one page. Their answers open beside them: the PDF of worked solutions, or the back of the same PDF.
+- `tools/build-cards.mjs` draws the flashcards as pictures in `card/`. Run it after changing a flashcard; `node tests/questionbook.test.mjs` says when that was forgotten.
+
+### A harder set in the Past Paper Style Questions book: the Grade A Challenge (owner copy only)
+
+- **120 long questions for a student aiming at nearly full marks**: 42 for Maths, 38 for Physics and 40 for Mechanics, 2 for every topic, worth 1,121 marks in all, with 59 drawings. They have their own page in the book (**Grade A Challenge**, beside the switch between subjects, and in the sidebar and on the home page) and their own count.
+- They were written for this site with AI after reading how past papers ask each topic, and the course reports from 2019 to 2026 that could be found. None is taken from a past paper. Many use a second topic or another subject.
+- **Show answer** gives marking instructions mark by mark, a note on why the question is hard, and the other topics it uses.
+- They work like the other questions of the book: space for working, Correct, Wrong and Revisit, search, the Failed list, the sketch pad and offline use.
+- The text is in `tools/hard/` (see its README). `check.py` works out the answers of 126 parts again. Explanations and derivations have no such check: they were only read through. `tools/build-hard.mjs` draws the pictures in `hard/`, and with `--pdf` it writes the set as PDFs to print.
+
 ## 2026-12-23 (PR 64)
 
 ### A new book: Past Paper Style Questions

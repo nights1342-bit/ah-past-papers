@@ -131,7 +131,7 @@ const grab = (from, to) => {
 };
 const ctx = vm.createContext({});
 vm.runInContext([
-  lines.find((l) => l.startsWith('const STYLE_ID = ')),
+  ...['const STYLE_ID = ', 'const HARD_ID = ', 'const isOwnPaper = '].map((start) => lines.find((l) => l.startsWith(start))),
   lines.find((l) => l.startsWith('const MARKING_PICTURES = ')),
   lines.find((l) => l.startsWith('const WORKED_MARKING = ')),
   lines.find((l) => l.startsWith('const MARKING_NOTES = ')),

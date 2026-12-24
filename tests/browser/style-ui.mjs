@@ -92,6 +92,45 @@ await test('search finds the questions, a wrong address is harmless, and Continu
   await until(async () => (await hash(page)) === '#mechanics/practice/style-k-moments/4', 'the question it was left on');
 });
 
+await test('the Grade A Challenge has its own page, count and pictures, and leads back to itself', { path: '/owner.html' }, async (page) => {
+  await go(page, '#maths/style');
+  await page.click('.style-subjects a:has-text("Grade A Challenge")');
+  await until(async () => (await hash(page)) === '#maths/style/challenge', 'its page');
+  assert.match(await text(page, '.hero-card'), /42 long questions/);
+  await page.click('.style-subjects a:has-text("Physics")');
+  await until(async () => (await hash(page)) === '#physics/style/challenge', 'the same set of another subject');
+  assert.equal(await page.locator('.topic-grid .topic-card').count(), 19);
+  await page.click('.topic-card:has-text("Gravitation")');
+  await until(async () => /^#physics\/practice\/hard-p-gravitation/.test(await hash(page)), 'the questions');
+  await drawn(page, '.q-card .q-canvas');
+  assert.equal(await page.locator('.q-strip button').count(), 2);
+  await page.click('.btn.go:has-text("Next")');
+  await page.click('.q-show');
+  await drawn(page, '.q-answer .q-canvas');
+  assert.doesNotMatch(await text(page, '.q-answer'), /official|SQA/);
+  await page.click('[data-mark="w"]');
+  await page.locator('.q-bar .btn.go').click();
+  await until(async () => (await hash(page)) === '#physics/style/challenge', 'the list again after the last question');
+  assert.match(await text(page, '.hero-count'), /^1\/38/);
+  await go(page, '#physics/style');
+  assert.match(await text(page, '.hero-count'), /^0\/190/);
+  await go(page, '#failed');
+  assert.match(await text(page, '.failed-item'), /Grade A Challenge.*Gravitation/);
+});
+
+await test('the student copy has no Grade A Challenge anywhere', {}, async (page) => {
+  await go(page, '#physics/style');
+  assert.equal(await page.locator('.style-subjects').count(), 1);
+  assert.equal(await page.locator('a[href*="challenge"], a[href*="hard-"]').count(), 0);
+  await go(page, '#physics/style/challenge');
+  assert.match(await text(page, '.hero-count'), /\/190/, 'its address opens the ordinary questions');
+  await go(page, '#physics/practice/hard-p-gravitation/1');
+  assert.equal(await page.locator('.practice').count(), 0);
+  await page.fill('.top-search-input', 'grade a challenge');
+  await page.waitForTimeout(300);
+  assert.equal(await page.locator('.top-hit').count(), 0);
+});
+
 await browser.close();
 await site.close();
 console.log(`\n${passed} passed, ${failed} failed`);
