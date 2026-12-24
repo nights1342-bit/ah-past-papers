@@ -6,6 +6,16 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-24 (PR 66)
+
+### The question book by topic, without flashcards (owner copy only)
+
+- **One PDF of every question on one topic**: choose a subject and a topic on the Question book page, for example Kinematic relationships in Physics, and it has the topic's questions from past papers, the Past Paper Style Questions, the Grade A Challenge and Extra Questions, with the answers. Each past paper question says which paper it is from. Whole subjects can still be made into one PDF.
+- **The same topic can be answered on the site**: "Answer them here" opens it like a past paper, with a row of boxes for each source. The question page of the book has a Topic list too.
+- The PDFs of Extra Questions are not cut into questions, so each of their pages has its topics in `EXTRA_TOPICS` in `index.html`, written by reading the pages. A page with several topics goes in whole. A new PDF needs a line there; `node tests/questionbook.test.mjs` says when it is missing.
+- **Flashcards are no longer in the question book.** They are for the Flashcards tab. Their pictures (`card/`, 13 MB) and `tools/build-cards.mjs` are gone.
+- 17 Maths PDFs of worked solutions are the same pages as the back of another PDF, so a PDF of whole subjects now has those pages once.
+
 ## 2026-12-24 (PR 65)
 
 ### A question book with every question on the site (owner copy only)

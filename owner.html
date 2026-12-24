@@ -1023,7 +1023,7 @@ html.board-full .site-header, html.pad-full .site-header { display: none; }
 .book-group { border: 0; margin: 0; padding: 0; } .book-group legend { padding: 0 0 0.35rem; font-weight: 600; }
 .book-check { display: flex; align-items: center; gap: 0.55rem; min-height: 40px; }
 .book-running { display: grid; gap: 0.5rem; justify-items: start; } .book-running progress { width: 100%; }
-.book-card { padding: 1.2rem 1.3rem; } .book-card h2 { margin-top: 0; } .book-done { margin-top: 1rem; } .book-open { margin: 0 0 1.2rem; } .book-turn { margin: 0.5rem 0; }
+.book-card { padding: 1.2rem 1.3rem; } .book-card h2 { margin-top: 0; } .book-done { margin-top: 1rem; } .book-open { margin: 1rem 0 0; } .book-topic { display: grid; gap: 0.6rem; } .book-topic label { display: grid; gap: 0.2rem; font-size: 0.8rem; } .book-topic select { width: 100%; max-width: min(24rem, calc(100vw - 5rem)); } .book-turn { margin: 0.5rem 0; }
 .q-parts { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; } .q-parts label { display: grid; gap: 0.2rem; font-size: 0.8rem; flex: 1 1 12rem; min-width: 0; } .q-parts label:first-child { flex: 0 1 9rem; } .q-parts select { width: 100%; min-width: 0; }
 .style-switches { display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; margin: 0 0 1rem; }
 .style-subjects { width: max-content; max-width: 100%; }
@@ -1933,72 +1933,200 @@ const HARD_QUESTIONS = {
 "k-diffeq-first":{"print":"f18b5b59c6","q":[["Fading thrust and a limit on distance",9,0,396,0,883],["A boat that never stops but does not go far",10,396,533,883,1195]]},
 "k-diffeq-second":{"print":"2bff29497a","q":[["Choosing the damping for a door",9,0,643,0,849],["Will the bead reach the centre?",9,643,900,849,1048]]}
 };
-// Where each flashcard is on its picture in card/, for the question book: [top, height] of the front, then of the back. Written by tools/build-cards.mjs.
-const CARD_QUESTIONS = {
-"m-diff-rules":{"print":"799a258a43","q":[[0,100,0,176],[100,79,176,107],[179,108,283,169],[287,105,452,166],[392,79,618,156],[471,79,774,198],[550,100,972,156],[650,81,1128,156],[731,103,1284,156],[834,79,1440,156],[913,79,1596,156],[992,110,1752,156],[1102,105,1908,156],[1207,79,2064,156],[1286,79,2220,190],[1365,170,2410,169],[1535,146,2579,145],[1681,146,2724,99],[1827,113,2823,100],[1940,146,2923,145],[2086,146,3068,79],[2232,168,3147,202],[2400,144,3349,156],[2544,100,3505,156],[2644,101,3661,156],[2745,139,3817,156]]},
-"m-diff-functions":{"print":"986fb74237","q":[[0,79,0,127],[79,75,127,211],[154,79,338,145],[233,79,483,125],[312,100,608,159],[412,100,767,180],[512,100,947,174],[612,100,1121,159],[712,79,1280,167],[791,79,1447,83],[870,79,1530,79],[949,105,1609,79],[1054,79,1688,79],[1133,106,1767,168],[1239,102,1935,163],[1341,102,2098,79],[1443,100,2177,145],[1543,106,2322,170],[1649,100,2492,93]]},
-"m-diff-implicit":{"print":"6dc26359e6","q":[[0,100,0,128],[100,137,128,197],[237,128,325,145],[365,113,470,208],[478,113,678,154],[591,113,832,465],[704,109,1297,444],[813,109,1741,409],[922,109,2150,388],[1031,109,2538,409],[1140,100,2947,159],[1240,134,3106,159],[1374,100,3265,159],[1474,111,3424,156],[1585,100,3580,159],[1685,100,3739,159],[1785,100,3898,138],[1885,100,4036,79],[1985,100,4115,100],[2085,103,4215,100],[2188,104,4315,144],[2292,79,4459,100],[2371,100,4559,187],[2471,146,4746,75],[2617,100,4821,100],[2717,100,4921,141],[2817,155,5062,175],[2972,103,5237,159],[3075,75,5396,239]]},
-"m-rates-optimisation":{"print":"bcdcc8535c","q":[[0,100,0,128],[100,75,128,166],[175,79,294,125],[254,79,419,146],[333,79,565,125],[412,79,690,159],[491,79,849,181],[570,103,1030,117],[673,79,1147,79],[752,116,1226,303],[868,79,1529,303],[947,78,1832,223],[1025,78,2055,256],[1103,78,2311,223],[1181,179,2534,142],[1360,146,2676,100],[1506,179,2776,75],[1685,112,2851,120],[1797,177,2971,100],[1974,146,3071,103],[2120,148,3174,113],[2268,149,3287,100],[2417,124,3387,79]]},
-"m-int-standard":{"print":"afba534cfc","q":[[0,132,0,127],[132,136,127,141],[268,132,268,111],[400,104,379,173],[504,104,552,160],[608,138,712,147],[746,106,859,160],[852,106,1019,171],[958,104,1190,79],[1062,105,1269,165],[1167,104,1434,230],[1271,106,1664,133],[1377,104,1797,79],[1481,104,1876,79],[1585,104,1955,170],[1689,104,2125,99],[1793,138,2224,176],[1931,104,2400,79],[2035,104,2479,79],[2139,109,2558,175],[2248,104,2733,79],[2352,104,2812,75],[2456,112,2887,79],[2568,108,2966,171],[2676,112,3137,113]]},
-"m-int-methods":{"print":"1bfbfc8895","q":[[0,104,0,170],[104,79,170,341],[183,75,511,214],[258,79,725,298],[337,79,1023,151],[416,104,1174,156],[520,104,1330,156],[624,106,1486,152],[730,104,1638,156],[834,108,1794,152],[942,104,1946,156],[1046,104,2102,156],[1150,104,2258,79],[1254,142,2337,163],[1396,111,2500,100],[1507,111,2600,93],[1618,104,2693,79],[1722,104,2772,79],[1826,191,2851,79],[2017,150,2930,79],[2167,104,3009,79],[2271,104,3088,117],[2375,104,3205,78],[2479,181,3283,121],[2660,105,3404,171]]},
-"m-int-applications":{"print":"fe49dbe9a2","q":[[0,79,0,178],[79,79,178,178],[158,75,356,140],[233,79,496,178],[312,79,674,79],[391,99,753,165],[490,79,918,107],[569,79,1025,79],[648,79,1104,113],[727,145,1217,121],[872,157,1338,79],[1029,157,1417,79],[1186,157,1496,79],[1343,153,1575,117]]},
-"m-diffeq":{"print":"6493e3fc96","q":[[0,100,0,109],[100,79,109,132],[179,113,241,107],[292,79,348,107],[371,79,455,107],[450,75,562,121],[525,103,683,79],[628,103,762,79],[731,103,841,79],[834,103,920,117],[937,103,1037,79],[1040,103,1116,79],[1143,100,1195,156],[1243,100,1351,152],[1343,100,1503,156],[1443,108,1659,181],[1551,103,1840,156],[1654,100,1996,182],[1754,134,2178,246],[1888,100,2424,118],[1988,103,2542,79],[2091,100,2621,171],[2191,100,2792,102],[2291,125,2894,79],[2416,125,2973,79],[2541,138,3052,121],[2679,148,3173,79],[2827,116,3252,128],[2943,125,3380,109],[3068,113,3489,125],[3181,79,3614,125],[3260,101,3739,145]]},
-"m-partial-fractions":{"print":"535757930c","q":[[0,75,0,420],[75,75,420,79],[150,75,499,142],[225,105,641,211],[330,105,852,211],[435,101,1063,199],[536,105,1262,211],[641,105,1473,203],[746,110,1676,117],[856,79,1793,79],[935,79,1872,79],[1014,79,1951,79],[1093,106,2030,102],[1199,106,2132,79],[1305,106,2211,167],[1411,105,2378,163],[1516,106,2541,79]]},
-"m-asymptotes-graphs":{"print":"9bf38f54b3","q":[[0,75,0,330],[75,79,330,284],[154,79,614,367],[233,117,981,310],[350,108,1291,454],[458,75,1745,236],[533,101,1981,270],[634,101,2251,270],[735,101,2521,178],[836,101,2699,244],[937,113,2943,159],[1050,79,3102,159],[1129,79,3261,159],[1208,79,3420,159],[1287,79,3579,159],[1366,79,3738,159],[1445,139,3897,325],[1584,101,4222,202],[1685,101,4424,202],[1786,103,4626,222],[1889,79,4848,79],[1968,159,4927,121],[2127,159,5048,79],[2286,75,5127,79],[2361,147,5206,75],[2508,79,5281,274],[2587,125,5555,75],[2712,79,5630,117]]},
-"m-binomial":{"print":"954e3cf52c","q":[[0,79,0,158],[79,109,158,219],[188,79,377,359],[267,79,736,117],[346,79,853,247],[425,148,1100,277],[573,114,1377,277],[687,114,1654,277],[801,115,1931,287],[916,79,2218,79],[995,79,2297,79],[1074,79,2376,79],[1153,79,2455,79],[1232,79,2534,79],[1311,113,2613,117],[1424,79,2730,121],[1503,114,2851,121],[1617,114,2972,121],[1731,79,3093,79],[1810,155,3172,78],[1965,172,3250,78],[2137,108,3328,79],[2245,103,3407,79],[2348,109,3486,79]]},
-"m-sequences":{"print":"d59c2a381d","q":[[0,79,0,107],[79,79,107,107],[158,75,214,161],[233,79,375,107],[312,109,482,220],[421,79,702,79],[500,79,781,113],[579,78,894,79],[657,79,973,79],[736,79,1052,78],[815,79,1130,79],[894,79,1209,101],[973,151,1310,121],[1124,124,1431,79],[1248,125,1510,79],[1373,146,1589,79],[1519,113,1668,78],[1632,124,1746,79],[1756,79,1825,79],[1835,202,1904,79],[2037,125,1983,99]]},
-"m-series":{"print":"c67c578ac4","q":[[0,150,0,179],[150,122,179,150],[272,161,329,228],[433,79,557,131],[512,79,688,131],[591,79,819,131],[670,79,950,169],[749,79,1119,169],[828,75,1288,206],[903,126,1494,189],[1029,126,1683,88],[1155,136,1771,144],[1291,122,1915,88],[1413,131,2003,79],[1544,79,2082,79],[1623,79,2161,75],[1702,113,2236,125],[1815,79,2361,75],[1894,113,2436,75],[2007,113,2511,79],[2120,78,2590,79],[2198,122,2669,79],[2320,126,2748,75],[2446,88,2823,88],[2534,79,2911,103],[2613,99,3014,103],[2712,125,3117,99],[2837,122,3216,101]]},
-"m-proof":{"print":"42e847878f","q":[[0,144,0,185],[144,79,185,217],[223,78,402,258],[301,113,660,159],[414,75,819,214],[489,109,1033,159],[598,78,1192,75],[676,122,1267,79],[798,79,1346,79],[877,109,1425,79],[986,79,1504,79],[1065,79,1583,79],[1144,79,1662,156],[1223,79,1818,156],[1302,113,1974,156],[1415,79,2130,156],[1494,79,2286,156],[1573,79,2442,156],[1652,79,2598,159],[1731,79,2757,159],[1810,79,2916,159],[1889,79,3075,159],[1968,79,3234,159],[2047,78,3393,93],[2125,79,3486,117],[2204,79,3603,79],[2283,79,3682,79],[2362,109,3761,79],[2471,113,3840,116],[2584,122,3956,201],[2706,79,4157,79],[2785,147,4236,116],[2932,122,4352,155],[3054,159,4507,78],[3213,79,4585,79],[3292,113,4664,79],[3405,113,4743,79],[3518,113,4822,75],[3631,109,4897,75],[3740,113,4972,113]]},
-"m-number-theory":{"print":"5625e4a3da","q":[[0,79,0,145],[79,75,145,75],[154,75,220,75],[229,75,295,109],[304,75,404,160],[379,75,564,237],[454,75,801,175],[529,79,976,109],[608,78,1085,75],[686,78,1160,112],[764,75,1272,75],[839,79,1347,78],[918,158,1425,113],[1076,123,1538,78],[1199,78,1616,78],[1277,78,1694,75],[1355,125,1769,75],[1480,120,1844,75]]},
-"m-gaussian":{"print":"5c22151907","q":[[0,75,0,202],[75,75,202,75],[150,112,277,156],[262,112,433,156],[374,78,589,156],[452,79,745,190],[531,79,935,248],[610,79,1183,116],[689,78,1299,75],[767,75,1374,75],[842,75,1449,79],[917,79,1528,75],[996,79,1603,75],[1075,79,1678,75],[1154,151,1753,75]]},
-"m-matrices":{"print":"1905595fde","q":[[0,109,0,189],[109,140,189,174],[249,117,363,241],[366,79,604,161],[445,79,765,145],[524,117,910,354],[641,75,1264,125],[716,75,1389,145],[791,78,1534,79],[869,79,1613,137],[948,79,1750,175],[1027,79,1925,175],[1106,79,2100,125],[1185,113,2225,260],[1298,79,2485,156],[1377,79,2641,156],[1456,109,2797,156],[1565,79,2953,156],[1644,79,3109,260],[1723,113,3369,79],[1836,79,3448,79],[1915,79,3527,79],[1994,78,3606,79],[2072,79,3685,79],[2151,79,3764,418],[2230,127,4182,93],[2357,99,4275,99],[2456,79,4374,79],[2535,93,4453,99],[2628,79,4552,79],[2707,79,4631,79],[2786,109,4710,75],[2895,79,4785,75],[2974,79,4860,79],[3053,143,4939,151],[3196,93,5090,75],[3289,159,5165,75],[3448,109,5240,112]]},
-"m-vector-products":{"print":"89c19c8c54","q":[[0,140,0,133],[140,79,133,160],[219,75,293,126],[294,79,419,107],[373,79,526,107],[452,79,633,168],[531,79,801,106],[610,79,907,79],[689,79,986,95],[768,79,1081,79],[847,79,1160,79],[926,140,1239,78],[1066,140,1317,75],[1206,140,1392,140],[1346,79,1532,79],[1425,155,1611,121]]},
-"m-lines-planes":{"print":"fe3cf60db7","q":[[0,140,0,253],[140,140,253,146],[280,80,399,108],[360,109,507,171],[469,135,678,221],[604,79,899,221],[683,79,1120,221],[762,79,1341,221],[841,79,1562,86],[920,79,1648,79],[999,75,1727,117],[1074,75,1844,79],[1149,79,1923,79],[1228,75,2002,113],[1303,124,2115,78],[1427,121,2193,79],[1548,174,2272,112],[1722,80,2384,86],[1802,154,2470,112],[1956,140,2582,101]]},
-"m-complex-algebra":{"print":"164e4b1135","q":[[0,79,0,107],[79,79,107,107],[158,75,214,172],[233,79,386,145],[312,113,531,121],[425,135,652,121],[560,79,773,113],[639,79,886,113],[718,79,999,113],[797,79,1112,81],[876,79,1193,79],[955,125,1272,79],[1080,79,1351,78],[1159,79,1429,79],[1238,79,1508,79],[1317,124,1587,75],[1441,101,1662,104]]},
-"m-complex-polar":{"print":"7522e997bd","q":[[0,79,0,230],[79,94,230,217],[173,79,447,145],[252,75,592,117],[327,79,709,175],[406,79,884,145],[485,79,1029,329],[564,79,1358,329],[643,79,1687,335],[722,78,2022,309],[800,79,2331,323],[879,79,2654,94],[958,79,2748,160],[1037,79,2908,113],[1116,113,3021,190],[1229,100,3211,94],[1329,79,3305,79],[1408,79,3384,78],[1487,79,3462,117],[1566,79,3579,116],[1645,79,3695,79],[1724,80,3774,78],[1804,139,3852,99],[1943,113,3951,117],[2056,79,4068,75],[2135,125,4143,115],[2260,79,4258,79],[2339,79,4337,79]]},
-"p-kinematics":{"print":"3bb2237e67","q":[[0,79,0,191],[79,79,191,191],[158,79,382,75],[237,75,457,319],[312,75,776,319],[387,75,1095,285],[462,75,1380,285],[537,79,1665,117],[616,144,1782,362]]},
-"p-angular-motion":{"print":"8bad68d2c8","q":[[0,75,0,225],[75,75,225,166],[150,78,391,79],[228,75,470,109],[303,75,579,279],[378,75,858,117],[453,75,975,109],[528,144,1084,194],[672,144,1278,222],[816,144,1500,221],[960,144,1721,186],[1104,109,1907,397],[1213,144,2304,109],[1357,75,2413,168],[1432,113,2581,109],[1545,79,2690,581],[1624,144,3271,109],[1768,144,3380,180],[1912,144,3560,113],[2056,109,3673,439],[2165,109,4112,436],[2274,144,4548,141],[2418,113,4689,147],[2531,113,4836,318],[2644,113,5154,487],[2757,144,5641,166],[2901,144,5807,144]]},
-"p-rotational-dynamics":{"print":"db2ecc6458","q":[[0,75,0,75],[75,75,75,109],[150,75,184,120],[225,75,304,207],[300,75,511,109],[375,75,620,117],[450,109,737,109],[559,144,846,109],[703,144,955,121],[847,144,1076,109],[991,109,1185,113],[1100,79,1298,141],[1179,144,1439,109],[1323,75,1548,79],[1398,144,1627,128],[1542,109,1755,156],[1651,144,1911,117],[1795,144,2028,75]]},
-"p-gravitation":{"print":"f445db72d2","q":[[0,75,0,75],[75,75,75,177],[150,110,252,166],[260,75,418,131],[335,75,549,75],[410,78,624,78],[488,109,702,75],[597,75,777,144],[672,110,921,255],[782,75,1176,123],[857,109,1299,240],[966,109,1539,156],[1075,144,1695,100],[1219,144,1795,152],[1363,100,1947,79],[1463,75,2026,152],[1538,144,2178,109],[1682,147,2287,113],[1829,144,2400,109],[1973,109,2509,314],[2082,109,2823,329]]},
-"p-general-relativity":{"print":"adf8b135f0","q":[[0,75,0,117],[75,75,117,109],[150,75,226,109],[225,75,335,75],[300,75,410,75],[375,75,485,109],[450,109,594,395],[559,75,989,75],[634,75,1064,109],[709,178,1173,152],[887,144,1325,152],[1031,144,1477,109],[1175,75,1586,75],[1250,371,1661,75],[1621,144,1736,186],[1765,109,1922,152],[1874,144,2074,109],[2018,144,2183,144]]},
-"p-stellar":{"print":"35795b97c9","q":[[0,75,0,144],[75,75,144,109],[150,75,253,75],[225,75,328,109],[300,100,437,146],[400,75,583,376],[475,75,959,374],[550,109,1333,425],[659,75,1758,109],[734,75,1867,75],[809,109,1942,152],[918,144,2094,109],[1062,109,2203,75],[1171,109,2278,152],[1280,79,2430,75],[1359,144,2505,79],[1503,75,2584,155],[1578,100,2739,79],[1678,144,2818,184],[1822,109,3002,229],[1931,401,3231,109],[2332,109,3340,144]]},
-"p-quantum":{"print":"0be3ed2d1b","q":[[0,109,0,109],[109,75,109,364],[184,75,473,144],[259,75,617,109],[334,144,726,329],[478,113,1055,117],[591,109,1172,186],[700,75,1358,75],[775,144,1433,75],[919,109,1508,186],[1028,144,1694,109],[1172,113,1803,109],[1285,109,1912,109],[1394,144,2021,134],[1538,144,2155,295],[1682,144,2450,134],[1826,144,2584,109],[1970,144,2693,138],[2114,147,2831,145],[2261,144,2976,109]]},
-"p-particles-space":{"print":"a7f6637ebc","q":[[0,75,0,109],[75,75,109,75],[150,75,184,109],[225,75,293,109],[300,75,402,171],[375,113,573,125],[488,75,698,109],[563,144,807,411],[707,144,1218,75],[851,144,1293,98],[995,144,1391,175],[1139,75,1566,189],[1214,109,1755,349],[1323,75,2104,133],[1398,75,2237,214],[1473,144,2451,133],[1617,144,2584,117],[1761,144,2701,141],[1905,144,2842,113],[2049,109,2955,109],[2158,109,3064,109],[2267,79,3173,131]]},
-"p-shm":{"print":"f04d22234f","q":[[0,79,0,125],[79,79,125,243],[158,81,368,200],[239,75,568,125],[314,79,693,264],[393,75,957,415],[468,109,1372,152],[577,147,1524,272],[724,144,1796,191],[868,144,1987,75],[1012,109,2062,117],[1121,144,2179,309],[1265,144,2488,109],[1409,144,2597,116],[1553,147,2713,144]]},
-"p-waves":{"print":"6a1a629bf3","q":[[0,75,0,135],[75,75,135,157],[150,79,292,195],[229,75,487,125],[304,75,612,109],[379,144,721,117],[523,109,838,117],[632,144,955,109],[776,79,1064,127]]},
-"p-interference":{"print":"6864033fda","q":[[0,75,0,109],[75,75,109,370],[150,75,479,75],[225,79,554,109],[304,109,663,152],[413,100,815,509],[513,75,1324,113],[588,144,1437,75],[732,109,1512,152],[841,144,1664,186],[985,144,1850,181],[1129,75,2031,113],[1204,144,2144,156],[1348,169,2300,190],[1517,109,2490,134],[1626,144,2624,109],[1770,109,2733,109],[1879,109,2842,109],[1988,109,2951,152],[2097,109,3103,450],[2206,144,3553,109],[2350,144,3662,144]]},
-"p-polarisation":{"print":"adb98c3349","q":[[0,75,0,75],[75,109,75,112],[184,75,187,354],[259,109,541,323],[368,79,864,498],[447,75,1362,75],[522,109,1437,117],[631,144,1554,189],[775,109,1743,152],[884,144,1895,109],[1028,146,2004,75],[1174,144,2079,75],[1318,144,2154,112],[1462,109,2266,109],[1571,144,2375,117]]},
-"p-fields":{"print":"8a74d92a07","q":[[0,75,0,109],[75,75,109,75],[150,109,184,117],[259,75,301,150],[334,109,451,144],[443,109,595,189],[552,75,784,175],[627,75,959,144],[702,75,1103,144],[777,75,1247,109],[852,75,1356,109],[927,75,1465,109],[1002,75,1574,109],[1077,109,1683,163],[1186,75,1846,205],[1261,75,2051,152],[1336,109,2203,117],[1445,109,2320,289],[1554,144,2609,376],[1698,144,2985,200],[1842,75,3185,113],[1917,144,3298,116],[2061,144,3414,109],[2205,144,3523,109],[2349,144,3632,109],[2493,103,3741,78],[2596,109,3819,117],[2705,109,3936,75],[2814,133,4011,99],[2947,75,4110,187],[3022,109,4297,128],[3131,75,4425,223],[3206,75,4648,109],[3281,75,4757,160],[3356,146,4917,112],[3502,144,5029,109],[3646,109,5138,109],[3755,144,5247,134],[3899,144,5381,109],[4043,109,5490,109],[4152,75,5599,75],[4227,144,5674,109],[4371,75,5783,255],[4446,109,6038,265],[4555,75,6303,259],[4630,75,6562,235],[4705,75,6797,292],[4780,75,7089,359],[4855,75,7448,261]]},
-"p-circuits":{"print":"dc0f60f053","q":[[0,75,0,359],[75,75,359,79],[150,109,438,334],[259,109,772,330],[368,75,1102,75],[443,75,1177,109],[518,75,1286,109],[593,109,1395,152],[702,144,1547,314],[846,144,1861,134],[990,144,1995,109],[1134,144,2104,109],[1278,109,2213,181],[1387,109,2394,117],[1496,109,2511,79],[1605,109,2590,100],[1714,144,2690,109],[1858,144,2799,109],[2002,144,2908,113]]},
-"p-em-radiation":{"print":"a5d2fbf6cf","q":[[0,75,0,109],[75,107,109,109],[182,79,218,167],[261,75,385,75],[336,109,460,280]]},
-"p-units":{"print":"57333d0403","q":[[0,75,0,258],[75,75,258,258],[150,75,516,123],[225,75,639,194],[300,75,833,75],[375,79,908,172],[454,79,1080,144],[533,79,1224,140],[612,79,1364,141],[691,79,1505,200],[770,79,1705,166],[849,79,1871,143],[928,138,2014,166],[1066,79,2180,140],[1145,138,2320,140],[1283,100,2460,123],[1383,79,2583,125],[1462,79,2708,144],[1541,100,2852,112],[1641,100,2964,218],[1741,75,3182,113],[1816,79,3295,121],[1895,79,3416,140],[1974,104,3556,121],[2078,79,3677,120],[2157,100,3797,120],[2257,79,3917,144],[2336,79,4061,142],[2415,79,4203,121],[2494,100,4324,146],[2594,75,4470,216],[2669,79,4686,143],[2748,79,4829,75],[2827,79,4904,175],[2906,79,5079,264],[2985,79,5343,226],[3064,100,5569,242],[3164,109,5811,202],[3273,75,6013,75]]},
-"p-uncertainties":{"print":"a9a350e201","q":[[0,75,0,109],[75,75,109,165],[150,75,274,109],[225,75,383,109],[300,75,492,128],[375,75,620,75],[450,75,695,115],[525,144,810,109],[669,109,919,75]]},
-"p-data-analysis":{"print":"f412ee00ae","q":[[0,75,0,75],[75,75,75,146],[150,75,221,285],[225,75,506,148],[300,75,654,324],[375,75,978,285],[450,109,1263,152],[559,349,1415,75],[908,109,1490,109],[1017,144,1599,338],[1161,144,1937,109]]},
-"p-evaluation":{"print":"b166d27e28","q":[[0,75,0,75],[75,75,75,75],[150,112,150,109],[262,75,259,75],[337,75,334,109],[412,75,443,109],[487,75,552,75],[562,75,627,109],[637,144,736,160],[781,144,896,75],[925,144,971,109],[1069,144,1080,109],[1213,149,1189,109]]},
-"k-momentum":{"print":"a7569f61c9","q":[[0,75,0,164],[75,75,164,419],[150,75,583,176],[225,113,759,173],[338,109,932,113],[447,75,1045,109],[522,147,1154,139],[669,144,1293,319],[813,109,1612,313],[922,75,1925,112],[997,113,2037,109],[1110,109,2146,113],[1219,141,2259,141],[1360,144,2400,109],[1504,78,2509,75],[1582,117,2584,75],[1699,79,2659,79]]},
-"k-work-power":{"print":"73682ef589","q":[[0,79,0,183],[79,117,183,263],[196,75,446,166],[271,75,612,109],[346,80,721,132],[426,79,853,173],[505,79,1026,125],[584,113,1151,113],[697,75,1264,348],[772,147,1612,106],[919,79,1718,100],[998,75,1818,113],[1073,109,1931,113],[1182,75,2044,113],[1257,141,2157,99],[1398,79,2256,78],[1477,114,2334,75],[1591,104,2409,104],[1695,79,2513,75]]},
-"k-energy":{"print":"a7816eae60","q":[[0,75,0,145],[75,75,145,204],[150,75,349,159],[225,75,508,256],[300,75,764,113],[375,75,877,78],[450,109,955,103],[559,109,1058,79],[668,75,1137,113],[743,75,1250,348],[818,109,1598,133],[927,75,1731,113],[1002,109,1844,109],[1111,194,1953,109],[1305,79,2062,75],[1384,75,2137,75],[1459,112,2212,75],[1571,109,2287,75]]},
-"k-moments":{"print":"a6b2507037","q":[[0,75,0,140],[75,75,140,117],[150,75,257,299],[225,109,556,270],[334,75,826,78],[409,109,904,75],[518,113,979,75],[631,79,1054,79],[710,75,1133,75],[785,109,1208,79],[894,109,1287,109]]},
-"k-centre-of-mass":{"print":"a160f057cf","q":[[0,75,0,170],[75,75,170,109],[150,75,279,133],[225,75,412,249],[300,79,661,104],[379,109,765,363],[488,112,1128,78],[600,78,1206,75],[678,169,1281,367],[847,136,1648,113],[983,79,1761,75]]},
-"k-equilibrium":{"print":"5e69f2207e","q":[[0,75,0,109],[75,75,109,113],[150,75,222,166],[225,75,388,79],[300,75,467,109],[375,109,576,400],[484,78,976,319],[562,75,1295,79],[637,75,1374,259],[712,75,1633,100],[787,75,1733,75],[862,113,1808,79],[975,79,1887,75],[1054,79,1962,79],[1133,75,2041,75],[1208,144,2116,311]]},
-"k-friction-static":{"print":"b4f378f9a2","q":[[0,75,0,125],[75,79,125,176],[154,79,301,380],[233,75,681,160],[308,79,841,314],[387,79,1155,314],[466,112,1469,289],[578,112,1758,289],[690,113,2047,352],[803,75,2399,117],[878,79,2516,117],[957,147,2633,79],[1104,79,2712,79],[1183,144,2791,113],[1327,117,2904,211]]},
-"k-kinematics":{"print":"52e8759e28","q":[[0,75,0,187],[75,75,187,246],[150,79,433,163],[229,79,596,147],[308,75,743,156],[383,79,899,142],[462,79,1041,142],[541,79,1183,142],[620,75,1325,142],[695,79,1467,79],[774,109,1546,327],[883,109,1873,285],[992,79,2158,79],[1071,113,2237,79],[1184,144,2316,295],[1328,147,2611,319],[1475,117,2930,79],[1592,109,3009,75],[1701,151,3084,333],[1852,113,3417,79],[1965,113,3496,75],[2078,144,3571,117]]},
-"k-relative-motion":{"print":"6ce6837a66","q":[[0,79,0,325],[79,80,325,108],[159,80,433,177],[239,147,610,79],[386,75,689,118],[461,75,807,109],[536,151,916,79],[687,109,995,109],[796,109,1104,113],[905,109,1217,78],[1014,144,1295,319],[1158,75,1614,319],[1233,144,1933,320],[1377,109,2253,282],[1486,75,2535,279],[1561,167,2814,78],[1728,133,2892,75],[1861,79,2967,79],[1940,75,3046,75],[2015,79,3121,113],[2094,144,3234,117],[2238,144,3351,75]]},
-"k-newton-second":{"print":"17b1773cc0","q":[[0,79,0,384],[79,79,384,145],[158,75,529,314],[233,75,843,348],[308,109,1191,109],[417,75,1300,357],[492,75,1657,113],[567,79,1770,128],[646,79,1898,128],[725,79,2026,79],[804,151,2105,166],[955,79,2271,79],[1034,79,2350,79],[1113,100,2429,100],[1213,109,2529,75],[1322,137,2604,104],[1459,75,2708,117]]},
-"k-projectiles":{"print":"e088612a60","q":[[0,79,0,359],[79,75,359,171],[154,109,530,202],[263,75,732,174],[338,75,906,174],[413,109,1080,169],[522,79,1249,166],[601,75,1415,79],[676,75,1494,113],[751,109,1607,109],[860,79,1716,99],[939,112,1815,112],[1051,109,1927,113],[1160,108,2040,75],[1268,144,2115,110],[1412,75,2225,79],[1487,113,2304,75],[1600,75,2379,75],[1675,75,2454,75],[1750,75,2529,121],[1825,144,2650,75]]},
-"k-circular":{"print":"48c73ddaeb","q":[[0,79,0,162],[79,113,162,141],[192,75,303,141],[267,75,444,208],[342,79,652,128],[421,109,780,141],[530,79,921,274],[609,75,1195,109],[684,75,1304,109],[759,109,1413,373],[868,109,1786,347],[977,113,2133,100],[1090,79,2233,79],[1169,75,2312,99],[1244,144,2411,100],[1388,113,2511,75],[1501,79,2586,75],[1580,79,2661,79],[1659,109,2740,109],[1768,109,2849,75],[1877,144,2924,117],[2021,144,3041,75],[2165,144,3116,75],[2309,109,3191,75]]},
-"k-shm":{"print":"1845c42cc6","q":[[0,113,0,222],[113,75,222,176],[188,75,398,161],[263,75,559,330],[338,117,889,162],[455,109,1051,494],[564,109,1545,267],[673,113,1812,79],[786,79,1891,79],[865,75,1970,79],[940,75,2049,79],[1015,113,2128,79],[1128,109,2207,79],[1237,113,2286,79],[1350,75,2365,79],[1425,79,2444,75],[1504,79,2519,79],[1583,144,2598,109],[1727,112,2707,75]]},
-"k-partial-fractions":{"print":"561b0f6a4a","q":[[0,75,0,139]]},
-"k-diff":{"print":"5e55f68965","q":[[0,128,0,75],[128,133,75,109]]},
-"k-diff-implicit":{"print":"f0b54faa94","q":[[0,113,0,113],[113,113,113,100],[226,109,213,100],[335,147,313,113]]},
-"k-int-applications":{"print":"84f3392a96","q":[[0,113,0,171],[113,147,171,75]]},
-"k-diffeq-second":{"print":"21e0c94839","q":[[0,109,0,109],[109,79,109,171],[188,103,280,79],[291,100,359,113],[391,113,472,79],[504,133,551,80],[637,79,631,75],[716,100,706,79],[816,79,785,78],[895,144,863,75]]},
-"n-shapes-graphs":{"print":"aaded40f3f","q":[[0,99,0,179],[99,75,179,107],[174,75,286,145],[249,117,431,129],[366,79,560,108],[445,79,668,393],[524,75,1061,437],[599,75,1498,79],[674,75,1577,103],[749,75,1680,78],[824,109,1758,78],[933,75,1836,109]]},
-"n-algebra":{"print":"ffc5965fd4","q":[[0,79,0,145],[79,79,145,148],[158,79,293,145],[237,79,438,145],[316,104,583,175],[420,79,758,275],[499,79,1033,244],[578,79,1277,124],[657,79,1401,79],[736,79,1480,160],[815,105,1640,171],[920,105,1811,173],[1025,105,1984,173],[1130,78,2157,142],[1208,75,2299,163]]},
-"n-logs-trig":{"print":"c014a69207","q":[[0,109,0,211],[109,79,211,197],[188,93,408,437],[281,79,845,107],[360,79,952,159],[439,79,1111,211],[518,79,1322,218],[597,128,1540,391],[725,99,1931,99],[824,99,2030,151],[923,79,2181,99],[1002,106,2280,151],[1108,79,2431,137],[1187,79,2568,145],[1266,79,2713,79],[1345,78,2792,100],[1423,79,2892,116],[1502,79,3008,116],[1581,79,3124,79],[1660,113,3203,426]]},
-"n-calculus":{"print":"38a64152f2","q":[[0,128,0,107],[128,100,107,107],[228,75,214,192],[303,132,406,172],[435,104,578,199],[539,105,777,185],[644,79,962,209],[723,104,1171,210],[827,105,1381,146],[932,109,1527,185],[1041,104,1712,185],[1145,75,1897,389]]},
-"n-moving-charge":{"print":"0aee01561f","q":[[0,75,0,117]]}
+// Which topics each page of an Extra Questions PDF is on, for the question book's "One topic": "pages topic topic; pages topic". Written by reading the pages.
+// A page with several questions can have several topics. Covers, contents, formula sheets and blank pages are not here.
+const EXTRA_TOPICS = {
+"basic-differentiation-qa": "3-31 m-diff-rules m-diff-functions",
+"further-differentiation-qa": "3 m-diff-functions; 4 m-diff-implicit; 5-6 m-rates-optimisation m-diff-implicit; 7-9 m-diff-implicit; 10-13 m-diff-functions; 14-23 m-diff-implicit; 24-26 m-rates-optimisation; 27 m-rates-optimisation m-diff-implicit; 28-47 m-diff-implicit",
+"differentiation-booklet-first-principles-to-related-rates-qa": "1 m-diff-rules; 3-5 m-diff-rules; 7-11 m-diff-rules; 13-18 m-diff-functions m-diff-rules; 19 m-rates-optimisation m-diff-functions; 21-25 m-diff-implicit; 27-28 m-diff-implicit; 29-31 m-diff-functions; 33-34 m-diff-implicit; 35-37 m-rates-optimisation; 39-42 m-rates-optimisation; 43-44 m-diff-implicit; 45-46 m-rates-optimisation",
+"unit-assessment-practice-differentiation-1-qa": "1 m-diff-rules m-diff-functions",
+"unit-assessment-practice-differentiation-2-qa": "1 m-diff-implicit",
+"prelim-revision-differentiation-1-qa": "1-2 m-diff-rules m-diff-functions",
+"prelim-revision-differentiation-2-qa": "1-2 m-diff-implicit m-diff-functions",
+"basic-integration-qa": "3 m-int-standard m-int-methods; 4-5 m-int-methods; 6-7 m-int-standard; 8-23 m-int-methods",
+"further-integration-qa": "3 m-int-standard m-int-methods m-partial-fractions; 4-6 m-partial-fractions m-int-standard; 7-8 m-int-methods; 9-12 m-int-standard m-int-methods; 13-38 m-partial-fractions m-int-standard; 39-69 m-int-methods",
+"integration-revision-booklet-qa": "1-2 m-int-standard; 3-7 m-int-standard m-int-methods; 9-10 m-int-methods; 11-14 m-partial-fractions m-int-standard; 15-16 m-int-standard; 17 m-partial-fractions m-int-standard; 19 m-int-methods; 21-23 m-int-methods; 25-27 m-int-applications; 29-31 m-int-applications",
+"prelim-revision-integration-1-qa": "1-2 m-int-standard",
+"prelim-revision-integration-2-qa": "1-2 m-int-standard",
+"integration-by-parts-exam-questions-qa": "1-2 m-int-methods",
+"integration-by-parts-notes": "1-8 m-int-methods",
+"integration-by-substitution-notes": "1-5 m-int-methods",
+"integration-by-partial-fractions-notes": "1-4 m-partial-fractions m-int-methods",
+"trigonometric-integrals-notes": "1-4 m-int-methods",
+"trigonometric-substitution-notes": "1-4 m-int-methods",
+"differential-equations-1-qa": "3-34 m-diffeq",
+"differential-equations-2-qa": "3-10 m-diffeq",
+"differential-equations-3-qa": "3-26 m-diffeq",
+"differential-equations-booklet-variables-separable-to-second-order-qa": "1-9 m-diffeq; 11-15 m-diffeq; 17-22 m-diffeq",
+"separable-differential-equations-q": "1-2 m-diffeq",
+"separable-differential-equations-handwritten-solutions-ws": "1-12 m-diffeq",
+"partial-fractions-qa": "3-22 m-partial-fractions",
+"partial-fractions-booklet-including-long-division-qa": "1-3 m-partial-fractions; 5 m-partial-fractions; 7-8 m-partial-fractions",
+"partial-fractions-practice-qa": "1-3 m-partial-fractions",
+"unit-assessment-practice-partial-fractions-qa": "1 m-partial-fractions",
+"prelim-revision-partial-fractions-qa": "1-2 m-partial-fractions",
+"functions-and-graphs-qa": "3-34 m-asymptotes-graphs",
+"properties-of-functions-and-curve-sketching-qa": "1 m-asymptotes-graphs; 3-5 m-asymptotes-graphs; 7-15 m-asymptotes-graphs",
+"properties-of-functions-q": "1 m-asymptotes-graphs",
+"properties-of-functions-handwritten-solutions-ws": "1-2 m-asymptotes-graphs",
+"unit-assessment-practice-properties-of-functions-qa": "1-2 m-asymptotes-graphs",
+"prelim-revision-curve-sketching-qa": "1-2 m-asymptotes-graphs",
+"binomial-theorem-ws": "1-11 m-binomial",
+"binomial-theorem-general-practice-qa": "1-5 m-binomial",
+"binomial-theorem-practice-qa": "1-4 m-binomial",
+"binomial-theorem-homework-exercises-june-2015-q": "1 m-binomial",
+"binomial-theorem-homework-exercises-june-2015-answers-ws": "1-2 m-binomial",
+"unit-assessment-practice-binomial-theorem-qa": "1 m-binomial",
+"prelim-revision-binomial-theorem-qa": "1 m-binomial",
+"sequences-and-series-1-qa": "3-5 m-sequences m-series; 6-16 m-sequences; 17-23 m-series",
+"sequences-and-series-booklet-arithmetic-series-to-maclaurin-series-qa": "1-5 m-sequences; 6 m-sequences m-series; 7-12 m-series",
+"sigma-notation-general-practice-qa": "1 m-series",
+"sequences-and-series-practice-sheet-q": "1 m-sequences",
+"sequences-and-series-practice-sheet-handwritten-solutions-ws": "1-3 m-sequences",
+"unit-assessment-practice-sequences-and-series-qa": "1 m-sequences",
+"prelim-revision-sequences-and-series-qa": "1-2 m-sequences",
+"sequences-and-series-2-qa": "3-23 m-series",
+"maclaurin-series-exam-questions-qa": "1-3 m-series",
+"unit-assessment-practice-maclaurin-series-qa": "1 m-series",
+"number-theory-and-methods-of-proof-qa": "3 m-number-theory; 4-6 m-proof; 7-16 m-number-theory; 17-35 m-proof",
+"proof-by-induction-qa": "3-13 m-proof",
+"proof-logic-and-number-theory-booklet-qa": "1-5 m-proof; 7-9 m-number-theory",
+"unit-assessment-practice-euclidean-algorithm-qa": "1 m-number-theory",
+"homework-5-proof-by-induction-and-curve-sketching-qa": "1 m-proof m-asymptotes-graphs; 2 m-sequences m-complex-polar; 3-4 m-proof; 5 m-asymptotes-graphs m-partial-fractions; 6 m-asymptotes-graphs; 7 m-asymptotes-graphs m-sequences; 8 m-sequences m-complex-polar",
+"homework-6-proof-complex-numbers-and-gaussian-elimination-qa": "1 m-proof m-complex-algebra m-complex-polar m-gaussian; 2 m-partial-fractions; 3-5 m-proof; 6 m-proof m-complex-algebra; 7 m-complex-polar m-gaussian; 8 m-partial-fractions",
+"homework-7-more-proof-qa": "1 m-proof; 2 m-proof m-sequences m-complex-polar; 3-6 m-proof; 7 m-proof m-sequences; 8 m-sequences m-complex-polar",
+"prelim-revision-number-theory-q": "1 m-proof",
+"gaussian-elimination-qa": "3-24 m-gaussian",
+"gaussian-elimination-worksheet-qa": "1-2 m-gaussian",
+"prelim-revision-gaussian-elimination-qa": "1 m-gaussian",
+"matrices-qa": "3-33 m-matrices",
+"matrices-and-systems-of-equations-booklet-order-and-elements-to-ill-conditioning-qa": "1 m-matrices; 3 m-matrices; 5 m-matrices; 7-17 m-matrices; 19 m-matrices; 21 m-matrices; 23-24 m-matrices m-gaussian; 25 m-gaussian; 27-30 m-gaussian",
+"matrices-practice-qa": "1-4 m-matrices",
+"unit-assessment-practice-matrices-and-systems-of-equations-qa": "1-2 m-gaussian m-matrices",
+"prelim-revision-matrices-qa": "1-2 m-matrices",
+"vectors-qa": "3 m-lines-planes m-vector-products; 4-7 m-lines-planes; 8 m-vector-products; 9-39 m-lines-planes; 40 m-lines-planes m-gaussian; 41 m-lines-planes; 42 m-lines-planes m-gaussian",
+"unit-assessment-practice-vectors-qa": "1 m-vector-products m-lines-planes; 2 m-lines-planes; 3 m-vector-products m-lines-planes; 4-5 m-lines-planes",
+"vector-equation-of-a-line-qa": "1-2 m-lines-planes",
+"vector-lines-and-planes-qa": "1-2 m-lines-planes",
+"complex-numbers-2-qa": "3 m-complex-algebra m-complex-polar; 4-7 m-complex-polar; 8-10 m-complex-algebra; 11-12 m-complex-polar; 13-14 m-complex-polar m-complex-algebra; 15-20 m-complex-polar; 21-22 m-complex-algebra m-complex-polar; 23-32 m-complex-polar; 33-34 m-complex-algebra; 35-41 m-complex-polar",
+"complex-numbers-1-ws": "1-12 m-complex-algebra",
+"complex-numbers-practice-qa": "1-2 m-complex-algebra m-complex-polar; 3-5 m-complex-polar; 6 m-complex-algebra m-complex-polar",
+"loci-in-the-complex-plane-qa": "1-2 m-complex-polar",
+"roots-of-complex-numbers-qa": "1-3 m-complex-polar",
+"prelim-revision-complex-numbers-qa": "1-2 m-complex-algebra m-complex-polar",
+"methods-in-algebra-and-calculus-practice-1-qa": "1 m-partial-fractions m-diff-rules m-diff-functions m-diff-implicit; 2 m-int-standard m-int-methods m-diffeq; 3 m-partial-fractions; 4 m-diff-functions m-diff-rules; 5 m-diff-rules; 6 m-diff-functions m-diff-implicit; 7 m-diff-implicit m-int-standard; 8 m-int-standard m-int-methods; 9-10 m-int-methods; 11-13 m-diffeq",
+"methods-in-algebra-and-calculus-practice-2-qa": "1 m-partial-fractions m-diff-rules m-diff-functions m-diff-implicit; 2 m-int-standard m-int-methods m-diffeq; 3 m-partial-fractions; 4 m-diff-functions m-diff-rules; 5 m-diff-rules; 6 m-diff-functions m-diff-implicit; 7 m-diff-implicit m-int-standard; 8 m-int-standard m-int-methods; 9-10 m-int-methods; 11-13 m-diffeq",
+"methods-in-algebra-and-calculus-practice-3-qa": "1 m-partial-fractions m-diff-rules m-diff-functions m-diff-implicit; 2 m-int-standard m-int-methods m-diffeq; 3 m-partial-fractions; 4 m-diff-functions m-diff-rules; 5 m-diff-rules; 6 m-diff-functions m-diff-implicit; 7 m-diff-implicit m-int-standard; 8 m-int-standard m-int-methods; 9-10 m-int-methods; 11-13 m-diffeq",
+"applications-of-algebra-and-calculus-practice-4-qa": "1 m-binomial m-complex-algebra m-sequences m-series; 2 m-proof m-asymptotes-graphs m-rates-optimisation m-int-applications; 3 m-binomial; 4 m-complex-algebra; 5-6 m-sequences; 7 m-series; 8 m-proof; 9-10 m-asymptotes-graphs; 11 m-rates-optimisation; 12 m-int-applications",
+"applications-of-algebra-and-calculus-practice-5-qa": "1 m-binomial m-complex-algebra m-sequences m-series; 2 m-proof m-asymptotes-graphs m-rates-optimisation m-int-applications; 3 m-binomial; 4 m-complex-algebra; 5-6 m-sequences; 7 m-series; 8 m-proof; 9-10 m-asymptotes-graphs; 11 m-rates-optimisation; 12 m-int-applications",
+"applications-of-algebra-and-calculus-practice-6-qa": "1 m-binomial m-complex-algebra m-sequences m-series; 2 m-proof m-asymptotes-graphs m-rates-optimisation m-int-applications; 3 m-binomial; 4 m-complex-algebra; 5-6 m-sequences; 7 m-series; 8 m-proof; 9-10 m-asymptotes-graphs; 11 m-rates-optimisation; 12 m-int-applications",
+"geometry-proof-and-systems-of-equations-practice-7-qa": "1 m-gaussian m-matrices m-vector-products m-lines-planes; 2 m-complex-polar m-number-theory m-proof; 3 m-gaussian; 4 m-matrices; 5 m-matrices m-vector-products; 6 m-lines-planes; 7 m-complex-polar; 8 m-number-theory m-proof; 9 m-proof",
+"geometry-proof-and-systems-of-equations-practice-8-qa": "1 m-gaussian m-matrices m-vector-products m-lines-planes; 2 m-complex-polar m-number-theory m-proof; 3 m-gaussian; 4 m-matrices; 5 m-matrices m-vector-products; 6 m-lines-planes; 7 m-complex-polar; 8 m-number-theory m-proof; 9 m-proof",
+"geometry-proof-and-systems-of-equations-practice-9-qa": "1 m-gaussian m-matrices m-vector-products m-lines-planes; 2 m-complex-polar m-number-theory m-proof; 3 m-gaussian; 4 m-matrices; 5 m-matrices m-vector-products; 6 m-lines-planes; 7 m-complex-polar; 8 m-number-theory m-proof; 9 m-proof",
+"practice-paper-1-qa": "3 m-sequences m-binomial m-diff-rules m-matrices m-partial-fractions m-gaussian m-int-methods m-diff-implicit; 4 m-int-methods m-asymptotes-graphs m-diffeq; 5 m-sequences m-binomial m-diff-rules m-matrices m-partial-fractions; 6 m-gaussian m-int-methods m-matrices m-diff-implicit; 7 m-asymptotes-graphs m-diffeq",
+"practice-paper-2-qa": "3 m-diff-rules m-diff-functions m-sequences m-matrices m-complex-algebra m-partial-fractions m-int-standard; 4 m-gaussian m-diff-implicit m-binomial m-int-methods m-series m-diffeq; 5 m-diff-rules m-diff-functions m-sequences m-matrices m-complex-algebra; 6 m-partial-fractions m-int-standard m-gaussian m-diff-implicit; 7 m-binomial m-int-methods m-series m-diffeq",
+"practice-paper-3-qa": "3 m-binomial m-complex-algebra m-diff-functions m-int-methods m-proof m-rates-optimisation; 4 m-matrices m-diff-implicit; 5 m-diffeq; 6 m-binomial m-complex-algebra m-diff-functions m-int-methods; 7 m-int-methods m-proof m-complex-algebra; 8 m-rates-optimisation m-matrices m-diff-implicit; 9 m-matrices m-diff-implicit; 10 m-diffeq",
+"practice-paper-4-qa": "3 m-diff-functions m-diff-implicit m-partial-fractions m-binomial m-int-methods m-matrices; 4 m-diff-rules m-diff-functions m-gaussian m-sequences; 5 m-asymptotes-graphs m-int-applications m-diffeq; 6 m-diff-functions m-diff-implicit m-partial-fractions; 7 m-binomial m-int-methods; 8 m-matrices; 9 m-diff-rules m-diff-functions; 10 m-gaussian m-sequences; 11 m-asymptotes-graphs m-int-applications; 12 m-diffeq",
+"practice-paper-5-qa": "3 m-diff-rules m-diff-functions m-partial-fractions m-binomial m-int-methods; 4 m-matrices m-diff-rules m-diff-implicit m-gaussian m-sequences; 5 m-asymptotes-graphs m-int-applications m-diffeq; 6 m-diff-rules m-diff-functions; 7 m-partial-fractions; 8 m-binomial; 9 m-int-methods; 10 m-matrices; 11 m-diff-rules m-diff-implicit; 12 m-gaussian; 13 m-sequences; 14 m-asymptotes-graphs; 15 m-int-applications; 16 m-diffeq",
+"practice-paper-6-qa": "3 m-binomial m-partial-fractions m-sequences; 4 m-series m-number-theory m-complex-polar m-diff-rules m-diff-functions; 5 m-int-applications m-diff-implicit m-int-methods; 7-8 m-binomial; 9-10 m-partial-fractions; 11-12 m-sequences; 13-14 m-series; 15 m-number-theory; 16 m-complex-polar; 17-19 m-diff-rules m-diff-functions; 20 m-int-applications; 21 m-diff-implicit; 22-23 m-int-methods",
+"practice-paper-7-q": "3 m-diff-functions m-diff-implicit m-partial-fractions m-binomial m-int-methods m-matrices; 4 m-diff-rules m-diff-functions m-gaussian m-sequences; 5 m-asymptotes-graphs m-int-applications m-diffeq",
+"practice-paper-8-qa": "3 m-diff-rules m-diff-functions m-int-methods m-complex-polar m-gaussian m-asymptotes-graphs m-binomial; 4 m-diff-implicit m-complex-algebra m-proof m-sequences; 5 m-partial-fractions m-int-standard m-diffeq m-complex-algebra m-diff-implicit m-int-methods; 6 m-asymptotes-graphs; 7 m-diff-rules m-diff-functions m-int-methods m-complex-polar; 8 m-gaussian m-asymptotes-graphs m-binomial; 9 m-int-methods m-diff-implicit; 10 m-diff-implicit m-complex-algebra m-proof; 11 m-sequences; 12 m-partial-fractions m-int-standard m-diffeq; 13 m-complex-algebra m-diff-implicit m-int-methods; 14 m-asymptotes-graphs",
+"practice-paper-9-qa": "3 m-gaussian m-diff-rules m-diff-functions m-complex-algebra m-binomial m-partial-fractions m-int-standard; 4 m-proof m-diffeq m-diff-implicit m-sequences m-int-methods; 5 m-asymptotes-graphs; 6 m-gaussian m-diff-rules m-diff-functions; 7 m-complex-algebra m-binomial m-partial-fractions m-int-standard; 8 m-proof m-diffeq; 9 m-diff-implicit; 10 m-sequences m-int-methods; 11 m-asymptotes-graphs",
+"practice-paper-10-qa": "3 m-diff-rules m-diff-functions m-gaussian m-complex-algebra m-int-methods m-binomial m-asymptotes-graphs; 4 m-rates-optimisation m-proof m-partial-fractions m-int-standard m-asymptotes-graphs; 5 m-sequences m-int-applications; 6 m-diff-rules m-diff-functions m-gaussian; 7 m-complex-algebra m-int-methods m-binomial; 8 m-int-methods m-asymptotes-graphs m-rates-optimisation m-proof; 9 m-partial-fractions m-int-standard m-asymptotes-graphs; 10 m-asymptotes-graphs m-sequences; 11 m-int-applications m-asymptotes-graphs",
+"practice-paper-11-qa": "3 m-diff-rules m-diff-functions m-gaussian m-int-methods m-complex-polar m-int-applications m-diffeq m-proof m-complex-algebra; 4 m-diff-functions m-matrices m-sequences m-int-methods m-diff-implicit m-proof m-partial-fractions m-asymptotes-graphs m-int-applications; 5 m-series m-diffeq m-lines-planes m-complex-polar; 6 m-diff-rules m-diff-functions m-gaussian m-int-methods m-complex-polar m-int-applications m-diffeq m-proof m-complex-algebra m-matrices m-sequences m-diff-implicit; 7 m-proof m-partial-fractions m-asymptotes-graphs m-int-applications m-diff-implicit m-series m-diffeq m-lines-planes m-complex-polar",
+"prelim-mock-2026-27-paper-1-non-calculator-qa": "5 m-diff-rules m-diff-functions m-gaussian; 6 m-complex-polar m-matrices; 7 m-proof m-diffeq; 8 m-diff-implicit m-int-methods; 9 m-diff-rules m-diff-functions m-gaussian m-complex-polar m-matrices m-proof m-diffeq m-diff-implicit m-int-methods",
+"prelim-mock-2026-27-paper-2-calculator-qa": "5 m-diff-rules m-diff-functions m-number-theory m-binomial; 6 m-diff-implicit m-series; 7 m-diff-implicit m-sequences; 8 m-number-theory m-int-applications; 9 m-matrices m-complex-algebra; 10 m-proof; 11 m-rates-optimisation; 12 m-partial-fractions m-int-methods m-diffeq; 13 m-lines-planes; 14 m-diffeq; 15 m-diff-rules m-diff-functions m-number-theory m-binomial m-diff-implicit m-series m-sequences m-int-applications m-matrices m-complex-algebra m-proof m-rates-optimisation m-partial-fractions m-int-methods; 16 m-lines-planes m-diffeq",
+"homework-4-gravitation-2023-q": "1-2 p-gravitation",
+"homework-4-gravitation-2023-ms": "1-2 p-gravitation",
+"homework-5-general-relativity-q": "1-2 p-general-relativity",
+"homework-5-general-relativity-ws": "1-2 p-general-relativity",
+"homework-1-introduction-to-quantum-theory-q": "1-3 p-quantum",
+"homework-1-introduction-to-quantum-theory-ws": "1-2 p-quantum",
+"homework-2-particles-from-space-q": "1-3 p-particles-space",
+"homework-2-particles-from-space-ws": "1-3 p-particles-space",
+"homework-3-simple-harmonic-motion-q": "1-4 p-shm",
+"homework-3-simple-harmonic-motion-ws": "1-4 p-shm",
+"homework-4-waves-q": "1-4 p-waves",
+"homework-4-waves-ws": "1-2 p-waves",
+"homework-5-interference-q": "1-5 p-interference",
+"homework-5-interference-ws": "1-3 p-interference",
+"homework-6-polarisation-q": "1-8 p-polarisation",
+"homework-6-polarisation-ws": "1-3 p-polarisation",
+"homework-1-electric-fields-q": "1-4 p-fields",
+"homework-1-electric-fields-ws": "1-4 p-fields",
+"homework-2-magnetic-fields-q": "1-3 p-fields",
+"homework-2-magnetic-fields-ws": "1-3 p-fields",
+"homework-3-capacitors-and-inductors-q": "1-5 p-circuits",
+"homework-3-capacitors-and-inductors-ws": "1-3 p-circuits",
+"unit-1-tutorial-booklet-rotational-motion-and-astrophysics-qa": "2 p-kinematics; 3-4 p-angular-motion; 5-6 p-rotational-dynamics; 7-8 p-gravitation; 9 p-general-relativity; 10 p-stellar; 13-14 p-kinematics; 15-16 p-angular-motion; 17-18 p-rotational-dynamics; 19-22 p-gravitation; 23 p-general-relativity; 24 p-stellar",
+"unit-2-tutorial-booklet-quanta-and-waves-qa": "3 p-particles-space p-fields; 4 p-quantum; 5 p-shm; 6 p-waves; 7-8 p-uncertainties p-data-analysis; 9-10 p-interference; 11 p-polarisation; 14 p-particles-space p-fields; 15 p-quantum; 16 p-shm; 17-18 p-waves; 19-20 p-uncertainties p-data-analysis; 21-22 p-interference; 23 p-polarisation",
+"unit-3-tutorial-booklet-electricity-qa": "3-7 p-fields; 8 p-fields p-circuits; 9-11 p-circuits; 14-18 p-fields; 19-20 p-circuits",
+"unit-2-homework-booklet-quanta-and-waves-q": "8-10 p-quantum; 11-13 p-particles-space p-fields; 14-17 p-shm; 18-21 p-waves; 22 p-interference; 23 p-interference p-uncertainties; 24-26 p-interference; 27-34 p-polarisation",
+"tutorial-questions-2024-all-three-units-qa": "4-5 p-kinematics; 6 p-kinematics p-angular-motion; 7 p-angular-motion; 8 p-angular-motion p-rotational-dynamics; 9-13 p-rotational-dynamics; 14 p-rotational-dynamics p-gravitation; 15 p-gravitation; 16 p-gravitation p-general-relativity; 17 p-general-relativity; 18 p-general-relativity p-stellar; 19-20 p-stellar; 21 p-kinematics; 22 p-kinematics p-angular-motion; 23 p-rotational-dynamics; 24 p-rotational-dynamics p-gravitation; 25 p-general-relativity p-stellar; 26 p-stellar; 27 p-quantum; 28 p-quantum p-particles-space p-fields; 29-30 p-particles-space p-fields; 31-33 p-shm; 34-35 p-waves; 36 p-waves p-interference; 37-41 p-interference; 42 p-interference p-polarisation; 43 p-polarisation p-quantum p-particles-space; 44 p-shm; 45 p-waves p-interference; 46 p-interference; 47 p-polarisation; 48-65 p-fields; 66-77 p-circuits; 78 p-em-radiation; 79-82 p-fields; 83-84 p-circuits; 85 p-em-radiation",
+"compendium-of-definitions-notes": "1 p-kinematics p-angular-motion; 2 p-rotational-dynamics; 3 p-gravitation p-general-relativity; 4 p-general-relativity; 5 p-stellar; 6-8 p-quantum; 9 p-particles-space; 10-11 p-shm; 12-13 p-waves; 14-17 p-interference; 18-19 p-polarisation; 20-23 p-fields; 24-27 p-circuits; 28 p-em-radiation p-units; 29 p-uncertainties; 30 p-uncertainties p-evaluation p-data-analysis; 31 p-rotational-dynamics; 32-34 p-general-relativity",
+"open-ended-questions-support-materials-notes": "7 p-rotational-dynamics; 8 p-rotational-dynamics p-evaluation; 27-31 p-rotational-dynamics; 32 p-quantum p-shm; 33 p-gravitation p-particles-space; 34 p-rotational-dynamics; 35 p-fields p-angular-motion; 36 p-angular-motion p-gravitation; 37 p-gravitation p-interference; 38 p-polarisation; 39 p-rotational-dynamics p-angular-motion; 40 p-gravitation; 41 p-rotational-dynamics; 42 p-rotational-dynamics p-evaluation p-interference; 43 p-general-relativity p-rotational-dynamics; 44 p-circuits",
+"homework-6-inclined-planes-and-friction-q": "1 k-newton-second k-friction-static; 2 k-friction-static k-equilibrium",
+"homework-6-inclined-planes-and-friction-ws": "1-5 k-newton-second k-friction-static k-equilibrium",
+"homework-12-momentum-impulse-and-collisions-q": "1-2 k-momentum",
+"homework-12-momentum-impulse-and-collisions-ws": "1-4 k-momentum",
+"homework-13-work-and-energy-q": "1 k-work-power k-energy k-momentum; 2 k-work-power k-energy",
+"homework-13-work-and-energy-ws": "1-5 k-work-power k-energy k-momentum",
+"homework-1-straight-line-motion-and-speed-time-graphs-q": "1-2 k-kinematics",
+"homework-1-straight-line-motion-and-speed-time-graphs-ws": "1-6 k-kinematics",
+"homework-2-vector-motion-and-an-aircraft-in-a-wind-q": "1 k-kinematics; 2 k-kinematics k-relative-motion",
+"homework-2-vector-motion-and-an-aircraft-in-a-wind-ws": "1-3 k-kinematics k-relative-motion",
+"homework-3-relative-motion-and-collision-courses-q": "1 k-relative-motion k-kinematics; 2 k-relative-motion",
+"homework-3-relative-motion-and-collision-courses-ws": "1-6 k-relative-motion k-kinematics",
+"homework-4-projectiles-q": "1-2 k-projectiles",
+"homework-4-projectiles-ws": "1-5 k-projectiles",
+"homework-5-relative-motion-projectiles-and-variable-acceleration-q": "1 k-relative-motion k-projectiles; 2 k-projectiles k-kinematics",
+"homework-5-relative-motion-projectiles-and-variable-acceleration-ws": "1-6 k-relative-motion k-projectiles k-kinematics",
+"homework-8-circular-motion-conical-pendulums-and-banked-curves-q": "1 k-circular k-equilibrium; 2 k-circular",
+"homework-8-circular-motion-conical-pendulums-and-banked-curves-ws": "1-4 k-circular k-equilibrium",
+"homework-9-satellites-the-chair-o-plane-and-a-banked-track-q": "1 k-circular",
+"homework-9-satellites-the-chair-o-plane-and-a-banked-track-ws": "1-6 k-circular",
+"homework-14-vertical-circles-and-energy-q": "1 k-circular k-energy k-projectiles; 2 k-circular k-energy",
+"homework-14-vertical-circles-and-energy-ws": "1-6 k-circular k-energy k-projectiles",
+"homework-10-simple-harmonic-motion-q": "1 k-shm",
+"homework-10-simple-harmonic-motion-ws": "1-4 k-shm",
+"homework-11-simple-harmonic-motion-with-springs-and-a-piston-q": "1-2 k-shm",
+"homework-11-simple-harmonic-motion-with-springs-and-a-piston-ws": "1-5 k-shm",
+"homework-15-differentiation-partial-fractions-implicit-and-parametric-equations-q": "1 k-diff k-partial-fractions; 2 k-diff-implicit",
+"homework-15-differentiation-partial-fractions-implicit-and-parametric-equations-ws": "1-6 k-diff k-partial-fractions k-diff-implicit",
+"mechanics-question-bank-q1-138-final-answers-at-the-back-qa": "2 k-equilibrium; 3 k-friction-static k-newton-second; 4 k-work-power k-energy; 5 k-work-power; 6 k-projectiles; 7 k-relative-motion; 8 k-momentum k-energy; 9 k-relative-motion; 10 k-shm k-energy; 11-12 k-shm; 13 k-newton-second k-diffeq-first; 14-15 k-circular; 16 k-circular k-energy; 17 k-circular; 18 k-moments; 19-20 k-centre-of-mass; 21 k-equilibrium k-friction-static k-newton-second k-work-power k-energy k-projectiles k-relative-motion; 22 k-relative-motion k-momentum k-energy k-shm; 23 k-shm k-newton-second k-diffeq-first k-circular k-energy; 24 k-circular k-moments k-centre-of-mass",
+"question-bank-worked-solutions-q1-27-equilibrium-friction-work-and-energy-power-ws": "1-2 k-equilibrium; 3-6 k-friction-static k-newton-second; 7-9 k-work-power k-energy; 10-13 k-work-power",
+"question-bank-worked-solutions-q28-39-projectiles-relative-motion-ws": "1-17 k-projectiles; 18-21 k-relative-motion",
+"question-bank-worked-solutions-q40-80-momentum-resultant-velocity-hooke-s-law-simple-harmo-ws": "1-4 k-relative-motion; 5-6 k-momentum; 7-8 k-momentum k-energy; 9 k-momentum; 10-13 k-relative-motion; 14-17 k-shm k-energy; 18-27 k-shm",
+"question-bank-worked-solutions-q81-124-variable-resisting-forces-circular-motion-gravitati-ws": "1-4 k-shm; 5-12 k-newton-second k-diffeq-first; 13-24 k-circular; 25-32 k-circular k-energy; 33-38 k-circular",
+"question-bank-worked-solutions-q125-138-moments-centres-of-mass-ws": "1-2 k-moments; 3-15 k-centre-of-mass",
+"homework-16-mixed-revision-across-the-course-q": "1 k-momentum k-work-power; 2 k-newton-second k-energy k-circular; 3 k-shm k-moments; 4 k-centre-of-mass",
+"homework-17-integration-friction-on-a-slope-and-relative-motion-q": "1 k-int-methods k-newton-second k-friction-static; 2 k-relative-motion",
+"homework-17-integration-friction-on-a-slope-and-relative-motion-ws": "1-4 k-int-methods k-newton-second k-friction-static k-relative-motion",
+"homework-18-volumes-of-revolution-circular-motion-projectiles-and-moments-q": "1 k-int-applications k-circular k-energy; 2 k-projectiles k-moments",
+"homework-18-volumes-of-revolution-circular-motion-projectiles-and-moments-ws": "1-5 k-int-applications k-circular k-energy k-projectiles k-moments",
+"homework-19-differentiation-resisting-forces-power-and-simple-harmonic-motion-q": "1 k-diff k-newton-second k-diffeq-first k-work-power; 2 k-shm",
+"homework-19-differentiation-resisting-forces-power-and-simple-harmonic-motion-ws": "1-6 k-diff k-newton-second k-diffeq-first k-work-power k-shm",
 };
+// PDFs of worked solutions that are the same pages as the end of the PDF of questions and answers with that name, so one PDF needs them only once.
+const EXTRA_REPEATS = new Set([
+"basic-differentiation-ws",
+"further-differentiation-ws",
+"basic-integration-ws",
+"further-integration-ws",
+"differential-equations-1-ws",
+"differential-equations-2-ws",
+"differential-equations-3-ws",
+"partial-fractions-ws",
+"functions-and-graphs-ws",
+"sequences-and-series-1-ws",
+"sequences-and-series-2-ws",
+"number-theory-and-methods-of-proof-ws",
+"proof-by-induction-ws",
+"gaussian-elimination-ws",
+"matrices-ws",
+"vectors-ws",
+"complex-numbers-2-ws",
+]);
 const MARKING_PICTURES = {"maths-2001":{"parts":2,"q":{"A1":[0,0,646],"A2":[0,652,493],"A3":[0,1151,594],"A4":[0,1751,683],"A5":[0,2440,825],"A6":[0,3271,350],"A7":[0,3627,656],"A8":[0,4289,1445],"A9":[0,5740,1343],"A10":[0,7089,1137],"B1":[0,8232,484],"B2":[0,8722,508],"B3":[0,9236,843],"B4":[0,10085,519],"B5":[0,10610,731],"B6":[1,0,1300]}},"maths-2002":{"parts":1,"q":{"A1":[0,0,305],"A2":[0,311,460],"A3":[0,777,412],"A4":[0,1195,437],"A5":[0,1638,408],"A6":[0,2052,519],"A7":[0,2577,419],"A8":[0,3002,809],"A9":[0,3817,865],"A10":[0,4688,1015],"B1":[0,5709,658],"B2":[0,6373,619],"B3":[0,6998,437],"B4":[0,7441,419],"B5":[0,7866,834]}},"maths-2003":{"parts":1,"q":{"A1":[0,0,343],"A2":[0,349,594],"A3":[0,949,386],"A4":[0,1341,243],"A5":[0,1590,377],"A6":[0,1973,704],"A7":[0,2683,571],"A8":[0,3260,95],"A9":[0,3361,724],"A10":[0,4091,525],"A11":[0,4622,772],"B1":[0,5400,425],"B2":[0,5831,548],"B4":[0,6385,711],"B5":[0,7102,625],"B6":[0,7733,882]}},"maths-2004":{"parts":1,"q":{"1":[0,0,563],"2":[0,569,155],"3":[0,730,491],"4":[0,1227,490],"5":[0,1723,535],"6":[0,2264,278],"7":[0,2548,640],"8":[0,3194,396],"9":[0,3596,322],"10":[0,3924,287],"11":[0,4217,338],"12":[0,4561,479],"13":[0,5046,742],"14":[0,5794,852],"15":[0,6652,1117],"16":[0,7775,887]}},"maths-2005":{"parts":1,"q":{"1":[0,0,617],"2":[0,623,227],"3":[0,856,434],"4":[0,1296,318],"5":[0,1620,664],"6":[0,2290,372],"7":[0,2668,406],"8":[0,3080,679],"9":[0,3765,280],"10":[0,4051,599],"11":[0,4656,471],"12":[0,5133,617],"13":[0,5756,775],"14":[0,6537,868],"15":[0,7411,837]}},"maths-2006":{"parts":1,"q":{"1":[0,0,266],"2":[0,272,431],"3":[0,709,561],"4":[0,1276,576],"6":[0,1858,226],"7":[0,2090,221],"8":[0,2317,430],"9":[0,2753,293],"10":[0,3052,520],"11":[0,3578,475],"12":[0,4059,498],"13":[0,4563,310],"14":[0,4879,737],"15":[0,5622,689],"16":[0,6317,999],"17":[0,7322,1248]}},"maths-2007":{"parts":1,"q":{"1":[0,0,176],"2":[0,182,650],"3":[0,838,287],"4":[0,1131,735],"5":[0,1872,458],"6":[0,2336,793],"7":[0,3135,439],"8":[0,3580,480],"9":[0,4066,562],"10":[0,4634,931],"11":[0,5571,548],"12":[0,6125,375],"13":[0,6506,955],"14":[0,7467,1117],"15":[0,8590,745],"16":[0,9341,806]}},"maths-2008":{"parts":1,"q":{"1":[0,0,167],"2":[0,173,474],"3":[0,653,353],"4":[0,1012,569],"5":[0,1587,852],"6":[0,2445,402],"7":[0,2853,257],"8":[0,3116,457],"9":[0,3579,225],"10":[0,3810,431],"11":[0,4247,354],"12":[0,4607,598],"13":[0,5211,829],"14":[0,6046,1163],"15":[0,7215,508],"16":[0,7729,696]}},"maths-2009":{"parts":1,"q":{"1":[0,0,1337],"2":[0,1343,479],"3":[0,1828,438],"4":[0,2272,547],"5":[0,2825,652],"6":[0,3483,723],"7":[0,4212,659],"8":[0,4877,359],"9":[0,5242,361],"10":[0,5609,344],"11":[0,5959,380],"12":[0,6345,598],"13":[0,6949,1380],"14":[0,8335,675],"15":[0,9016,1242],"16":[0,10264,1420]}},"maths-2010":{"parts":1,"q":{"1":[0,0,526],"2":[0,532,393],"3":[0,931,445],"4":[0,1382,410],"5":[0,1798,423],"6":[0,2227,324],"7":[0,2557,590],"8":[0,3153,459],"9":[0,3618,985],"10":[0,4609,215],"11":[0,4830,475],"12":[0,5311,304],"13":[0,5621,666],"14":[0,6293,1315],"15":[0,7614,618],"16":[0,8238,767]}},"maths-2011":{"parts":1,"q":{"1":[0,0,453],"2":[0,459,257],"3":[0,722,1243],"4":[0,1971,471],"5":[0,2448,803],"6":[0,3257,611],"7":[0,3874,1080],"8":[0,4960,308],"9":[0,5274,790],"10":[0,6070,339],"11":[0,6415,776],"12":[0,7197,393],"13":[0,7596,1195],"14":[0,8797,868],"15":[0,9671,1017],"16":[0,10694,1237]}},"maths-2012":{"parts":1,"q":{"1":[0,0,824],"2":[0,830,443],"3":[0,1279,479],"4":[0,1764,388],"5":[0,2158,1078],"6":[0,3242,945],"7":[0,4193,467],"8":[0,4666,560],"9":[0,5232,854],"10":[0,6092,493],"11":[0,6591,449],"12":[0,7046,413],"13":[0,7465,859],"14":[0,8330,892],"15":[0,9228,1146],"16":[0,10380,1073]}},"maths-2013":{"parts":2,"q":{"1":[0,0,766],"2":[0,772,518],"3":[0,1296,1302],"4":[0,2604,1070],"5":[0,3680,839],"6":[0,4525,1262],"7":[0,5793,954],"8":[0,6753,658],"9":[0,7417,1329],"10":[0,8752,2145],"11":[1,0,1212],"12":[1,1218,900],"13":[1,2124,1351],"14":[1,3481,1599],"15":[1,5086,1669],"16":[1,6761,2324],"17":[1,9091,2691]}},"maths-2014":{"parts":2,"q":{"1":[0,0,1305],"2":[0,1311,1175],"3":[0,2492,1028],"4":[0,3526,792],"5":[0,4324,1111],"6":[0,5441,1251],"7":[0,6698,1501],"8":[0,8205,1178],"9":[0,9389,1985],"10":[1,0,903],"11":[1,909,1326],"12":[1,2241,1251],"13":[1,3498,1437],"14":[1,4941,1768],"15":[1,6715,2585],"16":[1,9306,1984]}},"maths-2015":{"parts":2,"q":{"1":[0,0,575],"2":[0,581,1131],"3":[0,1718,958],"4":[0,2682,862],"5":[0,3550,506],"6":[0,4062,1069],"7":[0,5137,577],"8":[0,5720,500],"9":[0,6226,1707],"10":[0,7939,1249],"11":[0,9194,711],"12":[0,9911,518],"13":[0,10435,1013],"14":[1,0,914],"15":[1,920,1761],"16":[1,2687,1674],"17":[1,4367,3113],"18":[1,7486,2529]}},"maths-2016":{"parts":3,"q":{"1":[0,0,1462],"2":[0,1468,1437],"3":[0,2911,981],"4":[0,3898,943],"5":[0,4847,1236],"6":[0,6089,2592],"7":[0,8687,1951],"8":[1,0,3167],"9":[1,3173,1254],"10":[1,4433,881],"11":[1,5320,1401],"12":[1,6727,1641],"13":[1,8374,1444],"14":[1,9824,1553],"15":[2,0,1485],"16":[2,1491,5301]}},"maths-2017":{"parts":3,"q":{"1":[0,0,974],"2":[0,980,1313],"3":[0,2299,1331],"4":[0,3636,854],"5":[0,4496,1099],"6":[0,5601,1399],"7":[0,7006,1097],"8":[0,8109,665],"9":[0,8780,976],"10":[0,9762,866],"11":[0,10634,1270],"12":[1,0,2457],"13":[1,2463,1276],"14":[1,3745,1762],"15":[1,5513,2334],"16":[1,7853,1033],"17":[2,0,3906],"18":[2,3912,1381]}},"maths-2018":{"parts":3,"q":{"1":[0,0,1725],"2":[0,1731,1090],"3":[0,2827,1835],"4":[0,4668,706],"5":[0,5380,555],"6":[0,5941,987],"7":[0,6934,1125],"8":[0,8065,1258],"9":[0,9329,1917],"10":[1,0,1571],"11":[1,1577,2531],"12":[1,4114,1700],"13":[1,5820,1345],"14":[1,7171,1771],"15":[1,8948,1830],"16":[2,0,2901],"17":[2,2907,2269]}},"maths-2019":{"parts":3,"q":{"1":[0,0,2594],"2":[0,2600,1573],"3":[0,4179,1207],"4":[0,5392,2013],"5":[0,7411,1381],"6":[0,8798,1087],"7":[0,9891,999],"8":[0,10896,628],"9":[1,0,1873],"10":[1,1879,965],"11":[1,2850,2235],"12":[1,5091,1143],"13":[1,6240,1195],"14":[1,7441,1812],"15":[2,0,2782],"16":[2,2788,1443],"17":[2,4237,2557],"18":[2,6800,2386]}},"maths-2021-p1":{"parts":1,"q":{"1":[0,0,598],"2":[0,604,391],"3":[0,1001,253],"4":[0,1260,540],"5":[0,1806,187],"6":[0,1999,329],"7":[0,2334,1364],"8":[0,3704,878]}},"maths-2021-p2":{"parts":1,"q":{"1":[0,0,186],"2":[0,192,400],"3":[0,598,303],"4":[0,907,585],"5":[0,1498,467],"6":[0,1971,365],"7":[0,2342,652],"8":[0,3000,757],"9":[0,3763,949],"10":[0,4718,891],"11":[0,5615,771],"12":[0,6392,828],"13":[0,7226,809]}},"maths-2022-p1":{"parts":1,"q":{"1":[0,0,1316],"2":[0,1322,666],"3":[0,1994,516],"4":[0,2516,1320],"5":[0,3842,1416],"6":[0,5264,1131],"7":[0,6401,2739]}},"maths-2022-p2":{"parts":2,"q":{"1":[0,0,974],"2":[0,980,436],"3":[0,1422,527],"4":[0,1955,617],"5":[0,2578,551],"6":[0,3135,1861],"7":[0,5002,1246],"8":[0,6254,1310],"9":[0,7570,2142],"10":[0,9718,2019],"11":[1,0,1129],"12":[1,1135,1724],"13":[1,2865,2587]}},"maths-2023-p1":{"parts":1,"q":{"1":[0,0,546],"2":[0,552,867],"3":[0,1425,759],"4":[0,2190,1164],"5":[0,3360,1348],"6":[0,4714,1303],"7":[0,6023,711],"8":[0,6740,874],"9":[0,7620,1522]}},"maths-2023-p2":{"parts":2,"q":{"1":[0,0,488],"2":[0,494,728],"3":[0,1228,1848],"4":[0,3082,649],"5":[0,3737,1716],"6":[0,5459,1012],"7":[0,6477,1348],"8":[0,7831,1010],"9":[0,8847,1158],"10":[0,10011,1224],"11":[1,0,1449],"12":[1,1455,1849],"13":[1,3310,2201],"14":[1,5517,898],"15":[1,6421,1947]}},"maths-2024-p1":{"parts":1,"q":{"1":[0,0,1091],"2":[0,1097,910],"3":[0,2013,1362],"4":[0,3381,1263],"5":[0,4650,1088],"6":[0,5744,1088],"7":[0,6838,1277],"8":[0,8121,1993]}},"maths-2024-p2":{"parts":2,"q":{"1":[0,0,1015],"2":[0,1021,573],"3":[0,1600,1161],"4":[0,2767,674],"5":[0,3447,2761],"6":[0,6214,1951],"7":[0,8171,2126],"8":[0,10303,1098],"9":[1,0,1138],"10":[1,1144,947],"11":[1,2097,840],"12":[1,2943,715],"13":[1,3664,2419],"14":[1,6089,1714],"15":[1,7809,3503]}},"maths-2025-p1":{"parts":1,"q":{"1":[0,0,977],"2":[0,983,867],"3":[0,1856,588],"4":[0,2450,1090],"5":[0,3546,484],"6":[0,4036,1619],"7":[0,5661,1749],"8":[0,7416,2290]}},"maths-2025-p2":{"parts":2,"q":{"1":[0,0,470],"2":[0,476,543],"3":[0,1025,905],"4":[0,1936,676],"5":[0,2618,894],"6":[0,3518,1740],"7":[0,5264,1725],"8":[0,6995,866],"9":[0,7867,966],"10":[0,8839,779],"11":[0,9624,995],"12":[1,0,1428],"13":[1,1434,1928],"14":[1,3368,1043],"15":[1,4417,2170],"16":[1,6593,1948],"17":[1,8547,1751],"18":[1,10304,1148]}},"maths-2026-p1":{"parts":1,"q":{"1":[0,0,1028],"2":[0,1034,876],"3":[0,1916,930],"4":[0,2852,748],"5":[0,3606,1903],"6":[0,5515,1830],"7":[0,7351,2022]}},"maths-2026-p2":{"parts":2,"q":{"1":[0,0,462],"2":[0,468,1237],"3":[0,1711,2842],"4":[0,4559,765],"5":[0,5330,1155],"6":[0,6491,2012],"7":[0,8509,977],"8":[0,9492,819],"9":[0,10317,1508],"10":[1,0,1095],"11":[1,1101,1045],"12":[1,2152,2515],"13":[1,4673,1610],"14":[1,6289,1871],"15":[1,8166,2020],"16":[1,10192,1070]}},"maths-exemplar-2016":{"parts":2,"q":{"1":[0,0,734],"2":[0,740,1145],"3":[0,1891,909],"4":[0,2806,604],"5":[0,3416,911],"6":[0,4333,618],"7":[0,4957,1176],"8":[0,6139,1790],"9":[0,7935,481],"10":[0,8422,673],"11":[0,9101,486],"12":[0,9593,753],"13":[0,10352,660],"14":[0,11018,818],"15":[1,0,623],"16":[1,629,1527],"17":[1,2162,1255],"18":[1,3423,2234]}},"maths-specimen-2016":{"parts":2,"q":{"1":[0,0,430],"2":[0,436,538],"3":[0,980,543],"4":[0,1529,649],"5":[0,2184,537],"6":[0,2727,482],"7":[0,3215,550],"8":[0,3771,1146],"9":[0,4923,655],"10":[0,5584,438],"11":[0,6028,723],"12":[0,6757,655],"13":[0,7418,1269],"14":[0,8693,1264],"15":[0,9963,822],"16":[1,0,2052],"17":[1,2058,1357]}},"maths-specimen-p1":{"parts":1,"q":{"1":[0,0,331],"2":[0,337,238],"3":[0,581,507],"4":[0,1094,331],"5":[0,1431,812],"6":[0,2249,335],"7":[0,2590,737],"8":[0,3333,1217]}},"maths-specimen-p2":{"parts":1,"q":{"1":[0,0,448],"2":[0,454,528],"3":[0,988,515],"4":[0,1509,521],"5":[0,2036,586],"6":[0,2628,460],"7":[0,3094,1154],"8":[0,4254,608],"9":[0,4868,429],"10":[0,5303,488],"11":[0,5797,684],"12":[0,6487,811],"13":[0,7304,1034]}},"mechanics-2002":{"parts":1,"q":{"1":[0,0,625],"2":[0,631,292],"3":[0,929,370],"4":[0,1305,1133],"5":[0,2444,597],"6":[0,3047,545],"7":[0,3598,1345],"8":[0,4949,2560],"9":[0,7515,1893],"10":[0,9414,2536]}},"mechanics-2003":{"parts":1,"q":{"C1":[0,0,613],"C2":[0,619,397],"C3":[0,1022,796],"C4":[0,1824,918],"C5":[0,2748,536],"C6":[0,3290,546],"C7":[0,3842,1223],"C8":[0,5071,1263],"C9":[0,6340,1395]}},"mechanics-2004":{"parts":1,"q":{"C1":[0,0,370],"C2":[0,376,455],"C3":[0,837,432],"C4":[0,1275,797],"C5":[0,2078,442],"C6":[0,2526,462],"C7":[0,2994,912],"C8":[0,3912,887],"C9":[0,4805,1203],"D2":[0,6014,360],"D4":[0,6380,395],"D5":[0,6781,971]}},"mechanics-2005":{"parts":1,"q":{"A1":[0,0,120],"A2":[0,126,260],"A3":[0,392,181],"A4":[0,579,249],"A5":[0,834,495],"A6":[0,1335,398],"A7":[0,1739,478],"A8":[0,2223,567],"A9":[0,2796,866],"A10":[0,3668,920],"A11":[0,4594,830],"B1":[0,5430,278],"B3":[0,5714,309],"B5":[0,6029,466],"B6":[0,6501,1403]}},"mechanics-2006":{"parts":1,"q":{"A1":[0,0,321],"A2":[0,327,558],"A3":[0,891,633],"A4":[0,1530,706],"A5":[0,2242,573],"A6":[0,2821,953],"A7":[0,3780,1222],"A8":[0,5008,1388],"A9":[0,6402,1468],"B2":[0,7876,422],"B4":[0,8304,364],"B5":[0,8674,398],"B6":[0,9078,567]}},"mechanics-2007":{"parts":2,"q":{"A1":[0,0,768],"A2":[0,774,612],"A3":[0,1392,602],"A4":[0,2000,801],"A5":[0,2807,1268],"A6":[0,4081,1013],"A7":[0,5100,868],"A8":[0,5974,1942],"A9":[0,7922,3545],"A10":[1,0,2545],"A11":[1,2551,2631],"B1":[1,5188,511],"B3":[1,5705,725],"B5":[1,6436,1304],"B6":[1,7746,1337]}},"mechanics-2008":{"parts":1,"q":{"A1":[0,0,298],"A2":[0,304,452],"A3":[0,762,582],"A4":[0,1350,310],"A5":[0,1666,285],"A6":[0,1957,632],"A7":[0,2595,870],"A8":[0,3471,626],"A9":[0,4103,842],"A10":[0,4951,1125],"B2":[0,6082,90],"B3":[0,6178,336],"B4":[0,6520,290],"B6":[0,6816,850]}},"mechanics-2009":{"parts":1,"q":{"A1":[0,0,455],"A2":[0,461,555],"A3":[0,1022,272],"A4":[0,1300,515],"A5":[0,1821,919],"A6":[0,2746,542],"A7":[0,3294,493],"A8":[0,3793,745],"A9":[0,4544,1043],"A10":[0,5593,1188],"A11":[0,6787,842],"B2":[0,7635,469],"B3":[0,8110,545],"B5":[0,8661,539],"B6":[0,9206,532]}},"mechanics-2010":{"parts":1,"q":{"A1":[0,0,420],"A2":[0,426,420],"A3":[0,852,555],"A4":[0,1413,830],"A5":[0,2249,286],"A6":[0,2541,552],"A7":[0,3099,602],"A8":[0,3707,1428],"A9":[0,5141,1063],"A10":[0,6210,894],"A11":[0,7110,1221],"B1":[0,8337,352],"B3":[0,8695,416],"B4":[0,9117,318]}},"mechanics-2011":{"parts":1,"q":{"A1":[0,0,268],"A2":[0,274,681],"A3":[0,961,917],"A4":[0,1884,1054],"A5":[0,2944,768],"A6":[0,3718,606],"A7":[0,4330,768],"A8":[0,5104,2591],"A9":[0,7701,1372],"A10":[0,9079,1263],"B1":[0,10348,371],"B3":[0,10725,241],"B5":[0,10972,155],"B6":[0,11133,529]}},"mechanics-2012":{"parts":2,"q":{"A1":[0,0,649],"A2":[0,655,751],"A3":[0,1412,661],"A4":[0,2079,1067],"A5":[0,3152,1290],"A6":[0,4448,1382],"A7":[0,5836,1156],"A8":[0,6998,1416],"A9":[0,8420,1283],"A10":[0,9709,1387],"B2":[0,11102,311],"B4":[0,11419,527],"B5":[1,0,866]}},"mechanics-2013":{"parts":2,"q":{"A1":[0,0,505],"A2":[0,511,838],"A3":[0,1355,1213],"A4":[0,2574,708],"A5":[0,3288,1294],"A6":[0,4588,1268],"A7":[0,5862,1273],"A8":[0,7141,1368],"A9":[0,8515,1364],"A10":[0,9885,1368],"A11":[1,0,1388],"B1":[1,1394,604],"B3":[1,2004,1052],"B5":[1,3062,2070],"B6":[1,5138,2889]}},"mechanics-2014":{"parts":2,"q":{"A1":[0,0,1039],"A2":[0,1045,533],"A3":[0,1584,1184],"A4":[0,2774,813],"A5":[0,3593,1042],"A6":[0,4641,2962],"A7":[0,7609,2342],"A8":[0,9957,1189],"A9":[1,0,2882],"A10":[1,2888,1676],"B1":[1,4570,505],"B3":[1,5081,786],"B6":[1,5873,1913]}},"mechanics-2015":{"parts":2,"q":{"A1":[0,0,724],"A2":[0,730,972],"A3":[0,1708,1458],"A4":[0,3172,795],"A5":[0,3973,936],"A6":[0,4915,1217],"A7":[0,6138,2249],"A8":[0,8393,1844],"A9":[0,10243,1579],"A10":[1,0,1485],"B1":[1,1491,322],"B3":[1,1819,900],"B5":[1,2725,1315],"B6":[1,4046,1471]}},"mechanics-2016":{"parts":3,"q":{"1":[0,0,979],"2":[0,985,553],"3":[0,1544,648],"4":[0,2198,617],"5":[0,2821,899],"6":[0,3726,1135],"7":[0,4867,1451],"8":[0,6324,1259],"9":[0,7589,1291],"10":[0,8886,1128],"11":[0,10020,932],"12":[1,0,3417],"13":[1,3423,1151],"14":[1,4580,1069],"15":[1,5655,1691],"16":[1,7352,3387],"17":[2,0,1271]}},"mechanics-2017":{"parts":3,"q":{"1":[0,0,1827],"2":[0,1833,1651],"3":[0,3490,723],"4":[0,4219,1360],"5":[0,5585,668],"6":[0,6259,658],"7":[0,6923,789],"8":[0,7718,839],"9":[0,8563,2015],"10":[0,10584,883],"11":[1,0,681],"12":[1,687,1370],"13":[1,2063,2350],"14":[1,4419,1889],"15":[1,6314,1174],"16":[1,7494,856],"17":[2,0,4150]}},"mechanics-2018":{"parts":3,"q":{"1":[0,0,774],"2":[0,780,1101],"3":[0,1887,1442],"4":[0,3335,493],"5":[0,3834,679],"6":[0,4519,515],"7":[0,5040,1200],"8":[0,6246,599],"9":[0,6851,4287],"10":[1,0,1966],"11":[1,1972,2049],"12":[1,4027,1962],"13":[1,5995,795],"14":[1,6796,2309],"15":[1,9111,1010],"16":[1,10127,1185],"17":[2,0,955]}},"mechanics-2019":{"parts":2,"q":{"1":[0,0,514],"2":[0,520,1297],"3":[0,1823,545],"4":[0,2374,749],"5":[0,3129,628],"6":[0,3763,843],"7":[0,4612,536],"8":[0,5154,772],"9":[0,5932,576],"10":[0,6514,521],"11":[0,7041,729],"12":[0,7776,1411],"13":[0,9193,1691],"14":[1,0,1366],"15":[1,1372,2255],"16":[1,3633,1782],"17":[1,5421,741]}},"mechanics-2021":{"parts":1,"q":{"1":[0,0,261],"2":[0,267,290],"3":[0,563,336],"4":[0,905,556],"5":[0,1467,473],"6":[0,1946,366],"7":[0,2318,1284],"8":[0,3608,548],"9":[0,4162,658],"10":[0,4826,546],"11":[0,5378,467],"12":[0,5851,640],"13":[0,6497,867],"14":[0,7370,1388],"15":[0,8764,335],"16":[0,9105,663],"17":[0,9774,354],"18":[0,10134,719]}},"mechanics-2022":{"parts":2,"q":{"1":[0,0,719],"2":[0,725,556],"3":[0,1287,765],"4":[0,2058,419],"5":[0,2483,563],"6":[0,3052,1027],"7":[0,4085,538],"8":[0,4629,578],"9":[0,5213,1616],"10":[0,6835,1243],"11":[0,8084,687],"12":[0,8777,1778],"13":[0,10561,1104],"14":[1,0,936],"15":[1,942,1951],"16":[1,2899,937]}},"mechanics-2023":{"parts":2,"q":{"1":[0,0,465],"2":[0,471,369],"3":[0,846,1034],"4":[0,1886,619],"5":[0,2511,595],"6":[0,3112,361],"7":[0,3479,470],"8":[0,3955,693],"9":[0,4654,757],"10":[0,5417,1151],"11":[0,6574,536],"12":[0,7116,581],"13":[0,7703,645],"14":[0,8354,796],"15":[0,9156,668],"16":[0,9830,755],"17":[0,10591,878],"18":[1,0,1217],"19":[1,1223,946]}},"mechanics-2024":{"parts":2,"q":{"1":[0,0,447],"2":[0,453,775],"3":[0,1234,474],"4":[0,1714,667],"5":[0,2387,512],"6":[0,2905,418],"7":[0,3329,798],"8":[0,4133,995],"9":[0,5134,1237],"10":[0,6377,502],"11":[0,6885,583],"12":[0,7474,1166],"13":[0,8646,590],"14":[0,9242,399],"15":[0,9647,1743],"16":[0,11396,476],"17":[1,0,799],"18":[1,805,1203],"19":[1,2014,2866],"20":[1,4886,870]}},"mechanics-2025":{"parts":3,"q":{"1":[0,0,999],"2":[0,1005,551],"3":[0,1562,435],"4":[0,2003,707],"5":[0,2716,1852],"6":[0,4574,799],"7":[0,5379,1119],"8":[0,6504,1048],"9":[0,7558,845],"10":[0,8409,1231],"11":[0,9646,754],"12":[0,10406,849],"13":[0,11261,622],"14":[1,0,1226],"15":[1,1232,1355],"16":[1,2593,1559],"17":[1,4158,3158],"18":[1,7322,1885],"19":[1,9213,2195],"20":[2,0,1778]}},"mechanics-2026":{"parts":3,"q":{"1":[0,0,680],"2":[0,686,636],"3":[0,1328,565],"4":[0,1899,953],"5":[0,2858,1268],"6":[0,4132,772],"7":[0,4910,1921],"8":[0,6837,1803],"9":[0,8646,1068],"10":[0,9720,1745],"11":[1,0,2120],"12":[1,2126,1390],"13":[1,3522,2138],"14":[1,5666,1481],"15":[1,7153,1818],"16":[1,8977,1877],"17":[1,10860,1075],"18":[2,0,1969],"19":[2,1975,1310],"20":[2,3291,1531]}},"mechanics-exemplar-2015":{"parts":2,"q":{"1":[0,0,1384],"2":[0,1390,762],"3":[0,2158,1257],"4":[0,3421,835],"5":[0,4262,914],"6":[0,5182,889],"7":[0,6077,1123],"8":[0,7206,1585],"9":[0,8797,1846],"10":[0,10649,750],"11":[1,0,2095],"12":[1,2101,2232],"13":[1,4339,1847],"14":[1,6192,1649],"15":[1,7847,1365],"16":[1,9218,1366]}},"mechanics-specimen":{"parts":2,"q":{"1":[0,0,413],"2":[0,419,404],"3":[0,829,707],"4":[0,1542,442],"5":[0,1990,431],"6":[0,2427,529],"7":[0,2962,548],"8":[0,3516,283],"9":[0,3805,500],"10":[0,4311,485],"11":[0,4802,572],"12":[0,5380,1268],"13":[0,6654,604],"14":[0,7264,1609],"15":[0,8879,449],"16":[0,9334,786],"17":[0,10126,749],"18":[1,0,1120]}},"mechanics-specimen-2015":{"parts":2,"q":{"1":[0,0,442],"2":[0,448,360],"3":[0,814,669],"4":[0,1489,1521],"5":[0,3016,725],"6":[0,3747,552],"7":[0,4305,479],"8":[0,4790,1264],"9":[0,6060,1258],"10":[0,7324,1012],"11":[0,8342,634],"12":[0,8982,869],"13":[0,9857,805],"14":[1,0,1509],"15":[1,1515,1499],"16":[1,3020,832],"17":[1,3858,1204]}},"physics-2001":{"parts":1,"q":{"1":[0,0,1163],"2":[0,1169,1188],"3":[0,2363,1045],"4":[0,3414,947],"5":[0,4367,1142],"6":[0,5515,1167],"7":[0,6688,1170],"8":[0,7864,914],"9":[0,8784,938],"10":[0,9728,869],"11":[0,10603,922]}},"physics-2002":{"parts":1,"q":{"2":[0,0,952],"3":[0,958,1095],"4":[0,2059,1212],"5":[0,3277,549],"6":[0,3832,1036],"7":[0,4874,1384],"8":[0,6264,1380],"9":[0,7650,674],"10":[0,8330,973],"11":[0,9309,1098]}},"physics-2003":{"parts":2,"q":{"1":[0,0,2964],"2":[0,2970,1431],"3":[0,4407,1417],"4":[0,5830,1427],"5":[0,7263,1421],"6":[0,8690,967],"7":[0,9663,611],"8":[0,10280,1375],"9":[1,0,1271],"10":[1,1277,943],"11":[1,2226,1114],"12":[1,3346,1221]}},"physics-2004":{"parts":1,"q":{"2":[0,0,1046],"3":[0,1052,1030],"4":[0,2088,798],"5":[0,2892,1010],"6":[0,3908,733],"7":[0,4647,2075],"8":[0,6728,664],"9":[0,7398,730],"10":[0,8134,1160],"11":[0,9300,898],"12":[0,10204,793],"13":[0,11003,975]}},"physics-2005":{"parts":1,"q":{"1":[0,0,1099],"2":[0,1105,1042],"3":[0,2153,974],"4":[0,3133,883],"5":[0,4022,790],"6":[0,4818,1230],"7":[0,6054,840],"8":[0,6900,1030],"9":[0,7936,958],"10":[0,8900,949],"11":[0,9855,868]}},"physics-2006":{"parts":1,"q":{"1":[0,0,1732],"2":[0,1738,1172],"3":[0,2916,1225],"4":[0,4147,589],"5":[0,4742,1181],"6":[0,5929,1082],"7":[0,7017,1205],"8":[0,8228,600],"10":[0,8834,855],"11":[0,9695,1197]}},"physics-2007":{"parts":1,"q":{"2":[0,0,1207],"3":[0,1213,1514],"4":[0,2733,860],"5":[0,3599,1435],"6":[0,5040,930],"7":[0,5976,855],"8":[0,6837,1523],"9":[0,8366,650],"10":[0,9022,783],"11":[0,9811,1180]}},"physics-2008":{"parts":2,"q":{"1":[0,0,1050],"2":[0,1056,2071],"3":[0,3133,1275],"4":[0,4414,1173],"5":[0,5593,1516],"6":[0,7115,1273],"7":[0,8394,1674],"8":[0,10074,1859],"10":[1,0,1032],"11":[1,1038,785]}},"physics-2009":{"parts":2,"q":{"1":[0,0,1626],"2":[0,1632,1501],"3":[0,3139,1528],"4":[0,4673,1502],"5":[0,6181,1327],"6":[0,7514,1362],"7":[0,8882,1228],"8":[0,10116,996],"9":[1,0,1618],"10":[1,1624,1013]}},"physics-2010":{"parts":2,"q":{"1":[0,0,1582],"2":[0,1588,517],"3":[0,2111,1324],"4":[0,3441,1230],"5":[0,4677,768],"6":[0,5451,1394],"7":[0,6851,1255],"8":[0,8112,1428],"9":[0,9546,420],"10":[0,9972,1365],"11":[1,0,919]}},"physics-2011":{"parts":2,"q":{"1":[0,0,1842],"2":[0,1848,1240],"3":[0,3094,1636],"4":[0,4736,1237],"5":[0,5979,2367],"6":[0,8352,2333],"7":[1,0,1682],"8":[1,1688,1158],"9":[1,2852,1206],"10":[1,4064,1030]}},"physics-2012":{"parts":2,"q":{"2":[0,0,1966],"3":[0,1972,1800],"4":[0,3778,1876],"5":[0,5660,1841],"6":[0,7507,1271],"7":[0,8784,1639],"8":[0,10429,1051],"9":[1,0,1278],"11":[1,1284,1068]}},"physics-2013":{"parts":5,"q":{"1":[0,0,3183],"2":[0,3189,3974],"3":[0,7169,1985],"4":[1,0,3139],"5":[1,3145,5418],"6":[1,8569,2282],"7":[2,0,2995],"8":[2,3001,3334],"9":[2,6341,2261],"10":[3,0,3873],"11":[3,3879,2252],"12":[3,6137,1621],"13":[3,7764,2134],"14":[4,0,1731],"15":[4,1737,2457],"16":[4,4200,816]}},"physics-2013-old":{"parts":4,"q":{"1":[0,0,3271],"2":[0,3277,3833],"3":[0,7116,3419],"4":[1,0,3081],"5":[1,3087,3194],"6":[1,6287,3445],"7":[2,0,3812],"8":[2,3818,1931],"9":[2,5755,1752],"10":[2,7513,1735],"11":[3,0,3694],"12":[3,3700,2690],"13":[3,6396,1362]}},"physics-2014":{"parts":2,"q":{"1":[0,0,1086],"2":[0,1092,1142],"3":[0,2240,1071],"4":[0,3317,1348],"5":[0,4671,303],"6":[0,4980,1510],"7":[0,6496,1869],"8":[0,8371,1246],"9":[0,9623,935],"10":[0,10564,760],"11":[1,0,704],"12":[1,710,505],"13":[1,1221,1296],"14":[1,2523,391],"15":[1,2920,1221]}},"physics-2014-old":{"parts":2,"q":{"1":[0,0,1126],"2":[0,1132,1112],"3":[0,2250,1041],"4":[0,3297,1178],"5":[0,4481,1456],"6":[0,5943,1754],"7":[0,7703,2476],"8":[1,0,1841],"9":[1,1847,1432],"10":[1,3285,1153],"11":[1,4444,740],"12":[1,5190,1096],"13":[1,6292,832]}},"physics-2015":{"parts":2,"q":{"1":[0,0,1553],"2":[0,1559,1041],"3":[0,2606,544],"4":[0,3156,991],"5":[0,4153,1428],"6":[0,5587,1444],"7":[0,7037,1054],"8":[0,8097,1285],"9":[0,9388,1432],"10":[1,0,1258],"11":[1,1264,997],"12":[1,2267,1722]}},"physics-2015-old":{"parts":2,"q":{"2":[0,0,1445],"3":[0,1451,2022],"4":[0,3479,1482],"5":[0,4967,956],"6":[0,5929,1854],"7":[0,7789,1480],"8":[0,9275,1131],"9":[1,0,777],"11":[1,783,1343]}},"physics-2016":{"parts":2,"q":{"1":[0,0,471],"2":[0,477,1231],"3":[0,1714,1060],"4":[0,2780,946],"5":[0,3732,612],"6":[0,4350,1319],"7":[0,5675,796],"8":[0,6477,1448],"9":[0,7931,1179],"10":[0,9116,1801],"11":[0,10923,713],"12":[1,0,790],"13":[1,796,1465],"14":[1,2267,850],"15":[1,3123,869],"16":[1,3998,1584]}},"physics-2017":{"parts":2,"q":{"1":[0,0,675],"2":[0,681,1390],"3":[0,2077,1383],"4":[0,3466,1148],"5":[0,4620,1278],"6":[0,5904,1281],"7":[0,7191,877],"8":[0,8074,1515],"9":[0,9595,1253],"10":[1,0,1654],"11":[1,1660,1144],"12":[1,2810,777],"13":[1,3593,1970],"14":[1,5569,1227]}},"physics-2018":{"parts":2,"q":{"1":[0,0,544],"2":[0,550,1467],"3":[0,2023,800],"4":[0,2829,1002],"5":[0,3837,967],"6":[0,4810,1250],"7":[0,6066,1363],"8":[0,7435,1285],"9":[0,8726,1558],"10":[0,10290,758],"11":[1,0,1009],"12":[1,1015,693],"13":[1,1714,791],"14":[1,2511,2097],"15":[1,4614,834]}},"physics-2019":{"parts":2,"q":{"1":[0,0,673],"2":[0,679,865],"3":[0,1550,492],"4":[0,2048,1105],"5":[0,3159,736],"6":[0,3901,935],"7":[0,4842,681],"8":[0,5529,721],"9":[0,6256,1105],"10":[0,7367,1628],"11":[0,9001,1032],"12":[0,10039,1612],"13":[1,0,991],"14":[1,997,977],"15":[1,1980,865],"16":[1,2851,844]}},"physics-2021":{"parts":2,"q":{"1":[0,0,665],"2":[0,671,879],"3":[0,1556,665],"4":[0,2227,1156],"5":[0,3389,918],"6":[0,4313,1041],"7":[0,5360,865],"8":[0,6231,1610],"9":[0,7847,1578],"10":[0,9431,912],"11":[0,10349,742],"12":[1,0,1107],"13":[1,1113,912],"14":[1,2031,917],"15":[1,2954,1180],"16":[1,4140,1172]}},"physics-2022":{"parts":2,"q":{"1":[0,0,924],"2":[0,930,1140],"3":[0,2076,969],"4":[0,3051,1677],"5":[0,4734,1768],"6":[0,6508,1047],"7":[0,7561,1194],"8":[0,8761,701],"9":[0,9468,1279],"10":[1,0,1362],"11":[1,1368,664],"12":[1,2038,939],"13":[1,2983,1565],"14":[1,4554,1352],"15":[1,5912,711],"16":[1,6629,1084]}},"physics-2023":{"parts":2,"q":{"1":[0,0,547],"2":[0,553,755],"3":[0,1314,776],"4":[0,2096,1517],"5":[0,3619,1203],"6":[0,4828,1329],"7":[0,6163,1265],"8":[0,7434,1483],"9":[0,8923,1071],"10":[0,10000,1577],"11":[1,0,736],"12":[1,742,1149],"13":[1,1897,1360],"14":[1,3263,1063],"15":[1,4332,1280],"16":[1,5618,1350]}},"physics-2024":{"parts":2,"q":{"1":[0,0,635],"2":[0,641,1489],"3":[0,2136,1168],"4":[0,3310,939],"5":[0,4255,1436],"6":[0,5697,648],"7":[0,6351,992],"8":[0,7349,780],"9":[0,8135,1017],"10":[0,9158,908],"11":[0,10072,1415],"12":[1,0,1348],"13":[1,1354,930],"14":[1,2290,985],"15":[1,3281,1205],"16":[1,4492,885],"17":[1,5383,1266]}},"physics-2025":{"parts":2,"q":{"1":[0,0,633],"2":[0,639,571],"3":[0,1216,2081],"4":[0,3303,919],"5":[0,4228,859],"6":[0,5093,1022],"7":[0,6121,851],"8":[0,6978,1207],"9":[0,8191,1404],"10":[0,9601,714],"11":[0,10321,1295],"12":[1,0,591],"13":[1,597,1195],"14":[1,1798,935],"15":[1,2739,1064],"16":[1,3809,845]}},"physics-2026":{"parts":2,"q":{"1":[0,0,509],"2":[0,515,1534],"3":[0,2055,723],"4":[0,2784,1194],"5":[0,3984,865],"6":[0,4855,1051],"7":[0,5912,891],"8":[0,6809,977],"9":[0,7792,1679],"10":[0,9477,889],"11":[0,10372,1214],"12":[1,0,1054],"13":[1,1060,1094],"14":[1,2160,870],"15":[1,3036,1143],"16":[1,4185,813],"17":[1,5004,1297]}},"physics-specimen":{"parts":2,"q":{"1":[0,0,1026],"2":[0,1032,692],"3":[0,1730,975],"4":[0,2711,1106],"5":[0,3823,1248],"6":[0,5077,1590],"7":[0,6673,776],"8":[0,7455,818],"9":[0,8279,1439],"10":[0,9724,590],"11":[0,10320,538],"12":[1,0,1282],"13":[1,1288,1367]}}};
 const MARKING_NOTES = {"maths-2001":{"B4":"Misprint: f(0) is 2 ln 2, not 1 + ln 2. The final series is right."},"maths-2002":{"B3":"Misprint: the −4sec³x tan²x in the working should have sec²x. The answer is right."},"maths-2004":{"11":"Misprint: the decimal value is 0.7710, not 0.7706. The exact form is right."},"maths-2008":{"16":"Misprint: b is −1/8, not 1/8. The line above it, 1/8 − (1/8)cos 4θ, is right."},"maths-2012":{"1":"Misprint in the alternative method for (b): the tan x left on its own should be e^(tan x)."},"maths-specimen-p1":{"8":"Misprint at mark 6: the numerator should be −16(x² − 2) + 64x², with the first bracket not squared."},"maths-2021-p2":{"11":"The scheme shows 1 mark for (d)(ii) but lists two, and the question paper gives 2."},"mechanics-2006":{"A3":"The bottom of the first page is cut off here: the last line of (a) is (−9gt²/16 + 2)j.","A5":"The last line is cut off at the bottom: it is 3uT/8 × 3mu/T = (9/8)mu².","A7":"The last line is cut off at the bottom: it is 0 < θ < π/4.","A8":"The last line is cut off at the bottom: it is cos θ = −1/2, so θ = 120°.","B4":"Misprint: cos²y in the working should be cos²x."},"mechanics-2012":{"A5":"Misprint in solution 2: 12 000 000 should be 120 000 000, both times. The answer is right."},"mechanics-2013":{"A3":"Misprint: the force is 3i + 5.4j, as in the question. The working prints 3i − 5.4j in places."},"mechanics-specimen-2015":{"11":"The row numbered 12(b) here is the marking for 11(b).","15":"Misprint in (b)(ii): tan α = Q/P, not P/Q. The next line and the answer use Q/P."},"mechanics-2015":{"A3":"Misprint: the total elastic energy is 0.45 J, not 45 J."},"mechanics-2016":{"13":"Misprint in (b): the distance up the side is 11.3 cm, not 10.1 cm."},"mechanics-2017":{"10":"Misprint at mark 5: the first term is −(x²/5)cos 5x, not −(x²/2)cos 5x. The next line is right."},"mechanics-2018":{"9":"Misprint in (b)(ii): the time of flight is 3.02 s, not 0.302 s. The range of 84.9 m uses 3.02.","10":"Misprint in the table: the small circle has radius 1 cm, so its mass is πm, not 16πm. The rest uses πm."},"mechanics-specimen":{"14":"Misprint in the alternative method: the j part is −10, not −12, in all three places. The first method is right."},"mechanics-2022":{"3":"Misprint in the alternative for (a): mark 2 is the maximum height, 7.97 m, not a speed of 9.75.","9":"Misprint at marks 1 and 2: the denominator is (3x³ − 1)², squared.","14":"Misprint in (b)(i): the integral is 75x + (5/2)x² − (10/3)x³. The answer, 157.5, is right."},"physics-2004":{"8":"Mistake in (c): the scheme uses 5 × 10⁻⁵ T, but the question gives 5.0 mT, which is 5.0 × 10⁻³ T. The correct time is 3.6 × 10⁻⁹ s."},"physics-2009":{"4":"Misprint in (a)(iii): the field strength is −1.1 × 10³ N/C, not × 10⁻³. The 1081 beside it is right."},"physics-2013":{"9":"Misprint in (b)(ii): the 0.03 should be squared. The answer is right."},"physics-2014-old":{"1":"Misprint in (a)(i): the equation is v = rω, and the speed in the question is 8.2 m/s, not 8.8. The answer of 1.1 is right for 8.2."}};
 const WORKED_MARKING = {"mechanics-2002":true,"mechanics-2007":true,"mechanics-2008":true,"mechanics-2011":["B1","B3","B5","B6"]};
@@ -2325,7 +2453,7 @@ const SPEC_NOTES = {"maths": "Also left out because they are not in the current 
 // A short name that tells every paper apart: 'Maths 2026 Paper 1 · Q1'. Specimen, exemplar and old-course papers say so, because they share
 // a year with a normal paper. A question labelled with a letter (Maths 2003 uses A1 to B6) is shown as printed.
 function sheetName(subjectLabel, paper, n) {
-  if (paper.style) return `${subjectLabel} ${paper.hard ? 'Grade A Challenge' : paper.cards ? 'flashcards' : paper.file ? 'Extra Questions' : 'style'}, ${paper.paperLabel} · ${paper.file ? 'page ' : 'Q'}${n}`;
+  if (paper.style) return `${subjectLabel} ${paper.hard ? 'Grade A Challenge' : paper.file ? 'Extra Questions' : 'style'}, ${paper.paperLabel} · ${paper.file ? 'page ' : 'Q'}${n}`;
   const parts = [subjectLabel, String(paper.year)];
   if (paper.status === 'specimen') parts.push('specimen');
   if (paper.status === 'exemplar') parts.push('exemplar');
@@ -4225,7 +4353,7 @@ function failedPanel() {
 
   function paint(st) {
     banner.paint(st);
-    const rows = listFailed([...PAPERS, ...OWN_PAPERS, ...BOOK_PAPERS], st.failed).filter((r) => failedView.subject === 'all' || (r.paper && r.paper.subject === failedView.subject) || (!r.paper && failedView.subject === 'all'));
+    const rows = listFailed([...PAPERS, ...OWN_PAPERS, ...EXTRA_PAPERS], st.failed).filter((r) => failedView.subject === 'all' || (r.paper && r.paper.subject === failedView.subject) || (!r.paper && failedView.subject === 'all'));
     const total = Object.keys(st.failed).length;
     const sig = `${failedView.subject}|${rows.map((r) => r.key).join(',')}|${total}`;
     if (sig === lastSig) return;
@@ -11203,7 +11331,7 @@ function lastSet() {
 
 // "2025 Paper 2", "2026 Paper", "2015 Paper, old course": short, and different for every paper of a subject and year.
 function paperTitle(p) {
-  if (p.cards || p.file) return `${p.year} ${p.paperLabel}`; // from the question book
+  if (p.file) return `${p.year} ${p.paperLabel}`; // from the question book
   if (p.style) return `${p.hard ? 'Grade A Challenge' : 'Past paper style'}, ${p.paperLabel}`;
   const old = /old course/.test(p.paperLabel) ? ', old course' : '';
   return `${p.year} ${shortPaperLabel(p.paperLabel).replace(/^(Question|Exam) paper$/, 'Paper').replace(/ question paper$/, ' paper')}${old}`;
@@ -11216,7 +11344,7 @@ function paperTitle(p) {
    on its papers, and HARD_QUESTIONS holds where they are. */
 const STYLE_ID = 'style-';
 const HARD_ID = 'hard-';
-const isOwnPaper = (paperId) => paperId.startsWith(STYLE_ID) || paperId.startsWith(HARD_ID) || paperId.startsWith('card-'); // the last are the flashcards of the question book
+const isOwnPaper = (paperId) => paperId.startsWith(STYLE_ID) || paperId.startsWith(HARD_ID);
 const ownPapers = (table, idStart, more) => Object.entries(DATA.topics).flatMap(([subject, topics]) => topics.filter((t) => table[t.id]).map((t) => ({
   id: idStart + t.id, topicId: t.id, subject, style: true, status: 'standard', paperLabel: t.name, ...more,
   questions: table[t.id].q.map(([summary, marks], i) => ({ n: String(i + 1), summary, marks, topicIds: [t.id] })),
@@ -11226,7 +11354,6 @@ const HARD_PAPERS = CHALLENGE_ON ? ownPapers(HARD_QUESTIONS, HARD_ID, { hard: tr
 const OWN_PAPERS = [...STYLE_PAPERS, ...HARD_PAPERS];
 // Where a question (or its mark scheme) of theirs is: [0, top, height], as pictureSpot gives it. null for any other paper.
 function styleSpot(paperId, n, answers = false) {
-  if (paperId.startsWith('card-')) return deckSpot(paperId, n, answers);
   const p = OWN_PAPERS.find((x) => x.id === paperId);
   const at = p && (p.hard ? HARD_QUESTIONS : STYLE_QUESTIONS)[p.topicId].q[Number(n) - 1];
   return at ? [0, ...(answers ? at.slice(4, 6) : at.slice(2, 4))] : null;
@@ -11245,7 +11372,7 @@ function questionSet(subject, id) {
   const p = [...PAPERS, ...OWN_PAPERS].find((x) => x.id === id && x.subject === subject);
   const t = p ? null : (DATA.topics[subject] || []).find((x) => x.id === id);
   let set = null;
-  if (BOOK_ON && id === BOOK_SET) set = everyQuestion(subject);
+  if (BOOK_ON && isBookSet(id)) set = everyQuestion(subject, id.slice(BOOK_SET.length + 1));
   else if (p && p.style) {
     set = { id, subject, kind: 'style', hard: p.hard, name: p.paperLabel, unit: DATA.topics[subject].find((x) => x.id === p.topicId).unit, paper: p, rows: p.questions.map((q) => ({ p, q })) };
   } else if (p && p.tagged) {
@@ -12114,6 +12241,7 @@ function practiceView(subject, set) {
   const meta = SUBJECTS[subject];
   const topicSet = set.kind === 'topics';
   const everything = set.kind === 'book'; // the question book: thousands of questions, so the boxes show one paper, topic or PDF at a time
+  const counted = topicSet || Boolean(set.topic); // questions from many papers, so the boxes are numbered 1, 2, 3 and not as in the papers
   const own = set.kind === 'style'; // the Past Paper Style Questions, which have no paper to open
   let at = Math.min(Math.max(0, state.question || 0), set.rows.length - 1);
   let showing = false; // the answer
@@ -12127,14 +12255,16 @@ function practiceView(subject, set) {
   const partPick = everything ? h('select', { onchange: (e) => show(set.parts[Number(e.target.value)].from) }) : null;
   const sourcePick = everything ? h('select', { onchange: (e) => show(set.parts.find((x) => x.source === e.target.value).from) },
     BOOK_SOURCES.filter(([id]) => set.parts.some((x) => x.source === id)).map(([id, name]) => h('option', { value: id }, name))) : null;
+  const openBook = (subjectId, topicId) => { window.location.hash = practiceHref(questionSet(subjectId, topicId ? `${BOOK_SET}-${topicId}` : BOOK_SET)); };
   const partPicks = !everything ? null : h('div', { class: 'q-parts' },
-    h('label', {}, 'Subject', h('select', { onchange: (e) => { window.location.hash = practiceHref(questionSet(e.target.value, set.id)); } }, Object.keys(SUBJECTS).map((s) => h('option', { value: s, selected: s === subject }, SUBJECTS[s].label)))),
-    h('label', {}, 'Questions from', sourcePick), h('label', {}, 'Paper, topic or PDF', partPick));
+    h('label', {}, 'Subject', h('select', { onchange: (e) => openBook(e.target.value, '') }, Object.keys(SUBJECTS).map((s) => h('option', { value: s, selected: s === subject }, SUBJECTS[s].label)))),
+    h('label', {}, 'Topic', bookTopicSelect(subject, set.topic, 'Every topic', (id) => openBook(subject, id))),
+    h('label', {}, 'Questions from', sourcePick), set.topic ? null : h('label', {}, 'Paper, topic or PDF', partPick));
   function paintStrip() {
     const now = everything ? set.parts.find((x) => at >= x.from && at < x.to) : { from: 0, to: set.rows.length };
     if (span && span.from === now.from) return;
     span = now;
-    strip.replaceChildren(...set.rows.slice(now.from, now.to).map((r, i) => h('button', { type: 'button', onclick: () => show(now.from + i) }, topicSet ? String(i + 1) : r.q.n)));
+    strip.replaceChildren(...set.rows.slice(now.from, now.to).map((r, i) => h('button', { type: 'button', onclick: () => show(now.from + i) }, counted ? String(i + 1) : r.q.n)));
     if (!everything) return;
     sourcePick.value = now.source;
     partPick.replaceChildren(...set.parts.map((x, i) => (x.source === now.source ? h('option', { value: String(i), selected: x === now }, x.name) : null)).filter(Boolean));
@@ -12203,7 +12333,7 @@ function practiceView(subject, set) {
     const t = tally(set.keys.slice(span.from, span.to));
     const all = tally(set.keys);
     const { p, q } = set.rows[at];
-    const near = set.parts.filter((x) => x.source === span.source);
+    const near = set.topic ? set.parts : set.parts.filter((x) => x.source === span.source);
     const here = near.indexOf(span);
     const from = Math.max(0, Math.min(here - 3, near.length - 8));
     const elsewhere = [!p.style && questionSet(subject, p.id), ...q.topicIds.map((id) => questionSet(subject, id))].filter(Boolean);
@@ -12212,7 +12342,7 @@ function practiceView(subject, set) {
       meter(share(t)),
       h('div', { class: 'q-counts' }, [['c', 'Correct'], ['w', 'Wrong'], ['r', 'Revisit']].map(([k, label]) => h('div', { class: `is-${k}` }, h('strong', {}, String(t[k])), h('span', {}, label)))),
       h('p', { class: 'small muted' }, `${set.name}: ${formatCount(all.done)} of ${formatCount(all.total)} marked`),
-      h('p', { class: 'label' }, BOOK_SOURCES.find(([id]) => id === span.source)[1]),
+      h('p', { class: 'label' }, set.topic ? 'Questions from' : BOOK_SOURCES.find(([id]) => id === span.source)[1]),
       h('ul', { class: 'q-near' }, near.slice(from, from + 8).map((x) => h('li', {}, h('a', { href: `${practiceHref(set)}/${x.from + 1}`, 'aria-current': x === span ? 'page' : null, onclick: (e) => { e.preventDefault(); show(x.from); } }, x.name)))),
       ...(elsewhere.length ? [h('p', { class: 'label' }, 'Also in'), h('div', { class: 'q-else' }, elsewhere.map((s) => h('a', { class: 'pill', href: practiceHref(s) }, s.name)))] : []),
       h('p', { class: 'q-keys' }, 'Keys: ', h('kbd', {}, 'C'), h('kbd', {}, 'W'), h('kbd', {}, 'R'), ' mark, ', h('kbd', {}, 'A'), ' answer, ', h('kbd', {}, '\u2190'), h('kbd', {}, '\u2192'), ' move'));
@@ -12248,9 +12378,9 @@ function practiceView(subject, set) {
     writeDevice(homeKey(LAST_SET_KEY), { subject, id: set.id, i, t: Date.now() });
     workStore.homeChanged();
     try { window.history.replaceState(null, '', `${practiceHref(set)}/${i + 1}`); } catch (e) { /* the address is optional */ }
-    eyebrow.textContent = [paperTitle(p), topicSet ? `Question ${q.n}` : null, marksText(q), isMathsElective(p, q) ? 'Maths elective' : null, p.status === 'modified' ? 'Modified paper' : null].filter(Boolean).join(' \u00b7 ');
+    eyebrow.textContent = [paperTitle(p), counted ? `${p.file ? 'Page' : 'Question'} ${q.n}` : null, marksText(q), isMathsElective(p, q) ? 'Maths elective' : null, p.status === 'modified' ? 'Modified paper' : null].filter(Boolean).join(' \u00b7 ');
     paintStrip();
-    title.replaceChildren(`${p.file ? 'Page' : 'Question'} ${topicSet ? i + 1 : q.n} `, h('span', {}, `of ${span.to - span.from}`));
+    title.replaceChildren(`${p.file ? 'Page' : 'Question'} ${counted ? i - span.from + 1 : q.n} `, h('span', {}, `of ${span.to - span.from}`));
     question.replaceChildren(questionPictureBlock(p, q));
     prevBtn.disabled = i === 0;
     nextBtn.replaceChildren(i === set.rows.length - 1 ? 'Finish' : 'Next', icon('arrow', 16));
@@ -17121,66 +17251,67 @@ function createBookPdf({ title, credit, measure, created = new Date() }) {
 
 // ---- site/src/questionBookSets.js
 /* What is in the question book: every question on the site except the Zeta textbook's, which is behind that site's own login. Past papers, Past
-   Paper Style Questions and the Grade A Challenge are sets already. Two more kinds are given the shape of a paper here, so that the question
-   page, the marks, the Failed list and the marker treat them like any other question:
-   - a flashcard: the front is the question and the back the answer, on pictures in card/ (tools/build-cards.mjs);
-   - a page of an Extra Questions PDF. These PDFs are not cut into questions, so one box on the question page is one page of the PDF. */
+   Paper Style Questions and the Grade A Challenge are sets already. A page of an Extra Questions PDF is given the shape of a question here, so
+   that the question page, the marks, the Failed list and the marker treat it like any other: those PDFs are not cut into questions. */
 
-const DECK_ID = 'card-'; // card-m-proof is card/m-proof.webp
 const EXTRA_ID = 'extra-';
 const BOOK_SOURCES = [
   ['papers', 'Past papers', 'question', 'questions'], ['style', 'Past Paper Style Questions', 'question', 'questions'],
-  ['challenge', 'Grade A Challenge', 'question', 'questions'], ['extra', 'Extra Questions', 'PDF', 'PDFs'], ['cards', 'Flashcards', 'card', 'cards'],
+  ['challenge', 'Grade A Challenge', 'question', 'questions'], ['extra', 'Extra Questions', 'PDF', 'PDFs'],
 ];
 
-// A line of card text without its maths marks and bold, for a place that only takes words.
-const plainCard = (text) => text.replace(/@@[a-z0-9-]+/g, '').replace(/\*\*|\$/g, '').replace(/\s+/g, ' ').trim().slice(0, 200);
-const DECK_PAPERS = !BOOK_ON ? [] : Object.keys(CARD_QUESTIONS).map((id) => {
-  const topic = TOPIC_BY_ID.get(id);
-  const subject = DATA.topics[topic.subject] ? topic.subject : /Physics/.test(topic.unit) ? 'physics' : 'maths'; // the National 5 and Higher cards
-  const cards = FLASHCARDS.filter((c) => c.topic === id && !c.alsoIn).flatMap(cardExamples);
-  return { id: DECK_ID + id, topicId: id, subject, style: true, cards: true, status: 'standard', year: 'Flashcards,', paperLabel: topic.name,
-    questions: CARD_QUESTIONS[id].q.map((_, i) => ({ n: String(i + 1), summary: plainCard(cards[i].front), marks: null, topicIds: DATA.topics[topic.subject] ? [id] : [] })) };
-});
-function deckSpot(paperId, n, answers) {
-  const at = (CARD_QUESTIONS[paperId.slice(DECK_ID.length)] || { q: [] }).q[Number(n) - 1];
-  return at ? [0, ...(answers ? at.slice(2, 4) : at.slice(0, 2))] : null;
+// The name of a PDF without its folder, and the topics of each of its pages from EXTRA_TOPICS: an array with a list of topic ids for every page.
+const extraFileName = (file) => file.path.split('/').pop().replace(/\.pdf$/, '');
+function extraPageTopics(file) {
+  const pages = Array.from({ length: file.pages }, () => []);
+  for (const part of (EXTRA_TOPICS[extraFileName(file)] || '').split('; ').filter(Boolean)) {
+    const [range, ...ids] = part.split(' ');
+    const [from, to = from] = range.split('-').map(Number);
+    for (let n = from; n <= to; n++) pages[n - 1] = ids;
+  }
+  return pages;
 }
 
 // The PDF with the answers to another one: the worked solutions or marking instructions of the same name, or null when there is none.
 const answerFileFor = (file, files) => (['ws', 'ms'].includes(file.kind) ? null
   : files.find((f) => ['ws', 'ms'].includes(f.kind) && (f.title === file.title || f.title.startsWith(`${file.title}: `))) || null);
 const EXTRA_PAPERS = !BOOK_ON ? [] : Object.keys(DATA.topics).flatMap((subject) => extraCategories(subject).flatMap((c) => c.files.map((file) => ({
-  id: EXTRA_ID + file.path.split('/').pop().replace(/\.pdf$/, ''), subject, style: true, file, answers: answerFileFor(file, c.files), status: 'standard', year: `${c.name},`,
+  id: EXTRA_ID + extraFileName(file), subject, style: true, file, answers: answerFileFor(file, c.files), status: 'standard', year: `${c.name},`,
   paperLabel: `${file.title} (${extraKindLabel(file.kind).toLowerCase()})`, category: c.name,
-  questions: Array.from({ length: file.pages }, (_, i) => ({ n: String(i + 1), summary: `Page ${i + 1} of ${file.title}`, marks: null, topicIds: [] })),
+  questions: extraPageTopics(file).map((topicIds, i) => ({ n: String(i + 1), summary: `Page ${i + 1} of ${file.title}`, marks: null, topicIds })),
 }))));
-const BOOK_PAPERS = [...DECK_PAPERS, ...EXTRA_PAPERS];
 
 // The papers of one subject and source, in the order they go in the book.
 function bookPapersOf(subject, source) {
   const mine = (list) => list.filter((p) => p.subject === subject);
   if (source === 'papers') return PAPERS.filter((p) => p.subject === subject && p.tagged).sort(newestFirst);
-  return mine({ style: STYLE_PAPERS, challenge: HARD_PAPERS, extra: EXTRA_PAPERS, cards: DECK_PAPERS }[source]);
+  return mine({ style: STYLE_PAPERS, challenge: HARD_PAPERS, extra: EXTRA_PAPERS }[source]);
 }
 const bookPartName = (p) => (p.style ? `${p.category ? `${p.category}: ` : ''}${p.paperLabel}` : paperTitle(p));
 
-// Every question of a subject as one set. parts says where each paper, topic or PDF starts and stops in it. A PDF of worked solutions that
-// belongs to another PDF is not a part of its own: it is the answer to that one.
+// Every question of a subject as one set, or every one on a topic of it (null when the subject has no such topic). parts says where each paper, topic
+// or PDF starts and stops in it; the set of a topic has one part for each source. A PDF of worked solutions that belongs to another PDF is not in the
+// set: it is the answer to that one.
 const BOOK_SET = 'every-question';
-function everyQuestion(subject) {
+const isBookSet = (id) => id === BOOK_SET || String(id).startsWith(`${BOOK_SET}-`);
+function everyQuestion(subject, topicId = '') {
+  const topic = DATA.topics[subject].find((t) => t.id === topicId);
+  if (topicId && !topic) return null;
   const rows = [];
   const parts = [];
-  for (const [source] of BOOK_SOURCES) {
+  for (const [source, sourceName] of BOOK_SOURCES) {
     const papers = bookPapersOf(subject, source);
     const taken = new Set(papers.map((p) => p.answers).filter(Boolean));
+    const start = rows.length;
     for (const p of papers) {
       if (p.file && taken.has(p.file)) continue;
-      parts.push({ source, name: bookPartName(p), from: rows.length, to: rows.length + p.questions.length });
-      for (const q of p.questions) rows.push({ p, q });
+      const questions = topic ? p.questions.filter((q) => q.topicIds.includes(topicId)) : p.questions;
+      if (!topic) parts.push({ source, name: bookPartName(p), from: rows.length, to: rows.length + questions.length });
+      for (const q of questions) rows.push({ p, q });
     }
+    if (topic && rows.length > start) parts.push({ source, name: sourceName, from: start, to: rows.length });
   }
-  return { id: BOOK_SET, subject, kind: 'book', name: `Every ${SUBJECTS[subject].label} question`, rows, parts };
+  return { id: topic ? `${BOOK_SET}-${topicId}` : BOOK_SET, subject, kind: 'book', topic: topic ? topicId : '', name: topic ? `Every question on ${topic.name}` : `Every ${SUBJECTS[subject].label} question`, rows, parts };
 }
 
 /* ---------- a page of an Extra Questions PDF as a question ---------- */
@@ -17250,12 +17381,27 @@ function extraAnswerBlock(p) {
    the pictures and PDFs are the site's own files, and nothing is sent anywhere. Uses the picture helpers from app.js. */
 
 const BOOK_SCAN_WIDTH = 1240; // pixels across a page of an Extra Questions PDF: 150 to the inch
-const bookState = { subjects: new Set(['maths', 'physics', 'mechanics']), sources: new Set(BOOK_SOURCES.map(([id]) => id)), answers: 'under', job: null, note: '', done: null, paint: null };
+// What is ticked. whole: whole subjects go in, not one topic. topic is a topic of subject.
+const bookState = { whole: false, subject: 'maths', topic: 'm-diff-rules', subjects: new Set(['maths', 'physics', 'mechanics']), sources: new Set(BOOK_SOURCES.map(([id]) => id)), answers: 'under', job: null, note: '', done: null, paint: null };
 
-// The sets of one subject and source, in the order they go in the book: { name, rows: [{ p, q }] }, or { name, file } for a PDF of Extra Questions.
-const bookSetsOf = (subject, source) => bookPapersOf(subject, source).map((p) => ({ name: bookPartName(p), ...(p.file ? { file: p.file } : { rows: p.questions.map((q) => ({ p, q })) }) }));
-const bookPlan = () => Object.keys(SUBJECTS).filter((s) => bookState.subjects.has(s))
-  .flatMap((subject) => BOOK_SOURCES.filter(([id]) => bookState.sources.has(id)).map(([source, name]) => ({ subject, source, name, sets: bookSetsOf(subject, source) }))).filter((g) => g.sets.length);
+// A list of the topics of a subject by unit. all is the words of a first choice that is no topic, when there is one. change(id) gets the topic chosen.
+const bookTopicSelect = (subject, chosen, all, change) => h('select', { onchange: (e) => change(e.target.value) }, all ? h('option', { value: '' }, all) : null,
+  [...new Set(DATA.topics[subject].map((t) => t.unit))].map((unit) => h('optgroup', { label: unit }, DATA.topics[subject].filter((t) => t.unit === unit).map((t) => h('option', { value: t.id, selected: t.id === chosen }, t.name)))));
+
+// The sets of one subject and source, in the order they go in the book: { name, rows: [{ p, q }] }, or { name, file, pages } for the pages of a PDF of
+// Extra Questions. With a topic only what is on it, and the questions of all papers are one set without a name. A PDF whose pages are in another is left out.
+function bookSetsOf(subject, source, topicId = '') {
+  const picked = bookPapersOf(subject, source).filter((p) => !p.file || !EXTRA_REPEATS.has(extraFileName(p.file)))
+    .map((p) => ({ p, questions: topicId ? p.questions.filter((q) => q.topicIds.includes(topicId)) : p.questions })).filter((x) => x.questions.length);
+  if (source === 'extra') return picked.map(({ p, questions }) => ({ name: bookPartName(p), file: p.file, pages: questions.map((q) => Number(q.n)) }));
+  const sets = picked.map(({ p, questions }) => ({ name: bookPartName(p), rows: questions.map((q) => ({ p, q })) }));
+  return topicId && sets.length ? [{ name: '', rows: sets.flatMap((set) => set.rows) }] : sets;
+}
+function bookPlan() {
+  const from = BOOK_SOURCES.filter(([id]) => bookState.sources.has(id));
+  const subjects = bookState.whole ? Object.keys(SUBJECTS).filter((s) => bookState.subjects.has(s)) : [bookState.subject];
+  return subjects.flatMap((subject) => from.map(([source, name]) => ({ subject, source, name, sets: bookSetsOf(subject, source, bookState.whole ? '' : bookState.topic) }))).filter((g) => g.sets.length);
+}
 
 // Roughly how long and how big the book will be, from the heights of the pictures and the page counts of the PDFs.
 function bookEstimate(plan) {
@@ -17263,7 +17409,7 @@ function bookEstimate(plan) {
   let scans = 0;
   let questions = 0;
   for (const g of plan) for (const set of g.sets) {
-    if (set.file) { scans += set.file.pages || 0; continue; }
+    if (set.file) { scans += set.pages.length; continue; }
     for (const { p, q } of set.rows) { questions += 1; for (const at of [pictureSpot(p.id, q.n), markingSpot(p.id, q.n)]) if (at) rows += at[2]; }
   }
   return { questions, scans, pages: Math.round(rows / 1010) + scans + 1, bytes: rows * 40 + scans * 60000 };
@@ -17291,15 +17437,15 @@ async function bookFetch(address) {
   return r.blob();
 }
 
-// Makes the book. say(text, share) reports progress, and stopped() is asked between steps. Resolves to { blob, pages, missed }, or null
+// Makes the book: of whole subjects, or of one topic when topic (a topic of DATA.topics) is given. say(text, share) reports progress, and stopped() is asked between steps. Resolves to { blob, pages, missed }, or null
 // when it was stopped. A picture or a PDF that cannot be fetched is left out and named.
-async function makeQuestionBook(plan, answers, { say, stopped }) {
+async function makeQuestionBook(plan, answers, { topic = null, say, stopped }) {
   const pdf = createBookPdf({
-    title: 'Question book', measure: wsMeasure,
+    title: topic ? topic.name : 'Question book', measure: wsMeasure,
     credit: 'For personal study. Past paper questions and marking instructions are published by Qualifications Scotland (SQA). Extra Questions are the work of their own authors. The other questions were written for this site with AI. Made on an unofficial study site.',
   });
   const missed = [];
-  const steps = plan.reduce((n, g) => n + g.sets.reduce((m, set) => m + (set.file ? set.file.pages || 1 : set.rows.length * 2), 0), 0) || 1;
+  const steps = plan.reduce((n, g) => n + g.sets.reduce((m, set) => m + (set.file ? set.pages.length : set.rows.length * 2), 0), 0) || 1;
   let step = 0;
   let strip = { address: '', blob: null, bitmap: null }; // the strip in use: the questions of a paper sit under each other on it
   const letGo = () => { if (strip.bitmap) strip.bitmap.close(); strip = { address: '', blob: null, bitmap: null }; };
@@ -17319,9 +17465,10 @@ async function makeQuestionBook(plan, answers, { say, stopped }) {
   async function putPicture(row, answer, where) {
     const { p, q } = row;
     const at = answer ? markingSpot(p.id, q.n) : pictureSpot(p.id, q.n);
-    const label = answer ? (answers === 'under' ? 'Answer' : `${q.n}.`) : `Question ${q.n}`;
+    const number = topic && !p.style ? `${paperTitle(p)}, question ${q.n}` : `Question ${q.n}`; // the questions of a topic come from many papers
+    const label = answer ? (answers === 'under' ? 'Answer' : topic ? number : `${q.n}.`) : number;
     const marks = marksText(q);
-    const source = answer ? [answers === 'under' ? `question ${q.n}` : '', isWorkedSolution(p.id, q.n) ? 'worked solution from another source' : ''].filter(Boolean).join(', ') : marks;
+    const source = answer ? [answers === 'under' ? number.replace(/^Question/, 'question') : '', isWorkedSolution(p.id, q.n) ? 'worked solution from another source' : ''].filter(Boolean).join(', ') : marks;
     try {
       if (!at) throw new Error('no picture');
       const canvas = await cutOut(answer ? markingAddress(p.id, at[0]) : stripAddress(p.id, at[0]), at);
@@ -17329,7 +17476,7 @@ async function makeQuestionBook(plan, answers, { say, stopped }) {
       canvas.width = 0;
       pdf.picture(image, label, source);
     } catch (e) {
-      const what = `${where}, ${answer ? 'answer to question' : 'question'} ${q.n}`;
+      const what = `${where} ${paperTitle(p)}, ${answer ? 'answer to question' : 'question'} ${q.n}`;
       missed.push(what);
       pdf.note(`${what}: the picture could not be loaded.`);
     }
@@ -17341,13 +17488,13 @@ async function makeQuestionBook(plan, answers, { say, stopped }) {
     const from = step;
     try {
       doc = await openPdfPages(new Uint8Array(await (await bookFetch(pageAddress(file.path))).arrayBuffer()));
-      for (let n = 1; n <= doc.count; n++) {
+      for (const n of set.pages) {
         if (stopped()) return;
         say(`${where}: ${set.name}`, step / steps);
         const canvas = await doc.render(n, BOOK_SCAN_WIDTH, 1);
         const image = await bookImage(canvas, { photo: true });
         canvas.width = 0;
-        if (n === 1) pdf.section(2, set.name);
+        if (n === set.pages[0]) pdf.section(2, set.name);
         pdf.scan(image, `${set.name}, page ${n} of ${doc.count}`);
         step += 1;
       }
@@ -17355,7 +17502,7 @@ async function makeQuestionBook(plan, answers, { say, stopped }) {
       missed.push(`${where}: ${set.name}`);
     } finally {
       if (doc) doc.destroy();
-      step = from + (file.pages || 1);
+      step = from + set.pages.length;
     }
   }
   const passes = answers === 'back' ? ['q', 'a'] : ['both'];
@@ -17364,19 +17511,19 @@ async function makeQuestionBook(plan, answers, { say, stopped }) {
     for (const g of plan) {
       if (pass === 'a' && g.source === 'extra') continue;
       const label = SUBJECTS[g.subject].label;
-      if (subject !== g.subject) { subject = g.subject; pdf.section(0, pass === 'a' ? `${label} answers` : label); }
+      if (subject !== g.subject) { subject = g.subject; pdf.section(0, `${topic ? topic.name : label}${pass === 'a' ? ' answers' : ''}`); }
       pdf.section(1, g.name);
       const where = `${label} ${g.name}`;
       for (const set of g.sets) {
         if (stopped()) { letGo(); return null; }
         if (set.file) { await putFile(set, where); continue; }
-        pdf.section(2, set.name);
-        say(`${where}: ${set.name}`, step / steps);
+        if (set.name) pdf.section(2, set.name);
+        say(set.name ? `${where}: ${set.name}` : where, step / steps);
         // the questions are on one strip and the answers on another, so with the answers underneath the two take turns
         for (const row of set.rows) {
           if (stopped()) { letGo(); return null; }
-          if (pass !== 'a') await putPicture(row, false, `${label} ${set.name}`);
-          if (pass !== 'q') await putPicture(row, true, `${label} ${set.name}`);
+          if (pass !== 'a') await putPicture(row, false, label);
+          if (pass !== 'q') await putPicture(row, true, label);
         }
       }
     }
@@ -17388,10 +17535,12 @@ async function makeQuestionBook(plan, answers, { say, stopped }) {
     pdf.note('These could not be loaded when the book was made:');
     missed.forEach((x) => pdf.note(x));
   }
-  const { questions } = bookEstimate(plan);
+  const { questions, scans } = bookEstimate(plan);
   const pages = pdf.pages;
   const blob = pdf.finish([
-    `${countWords(questions, 'question', 'questions')} with ${answers === 'under' ? 'the answer under each one' : 'the answers after all of the questions'}.${plan.some((g) => g.source === 'extra') ? ' The PDFs of Extra Questions are as their authors set them out, with their worked solutions after them.' : ''}`,
+    ...(topic ? [`Every ${SUBJECTS[plan[0].subject].label} question on this topic from: ${plan.map((g) => g.name).join(', ')}.`] : []),
+    ...(questions ? [`${countWords(questions, 'question', 'questions')} with ${answers === 'under' ? 'the answer under each one' : 'the answers after all of the questions'}.`] : []),
+    ...(scans ? [`${countWords(scans, 'page', 'pages')} of Extra Questions PDFs, as their authors set them out, with their worked solutions after them.${topic ? ' Where a page mixes topics, the whole page is here.' : ''}`] : []),
     `${formatCount(pages)} pages, made ${new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}. Use the bookmarks to find a paper or a topic.`,
   ]);
   return { blob, pages, missed };
@@ -17404,12 +17553,14 @@ function questionBookPanel() {
   const now = h('p', { class: 'small muted', role: 'status' });
   const tick = (set, id, label, note) => h('label', { class: 'check book-check' },
     h('input', { type: 'checkbox', checked: set.has(id), onchange: (e) => { if (e.target.checked) set.add(id); else set.delete(id); paint(); } }), h('span', {}, label, note ? h('small', { class: 'muted' }, ` ${note}`) : null));
-  const pick = (value, label) => h('label', { class: 'check book-check' }, h('input', { type: 'radio', name: 'book-answers', checked: bs.answers === value, onchange: () => { bs.answers = value; paint(); } }), h('span', {}, label));
+  const pick = (key, value, label) => h('label', { class: 'check book-check' }, h('input', { type: 'radio', name: `book-${key}`, checked: bs[key] === value, onchange: () => { bs[key] = value; paint(); } }), h('span', {}, label));
   const group = (name, ...kids) => h('fieldset', { class: 'book-group' }, h('legend', {}, name), ...kids);
   const progressLine = () => { if (!bs.job) return; bar.value = bs.job.share; now.textContent = `${Math.floor(bs.job.share * 100)}% · ${bs.job.text}`; };
 
   async function start() {
     const plan = bookPlan();
+    const topic = bs.whole ? null : TOPIC_BY_ID.get(bs.topic);
+    const file = topic ? `${bs.subject}-${topic.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '')}.pdf` : 'question-book.pdf';
     const job = { share: 0, text: 'Starting…', stop: false };
     if (bs.done) URL.revokeObjectURL(bs.done.url);
     Object.assign(bs, { job, done: null, note: '' });
@@ -17417,10 +17568,10 @@ function questionBookPanel() {
     let lock = null;
     try { lock = await navigator.wakeLock.request('screen'); } catch (e) { /* the screen may go off, that is all */ }
     try {
-      const out = await makeQuestionBook(plan, bs.answers, { say: (text, share) => { Object.assign(job, { text, share }); if (bs.onProgress) bs.onProgress(); }, stopped: () => job.stop });
-      if (out) bs.done = { url: URL.createObjectURL(out.blob), size: out.blob.size, pages: out.pages, missed: out.missed }; else bs.note = 'Stopped. Nothing was saved.';
+      const out = await makeQuestionBook(plan, bs.answers, { topic, say: (text, share) => { Object.assign(job, { text, share }); if (bs.onProgress) bs.onProgress(); }, stopped: () => job.stop });
+      if (out) bs.done = { url: URL.createObjectURL(out.blob), size: out.blob.size, pages: out.pages, missed: out.missed, name: topic ? topic.name : 'Your question book', file }; else bs.note = 'Stopped. Nothing was saved.';
     } catch (e) {
-      bs.note = 'The PDF could not be made. The browser may have run out of memory: try one subject at a time, or use a computer.';
+      bs.note = 'The PDF could not be made. The browser may have run out of memory: try one topic or one subject at a time, or use a computer.';
     }
     if (lock) lock.release().catch(() => {});
     bs.job = null;
@@ -17431,23 +17582,31 @@ function questionBookPanel() {
   function paint() {
     const plan = bookPlan();
     const est = bookEstimate(plan);
-    const count = (source) => [...bs.subjects].reduce((n, s) => n + bookSetsOf(s, source).reduce((m, set) => m + (set.file ? 1 : set.rows.length), 0), 0);
+    const count = (source) => (bs.whole ? [...bs.subjects] : [bs.subject]).reduce((n, s) => n + bookSetsOf(s, source, bs.whole ? '' : bs.topic).reduce((m, set) => m + (!set.file ? set.rows.length : bs.whole ? 1 : set.pages.length), 0), 0);
+    const boxes = bs.whole ? null : questionSet(bs.subject, `${BOOK_SET}-${bs.topic}`);
     box.replaceChildren(...[
       h('section', { class: 'card book-card' },
         h('div', { class: 'book-groups' },
-          group('Subjects', Object.keys(SUBJECTS).map((s) => tick(bs.subjects, s, SUBJECTS[s].label))),
-          group('Questions from', BOOK_SOURCES.map(([id, name, one, many]) => tick(bs.sources, id, name, countWords(count(id), one, many)))),
-          group('Answers', pick('under', 'Under each question'), pick('back', 'All together at the back'))),
-        plan.length ? h('p', { class: 'small muted' }, `About ${formatCount(est.pages)} pages and ${formatBytes(est.bytes)}. It is made on this device, so keep the page open. ${est.pages > 1000 ? 'A book this long takes several minutes and works best on a computer.' : ''}`) : h('p', { class: 'small muted' }, 'Tick at least one subject and one kind of question.'),
+          group('What goes in', pick('whole', false, 'One topic'), pick('whole', true, 'Whole subjects')),
+          bs.whole ? group('Subjects', Object.keys(SUBJECTS).map((s) => tick(bs.subjects, s, SUBJECTS[s].label)))
+            : group('Topic', h('div', { class: 'book-topic' },
+              h('label', {}, 'Subject', h('select', { onchange: (e) => { bs.subject = e.target.value; bs.topic = DATA.topics[bs.subject][0].id; paint(); } }, Object.keys(SUBJECTS).map((s) => h('option', { value: s, selected: s === bs.subject }, SUBJECTS[s].label)))),
+              h('label', {}, 'Topic', bookTopicSelect(bs.subject, bs.topic, '', (id) => { bs.topic = id; paint(); })))),
+          group('Questions from', BOOK_SOURCES.map(([id, name, one, many]) => tick(bs.sources, id, name, id === 'extra' && !bs.whole ? countWords(count(id), 'page', 'pages') : countWords(count(id), one, many)))),
+          group('Answers', pick('answers', 'under', 'Under each question'), pick('answers', 'back', 'All together at the back'))),
+        plan.length ? h('p', { class: 'small muted' }, `About ${formatCount(est.pages)} pages and ${formatBytes(est.bytes)}. It is made on this device, so keep the page open. ${est.pages > 1000 ? 'A book this long takes several minutes and works best on a computer.' : ''}`) : h('p', { class: 'small muted' }, bs.whole ? 'Tick at least one subject and one kind of question.' : 'None of the ticked kinds has a question on this topic.'),
+        !bs.whole && bs.subjects.has('maths') && bs.sources.has('extra') ? h('p', { class: 'small muted' }, 'The PDFs of Extra Questions are not cut into questions, so every page with this topic on it goes in whole, and some have other topics too.') : null,
+        bs.whole && bs.subjects.has('maths') && bs.sources.has('extra') ? h('p', { class: 'small muted' }, `${EXTRA_REPEATS.size} Maths PDFs of worked solutions are the same pages as the back of another PDF, so those pages go in once.`) : null,
         bs.job ? h('div', { class: 'book-running' }, bar, now, h('button', { type: 'button', class: 'btn', onclick: () => { bs.job.stop = true; } }, 'Stop'))
-          : h('button', { type: 'button', class: 'btn primary book-make', disabled: !plan.length, onclick: start }, 'Make the PDF'),
+          : h('div', { class: 'group' }, h('button', { type: 'button', class: 'btn primary book-make', disabled: !plan.length, onclick: start }, 'Make the PDF'),
+            boxes ? h('a', { class: 'btn book-boxes', href: practiceHref(boxes) }, `Answer them here (${formatCount(boxes.rows.length)} boxes)`) : null),
         bs.note ? h('p', { role: 'alert' }, bs.note) : null),
       bs.done ? h('section', { class: 'card book-card book-done', role: 'status' },
-        h('h2', {}, 'Your question book is ready'),
+        h('h2', {}, `${bs.done.name} is ready`),
         h('p', {}, `${formatCount(bs.done.pages)} pages, ${formatBytes(bs.done.size)}.`),
-        h('a', { class: 'btn primary', href: bs.done.url, download: 'question-book.pdf' }, icon('download', 16), 'Download PDF'),
+        h('a', { class: 'btn primary', href: bs.done.url, download: bs.done.file }, icon('download', 16), 'Download PDF'),
         bs.done.missed.length ? h('p', { class: 'small muted' }, `${countWords(bs.done.missed.length, 'item', 'items')} could not be loaded. The last pages name them.`) : null) : null].filter(Boolean));
-    box.querySelectorAll('input').forEach((x) => { x.disabled = Boolean(bs.job); });
+    box.querySelectorAll('input, select').forEach((x) => { x.disabled = Boolean(bs.job); });
     progressLine();
   }
   bs.paint = paint;
@@ -17455,11 +17614,10 @@ function questionBookPanel() {
   paint();
   return h('div', {},
     h('h1', { tabindex: '-1' }, 'Question book'),
-    h('p', { class: 'intro' }, 'Every question on the site with its answer: past papers, Past Paper Style Questions, the Grade A Challenge, Extra Questions and flashcards. Only the Zeta textbook is missing, because it is on another website. Only the owner copy has this page.'),
-    h('section', { class: 'card book-card book-open' }, h('h2', {}, 'Answer them here'), h('p', { class: 'small muted' }, 'Opens like a past paper, with a box for each question at the top, a sketch pad, and Mark my working below it. The PDFs of Extra Questions are not cut into questions, so there each box is a page.'),
-      h('div', { class: 'group' }, Object.keys(SUBJECTS).map((s) => { const set = questionSet(s, BOOK_SET); return h('a', { class: 'btn primary', href: practiceHref(set) }, `${SUBJECTS[s].label} (${formatCount(set.rows.length)} boxes)`); }))),
-    h('h2', {}, 'Or make one PDF'),
-    box);
+    h('p', { class: 'intro' }, 'Every question on the site with its answer: past papers, Past Paper Style Questions, the Grade A Challenge and Extra Questions. Make a PDF of one topic or of whole subjects, or answer them on the site. Only the Zeta textbook is missing, because it is on another website. Only the owner copy has this page.'),
+    box,
+    h('section', { class: 'card book-card book-open' }, h('h2', {}, 'Answer a whole subject here'), h('p', { class: 'small muted' }, 'Opens like a past paper, with a box for each question at the top, a sketch pad, and Mark my working below it. The PDFs of Extra Questions are not cut into questions, so there each box is a page.'),
+      h('div', { class: 'group' }, Object.keys(SUBJECTS).map((s) => { const set = questionSet(s, BOOK_SET); return h('a', { class: 'btn primary', href: practiceHref(set) }, `${SUBJECTS[s].label} (${formatCount(set.rows.length)} boxes)`); }))));
 }
 
 // ---- site/src/app.js
@@ -19352,7 +19510,7 @@ function isTypingTarget(t) {
 
 const subjectName = (p) => (SUBJECTS[p.subject] ? SUBJECTS[p.subject].label : p.subject);
 const findQuestionData = (ref) => {
-  const p = [...PAPERS, ...OWN_PAPERS, ...BOOK_PAPERS].find((x) => x.id === ref.paperId);
+  const p = [...PAPERS, ...OWN_PAPERS, ...EXTRA_PAPERS].find((x) => x.id === ref.paperId);
   const q = p && p.questions.find((x) => x.n === ref.n);
   return p && q ? { p, q } : null;
 };
@@ -19727,7 +19885,7 @@ function questionPictureBlock(p, q) {
         'aria-label': `Enlarge the picture of ${name}${p.style ? '' : ', as printed in the paper'}. ${q.summary}`,
         onclick: () => openPictureViewer(canvas, name, opener),
       }, canvas);
-      figure.replaceChildren(opener, h('figcaption', { class: 'small muted' }, `${p.cards ? 'The front of a flashcard.' : p.style ? 'Written for this site in the style of a past paper.' : 'The question as printed in the paper.'} Press the picture to enlarge it.`));
+      figure.replaceChildren(opener, h('figcaption', { class: 'small muted' }, `${p.style ? 'Written for this site in the style of a past paper.' : 'The question as printed in the paper.'} Press the picture to enlarge it.`));
     } catch (err) {
       if (mine !== attempt) return;
       showSummary(p.style ? 'The picture of this question could not be loaded, so this is only its title. Check your connection and try again.'
@@ -19749,13 +19907,13 @@ function markingBlock(p, q) {
   if (!spot) return null;
   // Where the SQA has none, the picture is a worked solution from another source, and the card says so instead of calling it official.
   const worked = isWorkedSolution(p.id, q.n);
-  const what = p.cards ? 'answer' : p.style ? 'mark scheme' : worked ? 'worked solution' : 'marking instructions';
-  const name = `${p.cards ? 'Answer' : p.style ? 'Mark scheme' : worked ? 'Worked solution' : 'Marking instructions'} for question ${q.n}, ${p.year} ${p.paperLabel}`;
+  const what = p.style ? 'mark scheme' : worked ? 'worked solution' : 'marking instructions';
+  const name = `${p.style ? 'Mark scheme' : worked ? 'Worked solution' : 'Marking instructions'} for question ${q.n}, ${p.year} ${p.paperLabel}`;
   const boxId = uid('mk');
   const toggle = h('button', { type: 'button', class: 'btn mk-toggle', 'aria-expanded': 'false', 'aria-controls': boxId }, `Show ${what}`);
   const pic = h('div', { class: 'mk-pic' });
   const box = h('div', { class: 'mk-box', id: boxId, role: 'region', 'aria-label': name }, pic,
-    h('p', { class: 'small muted mk-note' }, p.cards ? 'The back of the flashcard. Press the picture to enlarge it.' : p.style
+    h('p', { class: 'small muted mk-note' }, p.style
       ? 'Written for this site: one mark for each numbered point. Another correct method earns the marks too. Press the picture to enlarge it.' : worked
       ? 'A worked solution from another source, not the official marking instructions (the SQA published none for this question). Press the picture to enlarge it.'
       : 'The rows of the official marking instructions for this question. Press the picture to enlarge it.'));
