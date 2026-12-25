@@ -6,6 +6,16 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-25 (PR 68)
+
+### Full screen on the sketch pad: the buttons stay, and one way to scroll
+
+- **The buttons of a question are at the bottom of the screen in full screen** (Show answer, Correct, Wrong, Revisit, Note, Next), and the answer opens above them with the working still in view. Next stays in full screen.
+- **Flashcards too** (owner copy only): the card is above the pad and Show answer, Know, Skip and Don't know are at the bottom. The last card leaves full screen, so the summary shows.
+- **A scroll bar beside the pad**, the same one as on the Sketch tab, and in full screen it is the only thing that scrolls: not a finger, two fingers, the wheel over the pad, or the Hand tool, which is put away there. This holds for the Sketch tab as well. Whiteboards in Notes are as they were.
+- In full screen there is always more page below the writing. That room is not kept as empty space on the page afterwards.
+- `node tests/browser/fullpad-ui.mjs` checks all of this on a phone and a computer screen.
+
 ## 2026-12-25 (PR 67)
 
 ### Mark my working shows proper maths instead of symbols (owner copy only)

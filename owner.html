@@ -1371,7 +1371,33 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .q-work.is-full > * { flex: 0 0 auto; }
 .q-work.is-full .ink-bar { position: static; }
 .q-work.is-full .q-card { max-height: 34vh; padding: 0.5rem; overflow: auto; }
-.q-work.is-full .ink-sheet { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.q-work.is-full .ink-sheet { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+/* In full screen the pad is moved by the bar beside it and by nothing else, so a hand on the glass has nothing to move. */
+.ink-body { display: flex; align-items: stretch; }
+.ink-scroll { flex: 1 1 auto; min-width: 0; }
+.ink-body > .side-scroll { display: none; }
+.q-work.is-full .ink-body { flex: 1 1 auto; min-height: 0; }
+.q-work.is-full .ink-scroll, html.pad-full .pad-scroll { overflow: hidden; }
+.q-work.is-full .side-scroll { display: block; }
+.q-work.is-full [data-tool="hand"], html.pad-full #sketch-root [data-tool="hand"] { display: none; }
+/* What stands around the pad on the page (the answer, the card, their buttons) comes along, with the buttons at the bottom of the screen. */
+.q-work.is-full > .q-bar { position: static; }
+.q-work.is-full > .q-answer { max-height: 36vh; padding: 0.6rem; overflow: auto; overscroll-behavior: contain; }
+.q-work.is-full:has(> .q-answer:not([hidden])) .q-card { max-height: 18vh; }
+@media (max-height: 30rem) { /* a phone held sideways: one row of tools and one of buttons, and the answer takes the question's place */
+  .q-work.is-full .pad-main { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .q-work.is-full .pad-main > * { flex: none; }
+  .q-work.is-full:has(> .q-answer:not([hidden])) .q-card { display: none; }
+  .q-work.is-full > .q-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .q-work.is-full > .q-bar > * { flex-shrink: 0; }
+  .q-work.is-full > .q-bar kbd, .q-work.is-full > .q-bar .q-mark[data-mark] svg { display: none; }
+  .q-work.is-full > .q-bar { gap: 0.3rem; padding: 0.35rem; }
+  .q-work.is-full > .q-bar .q-mark, .q-work.is-full > .q-bar .btn { padding: 0.3rem 0.5rem; font-size: 0.78rem; }
+}
+.q-work.is-full > .study-stage { max-height: 34vh; overflow: auto; overscroll-behavior: contain; }
+.q-work.is-full > .study-stage .under { display: none; }
+.q-work.is-full > .study-stage .flip-face { min-height: 0; padding: 0.8rem 1rem; box-shadow: none; }
+.q-work.is-full > .study-controls { position: static; min-height: 0; margin: 0; padding: 0; background: none; }
 .no-ink .mark-card { display: none !important; }
 .pad-main { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem; }
 .ink-bar { padding: 0.3rem 0.45rem; background: #0c0c0f; border: 1px solid var(--line); border-radius: 13px; }
@@ -10358,6 +10384,13 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
+    version: '1.29', date: '2026-12-25',
+    changes: [
+      'In full screen on a question, Show answer, Correct, Wrong, Revisit and Next stay at the bottom of the screen, and the answer opens above them. You no longer have to leave full screen to check your working.',
+      'The pad has a scroll bar on its right in full screen, and only the scroll bar moves the page up and down. A finger, a hand or the mouse wheel on the pad cannot scroll it by accident.',
+    ],
+  },
+  {
     version: '1.28', date: '2026-12-23',
     changes: [
       'There is a new book on the home page: Past Paper Style Questions. It has 600 new questions for Maths, Physics and Mechanics, 10 for every topic, each with a mark scheme.',
@@ -12153,7 +12186,8 @@ let practiceTeardown = null;
 // The writing space and its tools. load(key) shows another question's working; what is on the page is saved first. picture() is the question's picture as a
 // canvas (or null) and fileName() a name for a saved picture; changed() runs when the working or the tools have changed, and marking is the Mark my working
 // card once there is one ({ isShown, reveal }). store is where the working is kept: the student's own, or roughPaper() for a drawing that is not kept.
-function inkPad(say, { picture, fileName, changed: onChanged, marking, store = workStore }) {
+// around() is what is taken along into full screen: { above, below }, two lists of elements to put above and below the pad. They go back when it closes.
+function inkPad(say, { picture, fileName, changed: onChanged, marking, store = workStore, around = () => ({}) }) {
   const work = store; // the same one until the pad closes, so the last save goes to the person who wrote it
   const canvas = h('canvas', { class: 'ink-canvas', role: 'img', 'aria-label': 'Writing space. Draw with a mouse, pen or finger.' });
   const ctx = canvas.getContext('2d');
@@ -12174,7 +12208,20 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
   let ruler = null;
   let full = false;
   let fullScroll = 0;
+  let pageHeight = 0; // in full screen: how tall the pad is on the page, and how wide
+  let pageWidth = 0;
+  let places = []; // in full screen: [element, the mark that keeps its place on the page]
 
+  // Full screen always has more page below the writing than fits the screen. That room is not kept: on the page the pad is as tall as it was, or as the writing needs.
+  const inkHeight = (W) => Math.ceil(boardUsedHeight(board) * W) + 40;
+  const keptHeight = () => (full ? Math.min(INK_MAX, Math.max(pageHeight, board.items.length ? inkHeight(pageWidth) : 0)) : height);
+  function makeRoom() {
+    const view = scroller.clientHeight;
+    if (!full || !view) return;
+    const used = inkHeight(pad.clientWidth);
+    const want = Math.min(INK_MAX, used + view / 2 > height ? used + view : view * 2);
+    if (want > height) { height = Math.round(want); size(); }
+  }
   const size = () => {
     const W = pad.clientWidth;
     if (!W) return;
@@ -12198,7 +12245,7 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
     dirty = false;
     const at = key;
     const empty = !board.items.length && !note.value.trim();
-    const text = empty ? '' : JSON.stringify({ v: 1, height, note: note.value, paper: pad.dataset.paper, board: serializeBoard(board) });
+    const text = empty ? '' : JSON.stringify({ v: 1, height: keptHeight(), note: note.value, paper: pad.dataset.paper, board: serializeBoard(board) });
     const from = shown;
     shown = text;
     work.put(at, text, from).then((kept) => { if (key !== at || dirty) return; if (kept !== shown) refresh(); sayStatus(); },
@@ -12224,6 +12271,8 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
     tip.textContent = '';
     if (boardPrefs.tool === 'ruler') boardPrefs.tool = 'pen';
     height = INK_START;
+    pageHeight = height;
+    scroller.scrollTop = 0;
     note.value = '';
     pad.dataset.paper = 'lines';
     size();
@@ -12245,12 +12294,13 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
     undone = [];
     cleared = null;
     height = data ? Math.min(INK_MAX, Math.max(INK_START, Number(data.height) || 0)) : INK_START;
-    if (full) height = Math.max(height, sheet.clientHeight);
+    pageHeight = height;
     const words = data && typeof data.note === 'string' ? data.note : '';
     if (note.value !== words) note.value = words;
     if (data && ['lines', 'grid', 'plain'].includes(data.paper)) pad.dataset.paper = data.paper;
     if (note.value) note.hidden = false; else if (document.activeElement !== note) note.hidden = true;
     size();
+    makeRoom();
     paintTools();
   }
   // Shows what arrived from another device, unless the student is in the middle of something: then the next save joins the two.
@@ -12263,9 +12313,13 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
 
   const point = (e) => { const r = canvas.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.width }; };
   let scrollFrom = null;
-  const scrollPage = (dy) => (full ? sheet : window).scrollBy(0, dy); // full screen has a scrolling page of its own
-  const startScroll = (e) => { scrollFrom = { id: e.pointerId, y: e.clientY }; canvas.setPointerCapture(e.pointerId); };
+  const startScroll = (e) => { // in full screen only the bar beside the pad scrolls
+    if (full) return;
+    scrollFrom = { id: e.pointerId, y: e.clientY };
+    canvas.setPointerCapture(e.pointerId);
+  };
   canvas.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'pen') rail.stylusSeen();
     if (!ready || e.button) return;
     const touch = e.pointerType === 'touch';
     if (e.pointerType === 'pen' && boardPrefs.fingers) { boardPrefs.fingers = false; paintTools(); } // with a stylus about, a hand on the glass only scrolls
@@ -12292,7 +12346,8 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
     else stroke = { ...base, mode: 'pen', side, kind: boardPrefs.tool, points: [start], drawn: 0 };
   });
   canvas.addEventListener('pointermove', (e) => {
-    if (scrollFrom && e.pointerId === scrollFrom.id) { scrollPage(scrollFrom.y - e.clientY); scrollFrom.y = e.clientY; return; }
+    if (e.pointerType === 'pen') rail.stylusSeen();
+    if (scrollFrom && e.pointerId === scrollFrom.id) { window.scrollBy(0, scrollFrom.y - e.clientY); scrollFrom.y = e.clientY; return; }
     if (!stroke || e.pointerId !== stroke.id) return;
     stroke.travel = Math.max(stroke.travel, Math.hypot(e.clientX - stroke.x0, e.clientY - stroke.y0));
     const at = point(e);
@@ -12329,7 +12384,7 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
     const it = e.type === 'pointercancel' ? null : item();
     stroke = null;
     if (it) {
-      if (boardAdd(board, it)) { undone = []; cleared = null; changed(); } else say('This page is full. Clear some of it to write more.', false);
+      if (boardAdd(board, it)) { undone = []; cleared = null; makeRoom(); changed(); } else say('This page is full. Clear some of it to write more.', false);
     }
     draw();
   }
@@ -12353,7 +12408,7 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
       if (ruler && boardPrefs.tool === 'ruler') { hideRuler(); return; }
       // it is put in the middle of the part of the page that can be seen
       const r = pad.getBoundingClientRect();
-      const seen = (Math.max(0, -r.top) + Math.min(r.height, window.innerHeight - r.top)) / 2;
+      const seen = full ? scroller.scrollTop + scroller.clientHeight / 2 : (Math.max(0, -r.top) + Math.min(r.height, window.innerHeight - r.top)) / 2;
       if (!ruler) ruler = rulerClamp({ ...RULER_DEFAULT, y: Math.max(40, seen) / Math.max(1, r.width) }, height / Math.max(1, r.width));
       tip.textContent = BOARD_TEXTS.rulerHelp;
     }
@@ -12364,12 +12419,26 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
   function setFull(on) {
     const host = bar.el.closest('.q-work');
     if (on === full || !host) return;
-    if (on) fullScroll = window.scrollY;
+    if (on) {
+      fullScroll = window.scrollY;
+      pageHeight = height;
+      pageWidth = pad.clientWidth;
+      if (boardPrefs.tool === 'hand') boardPrefs.tool = 'pen'; // it only scrolls
+      const { above = [], below = [] } = around();
+      places = [...above, ...below].map((el) => { const mark = document.createComment(''); el.before(mark); return [el, mark]; });
+      sheet.before(...above);
+      sheet.after(...below);
+    } else {
+      height = keptHeight();
+      for (const [el, mark] of places) mark.replaceWith(el);
+      places = [];
+    }
     full = on;
     host.classList.toggle('is-full', on);
     document.documentElement.classList.toggle('board-full', on);
-    if (on && height < sheet.clientHeight) { height = sheet.clientHeight; size(); } // the page fills the screen
-    if (!on) window.scrollTo(0, fullScroll);
+    size();
+    makeRoom();
+    if (!on) { scroller.scrollTop = 0; window.scrollTo(0, fullScroll); }
     paintTools();
   }
   const onEscape = (e) => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.preventDefault(); setFull(false); } };
@@ -12401,15 +12470,17 @@ function inkPad(say, { picture, fileName, changed: onChanged, marking, store = w
   }
 
   const foot = createPadFoot({ get: () => height, set: setHeight, fit: () => boardUsedHeight(board) * pad.clientWidth + 40, normal: () => INK_START, range: inkRange, step: INK_STEP });
-  const sheet = h('div', { class: 'ink-sheet' }, pad, foot.el);
+  const scroller = h('div', { class: 'ink-scroll' }, pad);
+  const rail = createSideScroll(scroller, 'Scroll the writing space', { holding: () => stroke !== null });
+  const sheet = h('div', { class: 'ink-sheet' }, h('div', { class: 'ink-body' }, scroller, rail.el), foot.el);
 
-  const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (Math.round(pad.clientWidth) !== watch.at) { watch.at = Math.round(pad.clientWidth); size(); } }) : null;
-  if (watch) watch.observe(pad);
+  const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(() => { if (Math.round(pad.clientWidth) !== watch.at) { watch.at = Math.round(pad.clientWidth); size(); } makeRoom(); }) : null;
+  if (watch) { watch.observe(pad); watch.observe(scroller); }
   window.addEventListener('pagehide', save);
   return {
-    bar: bar.el, tip, note, saved, load, undo, redo, sheet, repaint: paintTools,
+    bar: bar.el, tip, note, saved, load, undo, redo, sheet, repaint: paintTools, isFull: () => full, leaveFull: () => setFull(false),
     key: () => (ready ? key : null), items: () => board.items,
-    close() { save(); unwatch(); document.removeEventListener('keydown', onEscape); if (full) document.documentElement.classList.remove('board-full'); if (watch) watch.disconnect(); window.removeEventListener('pagehide', save); },
+    close() { save(); unwatch(); document.removeEventListener('keydown', onEscape); if (full) document.documentElement.classList.remove('board-full'); if (watch) watch.disconnect(); rail.destroy(); window.removeEventListener('pagehide', save); },
   };
 }
 
@@ -12457,6 +12528,7 @@ function practiceView(subject, set) {
   const picture = () => question.querySelector('.q-canvas');
   const ink = inkPad((text, ok) => { ink.saved.textContent = text; ink.saved.classList.toggle('is-bad', !ok); }, {
     picture, marking: () => marking, changed: () => { if (marking) marking.syncButton(); },
+    around: () => ({ below: [answer, bar] }),
     fileName: () => { const { p, q } = set.rows[at]; return `working-${p.id}-q${String(q.n).toLowerCase()}.png`; },
   });
   // The working on show, in the form the marking card reads. Each question keeps its own feedback and what was typed for it while this page is open.
@@ -12488,14 +12560,16 @@ function practiceView(subject, set) {
     answerBtn.textContent = on ? 'Hide answer' : 'Show answer';
     answerBtn.setAttribute('aria-expanded', String(on));
     answer.hidden = !on;
+    answer.scrollTop = 0;
+    const toAnswer = () => { if (!ink.isFull()) answer.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); }; // in full screen it is in view already
     if (!on) { answer.replaceChildren(); return; }
     const { p, q } = set.rows[at];
-    if (p.file) { answer.replaceChildren(h('p', { class: 'label' }, 'Answers'), extraAnswerBlock(p)); answer.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); return; }
+    if (p.file) { answer.replaceChildren(h('p', { class: 'label' }, 'Answers'), extraAnswerBlock(p)); toAnswer(); return; }
     const block = markingBlock(p, q);
     answer.replaceChildren(h('p', { class: 'label' }, `Answer \u00b7 Question ${q.n}`),
       block || h('p', { class: 'panel-text' }, 'There is no picture of the marking instructions for this question. The links below open them in full.'), linkRow(p) || '');
     if (block) block.querySelector('.mk-toggle').click(); // this page has its own button for it
-    answer.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' });
+    toAnswer();
   }
   function paintMarks() {
     const now = questionMark(set.keys[at]);
@@ -12570,7 +12644,7 @@ function practiceView(subject, set) {
     ink.load(set.keys[i]);
     if (marking) marking.sync();
     paintMarks();
-    if (!first && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
+    if (!first && !ink.isFull() && root.getBoundingClientRect().top < 0) root.scrollIntoView({ block: 'start' });
   }
 
   const writeBtn = h('button', { type: 'button', class: 'btn is-on', 'aria-pressed': 'true', onclick: () => { const on = root.classList.toggle('no-ink') === false; writeBtn.setAttribute('aria-pressed', String(on)); writeBtn.classList.toggle('is-on', on); } }, icon('sketch', 15), 'Write');
@@ -17030,7 +17104,7 @@ function studyView(deck, mode) {
   const controls = h('div', { class: 'study-controls' });
   // Somewhere to sketch the answer. It stays while the card is turned over, so the two can be compared, and each card starts with a clean page.
   const ink = inkPad((text, ok) => { ink.saved.textContent = text; ink.saved.classList.toggle('is-bad', !ok); }, {
-    picture: () => null, marking: () => null, changed: () => {}, fileName: () => 'flashcard-sketch.png', store: roughPaper('Clears for the next card'),
+    picture: () => null, marking: () => null, changed: () => {}, fileName: () => 'flashcard-sketch.png', around: () => ({ above: [stage], below: [controls] }), store: roughPaper('Clears for the next card'),
   });
   const pad = h('section', { class: 'study-pad', 'aria-label': 'Sketch pad' }, h('p', { class: 'label' }, 'Sketch your answer, then check it with the card'), h('div', { class: 'q-work' }, ink.bar, ink.tip, ink.sheet));
   // After a tool is picked with the mouse or a finger, Space should turn the card and not press the tool again.
@@ -17065,7 +17139,9 @@ function studyView(deck, mode) {
     turned = false;
     busy = false;
     paintHead();
+    if (!queue.length) ink.leaveFull(); // the summary is on the page
     pad.hidden = !queue.length;
+    stage.scrollTop = 0;
     if (!queue.length) { showEnd(); return; }
     const card = shownCard();
     const page = `${card.id} ${past.length}`; // a card that comes round again has a clean page, and Undo brings back the sketch that was there
@@ -17083,6 +17159,7 @@ function studyView(deck, mode) {
   function turn() {
     if (turned || busy || !queue.length) return;
     turned = true;
+    stage.scrollTop = 0;
     const card = queue[0];
     flip.classList.add('is-turned');
     answerFace.inert = false;
@@ -17163,7 +17240,7 @@ function studyView(deck, mode) {
     if (isTypingTarget(e.target) || document.querySelector('dialog[open]')) return;
     const k = e.key.toLowerCase();
     if ((e.ctrlKey || e.metaKey) && queue.length && (k === 'z' || k === 'y')) { e.preventDefault(); if (k === 'y' || e.shiftKey) ink.redo(); else ink.undo(); return; }
-    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || pad.querySelector('.is-full')) return;
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
     const pressed = e.target instanceof Element && e.target.closest('button, a');
     if (e.key.toLowerCase() === 'u') { stepBack(); return; }
     if (!queue.length) return;
@@ -20854,6 +20931,7 @@ function mountSketch(root) {
   /* toolbar */
   // Choosing Shapes or the Ruler, or the Pen again. The ruler is made when it is first wanted, in the part of the sheet on show, and kept with the sheet.
   function setTool(name) {
+    if (full && name === 'hand') { say('In full screen the scroll bar beside the pad is the only thing that scrolls it.'); return; }
     if (name === 'ruler') {
       if (cur().ruler && boardPrefs.tool === 'ruler') { hideRuler(); return; }
       if (!cur().ruler && cssW) cur().ruler = rulerClamp({ ...RULER_DEFAULT, y: scroller.scrollTop / cssW + (cssH / cssW) * 0.4 }, MAX_Y);
@@ -20882,7 +20960,7 @@ function mountSketch(root) {
     boardPrefs.fingers = !boardPrefs.fingers;
     if (!boardPrefs.fingers) dropTouches();
     refresh();
-    say(boardPrefs.fingers ? 'Finger input is on: a finger draws and two fingers scroll the pad.' : 'Finger input is off: the pad ignores fingers. The Hand tool still scrolls it with a finger.');
+    say(boardPrefs.fingers ? `Finger input is on: a finger draws${full ? '' : ' and two fingers scroll the pad'}.` : `Finger input is off: the pad ignores fingers. The ${full ? 'scroll bar' : 'Hand tool'} still scrolls it with a finger.`);
   }
   function toggleFull() {
     if (full) boardPrefs.leftFull = true;
@@ -20933,7 +21011,7 @@ function mountSketch(root) {
     clear: 'Wipes this sheet. Undo brings it back.',
     save: 'Saves the whole sheet as a PNG picture.',
     fullscreen: 'The tools and the pad fill the screen and the page behind them cannot scroll or zoom, so a hand or stencil on the screen cannot move anything.',
-    fingers: 'On: a finger draws and two fingers scroll the pad. Off: fingers are ignored, so a resting hand or stencil cannot draw or move it. Turns itself off when a stylus is detected.',
+    fingers: 'On: a finger draws, and two fingers scroll the pad when it is not full screen. Off: fingers are ignored, so a resting hand or stencil cannot draw or move it. Turns itself off when a stylus is detected.',
   };
   for (const [id, text] of Object.entries(ABOUT)) keyedControls[id].dataset.about = text;
   SKETCH_COLOURS.forEach(([name], i) => { keyedControls[`colour${i}`].dataset.about = `${name}.`; });
@@ -21241,6 +21319,7 @@ function mountSketch(root) {
        down takes over from whatever a resting hand had started.
      - With Finger input off, fingers neither draw nor scroll the pad (only the Hand tool takes a finger), so a palm or a
        stencil on the glass cannot move the sheet or end a stroke.
+     - In full screen nothing here scrolls the pad, only the bar beside it does: no Hand tool, no two fingers, and no wheel (CSS).
      - With Finger input on, the first finger draws. A second finger only means "scroll" if both landed together, before
        either moved (secondTouchRole). While a finger is writing, extra fingers are ignored; three fingers are a hand and
        cancel any scroll. */
@@ -21259,7 +21338,7 @@ function mountSketch(root) {
       boardPrefs.fingers = false;
       dropTouches();
       refresh();
-      say('A stylus was detected, so the pad now ignores fingers: a resting hand or stencil cannot draw on it or move it. Use the Hand tool to scroll. Press Draw with a finger to turn fingers back on.');
+      say('A stylus was detected, so the pad now ignores fingers: a resting hand or stencil cannot draw on it or move it. Use the scroll bar to scroll. Press Draw with a finger to turn fingers back on.');
       if (!full) toast('Pen detected. Fingers are now off on this tab, so a hand or stencil on the screen cannot scroll or zoom the page.', { label: 'Full screen', run: () => setFull(true) });
     }
   }
@@ -21280,9 +21359,14 @@ function mountSketch(root) {
     if (on === full || torn) return;
     full = on;
     toastEl.hidden = true;
+    if (on) { // only the scroll bar scrolls in full screen: the Hand tool is put away, and a scroll that has begun ends
+      if (boardPrefs.tool === 'hand') boardPrefs.tool = 'pen';
+      pan1 = null;
+      pinch = null;
+    }
     if (on) { fullScroll = window.scrollY; rootEl.classList.add('pad-full'); } else { rootEl.classList.remove('pad-full'); window.scrollTo(0, fullScroll); }
     refresh();
-    if (on) status.textContent = 'Full screen: nothing behind the pad can scroll or zoom. Press Exit full screen, or the Escape key, when you are done.';
+    if (on) status.textContent = 'Full screen: nothing behind the pad can scroll or zoom, and the pad is scrolled only with the bar beside it. Press Exit full screen, or the Escape key, when you are done.';
     else say('Back to the page.');
   }
   // Forgets whatever fingers were doing (a dot a hand had started, a scroll) and ignores them until they lift.
@@ -21343,9 +21427,12 @@ function mountSketch(root) {
     if (role === 'writing') return;
     active = null; // the dot the first finger started is not a stroke
     if (role === 'resting') { owner.role = 'ignore'; t.role = 'draw'; redraw(); startStroke(e); return; }
-    owner.role = 'scroll';
-    t.role = 'scroll';
-    pinch = { a: ownerId, b: e.pointerId, y: (owner.y + t.y) / 2, pos: scroller.scrollTop };
+    if (full) owner.role = 'ignore'; // in full screen only the scroll bar scrolls, so two fingers do nothing
+    else {
+      owner.role = 'scroll';
+      t.role = 'scroll';
+      pinch = { a: ownerId, b: e.pointerId, y: (owner.y + t.y) / 2, pos: scroller.scrollTop };
+    }
     redraw();
   }
   canvas.addEventListener('pointerdown', (e) => {
@@ -21533,7 +21620,7 @@ function mountSketch(root) {
   const onEscape = (e) => { if (e.key === 'Escape' && full && !document.querySelector('dialog[open]')) { e.preventDefault(); boardPrefs.leftFull = true; setFull(false); } };
   document.addEventListener('keydown', onEscape);
 
-  const hint = h('p', { class: 'small muted pad-hint' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use two fingers or the Hand tool. When a stylus is detected the pad ignores fingers, and the page ignores finger scrolling and pinching on this tab, so a resting hand or stencil cannot draw on it or move it: scroll with the stylus or the Hand tool, or press Draw with a finger to use fingers again. Press Full screen to freeze everything except the pad and its tools (Exit full screen, or the Escape key, brings the page back). The highlighter draws see-through ink, Shapes draws a line, arrow, rectangle, oval or triangle, and Ruler shows a ruler to move and turn: a line started on its edge is drawn straight along it. Drag the bar under the pad for more or less space. Questions you add from Questions by Topic each get their own sheet above, with a picture of the question on it, and Show solution opens the solution to that question when the site has one. On a computer every tool has a keyboard shortcut (Keyboard shortcuts shows them and lets you change them). Touch handling ' + PAD_INPUT_BUILD + '.');
+  const hint = h('p', { class: 'small muted pad-hint' }, 'The sheet has no end: scroll down for more space. To scroll with a finger, use the scroll bar beside the pad, two fingers or the Hand tool; in full screen only the scroll bar scrolls. When a stylus is detected the pad ignores fingers, and the page ignores finger scrolling and pinching on this tab, so a resting hand or stencil cannot draw on it or move it: scroll with the stylus or the Hand tool, or press Draw with a finger to use fingers again. Press Full screen to freeze everything except the pad and its tools (Exit full screen, or the Escape key, brings the page back). The highlighter draws see-through ink, Shapes draws a line, arrow, rectangle, oval or triangle, and Ruler shows a ruler to move and turn: a line started on its edge is drawn straight along it. Drag the bar under the pad for more or less space. Questions you add from Questions by Topic each get their own sheet above, with a picture of the question on it, and Show solution opens the solution to that question when the site has one. On a computer every tool has a keyboard shortcut (Keyboard shortcuts shows them and lets you change them). Touch handling ' + PAD_INPUT_BUILD + '.');
   marking = createMarkingCard(cur, refresh);
   if (boardPrefs.tool === 'ruler' && !cur().ruler) boardPrefs.tool = 'pen';
   // The student copy has no marker (ownerMarker is null there), so the card is not put on the page at all, not even hidden.

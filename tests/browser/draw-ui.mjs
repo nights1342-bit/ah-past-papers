@@ -724,9 +724,9 @@ try {
       await tool(page, 'pen');
       const box = await page.locator('.q-work').boundingBox();
       assert.deepEqual([box.x, box.y, box.width, box.height], [0, 0, 1100, 1500]);
-      const canvas = await page.locator(ink).boundingBox();
-      await drag(page, ink, [100, canvas.height - 40], [300, canvas.height - 40]);
-      assert.ok(await inkNear(page, ink, 200, canvas.height - 40), 'it can be written on to the bottom of the screen');
+      const view = await page.locator('.ink-scroll').boundingBox();
+      await drag(page, ink, [100, view.height - 40], [300, view.height - 40]);
+      assert.ok(await inkNear(page, ink, 200, view.height - 40), 'it can be written on to the bottom of the screen');
       await page.keyboard.press('Escape');
       assert.equal(await page.locator('.q-work.is-full').count(), 0);
       const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="save-png"]')]);
