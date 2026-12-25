@@ -288,8 +288,10 @@ await test('the sketch pad under a card: the sketch stays when the card turns ov
   assert.equal(await inked(), false);
   await page.click('.study-pad [data-action="fullscreen"]');
   await page.keyboard.press('Space');
+  assert.equal(await page.locator('.study-pad .flip.is-turned').count(), 1, 'the card is in full screen too, and Space turns it');
   await page.keyboard.press('Escape');
-  assert.equal(await page.locator('.study-pad .is-full, .flip.is-turned').count(), 0, 'full screen closes, and Space did not turn a card that cannot be seen');
+  assert.equal(await page.locator('.study-pad .is-full, .study-pad .flip').count(), 0, 'full screen closes, and the card is back above the pad');
+  await page.keyboard.press('2'); // Skip: on to the next card, unturned
   assert.equal(await page.evaluate(() => new Promise((yes, no) => {
     const ask = indexedDB.open('ah-practice-v1');
     ask.onerror = no;
