@@ -183,6 +183,35 @@ try {
     } finally { await s.close(); }
   });
 
+  for (const [name, opts] of [['phone', PHONE], ['phone held sideways', { ...PHONE, viewport: { width: 660, height: 360 } }], ['computer', COMPUTER]]) {
+    await test(`question page, ${name}: More space is there in full screen, makes the page longer and moves on to the new space`, async () => {
+      const s = await openQuestion(opts);
+      try {
+        const { page } = s;
+        await goFull(page);
+        const more = '.q-work [data-action="more-space"]';
+        assert.equal(await reachable(page, more), true);
+        assert.equal(await page.locator('.q-work .ink-foot button:visible').count(), 1, 'the other buttons of that row are for the page');
+        assert.ok((await page.locator('.ink-scroll').boundingBox()).height > 60, 'with room left to write');
+        const tall = () => page.locator('.ink-pad').evaluate((el) => el.clientHeight);
+        const before = await tall();
+        await page.click(more);
+        assert.equal(await tall(), before + 320);
+        const top = await topOf(page, '.ink-scroll');
+        assert.ok(top > 40, 'the new space comes into view');
+        await page.click(more);
+        assert.equal(await tall(), before + 640);
+        assert.ok(await topOf(page, '.ink-scroll') > top);
+        for (let i = 0; i < 20 && !(await page.locator(more).isDisabled()); i++) await page.click(more);
+        assert.equal(await tall(), 4000, 'up to the longest a page can be, where the button stops');
+        await page.click('.pad-bar [data-action="fullscreen"]');
+        assert.equal(await page.locator(more).isDisabled(), false);
+        assert.equal(await page.locator('.ink-foot button:visible').count(), 2, 'the whole row is back on the page');
+        assert.deepEqual(s.errors, []);
+      } finally { await s.close(); }
+    });
+  }
+
   await test('question page: the extra room of full screen is not kept as empty space on the page, and writing far down is', async () => {
     const s = await openQuestion(COMPUTER);
     try {
