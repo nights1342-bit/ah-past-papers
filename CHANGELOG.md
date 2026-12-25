@@ -6,6 +6,12 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-25 (PR 69)
+
+### More space in full screen
+
+- **+ More space is under the pad in full screen** on questions and flashcards. It makes the page longer and moves on to the new space, so there is no need to leave full screen for it. Space that is not written on is not kept on the page afterwards. On a phone held sideways it makes way for the answer while that is open.
+
 ## 2026-12-25 (PR 68)
 
 ### Full screen on the sketch pad: the buttons stay, and one way to scroll
