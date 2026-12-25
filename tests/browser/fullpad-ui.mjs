@@ -170,7 +170,7 @@ try {
   }
 
   await test('question page, a phone held sideways: the buttons stay on the screen when the answer is open, and the working is still in view', async () => {
-    const s = await openQuestion({ ...PHONE, viewport: { width: 780, height: 360 } });
+    const s = await openQuestion({ ...PHONE, viewport: { width: 660, height: 360 } });
     try {
       const { page } = s;
       await goFull(page);
