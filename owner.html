@@ -1390,7 +1390,9 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
   .q-work.is-full:has(> .q-answer:not([hidden])) .q-card { display: none; }
   .q-work.is-full > .q-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .q-work.is-full > .q-bar > * { flex-shrink: 0; }
-  .q-work.is-full > .q-bar kbd { display: none; }
+  .q-work.is-full > .q-bar kbd, .q-work.is-full > .q-bar .q-mark[data-mark] svg { display: none; }
+  .q-work.is-full > .q-bar { gap: 0.3rem; padding: 0.35rem; }
+  .q-work.is-full > .q-bar .q-mark, .q-work.is-full > .q-bar .btn { padding: 0.3rem 0.5rem; font-size: 0.78rem; }
 }
 .q-work.is-full > .study-stage { max-height: 34vh; overflow: auto; overscroll-behavior: contain; }
 .q-work.is-full > .study-stage .under { display: none; }

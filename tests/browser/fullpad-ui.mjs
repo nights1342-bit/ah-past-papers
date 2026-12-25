@@ -173,6 +173,7 @@ try {
     const s = await openQuestion({ ...PHONE, viewport: { width: 660, height: 360 } });
     try {
       const { page } = s;
+      await page.addStyleTag({ content: ':root { --font: "DejaVu Sans", Verdana, sans-serif; } * { letter-spacing: 0.03em !important; }' }); // wider letters than the site's own, as some phones have
       await goFull(page);
       assert.equal(await reachable(page, '.q-show'), true);
       await page.click('.q-show');
