@@ -4,9 +4,11 @@
 // Needs Playwright (npm i playwright, or the Claude Code on the web image). Run with:  node tests/browser/draw-ui.mjs
 // ONLY="shapes" node tests/browser/draw-ui.mjs runs just the checks whose name contains that text. Skips with a message when Playwright is not
 // installed. A real stylus or finger on a real tablet is not covered: the touch checks send the same pointer events a touch screen sends.
+import fs from 'node:fs';
+import path from 'node:path';
 import assert from 'node:assert/strict';
 import { counter } from '../_sections.mjs';
-import { playwright, serveSite, fakeAccounts, openSite } from './harness.mjs';
+import { ROOT, playwright, serveSite, fakeAccounts, openSite } from './harness.mjs';
 
 const pw = playwright();
 if (!pw) { console.log('Playwright is not installed: browser checks skipped.'); process.exit(0); }
@@ -729,6 +731,43 @@ try {
       assert.equal(await page.locator('.q-work.is-full').count(), 0);
       const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-action="save-png"]')]);
       assert.equal(download.suggestedFilename(), 'working-maths-2025-p2-q3.png');
+      noErrors(s);
+    } finally { await s.close(); }
+  });
+
+  await test('owner copy: feedback full of LaTeX and # is shown as proper maths and headings, and the handwriting check as plain text', async () => {
+    const s = await openQuestion({ path: '/owner.html', signedInAs: 'owner-1', whoami: { status: 200, body: { owner: true, provider: 'workers-ai' } } });
+    try {
+      const { page } = s;
+      const feedback = fs.readFileSync(path.join(ROOT, 'tests/fixtures/marker-feedback.txt'), 'utf8');
+      let asked = 0;
+      await page.route(/workers\.dev\/mark$/, (route) => {
+        if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' } });
+        asked++;
+        const text = asked === 1 ? '1. $g(x) = \\frac{x^3}{f(x)}$' : `${feedback}\nBroken: $\\frac{1}{$ and $x^2$`;
+        const pieces = text.match(/[\s\S]{1,7}/g).map((d) => JSON.stringify({ t: 'text', d }));
+        return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: `${pieces.join('\n')}\n{"t":"done"}\n` });
+      });
+      await page.waitForSelector('.practice .mark-card:visible');
+      await tool(page, 'pen');
+      await drag(page, '.ink-canvas', [100, 260], [300, 300]);
+      await page.click('.mark-card .btn.primary:text-is("Mark my working")');
+      await page.waitForSelector('.mark-step textarea:visible');
+      assert.equal(await page.locator('.mark-step textarea').first().inputValue(), '1. g(x) = x³/(f(x))');
+      await page.click('.mark-card .btn.primary:text-is("Yes, mark it")');
+      await page.waitForFunction(() => document.querySelectorAll('.mark-out h4').length === 5 && document.querySelector('.mark-out .katex .mfrac') && /Broken/.test(document.querySelector('.mark-out').textContent));
+      const seen = await page.evaluate(() => {
+        const box = document.querySelector('.mark-out').cloneNode(true);
+        const errors = box.querySelectorAll('.katex-error').length;
+        const maths = box.querySelectorAll('.katex').length;
+        box.querySelectorAll('.katex').forEach((k) => k.remove());
+        return { words: box.textContent, errors, maths };
+      });
+      assert.ok(!/[#$\\{}]/.test(seen.words), seen.words);
+      assert.equal(seen.errors, 0);
+      assert.equal(seen.maths, 19, 'every formula is drawn, and the one that cannot be is written in ordinary characters');
+      await page.setViewportSize({ width: 390, height: 844 });
+      assert.ok(await page.evaluate(() => { const b = document.querySelector('.mark-out'); return b.getBoundingClientRect().right <= window.innerWidth && b.scrollWidth <= b.clientWidth; }), 'on a phone the feedback is no wider than the screen');
       noErrors(s);
     } finally { await s.close(); }
   });
