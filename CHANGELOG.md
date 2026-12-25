@@ -6,6 +6,14 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-25 (PR 67)
+
+### Mark my working shows proper maths instead of symbols (owner copy only)
+
+- **The feedback and the re-check are set out properly**: fractions, powers and roots are drawn as they are on the flashcards, the headings are headings, and there is no `#`, `$` or `\frac` in the text. Nothing half-written shows while the feedback is still arriving.
+- **"Is this what you wrote?" is in ordinary characters**, for example 3x²/4 and √(x+1), so it can be read and corrected.
+- The marker is now asked for maths in LaTeX, because the free model sent it anyway when asked not to. `markText.js` in `index.html` reads that, and also markdown and the other ways of writing LaTeX. Maths that cannot be drawn is written in ordinary characters. `node tests/marktext.test.mjs` checks it with a shortened copy of feedback the free model sent.
+
 ## 2026-12-24 (PR 66)
 
 ### The question book by topic, without flashcards (owner copy only)

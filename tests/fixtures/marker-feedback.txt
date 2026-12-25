@@ -1,0 +1,23 @@
+# ESTIMATED MARK
+about 4 out of 7. This is an estimate, not official marking.
+
+# WHAT YOU DID WELL
+You correctly applied the quotient rule for $g'(x)$ and started to apply the chain rule for $h(x)$.
+
+# YOUR WORKING, LINE BY LINE
+1. $g'(x) = \frac{3x^2f(x) - x^3f'(x)}{(f(x))^2}$: correct
+2. $g'(1) = \frac{3(1)^2(f(1)) - (1)^3(f'(1))}{(f(1))^2}$: correct
+3. $= \frac{3 \cdot 4 - 1(3)}{4^2} = \frac{9}{16}$: correct
+4. $h(x) = f(f(x))'$: correct, but should be $h(x) = f(f(x))$
+9. $= f(12) = ?$: unclear
+
+# CORRECTED SOLUTION
+## (a) $g'(x)$
+$g'(x) = \frac{3x^2f(x) - x^3f'(x)}{(f(x))^2}$. At $x=1$, $g'(1) = \frac{3(1)^2(f(1)) - (1)^3(f'(1))}{(f(1))^2} = \frac{3 \cdot 4 - 1 \cdot 3}{4^2} = \frac{9}{16}$.
+
+## (c) Gradient of $y = \sqrt{f(x^2)}$ at $x=2$
+Let $y = \sqrt{f(x^2)} = (f(x^2))^{\frac{1}{2}}$. Then, $\frac{dy}{dx} = \frac{1}{2}(f(x^2))^{-\frac{1}{2}} \cdot f'(x^2) \cdot 2x = \frac{xf'(x^2)}{\sqrt{f(x^2)}}$. At $x=2$, $\frac{dy}{dx} = \frac{2f'(4)}{\sqrt{f(4)}} = \frac{2 \cdot -\frac{1}{2}}{\sqrt{2}} = -\frac{1}{\sqrt{2}}$.
+
+# ADVICE
+- Ensure you write down the correct derivative rules and apply them accurately.
+- **Practice** the chain rule.
