@@ -452,16 +452,28 @@ html.pad-full .pad .ink-foot, .board-editor.is-full .ink-foot, .q-work.is-full .
 @media print { .image-bar { display: none; } }
 
 /* Mark my working: Claude's feedback on the working on a sheet */
-.mark-card { padding: 1rem; margin: 0.75rem 0; display: grid; gap: 0.6rem; }
+.mark-card { padding: 1rem; margin: 0.75rem 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 .mark-card[hidden], .mark-card [hidden] { display: none !important; }
 .mark-card h3 { margin: 0; font-size: 1.05rem; }
-.mark-body { display: grid; gap: 0.6rem; }
+.mark-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 .mark-target { margin: 0; font-weight: 600; }
 .mark-card textarea { width: 100%; min-height: 4.5rem; padding: 0.45rem 0.6rem; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; resize: vertical; }
 .mark-card input[type="number"] { width: 8rem; min-height: 44px; padding: 0.45rem 0.6rem; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
 .mark-card .group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .mark-note { margin: 0; min-height: 1.25rem; }
-.mark-out { white-space: pre-wrap; overflow-wrap: anywhere; padding: 0.75rem 0.9rem; font-size: 0.95rem; line-height: 1.5; background: var(--surface-2); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; }
+.mark-out { overflow-wrap: break-word; overflow-x: auto; padding: 0.75rem 0.9rem; font-size: 0.95rem; line-height: 1.5; background: var(--surface-2); border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0; }
+:where(.mark-out) :where(p, h4, h5) { margin: 0; }
+.mark-out > * + * { margin-top: 0.55rem; }
+.mark-out h4 { font-size: 0.82rem; letter-spacing: 0.06em; color: var(--accent); }
+.mark-out > * + h4 { margin-top: 1.3rem; }
+.mark-out h5 { font-size: 1rem; }
+.mark-out > * + h5 { margin-top: 0.9rem; }
+.mark-li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.55rem; align-items: baseline; }
+.mark-li > span:first-child { min-width: 1.1rem; color: var(--muted); }
+.mark-out .katex { font-size: 1.08em; }
+.mark-out .katex .base { margin-top: 0.15em; margin-bottom: 0.15em; } /* long maths wraps, and its fractions must not touch */
+.mark-out .cm-block { justify-content: flex-start; }
+.mark-out .katex-display { margin: 0.3em 0; text-align: left; }
 .mark-out:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .mark-blocked { margin: 0; }
 @media print { .mark-card { display: none; } }
@@ -2542,6 +2554,173 @@ function nextZoom(zoom, dir) {
   return Math.min(3, Math.max(1, Math.round((z + (dir > 0 ? 0.5 : -0.5)) * 2) / 2));
 }
 
+// ---- site/src/markText.js
+/* Reads what the marker writes. It is asked for plain words with the maths between dollar signs, but models also send markdown (# and **) and
+   LaTeX (\frac{1}{2}), so nothing here relies on it doing as it was told: the marks of both are taken out and what they meant is kept.
+   feedbackLines() is for the feedback, whose maths the page then draws. plainMaths() and plainWorking() write maths with ordinary characters, for
+   the handwriting check (a box the student types in) and for when maths cannot be drawn. */
+
+const TEX_SYMBOLS = {
+  alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ', vartheta: 'θ', iota: 'ι', kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', pi: 'π', rho: 'ρ', sigma: 'σ', tau: 'τ', upsilon: 'υ', phi: 'φ', varphi: 'φ', chi: 'χ', psi: 'ψ', omega: 'ω',
+  Gamma: 'Γ', Delta: 'Δ', Theta: 'Θ', Lambda: 'Λ', Xi: 'Ξ', Pi: 'Π', Sigma: 'Σ', Phi: 'Φ', Psi: 'Ψ', Omega: 'Ω',
+  cdot: '·', times: '×', div: '÷', pm: '±', mp: '∓', ast: '*', circ: '°', degree: '°', prime: '′', le: '≤', leq: '≤', ge: '≥', geq: '≥', ne: '≠', neq: '≠', approx: '≈', equiv: '≡', sim: '~', propto: '∝', ll: '≪', gg: '≫',
+  to: '→', rightarrow: '→', Rightarrow: '⇒', implies: '⇒', longrightarrow: '→', leftarrow: '←', Leftarrow: '⇐', leftrightarrow: '↔', Leftrightarrow: '⇔', iff: '⇔',
+  int: '∫', iint: '∬', oint: '∮', sum: 'Σ', prod: '∏', partial: '∂', nabla: '∇', infty: '∞', in: '∈', notin: '∉', subset: '⊂', subseteq: '⊆', cup: '∪', cap: '∩', emptyset: '∅', forall: '∀', exists: '∃', therefore: '∴', because: '∵', perp: '⊥', parallel: '∥', angle: '∠', mid: '|', vert: '|', lvert: '|', rvert: '|', Vert: '‖', hbar: 'ħ', ell: 'ℓ',
+  ldots: '...', dots: '...', cdots: '...', vdots: '...', ddots: '...', quad: ' ', qquad: ' ', langle: '⟨', rangle: '⟩', lbrace: '{', rbrace: '}',
+  left: '', right: '', big: '', Big: '', bigg: '', Bigg: '', bigl: '', bigr: '', Bigl: '', Bigr: '', displaystyle: '', textstyle: '', limits: '', nolimits: '', hline: '', boxed: '', text: '', textbf: '', textit: '', textrm: '', mathrm: '', mathbf: '', mathit: '', mathbb: '', mathcal: '', boldsymbol: '', operatorname: '', vec: '', hat: '', bar: '', overline: '', underline: '', overrightarrow: '', cancel: '',
+  dot: '\u0307', ddot: '\u0308', // these two go after the letter they are over
+};
+const RAISED = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻', '−': '⁻', n: 'ⁿ' };
+const LOWERED = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+
+// Maths written with ordinary characters: \frac{3x^2}{4} is 3x²/4 and \sqrt{x} is √x. inTex says that all of the text is LaTeX, where { } and & are
+// never meant to be seen; outside it they are left alone, and x^10 is read the way a person types it.
+function plainMaths(source, inTex = true) {
+  const s = String(source);
+  let at = 0;
+  const simple = (t) => /^[\p{L}\d.′'⁰¹²³⁴-⁹ⁿ₀-₉°]+$/u.test(t);
+  const single = (t) => /^(?:\d+(?:\.\d+)?|d?\p{L}[′'⁰¹²³⁴-⁹ⁿ₀-₉]*)$/u.test(t); // what may stand under a line or a root as it is: 4/3x would not say what is under the line
+  const wrapped = (t) => (simple(t) ? t : `(${t})`);
+  const under = (t) => (single(t) ? t : `(${t})`);
+  const scripted = (t, set, mark) => ([...t].length && [...t].every((c) => Object.hasOwn(set, c)) ? [...t].map((c) => set[c]).join('') : /^[°′']+$/.test(t) ? t : mark + (([...t].length === 1) ? t : `(${t})`));
+  const skipSpaces = () => { while (s[at] === ' ') at++; };
+  // What a command, ^ or _ applies to: a group in braces, one command, or one character.
+  const argument = () => {
+    skipSpaces();
+    if (at >= s.length) return '';
+    if (s[at] === '{') { at++; return read('}', true).trim(); }
+    if (s[at] === '\\') return command();
+    return s[at++];
+  };
+  const command = () => {
+    at++; // the backslash
+    const name = (/^[a-zA-Z]+/.exec(s.slice(at, at + 40)) || [''])[0];
+    if (!name) {
+      const c = s[at++];
+      if (c === undefined) return '\\';
+      if (c === '\\') return '; ';
+      return ',;: '.includes(c) ? ' ' : c === '!' ? '' : c; // the spaces of LaTeX, then \{ \% \$ and so on
+    }
+    at += name.length;
+    if (/^[dtc]?frac$/.test(name)) {
+      const close = (t) => (inTex ? t.trim() : t); // a space between typed words is a real space
+      const before = close(s.slice(0, at - name.length - 1)).slice(-1);
+      const top = argument();
+      const text = `${wrapped(top)}/${under(argument())}`;
+      const joined = /[\p{L}\d)^]/u.test(before) || /^(?:[\p{L}\d(^]|\\(?:sin|cos|tan|ln|log|pi|theta|sqrt|left))/u.test(close(s.slice(at)));
+      return joined ? `(${text})` : text; // ½x must not turn into 1/2x
+    }
+    if (name === 'sqrt') {
+      let root = '';
+      if (s[at] === '[') { const end = s.indexOf(']', at); if (end > 0) { root = s.slice(at + 1, end); at = end + 1; } }
+      return `${root === '3' ? '∛' : root && root !== '2' ? `${scripted(root, RAISED, '')}√` : '√'}${under(argument())}`;
+    }
+    if (name === 'begin' || name === 'end') {
+      const what = argument();
+      if (name === 'begin' && what === 'array') argument(); // its columns
+      return /^[pbv]matrix$/.test(what) ? (what === 'vmatrix' ? '|' : name === 'begin' ? '(' : ')') : '';
+    }
+    if (name === 'dot' || name === 'ddot') return argument() + TEX_SYMBOLS[name];
+    if (name === 'left' || name === 'right') { skipSpaces(); if (s[at] === '.') at++; return ''; } // "\left." draws no bracket
+    if (Object.hasOwn(TEX_SYMBOLS, name)) return TEX_SYMBOLS[name];
+    return name; // \sin, \ln, \lim and any other
+  };
+  const read = (until, tex) => {
+    let out = '';
+    while (at < s.length) {
+      const c = s[at];
+      if (until && c === until) { at++; return out; }
+      if (c === '\\') out += command();
+      else if (c === '^' || c === '_') {
+        at++;
+        const set = c === '^' ? RAISED : LOWERED;
+        const typed = !tex && /^-?\d+(?![\d.]*\.\d)/.exec(s.slice(at, at + 20));
+        if (typed) { at += typed[0].length; out += scripted(typed[0], set, c); }
+        else if (!tex && s[at] !== '{' && s[at] !== '\\') out += c;
+        else out += scripted(argument(), set, c);
+      } else if (tex && c === '{') { at++; out += read('}', true); }
+      else if (tex && c === '}') at++;
+      else if (tex && (c === '&' || c === '~')) { at++; out += ' '; }
+      else { out += c; at++; }
+    }
+    return out;
+  };
+  const out = read('', inTex);
+  return inTex ? out.replace(/ {2,}/g, ' ').trim() : out;
+}
+
+// One way of writing maths instead of three: \( \) and \[ \] become dollar signs, maths over several lines goes on one, and code fences go.
+const oneKindOfMaths = (text) => String(text).replace(/\r\n?/g, '\n')
+  .replace(/^[ \t]*```.*$\n?/gm, '')
+  .replace(/\\\\|\\([()[\]])/g, (all, c) => (!c ? all : c === '(' || c === ')' ? '$' : '$$'))
+  .replace(/\$\$([^$]+)\$\$/g, (all, tex) => `$$${tex.replace(/\s*\n\s*/g, ' ').trim()}$$`);
+
+const MATHS_PART = /\$\$([^$]+)\$\$|\$([^$\n]+)\$/g;
+const wordsOnly = (text) => text.replace(/(^|[\s(])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?=$|[\s).,:;!?])/gm, '$1$2').replace(/`/g, '');
+
+// One line as words ({ text }), bold words ({ text, bold }) and maths ({ math, block }).
+function feedbackParts(line) {
+  const parts = [];
+  let bold = false;
+  const words = (text) => text.split('**').forEach((t, i) => {
+    if (i) bold = !bold;
+    const dollar = t.indexOf('$'); // one that is never closed
+    const shown = dollar < 0 ? plainMaths(wordsOnly(t), false) : plainMaths(wordsOnly(t.slice(0, dollar)), false) + plainMaths(t.slice(dollar + 1), t.includes('\\', dollar));
+    if (shown) parts.push(bold ? { text: shown, bold } : { text: shown });
+  });
+  let at = 0;
+  for (const m of line.matchAll(MATHS_PART)) {
+    words(line.slice(at, m.index));
+    const math = (m[1] || m[2]).trim();
+    if (math) parts.push({ math, block: Boolean(m[1]) });
+    at = m.index + m[0].length;
+  }
+  words(line.slice(at));
+  return parts;
+}
+
+const FEEDBACK_HEADING = /^(ESTIMATED MARK|WHAT YOU DID WELL|YOUR WORKING, LINE BY LINE|CORRECTED SOLUTION|ADVICE):?$/i;
+
+// The feedback line by line: { t: 'h' (one of the five headings), 'sub' (a smaller one), 'li' or 'p', label (the number or bullet of an 'li'), parts }.
+// live is for text that is still arriving: maths that has only half come is left out until the rest of it is there.
+function feedbackLines(text, live = false) {
+  let all = oneKindOfMaths(text);
+  if (live) {
+    const open = all.replace(MATHS_PART, (m) => ' '.repeat(m.length));
+    const lastLine = open.lastIndexOf('\n') + 1;
+    const cut = open.includes('$$') ? open.indexOf('$$') : open.indexOf('$', lastLine);
+    if (cut >= 0) all = all.slice(0, cut);
+  }
+  const lines = [];
+  for (const raw of all.split('\n')) {
+    const line = raw.trim();
+    if (!line || /^([-*_])\1{2,}$/.test(line) || /^#+$/.test(line)) continue;
+    const hash = /^#{1,6}\s+(.*?)\s*#*$/.exec(line);
+    const words = (hash ? hash[1] : line).trim();
+    const known = FEEDBACK_HEADING.exec(words.replace(/\*\*/g, '').trim());
+    if (known) { lines.push({ t: 'h', label: '', parts: [{ text: known[1].toUpperCase() }] }); continue; }
+    if (hash) { lines.push({ t: 'sub', label: '', parts: feedbackParts(words) }); continue; }
+    const item = /^(?:([-*•])|(\d{1,3}[.)]))\s+(.*)$/.exec(line);
+    if (item) lines.push({ t: 'li', label: item[1] ? '•' : item[2], parts: feedbackParts(item[3]) });
+    else lines.push({ t: 'p', label: '', parts: feedbackParts(line) });
+  }
+  return lines;
+}
+
+// The handwriting check as text the student can read and change: the same words and line breaks, with nothing of markdown or LaTeX in them.
+function plainWorking(text) {
+  return oneKindOfMaths(text).split('\n').map((raw) => {
+    const line = raw.replace(/^(\s*)#{1,6}\s+/, '$1').replace(/\*\*/g, '');
+    let out = '';
+    let at = 0;
+    for (const m of line.matchAll(MATHS_PART)) {
+      out += plainMaths(wordsOnly(line.slice(at, m.index)), false) + plainMaths(m[1] || m[2]);
+      at = m.index + m[0].length;
+    }
+    return out + plainMaths(wordsOnly(line.slice(at)).replace(/\$/g, ''), false);
+  }).join('\n').trim();
+}
+
 // ---- site/src/marking.js
 // Helpers for the "Mark my working" feature on the sketch tab. No DOM access, so they can be tested without a browser.
 // The page itself (app.js) draws the images and calls Claude; everything that can be decided from plain data lives here.
@@ -2628,6 +2807,9 @@ function canMark({ hasInk, hasQuestion, questionText, hasPicture }) {
 // Student text sits between markers. Removing the marker characters from it means it cannot close its own fence.
 const fenceSafe = (text) => text.replace(/<<<|>>>/g, '');
 
+// How the feedback writes its maths, so that the page can draw it (feedbackLines in markText.js).
+const MATHS_RULE = String.raw`Write every piece of maths, however short, as LaTeX between single dollar signs, opened and closed on the same line, for example $f'(x) = 2x$ or $\frac{3}{4}$. The page draws it as proper maths. Never write LaTeX outside dollar signs, and use dollar signs for nothing else.`;
+
 const COURSE_CHECKS = {
   physics: 'This is Physics. Check units: every calculated answer needs the correct units, and the final answer must state them. Check that significant figures are sensible (a final answer should not have more significant figures than the data justify). Check that the right relationship is chosen and that numbers are substituted correctly.',
   maths: 'This is Mathematics. Check notation (dy/dx, limits, brackets, equals signs), the constant of integration (+c) on indefinite integrals, and that exact values are given when the question asks for them. Where the question says "show that" or "prove", every step must be justified and the result stated, because communication is marked.',
@@ -2676,7 +2858,7 @@ function buildRecheckPrompt({ objection }) {
     fenceSafe(clipText(objection, MAX_OBJECTION_CHARS)),
     'STUDENT OBJECTION>>>',
     'Look at the images again, re-read the working line by line, and re-check the question, your corrected solution and your estimated mark. If the student is right, say so plainly and correct the mark and anything else you got wrong. If you still think your feedback was right, say so and explain why in simple terms, pointing at the line. Do not give in just because the student disagrees, and do not dig in just to avoid changing your mind. If you cannot tell from the images, say what is unclear.',
-    'Reply with the full updated feedback using the same five headings in the same order, in plain text only (no markdown). Begin the ESTIMATED MARK section with a line saying whether the mark changed. Keep it under about 600 words.',
+    `Reply with the full updated feedback using the same five headings in the same order, with no markdown symbols. ${MATHS_RULE} Begin the ESTIMATED MARK section with a line saying whether the mark changed. Keep it under about 600 words.`,
   ].join('\n');
 }
 
@@ -2738,7 +2920,7 @@ function buildMarkingPrompt(c) {
   lines.push(`${COURSE_CHECKS[c.subject] ? '5' : '4'}. Give marks as an estimate, never as certain. Be honest, specific and encouraging, and speak to the student as “you”. Do not praise something that is wrong.`);
   lines.push('');
   lines.push('HOW TO ANSWER');
-  lines.push('Write plain text only: no markdown symbols (no #, no asterisks, no backticks), no LaTeX and no tables. Write maths with ordinary characters (x^2, sqrt(x), (a)/(b), integral from 0 to 1 of ...) or symbols such as ², √, π, θ, ∫. Use these five headings exactly, each on its own line in capitals, in this order:');
+  lines.push(`Write the words as plain text: no markdown symbols (no #, no asterisks, no backticks) and no tables. ${MATHS_RULE} Use these five headings exactly, each on its own line in capitals, in this order:`);
   lines.push('');
   lines.push('ESTIMATED MARK');
   lines.push('One line: about X out of N, or “Cannot estimate a mark” and why. Then the sentence: This is an estimate, not official marking.');
@@ -20200,6 +20382,19 @@ const paperTitleFor = (p) => {
   return `${subjectName(p)} ${p.year} ${p.paperLabel}${status}`;
 };
 
+// One line of the feedback (from feedbackLines). lib is KaTeX, or null while it is not there: then maths is written with ordinary characters, and so is
+// any maths KaTeX cannot read.
+function feedbackLine(lib, { t, label, parts }) {
+  const nodes = parts.map((p) => {
+    if (p.text !== undefined) return p.bold ? h('strong', {}, p.text) : p.text;
+    if (!lib) return plainMaths(p.math);
+    const node = mathNode(lib, p.block ? p : { ...p, math: `\\displaystyle ${p.math}` }); // full-size fractions, also inside a sentence
+    return node.querySelector('.katex-error') ? plainMaths(p.math) : node;
+  });
+  if (t === 'li') return h('p', { class: 'mark-li' }, h('span', {}, label), h('span', {}, nodes));
+  return h({ h: 'h4', sub: 'h5' }[t] || 'p', {}, nodes);
+}
+
 // The card under the pad. It stays hidden unless the marking service has confirmed that the signed-in account is the owner's (see
 // ownerMarker.js). getSheet gives the sheet being shown. Nothing is sent until the button is pressed.
 // onShown runs when the card has appeared or gone.
@@ -20271,9 +20466,25 @@ function createMarkingCard(getSheet, onShown = () => {}) {
     h('h3', {}, 'Mark my working'), intro, freeNote, blocked, body);
 
   const setNote = (text) => { note.textContent = text; };
-  function showFeedback(sheet) {
+  let mathsAsked = false; // the library that draws maths is asked for once in each run, not again for every piece of text that arrives
+  // live: the text is still arriving. Lines that have not changed keep their element, so a long answer is not drawn again for every word.
+  function showFeedback(sheet, live = false) {
     if (getSheet() !== sheet) return;
-    out.textContent = sheet.feedback;
+    const lib = window.katex || null;
+    const old = [...out.children];
+    const next = feedbackLines(sheet.feedback, live).map((line, i) => {
+      const key = `${lib ? 1 : 0}${JSON.stringify(line)}`;
+      if (old[i] && old[i].feedbackKey === key) return old[i];
+      const made = feedbackLine(lib, line);
+      made.feedbackKey = key;
+      return made;
+    });
+    next.forEach((node, i) => { if (node !== old[i]) { if (old[i]) old[i].replaceWith(node); else out.append(node); } });
+    old.slice(next.length).forEach((node) => node.remove());
+    if (sheet.feedback && !lib && !mathsAsked) {
+      mathsAsked = true;
+      loadKatex().then(() => { if (!torn) showFeedback(sheet, Boolean(running) && running.sheet === sheet); }, () => {}); // without it the maths stays in ordinary characters
+    }
     out.hidden = !sheet.feedback;
     outNote.hidden = !sheet.feedback;
     recheckPanel.hidden = !(sheet.feedback && sheet.lastMark);
@@ -20342,6 +20553,7 @@ function createMarkingCard(getSheet, onShown = () => {}) {
   async function guarded(sh, work, onFail) {
     const ctl = new AbortController();
     running = { sheet: sh, ctl };
+    mathsAsked = false;
     resultNote = '';
     syncButton();
     try {
@@ -20391,7 +20603,7 @@ function createMarkingCard(getSheet, onShown = () => {}) {
       onText: ({ text }) => {
         sh.feedback = text;
         if (!started) { started = true; setNote('Writing feedback…'); }
-        showFeedback(sh);
+        showFeedback(sh, true);
       },
     });
     sh.feedback = result.text;
@@ -20434,7 +20646,7 @@ function createMarkingCard(getSheet, onShown = () => {}) {
       const result = await sample(buildTranscribePrompt({ hasPicture: pics.withPicture, imageCount: pics.blobs.length, sliced: pics.sliced }), {
         images: pics.blobs, modelTier: tierFor('default'), cache: false, signal: ctl.signal,
       });
-      pending = { sheet: sh, pics, sig: sigOf(sh), text: result.text.trim() };
+      pending = { sheet: sh, pics, sig: sigOf(sh), text: plainWorking(result.text) };
       showCheck();
       transcriptBox.focus();
       resultNote = 'Check the text below. Fix anything Claude misread, then press Yes, mark it.';
@@ -20472,7 +20684,7 @@ function createMarkingCard(getSheet, onShown = () => {}) {
         onText: ({ text }) => {
           sh.feedback = text;
           if (!started) { started = true; setNote('Writing the re-check…'); }
-          showFeedback(sh);
+          showFeedback(sh, true);
         },
       });
       sh.feedback = result.text;
