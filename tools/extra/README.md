@@ -44,6 +44,11 @@ node tests/extra.test.mjs && node tests/browser/extra-ui.mjs
 `add` needs `pdfinfo` (poppler-utils) to count pages. The PDFs are copied exactly as they are; their checksums are recorded, and `--check` (and
 the unit test) fails if a file under `extra/` changes, goes missing or is added without being listed.
 
+The question book (owner copy) needs three more things for a new PDF, written by hand in `index.html` next to `EXTRA_TOPICS`:
+`EXTRA_TOPICS` has the topics of each page. `EXTRA_ANSWERS` has the pages that are only answers, which get no numbered box, and the page
+where the answers to each page of questions start. `EXTRA_CUTS` has, for a page that mixes topics, the strips of the page (in thousandths of its height, from the
+top) and the topics of each strip. `node tests/questionbook.test.mjs` checks that they agree with each other, but not that a strip is in the right place: look at the page.
+
 Mechanics was added the same way (`tools/extra/mechanics.json` is the example for a folder whose homework sets mix topics: each set is filed under
 the topic it mostly covers, and its title lists what is in it). Its Question bank is one PDF that cannot
 be split by topic, so it sits in one category with the five handwritten solution scans, each titled with the question numbers it covers. Extra Questions keep no past papers or sets of past paper questions: Mechanics' Homework 7 (a scan of the 2003 Advanced Higher paper), four

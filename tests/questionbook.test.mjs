@@ -95,4 +95,64 @@ await test('every PDF of Extra Questions has its topics page by page, and they a
   assert.deepEqual([...Object.keys(topics), ...repeats].filter((name) => !seen.has(name)), [], 'topics of a PDF that is gone');
 });
 
+// The parts of the question book that read those tables, run as they are in the page.
+const between = (from, to) => { const a = html.indexOf(from); const b = html.indexOf(to, a); assert.ok(a > 0 && b > a, from); return html.slice(a, b); };
+const tables = { EXTRA_ANSWERS: literal('EXTRA_ANSWERS'), EXTRA_WORKED: literal('EXTRA_WORKED'), EXTRA_CUTS: literal('EXTRA_CUTS'), EXTRA_TOPICS: literal('EXTRA_TOPICS') };
+const allFiles = Object.values(literal('EXTRA_QUESTIONS')).flat().flatMap((c) => c.files);
+const byName = new Map(allFiles.map((f) => [f.path.split('/').pop().replace('.pdf', ''), f]));
+const lib = vm.createContext({ ...tables, EXTRA_ID: 'extra-', EXTRA_PAPERS: [...byName].map(([name, file]) => ({ id: `extra-${name}`, file })) });
+vm.runInContext(`${between('const extraFileName', '// The PDF with the answers')}\n${between('function extraAnswerPages', 'const EXTRA_PAPERS =')}\n${between('function extraPageQuestions', '// The papers of one subject')}
+globalThis.api = { extraAnswerPages, extraAnswerAt, extraCuts, extraPageQuestions, extraPageTopics };`, lib);
+const { extraAnswerPages, extraAnswerAt, extraCuts, extraPageQuestions, extraPageTopics } = lib.api;
+const boxes = (name) => extraPageQuestions(byName.get(name)).filter((q) => !q.answersOnly).map((q) => Number(q.n));
+
+await test('a page of solutions has no box: the back of a PDF with its answers inside, and PDFs of worked solutions', () => {
+  assert.deepEqual([...boxes('basic-differentiation-qa')], [1, 2, 3, 4, 5, 6, 7]);
+  assert.deepEqual([...boxes([...byName.keys()].find((x) => x.startsWith('question-bank-worked-solutions-q1-27')))], []);
+  for (const [name, file] of byName) if (['ws', 'ms'].includes(file.kind)) assert.equal(boxes(name).length, 0, name); else assert.ok(boxes(name).length, `${name} has no questions left`);
+});
+
+await test('the pages of answers are after the questions they answer, and every page of questions of those PDFs leads to one or has its own', () => {
+  for (const name of [...Object.keys(tables.EXTRA_ANSWERS), ...Object.keys(tables.EXTRA_WORKED)]) assert.ok(byName.has(name), `${name} is gone`);
+  for (const [name, line] of Object.entries(tables.EXTRA_ANSWERS)) {
+    assert.match(line, /^(\d+(-\d+)?( \d+(-\d+)?)*)?; \d+>\d+( \d+>\d+)*$/, name);
+    const { pages, kind } = byName.get(name);
+    const { only, starts } = extraAnswerPages(name);
+    assert.equal(kind, 'qa', name);
+    for (const n of only) assert.ok(n <= pages, `${name}: page ${n} of ${pages}`);
+    for (const [from, to] of starts) assert.ok(!only.has(from) && to > from && to <= pages, `${name}: ${from}>${to}`);
+  }
+  const p = (name, answers = null) => ({ file: byName.get(name), answers });
+  assert.equal(extraAnswerAt(p('basic-differentiation-qa'), 5).page, 19);
+  const bank = Object.keys(tables.EXTRA_WORKED)[0];
+  for (const n of boxes(bank).filter((x) => x > 1)) { const a = extraAnswerAt(p(bank), n); assert.ok(a && a.file.kind === 'ws' && a.page <= a.file.pages, `question bank page ${n}`); }
+  assert.equal(extraAnswerAt(p([...byName.keys()].find((x) => x.startsWith('sigma-notation'))), 1), null, 'its answers are on the page');
+});
+
+await test('a page that mixes topics is cut to the topics chosen: the cuts are in order, and have the topics the page has', () => {
+  for (const [name, pages] of Object.entries(tables.EXTRA_CUTS)) {
+    const topics = extraPageTopics(byName.get(name));
+    for (const [n, line] of Object.entries(pages)) {
+      const where = `${name} page ${n}`;
+      assert.ok(!extraPageQuestions(byName.get(name))[n - 1].answersOnly, `${where} is only answers`);
+      let last = 0;
+      const seen = new Set();
+      for (const part of line.split('; ')) {
+        const [at, ...ids] = part.split(' ');
+        const [top, bottom] = at.split('-').map(Number);
+        assert.ok(top >= last && bottom > top && bottom <= 1000 && ids.length, `${where}: ${part}`);
+        last = bottom;
+        ids.forEach((id) => seen.add(id));
+      }
+      assert.deepEqual([...seen].sort(), [...topics[n - 1]].sort(), where);
+      for (const id of seen) { const cuts = extraCuts(name, Number(n), [id]); assert.ok(cuts === null || cuts.length, `${where}: ${id}`); }
+      assert.equal(extraCuts(name, Number(n), [...seen]), null, `${where}: with all its topics it is whole`);
+    }
+  }
+  const mock = [...byName.keys()].find((x) => x.startsWith('prelim-mock-2026-27-paper-1'));
+  assert.equal(extraCuts(mock, 5, ['m-diff-rules']).length, 1, 'the quotient rule without the Gaussian elimination under it');
+  assert.equal(extraCuts(mock, 5, ['m-diff-rules', 'm-gaussian']), null);
+  assert.equal(extraCuts('basic-differentiation-qa', 4, ['m-diff-rules']), null, 'every question there is on both');
+});
+
 process.exitCode = failed ? 1 : 0;

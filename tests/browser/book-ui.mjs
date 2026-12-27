@@ -107,12 +107,18 @@ await test('it makes one PDF with the questions and the answers, and Stop stops 
 
 // The questions of the past papers on a topic, from the data itself.
 const onTopic = (id) => html.split('\n').filter((l) => /^\{"id":"(maths|physics|mechanics)-/.test(l)).map((l) => JSON.parse(l.replace(/,$/, ''))).flatMap((p) => p.questions || []).filter((q) => q.topicIds.includes(id)).length;
-const bookPicks = (page) => page.locator('.book-topic select');
+// Picks the subject, and then only these topics of it.
+async function pickTopics(page, subject, ids) {
+  await page.locator('.book-topic select').selectOption(subject);
+  await page.locator('.book-topics').getByRole('button', { name: 'Clear' }).click();
+  assert.ok(await page.locator('.book-make').isDisabled(), 'nothing is ticked');
+  for (const id of ids) await page.locator(`.book-topics input[value="${id}"]`).check();
+}
+const pngOf = (page, sel) => page.locator(sel).first().evaluate((c) => c.height / c.width);
 
 await test('one topic of a subject, from every source: the PDF has what the page counts', {}, async (page) => {
   await go(page, '#book');
-  await bookPicks(page).nth(0).selectOption('physics');
-  await bookPicks(page).nth(1).selectOption('p-kinematics');
+  await pickTopics(page, 'physics', ['p-kinematics']);
   const papers = onTopic('p-kinematics');
   const groups = await text(page, '.book-groups');
   assert.ok(groups.includes(`Past papers ${papers} questions`), groups);
@@ -132,8 +138,7 @@ await test('one topic of a subject, from every source: the PDF has what the page
 
 await test('a topic can be answered on the site: one row of boxes for each source, and only that topic', {}, async (page) => {
   await go(page, '#book');
-  await bookPicks(page).nth(0).selectOption('mechanics');
-  await bookPicks(page).nth(1).selectOption('k-projectiles');
+  await pickTopics(page, 'mechanics', ['k-projectiles']);
   await page.click('.book-boxes');
   await drawn(page, '.q-card .q-canvas');
   assert.equal(await page.locator('.q-strip button').count(), onTopic('k-projectiles'));
@@ -142,12 +147,67 @@ await test('a topic can be answered on the site: one row of boxes for each sourc
   await drawn(page, '.q-card .q-canvas');
   assert.match(await text(page, '.q-head'), /Page \d+ of \d+/);
   assert.equal(await page.locator('.q-strip [aria-current]').innerText(), '1');
-  await pick(page, 'Topic').selectOption('k-shm');
+  const list = page.locator('.q-topics');
+  await list.locator('summary').click();
+  await list.locator('input[value="k-projectiles"]').uncheck();
+  await list.locator('input[value="k-shm"]').check();
+  await list.getByRole('button', { name: 'Show these questions' }).click();
   await until(() => page.evaluate(() => window.location.hash.includes('every-question-k-shm')), 'the other topic');
-  await pick(page, 'Topic').selectOption({ label: 'Every topic' });
+  await list.locator('summary').click();
+  await list.getByRole('button', { name: 'Clear' }).click();
+  await list.getByRole('button', { name: 'Show every topic' }).click();
   await until(async () => (await pick(page, 'Paper, topic').count()) === 1, 'the whole subject');
   await go(page, '#physics/practice/every-question-k-shm');
   assert.equal(await page.locator('.practice').count(), 0, 'a topic of another subject opens nothing');
+});
+
+// Opens the box of one page of a PDF by the words above the question.
+async function openPage(page, name) {
+  await pick(page, 'Questions from').selectOption('extra');
+  for (const box of await page.locator('.q-strip button').all()) { await box.click(); if ((await text(page, '.q-head .label')).includes(name)) return; }
+  assert.fail(`no box for ${name}`);
+}
+
+await test('several topics together: each question once, the address holds them, and they are on the page of questions too', {}, async (page) => {
+  await go(page, '#book');
+  const lineOf = async (ids) => { await pickTopics(page, 'maths', ids); return Number(/Past papers (\d+) question/.exec(await text(page, '.book-groups'))[1]); };
+  const alone = [await lineOf(['m-diff-rules']), await lineOf(['m-gaussian'])];
+  const both = await lineOf(['m-diff-rules', 'm-gaussian']);
+  assert.ok(both > Math.max(...alone) && both <= alone[0] + alone[1], `${alone} and ${both}`);
+  assert.match(await text(page, '.book-topics summary'), /^Chain, product and quotient rules and Gaussian elimination$/);
+  await page.click('.book-boxes');
+  await drawn(page, '.q-card .q-canvas');
+  assert.equal(await page.evaluate(() => decodeURIComponent(window.location.hash)), '#maths/practice/every-question-m-diff-rules+m-gaussian/1');
+  assert.equal(await page.locator('.q-strip button').count(), both);
+  assert.equal(await page.locator('.q-topics input:checked').count(), 2);
+});
+
+await test('solutions have no box, and Show answer opens where the answers to the page start', {}, async (page) => {
+  await go(page, '#maths/practice/every-question-m-diff-rules');
+  await openPage(page, 'Basic differentiation');
+  const names = [];
+  for (const box of await page.locator('.q-strip button').all()) { await box.click(); names.push(await text(page, '.q-head .label')); }
+  assert.deepEqual(names.filter((x) => x.includes('Basic differentiation')).map((x) => /Page (\d+)/.exec(x)[1]), ['3', '4', '5', '6', '7']);
+  await openPage(page, 'Page 5');
+  await openPage(page, 'Basic differentiation');
+  await page.click('.q-show');
+  await page.waitForSelector('.q-answer canvas');
+  assert.match(await page.locator('.q-answer figcaption').innerText(), /^Page 8 of 31/);
+});
+
+await test('a page that mixes topics is cut to the ones picked, and the whole page is one press away', {}, async (page) => {
+  await go(page, '#maths/practice/every-question-m-diff-rules');
+  await openPage(page, 'Prelim mock 2026');
+  await drawn(page, '.q-card .q-canvas');
+  const cut = await pngOf(page, '.q-card .q-canvas');
+  assert.ok(cut < 0.3, `only the first question: ${cut}`);
+  assert.match(await page.locator('.q-card figcaption').innerText(), /only the questions on your topics/);
+  await page.getByRole('button', { name: 'Show the whole page' }).click();
+  await until(async () => (await pngOf(page, '.q-card .q-canvas').catch(() => 0)) > 1.3, 'the whole page');
+  await page.getByRole('button', { name: 'Show only my topics' }).click();
+  await until(async () => (await pngOf(page, '.q-card .q-canvas').catch(() => 9)) < 0.3, 'the cut page');
+  await go(page, '#maths/practice/every-question');
+  await until(async () => (await pick(page, 'Paper, topic').count()) === 1, 'the whole subject');
 });
 
 await browser.close();

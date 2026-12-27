@@ -6,6 +6,15 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-27 (PR 70)
+
+### Question book: several topics at once, no solutions among the boxes, and pages cut to your topics (owner copy only)
+
+- **Tick as many topics of a subject as you like**, for the PDF and for Answer them here. A question on two of them is there once.
+- **Pages of solutions have no numbered box any more**, in Extra Questions of all three subjects. Show answer opens the PDF at the page where the answers to that page start. Working and marks saved on the other pages stay where they were.
+- **A page of Extra Questions that mixes topics shows only the questions on the topics ticked**, on the site and in the PDF. **Show the whole page** brings the rest back. Pages of solutions are not cut.
+- Some pages were filed under the wrong topics, or were blank, and are put right.
+
 ## 2026-12-25 (PR 69)
 
 ### More space in full screen
