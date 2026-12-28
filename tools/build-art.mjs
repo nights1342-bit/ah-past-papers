@@ -22,6 +22,7 @@ const ART = {
   atom: ['#fcf0f7', ['#5a0a45', '#a01c7d', '#dc4aaf', '#ff97d6', '#ffe0f3']],
   gear: ['#fcf5ea', ['#5c2a04', '#a8530a', '#e88a1c', '#ffc061', '#ffecc4']],
   pages: ['#edf8fa', ['#04262f', '#0a5060', '#14859a', '#45c0d3', '#c2f3f9']],
+  bulb: ['#fdf9e3', ['#4a3a02', '#97780a', '#dcb512', '#fbe04a', '#fffbd0']],
   cradle: ['#eef9f3', ['#053b2c', '#0b7150', '#1fae7b', '#79deb2', '#dbfbea']],
 };
 
@@ -164,6 +165,25 @@ function draw(name, [paper, palette]) {
     const T = norm(sub(tip, tail)); const N = norm(cross(T, [0, 1, 0])); const B = cross(T, N);
     const ring = Array.from({ length: 6 }, (_, j) => { const a = (j / 6) * Math.PI * 2; return add(add(tip, N, Math.cos(a) * 0.17), B, Math.sin(a) * 0.17); });
     for (let j = 0; j < 6; j++) tris.push([ring[j], ring[(j + 1) % 6], add(tip, T, 0.5)]);
+  } else if (name === 'bulb') { // a light bulb with rays around it
+    turn = [0.16, 0.4, -0.2];
+    const n = 14;
+    const lathe = (rows, rough) => {
+      const rings = rows.map(([r, y], k) => Array.from({ length: n }, (_, i) => { const a = ((i + (k % 2) / 2) / n) * Math.PI * 2; const s = r * (1 - rough + rnd() * rough * 2); return [Math.cos(a) * s, y, Math.sin(a) * s]; }));
+      for (let k = 0; k + 1 < rings.length; k++) for (let i = 0; i < n; i++) {
+        const [A, B, j] = [rings[k], rings[k + 1], (i + 1) % n];
+        if (k % 2) tris.push([A[i], A[j], B[j]], [A[i], B[j], B[i]]); else tris.push([A[i], A[j], B[i]], [A[j], B[j], B[i]]);
+      }
+    };
+    lathe([[0.01, 1.42], [0.5, 1.33], [0.9, 1.06], [1.13, 0.66], [1.18, 0.2], [1.04, -0.24], [0.8, -0.62], [0.6, -0.98], [0.54, -1.2]], 0.025);
+    lathe([[0.54, -1.2], [0.62, -1.27], [0.62, -1.38], [0.52, -1.45], [0.62, -1.52], [0.62, -1.63], [0.52, -1.7], [0.6, -1.77], [0.58, -1.88], [0.34, -2.06], [0.01, -2.14]], 0);
+    for (let k = 0; k < 7; k++) { // the rays, in the plane of the picture
+      const a = Math.PI * (-0.08 + (k / 6) * 1.16);
+      const face = ([x, y, z]) => [x * Math.cos(turn[1]) - z * Math.sin(turn[1]), y, x * Math.sin(turn[1]) + z * Math.cos(turn[1])];
+      const at = (r, w, z) => face([Math.cos(a) * r - Math.sin(a) * w, 0.2 + Math.sin(a) * r + Math.cos(a) * w, z]);
+      const base = [at(1.66, 0.13, 0), at(1.66, 0, 0.13), at(1.66, -0.13, 0), at(1.66, 0, -0.13)];
+      for (let i = 0; i < 4; i++) tris.push([base[i], base[(i + 1) % 4], at(2.3, 0, 0)], [base[i], base[(i + 1) % 4], at(1.55, 0, 0)]);
+    }
   } else if (name === 'cradle') { // Newton's cradle, one ball swung out
     turn = [0.22, 0.5, 0];
     const rod = (a, b, r) => tube((t) => add(a, sub(b, a), t), 7, 5, r, false);
