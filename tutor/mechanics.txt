@@ -1,0 +1,603 @@
+// Mechanics lessons. How a lesson is written is explained at the top of the tutorText.js section of index.html.
+
+# k-momentum
+> Momentum is mass times velocity. In a collision the total never changes, because the two objects push on each other equally, in opposite directions, for the same time.
+== Impulse is a change in momentum
+A force acting for a time gives an **impulse**: $\mathbf I=\mathbf Ft=m\mathbf v-m\mathbf u$, measured in N s. If the force changes with time, add up the little pieces: $I=\displaystyle\int F\,dt$, the area under a force-time graph.
+== Why momentum is conserved
+A pushes B with force $F$. By Newton's third law B pushes A with $-F$, for the same time. So B gains exactly what A loses.
+@lab collision
+Kinetic energy is different. It is usually lost to heat and sound, so never write "energy before = energy after" for a collision.
+== Signs
+Choose a positive direction and write it down. Anything going the other way has a **minus**. A ball that hits a wall at 5 and comes back at 3 has changed by $-3-5=-8$, not 2.
+eg Joining together || A 1200 kg truck at 3 m s⁻¹ hits a truck of mass $M$ kg moving towards it at 2 m s⁻¹. They join and move at 1 m s⁻¹ in the first truck's direction. Find $M$ and the impulse on the second truck.
+. Positive is the first truck's direction. Before: $1200(3)+M(-2)$ :: The minus is for coming towards.
+. After: $(1200+M)(1)$
+. $3600-2M=1200+M$, so $M=800$
+. Impulse $=mv-mu=800(1)-800(-2)=2400$ N s :: For one object only, after minus before.
+eg A ballistic pendulum || A 0.02 kg bullet at 300 m s⁻¹ sticks in a 2.98 kg block hanging on a string. How high does the block rise?
+. Collision, so **momentum**: $0.02\times300=3v$, so $v=2$ m s$^{-1}$ :: Energy is lost here, so do not use it.
+. Swing, so **energy**: $\tfrac12(3)(2)^2=3(9.8)h$ :: Nothing is lost here.
+. $h=0.204$ m :: Two stages, two different laws.
+x Using conservation of energy for the collision itself. || Momentum for the collision. Energy only for the movement before or after it.
+x Mixing up $m$, $M$ and $M+m$ after they join. || Draw "before" and "after" boxes with the masses written in them. || 2023
+x Subtracting speeds when something bounces back. || Give velocities signs. A bounce adds the two speeds.
+x Working in cm s⁻¹ or grams with the wrong units in the answer. || Change to kg and m s$^{-1}$ first. || 2023
+a Two objects collide: find a speed or a mass || 2024/3, 2023/1, 2021/1, 2017/8
+a Collision, then a second stage (friction or a swing) || 2026/1, 2025/12, 2023/15, 2018/3
+a Impulse from a force that changes, or on a rebound || 2026/11, 2022/1, 2016/1
+a Impulse as vectors || 2019/1
+n A 0.5 kg ball moving with velocity $(4\mathbf i+3\mathbf j)$ is hit and leaves with $(-2\mathbf i+5\mathbf j)$. Find the size of the impulse and its direction. || $\mathbf I=0.5(-6\mathbf i+2\mathbf j)=-3\mathbf i+\mathbf j$. Size $\sqrt{10}$ N s, at 161.6° to $\mathbf i$. Take away as vectors before finding any size.
+n Can two moving objects both be at rest after a collision? || Yes, if their momenta were equal and opposite. All the kinetic energy goes, but the total momentum was already zero.
+q A ball of 2 kg hits a wall at 6 m s⁻¹ and bounces straight back at 4. The size of the impulse is || *20 N s :: $2(-4)-2(6)=-20$. || 4 N s :: You took the speeds away. They are in opposite directions. || 10 N s :: That is the change in velocity. Multiply by the mass.
+q Which is always conserved in a collision with no outside force? || *Momentum :: Because of Newton's third law. || Kinetic energy :: Some nearly always turns into heat and sound. || Speed :: Not even close: things speed up, slow down or stop.
+
+# k-work-power
+> Work is force times the distance moved **in the direction of the force**. Power is how fast you do it.
+== Work done
+- Force along the motion: $W=Fd$.
+- Force at an angle: $W=Fd\cos\theta$, or with vectors $W=\mathbf F\cdot\mathbf d$.
+- Force that **changes**: $W=\displaystyle\int F\,dx$, the area under the force-distance graph.
+@lab workarea
+== The work-energy principle
+Total work done on an object = its change in kinetic energy. This is the best tool when a force changes and you do not care about time.
+== Power
+$P=\dfrac{\text{work}}{\text{time}}=Fv$. An engine at constant power pushes hard when slow and gently when fast. Top speed is when the push only just matches everything against it, so $a=0$.
+@lab power
+eg A force that changes || A 4 kg block starts from rest on a smooth floor. The force on it is $F=6x-x^2$ newtons at distance $x$ metres. How fast is it going at $x=3$?
+. $W=\displaystyle\int_0^3(6x-x^2)\,dx=\left[3x^2-\tfrac13x^3\right]_0^3=18$ J :: The force changes, so $Fd$ is not allowed.
+. $18=\tfrac12(4)v^2-0$
+. $v=3$ m s$^{-1}$
+eg Engine power uphill || A 1000 kg car climbs a slope with $\sin\theta=\tfrac1{20}$ at a constant 20 m s⁻¹, against a resistance of 400 N. Find the power, and the acceleration if it reached a level road at that speed and power.
+. Steady speed, so force up = forces down: $F=400+1000(9.8)\tfrac1{20}=890$ N
+. $P=Fv=890\times20=17\,800$ W
+. On the level: $\dfrac{17800}{20}-400=1000a$ :: Same power and speed, so the same engine force, but no weight part now.
+. $a=0.49$ m s$^{-2}$
+x $W=Fd$ when the force depends on $x$ or $t$. || Integrate, or use the change in kinetic energy. || 2026
+x Using the constant-acceleration equations for a car at constant power. || The force changes with speed, so $a$ is not constant. Use $\dfrac Pv-R=ma$ at one moment.
+x Using the whole force when it is at an angle. || Only the part along the motion does work.
+x Forgetting $mg\sin\theta$ when the engine works uphill. || List **every** force along the slope.
+a Constant power and resistance || 2025/3, 2024/20, 2017/15
+a Work by a force that changes || 2026/5, 2022/14, 2017/9
+a Work as a scalar product || 2023/11, 2016/3
+a Work against friction on a slope || 2021/7, 2019/13
+n The force is $F=12e^{-t}$ and the velocity is $v=3t$. How would you find the work done from $t=0$ to 2? || Work is power added up over time: $W=\displaystyle\int Fv\,dt=\int_0^236te^{-t}\,dt$, by parts. You get $36(1-3e^{-2})=21.4$ J.
+n Resistance is $kv$ and top speed at power $P$ is $V$. What is the top speed at power $4P$? || At top speed $\dfrac PV=kV$, so $P=kV^2$. Four times the power gives twice the speed.
+q A 10 N force acts at 60° to the direction of motion for 4 m. Work done is || *20 J :: $10\times4\times\cos60\degree$. || 40 J :: Only part of the force points along the motion. || 34.6 J :: That is with $\sin60\degree$, the part that does no work.
+q At top speed, a car's acceleration is || *zero, because the forces balance :: The engine force has dropped to match the resistance. || as big as possible :: That is at the start, when it is slow. || negative :: Then it would be slowing down.
+
+# k-energy
+> Energy changes form but the total stays the same unless something outside does work or friction takes some away.
+== The three forms
+- Kinetic: $\tfrac12mv^2$
+- Gravitational potential: $mgh$, with $h$ measured **up from a level you choose**
+- Elastic potential, in a stretched string or spring: $\dfrac{\lambda x^2}{2l}$, with $x$ the **extension** in metres
+== The one equation
+Energy at the start = energy at the end + work done against friction. Choose two moments, list each kind of energy at both, and set them equal.
+@lab swing
+== When to use it
+Use energy when the question links **speed and height** (or extension) and does not mention time. It works on curved paths, where the constant-acceleration equations do not.
+@lab loop u=6.5
+eg A bungee drop || A 60 kg person drops from rest on an elastic rope of natural length 20 m and modulus 3000 N. How far below the start are they when they first stop?
+. Let the drop be $20+x$. Speed is 0 at both ends, so there is no kinetic energy in the equation :: Pick moments that make terms vanish.
+. $60(9.8)(20+x)=\dfrac{3000x^2}{2\times20}$ :: The whole drop on the left, only the extension on the right.
+. $75x^2-588x-11760=0$
+. $x=17.0$ (the other root is negative), so 37.0 m below the start
+eg Energy with friction || A 5 kg block slides 4 m down a 30° slope from rest. Friction is 10 N. Find its speed.
+. Height lost $=4\sin30\degree=2$ m
+. $5(9.8)(2)=\tfrac12(5)v^2+10\times4$ :: Friction takes energy: force times distance **along the slope**.
+. $v^2=23.2$, so $v=4.82$ m s$^{-1}$
+x Not saying where height is measured from. || Write "take the lowest point as zero" before the first equation. || 2026
+x Extension in centimetres in $\dfrac{\lambda x^2}{2l}$. || Metres, for $x$ and $l$ both. || 2026
+x Using the full stretched length instead of the extension. || $x=$ length now $-$ natural length.
+x Constant-acceleration equations on a circle or with a spring. || The acceleration changes. Use energy.
+a Vertical circles || 2026/18, 2023/18, 2022/10, 2019/14, 2016/17
+a Springs and elastic strings || 2026/16, 2025/20, 2018/14
+a A swing or an arc || 2024/10, 2023/15, 2018/12
+a Projectile speeds by energy || 2022/16
+n A 2 kg mass hangs at rest on a string with $\lambda=98$ N, $l=1$ m. It is pulled down 0.3 m more and let go. Does the string go slack? || At rest $e=\dfrac{2\times9.8}{98}=0.2$ m. $0.3>0.2$, so yes. Find its speed there with energy, starting from extension 0.5 m: $\tfrac12(98)(0.25)=2(9.8)(0.5)+\tfrac12(2)v^2$, so $v^2=2.45$.
+n Why can you ignore the normal reaction and the tension in a pendulum string in energy equations? || They are at right angles to the motion all the time, so they do no work. Say that in words: it is worth a mark.
+q A spring is stretched twice as far. Its stored energy is || *4 times as big :: It goes with $x^2$. || twice as big :: The force doubles, but energy has $x^2$. || the same :: You did more work, so more is stored.
+q A ball is thrown at the same speed up, sideways, or down from a cliff. Which lands fastest? || *All the same speed :: Same start energy and same drop, so the same end speed. Direction does not come into it. || The one thrown down :: It lands soonest, but not fastest. || The one thrown up :: It passes the start again at the same speed.
+
+# k-moments
+> The turning effect of a force is force times distance from the pivot. Balanced means clockwise = anticlockwise, about any point you like.
+@lab beam
+== The distance is at right angles
+Moment = force × **perpendicular** distance to the line of the force. If the force is at an angle $\theta$ to the beam, either use $d\sin\theta$ or use only the part of the force at right angles to the beam.
+== Two conditions for balance
+- Forces up = forces down (and left = right).
+- Clockwise moments = anticlockwise moments.
+== Pick a clever pivot
+A force through your pivot has no moment. So take moments about the point where an **unknown** force acts and it disappears from the equation.
+== About to tip
+The reaction at the support it is lifting off is **zero**. That is what "on the point of tipping" means.
+eg Two supports || A uniform 6 m beam of mass 20 kg rests on supports at its left end $A$ and at $B$, 4 m from $A$. A 30 kg child stands at the right end. Does it tip? If not, what is the greatest mass?
+. Moments about $B$: beam's weight acts at 3 m, so 1 m to the left: $20g\times1$ :: Uniform means the weight acts at the middle.
+. Child: $30g\times2=60g$ the other way
+. $60g>20g$, so it **tips** :: The support at $A$ cannot pull down.
+. Limit: reaction at $A$ is 0, so $mg\times2=20g\times1$ and $m=10$ kg
+eg A force at an angle || A light 2 m rod is hinged at $A$. A 40 N weight hangs from the end and a string from the end, at 30° to the rod, holds it level. Find the tension.
+. About $A$: $T\sin30\degree\times2=40\times2$ :: The hinge force passes through $A$, so it vanishes.
+. $T=80$ N :: Only half of the tension is lifting.
+x Leaving out the weight of the beam. || "Uniform" and a mass means there is a force at the middle. "Light" means no weight.
+x Measuring every distance from the end while taking moments about a support. || Measure from the point you chose.
+x Giving the equal value when the question asks how much is needed to move it. || "The force must be **greater than** 24.36 N." || 2026
+x Leaving moments in terms of kg on one side and N on the other. || Use $mg$ everywhere, or let $g$ cancel everywhere.
+a Reactions at supports || 2024/7, 2019/6, 2017/4
+a Tipping, or a force that starts it turning || 2026/7, 2021/17
+n A ladder rests on a **rough** floor against a smooth wall. What three equations do you write? || Up and down (floor's reaction = weights), across (friction = wall's reaction), and moments about the foot. The foot is the clever pivot: two unknowns act there.
+n A plank sticks out over the edge of a roof. How far out can a painter walk? || At tipping it only rests on the edge. Moments about the edge: painter's $mg\times x=$ plank's weight × distance of its middle from the edge.
+q A beam is about to tip about support $B$. The reaction at $A$ is || *zero :: It is just losing contact. || equal to the one at $B$ :: Everything rests on $B$ now. || negative :: A support cannot pull down.
+q Why take moments about a hinge? || *The unknown hinge force has no moment there :: It is one unknown fewer. || Because the beam turns there :: It does not have to. Moments balance about any point. || The weight acts there :: The weight acts at the centre of mass.
+
+# k-centre-of-mass
+> The centre of mass is the balance point: the average position of all the mass, with heavier parts counting for more.
+@lab lamina
+== The method is always one table
+For each part write its mass (or its **area**, if the material is the same all over), its $x$ and its $y$. Then
+$$\bar x=\frac{\sum mx}{\sum m},\qquad \bar y=\frac{\sum my}{\sum m}$$
+A hole counts as **negative** mass. Symmetry saves work: the centre of mass is on every line of symmetry.
+== Places to know
+- Triangle: one third of the way up from any side (two thirds along the line from a corner to the middle of the opposite side).
+- Semicircle of radius $r$: $\dfrac{4r}{3\pi}$ from the straight edge.
+== A shape under a curve
+Slice it into thin strips. A strip has area $y\,dx$, is at $x$, and its own middle is at height $\tfrac12y$:
+$$\bar x=\frac{\int xy\,dx}{\int y\,dx},\qquad \bar y=\frac{\int\frac12y^2\,dx}{\int y\,dx}$$
+== Hanging
+Hung freely, the centre of mass is **straight below the pin**. Draw that line on the shape, then find the angle in a right-angled triangle.
+@@lamina-hang
+eg A composite shape || A square of side 6 cm has an isosceles triangle, base 6 cm and height 6 cm, joined on its right-hand side. Find how far the centre of mass is from the left edge.
+. Square: area 36, at $x=3$. Triangle: area 18, at $x=6+\dfrac63=8$ :: A third of the height from its base.
+. $\bar x=\dfrac{36\times3+18\times8}{54}$
+. $=\dfrac{252}{54}=4.67$ cm :: Sensible: past the middle of the square, before the triangle.
+eg Under a curve || Find the centre of mass of the area under $y=x^2$ from $x=0$ to $x=3$.
+. Area $=\displaystyle\int_0^3x^2\,dx=9$
+. $\bar x=\dfrac19\displaystyle\int_0^3x^3\,dx=\dfrac19\times\dfrac{81}4=\dfrac94$
+. $\bar y=\dfrac19\displaystyle\int_0^3\tfrac12x^4\,dx=\dfrac19\times\dfrac{243}{10}=\dfrac{27}{10}$ :: The half is there because the middle of a strip is half way up it.
+x Adding the hole instead of subtracting it. || Take it off **both** the top and the bottom.
+x Finding the hanging angle with no diagram, and getting the wrong one. || Draw the vertical line from the pin through $G$. Mark the angle that was asked for. || 2025
+x Measuring the triangle's centre from the wrong end. || One third from the side, two thirds from the corner.
+x Forgetting the $\tfrac12$ in $\bar y$ for a curve. || Each strip balances at half its height.
+a Shape made from pieces, then hang it || 2025/19, 2018/10
+a With semicircles, triangles or holes || 2021/18, 2026/7
+a Under a curve, by integration || 2016/11
+n The same shape, but one part is made of metal twice as heavy per cm². What changes? || Areas no longer stand in for masses. Double that part's entry in the table, on the top and the bottom.
+n Where must a hole of radius 1 be cut so that a rectangle hangs level from the middle of its top edge? || The centre of mass must stay on the line straight down from the pin, so the hole must be centred on that line too.
+q A shape hangs from a corner. The centre of mass is || *directly below that corner :: Otherwise its weight would have a turning effect. || in the middle of the shape :: Only if the shape is symmetrical. || on the bottom edge :: There is no reason for that.
+q The centre of mass of a triangle of height 9 is how far from its base? || *3 :: One third of the way up. || 4.5 :: That is half way. There is more area near the base. || 6 :: That is the distance from the top corner.
+
+# k-equilibrium
+> In equilibrium all the forces cancel. So in **any** direction you choose, the pushes one way equal the pushes the other way.
+@lab strings
+== What to do every time
+- Draw the object alone, with every force on it: weight, tensions, reactions, friction.
+- Choose two directions at right angles. Across and up is normal, but along and at right angles to a slope is better on a slope.
+- Split any slanted force: next to the angle it is $\cos$, the other one is $\sin$.
+- Write one equation for each direction.
+With exactly **three** forces you can instead draw a closed triangle, or use Lami: each force over the sine of the angle between the **other two**.
+== Newton's third law
+If A pushes B, then B pushes A equally hard the other way. These two forces act on **different** things, so they never cancel each other.
+== Hooke's law
+Tension in an elastic string or spring: $T=\dfrac{\lambda x}l$, where $x$ is the extension and $\lambda$ the modulus (a force in newtons, the pull needed to double its length). A string can only pull. A squashed spring pushes (thrust).
+@lab stringshm A=0.02
+eg Two strings || A 5 kg mass hangs from strings at 30° and 60° to the horizontal. Find the tensions.
+. Across: $T_1\cos30\degree=T_2\cos60\degree$, so $T_2=\sqrt3\,T_1$
+. Up: $T_1\sin30\degree+T_2\sin60\degree=49$
+. $\tfrac12T_1+\tfrac32T_1=49$, so $T_1=24.5$ N and $T_2=42.4$ N :: Keep $\sqrt3$ until the end. No rounding on the way.
+eg Mass between two springs || A 2 kg mass hangs at rest between two springs, one fixed 3 m above the floor-fixed end of the other. Each has natural length 1 m; the top has $\lambda=60$ N and the bottom has $\lambda=40$ N. How far is the mass below the top point?
+. Let the top extension be $x$. Total length 3, so the bottom extension is $3-1-1-x=1-x$ :: The extensions add up to 1.
+. Top pulls up, bottom pulls **down**: $60x=40(1-x)+2(9.8)$
+. $100x=59.6$, so $x=0.596$ and it is 1.596 m below the top
+x $\sin$ and $\cos$ the wrong way round. || Think of the extreme: if the string were nearly level, it would have nearly no upward part. || 2026
+x Missing out a force, often the pull of the lower spring or the reaction. || Go round the object: what touches it? Each contact is a force, plus the weight. || 2026
+x Using length in Hooke's law instead of extension. || $x=$ stretched length $-l$.
+x Saying the weight and the normal reaction are a third-law pair. || They act on the same object. The pair of the weight is the pull of the object on the Earth.
+a Two strings or a ring || 2024/1, 2021/3, 2016/2
+a Springs and elastic strings || 2026/10, 2025/11, 2025/20, 2023/19, 2021/16
+a A block held on a slope || 2019/9
+n Two strings of different lengths, 3 m and 4 m, are fixed 5 m apart on a ceiling and hold a 10 kg mass. Find the tensions. || 3, 4, 5 is a right angle, so the strings are at 90° to each other. Resolve **along the strings**: $T_3=98\times\tfrac45=78.4$ N and $T_4=98\times\tfrac35=58.8$ N. The short string is steeper, so it carries more.
+n A ring slides freely on a string whose ends are fixed at the same height. A sideways force holds it at rest. What is special about the two tensions? || It is one string through a smooth ring, so both sides have the **same** tension, even at different angles.
+q Two strings, both at 30° to the horizontal, hold a weight $W$. Each tension is || *$W$ :: $2T\sin30\degree=W$, and $\sin30\degree=\tfrac12$. || $\tfrac12W$ :: Only if they hang straight down. || $2W$ :: Check: the upward parts would add to $2W$.
+q A string with $\lambda=50$ N, $l=2$ m is stretched to 2.4 m. The tension is || *10 N :: $\dfrac{50\times0.4}2$. || 60 N :: You used the whole length. || 20 N :: You forgot to divide by $l$.
+
+# k-friction-static
+> Friction pushes back just hard enough to stop sliding, up to a limit of $\mu R$. Only at the limit is $F=\mu R$.
+@lab incline
+== The three stages
+- Not sliding: $F\le\mu R$. Find $F$ from equilibrium, **not** from $\mu R$.
+- About to slide ("limiting", "on the point of", "just"): $F=\mu R$.
+- Sliding: $F=\mu R$, against the motion.
+== R is not always mg
+On a slope $R=mg\cos\theta$. If someone pulls upwards a bit, $R$ is smaller. If they push down, $R$ is bigger. So find $R$ **first**.
+== The angle of friction
+With nothing but its weight, a block starts to slide when $\tan\theta=\mu$. The mass cancels.
+== Horizontal force on a slope
+A sideways push $P$ on a slope has a part along the slope, $P\cos\theta$, and a part **into** the slope, $P\sin\theta$, which makes $R$ bigger.
+eg Range of forces || A 10 kg box is on a slope at 30° with $\mu=0.3$. Find the least and greatest force up the slope that keeps it still.
+. $R=98\cos30\degree=84.87$, so the most friction can be is $25.46$ N
+. Weight down the slope: $98\sin30\degree=49$ N
+. Least: it is about to go **down**, so friction helps: $P+25.46=49$, $P=23.5$ N :: Friction points up.
+. Greatest: it is about to go **up**: $P=49+25.46=74.5$ N :: Friction points down.
+eg A horizontal push || Show that a horizontal force $P=\dfrac{mg(\sin\theta+\mu\cos\theta)}{\cos\theta-\mu\sin\theta}$ just starts a block moving up a rough slope.
+. Out from the slope: $R=mg\cos\theta+P\sin\theta$ :: The push presses it into the slope.
+. Along: $P\cos\theta=mg\sin\theta+\mu R$ :: About to go up, so friction points down.
+. $P\cos\theta=mg\sin\theta+\mu mg\cos\theta+\mu P\sin\theta$
+. $P(\cos\theta-\mu\sin\theta)=mg(\sin\theta+\mu\cos\theta)$, then divide :: Gather $P$ on one side.
+x $F=\mu R$ for a block that is just sitting there. || Find $F$ by resolving, then compare it with $\mu R$. 
+x $R=mg$ on a slope, or with a slanted push. || Resolve at right angles to the surface every time.
+x Leaving forces out in the slope question. || Weight (two parts), reaction, friction, any pull. Draw them all, touching the block. || 2026
+x Friction drawn the wrong way. || Ask "which way would it slide if there were no friction?" It points the other way.
+a On a slope: find μ, or a force || 2026/13, 2025/8, 2022/12, 2017/17, 2016/14
+a With a spring or a pulley || 2025/11, 2023/16
+a Friction that keeps something going in a circle || 2022/8, 2019/12, 2017/6
+n A block on a slope is just held by the least force up the slope. At what angle to the slope would an even smaller force do? || Press **into** the slope a little: that makes $R$ bigger, so friction helps more. With the push at $\phi$ into the slope, $P(\cos\phi+\mu\sin\phi)=mg(\sin\theta-\mu\cos\theta)$. $P$ is least when the bracket on the left is greatest, at $\tan\phi=\mu$.
+n A person leans on a box: does pressing down harder make it easier or harder to start sliding? || Harder. $R$ grows, so $\mu R$ grows.
+q A 2 kg block sits on a level floor with $\mu=0.5$. You push sideways with 3 N. Friction is || *3 N :: It only matches your push. The limit is 9.8 N. || 9.8 N :: That is the most it **could** be. || 6.8 N :: Then it would move backwards by itself.
+q A block just slides at 20°. A block of the same material, twice the mass, just slides at || *20° :: $\tan\theta=\mu$, with no mass in it. || 40° :: Both sides of the balance doubled. || 10° :: Same reason: mass cancels.
+
+# k-kinematics
+> Position, velocity and acceleration are one story. Differentiate to go down the list, integrate to go back up.
+@lab motion
+== First decision: is the acceleration constant?
+- **Yes:** $v=u+at$, $s=ut+\tfrac12at^2$, $v^2=u^2+2as$, $s=\tfrac12(u+v)t$.
+- **No:** calculus, always. $a=\dfrac{dv}{dt}$, $v=\dfrac{ds}{dt}$. If you see $t$, $v$ or $x$ in the acceleration, the four equations are banned.
+== Where those equations come from
+Start from $\dfrac{dv}{dt}=a$ with $a$ constant. Integrate: $v=at+c$, and $v=u$ at $t=0$, so $v=u+at$. Integrate again: $s=ut+\tfrac12at^2$. You can be asked to show this.
+== Three versions of acceleration
+$a=\dfrac{dv}{dt}$ (time), and $a=v\dfrac{dv}{dx}$ (when the question links speed and **distance**).
+== On a velocity-time graph
+Slope is acceleration, area is displacement. Below the axis it is going backwards. **Distance** adds all areas as positive. **Displacement** takes the lower ones away.
+== In two dimensions
+Do $\mathbf i$ and $\mathbf j$ separately. Speed is the **size** of the velocity vector.
+eg Distance or displacement || $v=t^2-6t+5$ m s⁻¹. Find the distance travelled in the first 5 s.
+. $v=0$ at $t=1$ and $t=5$ :: It turns round at 1 s, so split there.
+. $s=\tfrac13t^3-3t^2+5t$: $s(0)=0$, $s(1)=\tfrac73$, $s(5)=-\tfrac{25}3$
+. Out $\tfrac73$, then back $\tfrac73+\tfrac{25}3=\tfrac{32}3$ :: Back to the start and on past it.
+. Distance $=\tfrac73+\tfrac{32}3=13$ m, displacement $-8.33$ m
+eg Two cars || Car A passes a sign at a steady 30 m s⁻¹. Two seconds later car B sets off from the sign with acceleration 4 m s⁻². When does B catch A?
+. Let $t$ be the time since **B** started. A has had $t+2$ seconds :: Decide this first. It is where marks go.
+. $30(t+2)=\tfrac12(4)t^2$
+. $t^2-15t-30=0$, so $t=16.8$ s after B sets off
+x The four equations with an acceleration that changes. || Check for a $t$, $v$ or $x$ in the formula. If there is one, integrate. || 2025
+x Distance when it asked for displacement, or the other way round. || Look for where $v=0$ and split. || 2026
+x Two objects starting at different times treated as if they started together. || Use $t$ for one and $t+2$ or $t-2$ for the other. || 2024
+x Drawing an exponential or square part of a graph as a straight line. || Constant acceleration is straight. Anything else is curved. || 2024
+x No constant when integrating. || Use the starting values to find it, even when it comes out as 0.
+a Velocity-time graphs: sketch and use the area || 2025/14, 2024/12, 2026/20, 2018/16, 2016/6
+a Variable acceleration || 2026/11, 2025/7, 2022/14, 2019/8, 2019/17
+a Two objects: catching up or meeting || 2024/15, 2023/10, 2021/6
+a Vectors: speed, direction, position || 2026/5, 2025/6, 2023/4, 2017/3
+a Derive the equations || 2022/6
+n A particle has $a=-2v$ and starts at 10 m s⁻¹. How far does it go altogether? || Distance, not time, so $v\dfrac{dv}{dx}=-2v$, giving $\dfrac{dv}{dx}=-2$ and $v=10-2x$. It stops after 5 m, but takes for ever to get there: $v=10e^{-2t}$ is never 0.
+n When is $\mathbf r=(t^2-4t)\mathbf i+(t^3-3t)\mathbf j$ moving parallel to $\mathbf j$? || When the $\mathbf i$ part of the **velocity** is 0: $2t-4=0$, $t=2$. Not when the position's $\mathbf i$ part is 0.
+q A ball goes 8 m up and falls 8 m back to your hand. Its displacement is || *0 m :: It is back where it started. || 16 m :: That is the distance. || 8 m :: That is how high it went.
+q $a=3t$, starting from rest. The speed after 4 s is || *24 m s⁻¹ :: $\displaystyle\int_0^43t\,dt=\tfrac32\times16$. || 48 m s⁻¹ :: $v=at$ needs constant $a$. At 4 s, $a$ is 12 but it was not always. || 12 m s⁻¹ :: That is the acceleration at 4 s.
+
+# k-relative-motion
+> Velocity depends on who is watching. The velocity of A as seen by B is $\mathbf v_A-\mathbf v_B$.
+== Adding velocities
+A boat's own velocity through the water **plus** the water's velocity gives what it does over the ground.
+@lab river
+- **Quickest** way across: point straight across. You will drift.
+- **Shortest** path: point upstream enough to cancel the current.
+== Two moving things
+Stand on one of them. Take its velocity away from both. Now it is still, and the other one moves in a straight line past you. The problem is suddenly easy.
+@lab approach
+- **Closest approach:** when the line joining them is at right angles to the relative velocity. Either $\mathbf r\cdot\mathbf v=0$, or make $|\mathbf r|^2$ least.
+- **Collision:** the relative velocity points straight along the line joining them.
+== Bearings
+Measured clockwise from north. Draw a north line at every point where you need one.
+eg Closest approach || At noon, B is at $(8\mathbf i+2\mathbf j)$ km from A. A moves with velocity $12\mathbf j$ and B with $-10\mathbf i$ km h⁻¹. When are they closest and how far apart?
+. $\mathbf r=\mathbf r_B-\mathbf r_A=(8-10t)\mathbf i+(2-12t)\mathbf j$ :: Position of B seen from A.
+. $\mathbf v=-10\mathbf i-12\mathbf j$
+. $\mathbf r\cdot\mathbf v=-80+100t-24+144t=0$, so $t=\dfrac{104}{244}=0.426$ h, about 12:26
+. $\mathbf r=3.74\mathbf i-3.11\mathbf j$, so 4.87 km :: Put the unrounded $t$ back in.
+eg Flying in wind || A plane flies at 200 km h⁻¹ in still air. The wind blows from the west at 50 km h⁻¹. Which way must it point to go due north, and how long does 300 km take?
+. Wind pushes it east by 50, so it must point **west** of north: $200\sin\theta=50$ :: "From the west" means towards the east.
+. $\theta=14.5\degree$, so the bearing is 345.5°
+. Speed north $=200\cos\theta=193.6$, so the time is 1.55 h
+x No clear triangle of velocities, or with the arrows the wrong way. || Own velocity, then wind or current nose to tail, and the result goes from start to finish. || 2026
+x Mixing up "least time" with "point directly opposite". || Least time: point straight across. Directly opposite: point upstream. || 2025
+x Wind "from" the west drawn pointing west. || It comes from there and blows to the east.
+x No sentence about the assumption or the answer. || If it asks for an assumption, name one: "the whale does not move", "there is no current". || 2023
+a River crossing || 2025/10, 2019/16
+a A plane and wind || 2026/8, 2022/15, 2016/12
+a Closest approach || 2025/5, 2024/19, 2023/8, 2021/9
+a Intercept or collide || 2026/4, 2018/11
+a Within a range of each other || 2019/3, 2017/14
+n For how long are A and B, in the first example, less than 6 km apart? || Solve $(8-10t)^2+(2-12t)^2=36$: $244t^2-208t+32=0$, giving $t=0.201$ and $0.651$. So 0.45 h, about 27 minutes.
+n A cyclist going north at 5 m s⁻¹ feels a wind from the east. At 10 m s⁻¹ it feels like it comes from the north-east. Find the true wind. || True wind $=$ felt wind $+$ cyclist. Case 1: $(-a,5)$. Case 2: $(-b,-b+10)$. Same wind, so $b=5$, $a=5$: wind $(-5,5)$, blowing towards the north-west at $5\sqrt2$.
+q A goes east at 5 and B goes east at 8. To A, B seems to move || *east at 3 :: $8-5$. || east at 13 :: That is adding. They go the same way. || west at 3 :: That is how A looks to B.
+q When two ships are closest, the relative position and the relative velocity are || *at right angles :: You are passing by, not getting nearer or further. || parallel :: Then they are heading straight at or away from each other. || equal :: One is a distance and one a speed. They cannot be equal.
+
+# k-newton-second
+> The leftover force makes it accelerate: add up the forces along the motion, and set the total equal to $ma$.
+== The routine
+- Diagram of one object with all of its forces.
+- At right angles to the motion the forces balance. That gives $R$.
+- Along the motion: (forces helping) − (forces against) $=ma$.
+@lab incline a=35 mu=0.3
+== Air resistance: a force that depends on speed
+$m\dfrac{dv}{dt}=mg-kv^2$. The acceleration is no longer constant, so you must **separate the variables**.
+@lab fall
+Choose which acceleration to write. Want time? $\dfrac{dv}{dt}$. Want distance? $v\dfrac{dv}{dx}$.
+== Two connected objects
+Joined by a light string that does not stretch, they share the same size of acceleration and the same tension. Write one equation for each and add them: $T$ cancels.
+eg Up and back down || A block is sent up a 30° slope at 7 m s⁻¹, $\mu=0.2$. How far does it go and does it slide back?
+. Going up, friction points **down**: $-mg\sin30\degree-\mu mg\cos30\degree=ma$
+. $a=-9.8(0.5+0.1732)=-6.597$ :: Mass cancels.
+. $0=49-2(6.597)s$, so $s=3.71$ m
+. $\tan30\degree=0.577>0.2$, so it slides back down, with $a=9.8(0.5-0.1732)=3.20$ m s$^{-2}$ :: Friction has turned round, so it is not the same as going up.
+eg Resistance and distance || A 1 kg object moving at 20 m s⁻¹ has only a resistance of $0.1v^2$ N on it. How far does it go before its speed is 10?
+. $v\dfrac{dv}{dx}=-0.1v^2$ :: Distance is wanted, so this form.
+. $\displaystyle\int\frac1v\,dv=\int-0.1\,dx$, so $\ln v=-0.1x+c$
+. $x=0$, $v=20$: $c=\ln20$
+. $0.1x=\ln\dfrac{20}{10}$, so $x=10\ln2=6.93$ m
+x Constant-acceleration equations when resistance depends on $v$. || Separate the variables. || 2025
+x Not separating properly, or keeping a $v$ outside its integral. || Everything with $v$ goes under the $dv$ side, as a fraction. || 2025
+x The same friction direction for going up and coming down. || It always opposes the motion. Do the two journeys separately.
+x Forgetting a force: the weight's part along the slope is the usual one. || List them: weight, reaction, friction, pull, resistance. || 2026
+a Friction on a slope || 2026/13, 2025/8, 2024/18, 2021/7, 2017/1, 2017/17
+a Resistance that depends on speed || 2021/13, 2019/11, 2018/17
+a Engine power and resistance || 2025/3, 2024/20, 2017/15
+a With a pulley || 2023/16
+n A ball is thrown up at speed $u$ with resistance $kv^2$ per unit mass. Which equation gives the greatest height, and does it take longer to go up or down? || $v\dfrac{dv}{dx}=-(g+kv^2)$, so $H=\dfrac1{2k}\ln\left(1+\dfrac{ku^2}g\right)$. Coming down is slower, because energy has been lost: at each height it moves more slowly than on the way up.
+n A 3 kg block on a table ($\mu=0.25$) is tied over a pulley to a hanging 2 kg. Find the acceleration. || $2g-T=2a$ and $T-0.25(3g)=3a$. Add: $19.6-7.35=5a$, so $a=2.45$ m s$^{-2}$.
+q A block slides **down** a rough slope. Its acceleration is || *$g(\sin\theta-\mu\cos\theta)$ :: The weight helps, friction is against. || $g(\sin\theta+\mu\cos\theta)$ :: That is the size when it goes **up**. || $g\sin\theta$ :: Only on a smooth slope.
+q You want speed as a function of **distance**. Write the acceleration as || *$v\dfrac{dv}{dx}$ :: It has $v$ and $x$ in it, and no $t$. || $\dfrac{dv}{dt}$ :: That leads to speed and time. || $\dfrac{v-u}t$ :: That is only for constant acceleration.
+
+# k-projectiles
+> A projectile is two separate motions at the same time: steady speed sideways, and free fall up and down. The only thing they share is the clock.
+@lab projectile
+== The only formulas you need
+Sideways: $x=u\cos\theta\;t$, and nothing else, because there is no sideways force.
+Up and down: $v_y=u\sin\theta-gt$, $\;y=u\sin\theta\;t-\tfrac12gt^2$, $\;v_y^2=(u\sin\theta)^2-2gy$.
+Every other formula comes from these. Time links them.
+== What the words mean
+- "Greatest height": $v_y=0$. It is **not** still, it is moving sideways.
+- "Lands at the same level": $y=0$.
+- "Lands below": $y=-h$.
+- "Moving at angle $\alpha$": $\tan\alpha=\dfrac{v_y}{v_x}$.
+== Results you may be asked to show
+$$H=\frac{u^2\sin^2\theta}{2g},\qquad T=\frac{2u\sin\theta}g,\qquad R=\frac{u^2\sin2\theta}g$$
+For the **trajectory**, take $t=\dfrac{x}{u\cos\theta}$ from the sideways equation and put it in the other:
+$$y=x\tan\theta-\frac{gx^2}{2u^2\cos^2\theta}$$
+Use $\dfrac1{\cos^2\theta}=1+\tan^2\theta$ and it becomes a **quadratic in** $\tan\theta$. Two roots means two angles hit the same target: one low, one high.
+== Symmetry
+Landing at the same height, the path is symmetrical. It is at a given height twice, at times that add up to $T$.
+eg From a cliff || A stone is thrown at 15 m s⁻¹, 40° above the horizontal, from a cliff 25 m high. How far out does it land and at what speed?
+. $u_x=11.49$, $u_y=9.642$
+. $-25=9.642t-4.9t^2$, so $t=3.447$ s :: Below the start, so minus. Take the positive root.
+. $x=11.49\times3.447=39.6$ m
+. $v_y=9.642-9.8(3.447)=-24.1$, so speed $=\sqrt{11.49^2+24.1^2}=26.7$ m s$^{-1}$ :: Or by energy: $15^2+2(9.8)(25)=715$, and $\sqrt{715}=26.7$. A good check.
+eg Two angles || A ball is kicked at 20 m s⁻¹ and hits a target 30 m away and 5 m up. Find both angles.
+. $5=30T-\dfrac{9.8\times900}{2\times400}(1+T^2)$, with $T=\tan\theta$
+. $5=30T-11.025-11.025T^2$
+. $11.025T^2-30T+16.025=0$
+. $T=1.99$ or $0.730$, so $\theta=63.3\degree$ or $36.1\degree$ :: Give both, unless something in the question rules one out.
+x Using $g$ in the sideways equation, or the full speed $u$ in the up-and-down one. || Split $u$ first and write "across" and "up" as two columns.
+x Not seeing symmetry when it asks how long it is above a height or under an angle. || Find the time to the top, then use equal times each side. || 2026
+x Getting stuck at a quadratic in $\tan\theta$. || Call it $T$ and use the formula. || 2025
+x Quoting the range formula when it lands at a different height. || $R=\dfrac{u^2\sin2\theta}g$ only works for landing at the level it started from.
+x Signs muddled: up positive in one line and down in the next. || Write "up is positive" once and stick to it.
+a Range, height, or launch speed || 2025/1, 2023/3, 2022/3, 2017/7
+a Derive a formula, then use it || 2024/8, 2018/9, 2016/16
+a Something that happens at an angle || 2026/19, 2016/10
+a A projectile as the second half of another question || 2026/16, 2026/18
+a Two projectiles, or a ceiling || 2021/14, 2019/15
+n A ball must clear a 3 m wall 20 m away and land before 40 m. Which speeds work at 45°? || Clear: $3<20-\dfrac{9.8(400)}{u^2}$ gives $u>15.2$. Land: $\dfrac{u^2}{9.8}<40$ gives $u<19.8$. So $15.2<u<19.8$.
+n At what angle is the greatest height equal to the range? || $\dfrac{u^2\sin^2\theta}{2g}=\dfrac{2u^2\sin\theta\cos\theta}g$, so $\tan\theta=4$ and $\theta=76.0\degree$. It does not depend on $u$.
+n At which moments is the velocity at right angles to the launch velocity? || Slope of the velocity $=-\cot\theta$: $u\sin\theta-gt=-\dfrac{u\cos^2\theta}{\sin\theta}$, so $t=\dfrac{u}{g\sin\theta}$. If it lands at launch height, that only happens before landing when $\theta\ge45\degree$.
+q At the top of its path, a projectile's velocity is || *sideways, not zero :: Only the upward part has gone. || zero :: It would drop straight down from there. || straight down :: It has not started falling yet.
+q One ball is dropped and another fired level from the same height. Which lands first? || *They land together :: Both start with no upward velocity and fall the same way. || The dropped one :: Going sideways does not slow the fall. || The fired one :: Sideways speed does not speed it up either.
+
+# k-circular
+> Going round a circle always needs a force towards the centre, because the direction keeps changing. That force is not an extra one. It is made by the real forces already there.
+== The basics
+$v=r\omega$, and the acceleration points to the centre: $a=r\omega^2=\dfrac{v^2}r$. So the rule is:
+**(real forces towards the centre) − (real forces away from it)** $=\dfrac{mv^2}r$
+Never draw "centripetal force" as a separate arrow.
+== Flat circles
+Up and down the forces balance. Towards the centre they do not.
+@lab conical
+@lab bank
+== Vertical circles
+Speed changes, so you need two equations: **energy** for the speed, then **the force towards the centre** for the tension or reaction.
+@lab loop
+- **String, or inside of a track:** goes slack when $T=0$ or $R=0$. To get right round: $v^2\ge gr$ at the top, so $u^2\ge5gr$ at the bottom.
+- **Rod, bead on a wire, or tube:** can push as well as pull. To get right round it only needs to reach the top: $u^2\ge4gr$.
+- **Outside of a ball or a hill:** leaves the surface when $R=0$.
+After it goes slack it is a **projectile**, starting with the velocity it had.
+== Gravity and orbits
+$F=\dfrac{GMm}{r^2}$, with $r$ from the **centre**. At the surface $mg=\dfrac{GMm}{R^2}$, so $GM=gR^2$. This swap lets you do orbit questions without knowing $G$ or $M$.
+@lab orbit h=400
+eg Slack string || A ball on a 1.5 m string is at its lowest point moving at 7.5 m s⁻¹. At what angle to the upward vertical does the string go slack, and how fast is the ball then?
+. Let $\alpha$ be the angle to the upward vertical, so the height is $1.5(1+\cos\alpha)$
+. Energy: $v^2=56.25-2(9.8)(1.5)(1+\cos\alpha)=26.85-29.4\cos\alpha$
+. To the centre: $T+mg\cos\alpha=\dfrac{mv^2}{1.5}$. With $T=0$: $v^2=14.7\cos\alpha$ :: Above the centre, the weight has a part **towards** the centre.
+. $44.1\cos\alpha=26.85$, so $\alpha=52.5\degree$
+. $v^2=8.95$, $v=2.99$ m s$^{-1}$ :: Not zero. It now flies off as a projectile.
+eg Orbit using the surface value || A satellite is 800 km above a planet of radius 6400 km where $g=9.8$. Find its period.
+. $\dfrac{GMm}{r^2}=mr\omega^2$ and $GM=gR^2$, so $\omega^2=\dfrac{gR^2}{r^3}$
+. $r=7.2\times10^6$ m :: Radius **plus** height.
+. $\omega=\sqrt{\dfrac{9.8(6.4\times10^6)^2}{(7.2\times10^6)^3}}=1.037\times10^{-3}$ rad s$^{-1}$
+. $T=\dfrac{2\pi}\omega=6060$ s, about 101 minutes
+x Leaving a force out of the equation towards the centre, usually the weight's part. || Draw the object at the angle $\theta$. Split the weight into along and across the string. || 2026
+x "It reaches the top if $v=0$ there" for a string. || A string is slack before that. It needs $v^2\ge gr$.
+x Stopping when the string goes slack. || What next? Projectile motion with the speed and direction it had. || 2023
+x Height above the surface used as $r$. || Add the planet's radius.
+x Stuck when everything is in letters. || Same two equations. Replace $GM$ by $gR^2$ and look for what cancels. || 2024
+a Vertical circles || 2026/18, 2023/18, 2022/10, 2019/14, 2016/17
+a Conical pendulum and other flat circles || 2025/16, 2021/11, 2018/5
+a Friction: discs, walls, banks || 2022/8, 2019/12, 2017/6, 2016/9
+a Satellites || 2024/17, 2023/13, 2017/13
+n A small object slides from rest at the top of a smooth ball of radius $r$. Where does it leave? || Energy: $v^2=2gr(1-\cos\theta)$. Towards the centre: $mg\cos\theta-R=\dfrac{mv^2}r$. With $R=0$: $\cos\theta=\tfrac23$, so 48.2° from the top, whatever the mass or size.
+n A bead is on a smooth hoop spinning about its vertical diameter at $\omega$. Where can it rest? || Same as a conical pendulum: $\cos\theta=\dfrac g{r\omega^2}$, but only if $r\omega^2>g$. If it is slower, the bead stays at the bottom.
+n Show $T^2\propto r^3$ for circular orbits. || From $\omega^2=\dfrac{GM}{r^3}$ and $\omega=\dfrac{2\pi}T$: $T^2=\dfrac{4\pi^2}{GM}r^3$.
+q What makes a car turn on a flat road? || *Friction from the road :: It is the only sideways force. || Centripetal force, as well as friction :: "Centripetal" is what friction is doing here. It is not another force. || The engine :: That pushes it forwards.
+q A ball on a **rod** just gets round a vertical circle. At the top its speed is || *nearly 0 :: The rod can hold it up. || $\sqrt{gr}$ :: That is for a string. || $\sqrt{5gr}$ :: That is a string's speed at the **bottom**.
+
+# k-shm
+> If the force always pulls back to the middle, and is proportional to how far out you are, you get simple harmonic motion.
+== The definition
+$$\ddot x=-\omega^2x$$
+Everything else follows. The minus is what brings it back.
+@lab shm
+== The formulas
+- $x=a\sin(\omega t+\alpha)$. Starting at the middle: $a\sin\omega t$. Starting at the end: $a\cos\omega t$.
+- $v^2=\omega^2(a^2-x^2)$. Fastest in the middle: $\omega a$.
+- Greatest acceleration at the ends: $\omega^2a$.
+- $T=\dfrac{2\pi}\omega$, which does **not** depend on the amplitude.
+== Proving SHM on a spring or elastic string
+@lab stringshm
+Always the same four steps. First find where it hangs at **equilibrium** ($e$). Then let $x$ be the distance from **there**. Write $m\ddot x=mg-T$. Watch $mg$ cancel, and you are left with $\ddot x=-(\text{number})\,x$. That number is $\omega^2$.
+Then ask: does the string stay tight? Only if the amplitude is not more than $e$.
+eg Two speeds given || A particle in SHM has speed 6 m s⁻¹ when 3 m from the centre and 4 m s⁻¹ when 4 m from it. Find the amplitude and period.
+. $36=\omega^2(a^2-9)$ and $16=\omega^2(a^2-16)$
+. Take away: $20=7\omega^2$, so $\omega^2=\dfrac{20}7$ :: Subtracting gets rid of $a$.
+. $a^2-9=12.6$, so $a=4.65$ m
+. $T=\dfrac{2\pi}{1.690}=3.72$ s
+eg Prove it || A 2 kg mass hangs on a spring with $l=0.5$ m, $\lambda=100$ N. Show that when it is pulled down and let go it moves with SHM.
+. Equilibrium: $\dfrac{100e}{0.5}=19.6$, so $e=0.098$ m
+. At $x$ below equilibrium, down positive: $2\ddot x=19.6-\dfrac{100(0.098+x)}{0.5}$ :: The extension is $e+x$, not $x$.
+. $2\ddot x=19.6-19.6-200x$
+. $\ddot x=-100x$, which is $\ddot x=-\omega^2x$ with $\omega=10$, so it is SHM :: Finish with this sentence. $T=0.628$ s.
+x Measuring $x$ from the natural length in the proof. || From equilibrium. Then the constants cancel. || 2025
+x No conclusion, or no minus sign. || Write "this is of the form $\ddot x=-\omega^2x$, so the motion is SHM". || 2025
+x Giving a greatest speed or acceleration as negative. || "Maximum" means the size: $\omega a$ and $\omega^2a$. || 2024
+x Calculator in degrees. || $\omega t$ is in radians, always.
+x SHM formulas after the string has gone slack. || Then only gravity acts, and it is ordinary motion with $g$.
+a Straight use of the formulas || 2026/3, 2024/5, 2023/6, 2022/4, 2019/4, 2016/5
+a When is it at a given place? || 2018/7, 2021/15
+a Springs and strings: prove SHM, then use it || 2025/18, 2021/16, 2017/12
+n The depth in a harbour goes from 2 m to 10 m in 6 hours, like SHM. For how long each cycle is it deeper than 8 m? || Middle 6, amplitude 4, period 12 h. $4\cos\dfrac{\pi t}6=2$ gives $t=2$ either side of high tide, so 4 hours.
+n Mass $m$ sits on a table that moves up and down with SHM. When does it lose contact? || When the table must accelerate down faster than $g$: $\omega^2a>g$. It happens at the **top**.
+q In SHM the acceleration is zero || *in the middle :: $\ddot x=-\omega^2x$ and $x=0$. It is moving fastest there. || at the ends :: There it is greatest, and the speed is zero. || never :: Look at $x=0$.
+q You double the amplitude. The period || *stays the same :: It has further to go but goes faster in the same proportion. || doubles :: There is no amplitude in $\dfrac{2\pi}\omega$. || halves :: No.
+
+# k-partial-fractions
+> In Mechanics, partial fractions are nearly always the first step towards integrating, often in a resistance question.
+== Where you meet them
+A resistance like $k(25-v^2)$ leads to $\displaystyle\int\frac{1}{25-v^2}\,dv$. Split it: $\dfrac{1}{(5-v)(5+v)}=\dfrac1{10}\left(\dfrac1{5-v}+\dfrac1{5+v}\right)$. Integrating gives $\dfrac1{10}\ln\dfrac{5+v}{5-v}$. The first log has a **minus** in front, from the $-v$.
++ m-partial-fractions
+x Taking $2v$ out of a bottom line like $2v+4$ and losing the 2. || Take factors of 2 out at the start, or keep $2x+1$ as one factor and divide by 2 when you integrate. || 2024
+a On its own || 2026/2, 2022/2, 2017/5, 2016/8
+a Then integrate || 2024/2, 2018/2
+a Inside a motion question || 2025/17
+n Find the time for a particle with $\dfrac{dv}{dt}=9-v^2$ to go from rest to 2 m s⁻¹. || $t=\displaystyle\int_0^2\frac{dv}{9-v^2}=\frac16\left[\ln\frac{3+v}{3-v}\right]_0^2=\tfrac16\ln5=0.268$ s.
+
+# k-diff
+> Same rules as Maths, but here a derivative usually means something real: a speed, an acceleration, a slope.
+== What is tested in Mechanics
+One short question on the chain, product or quotient rule, with exponentials, logs or trig, and often a value to work out at the end. The special ones are $\sec$, $\cosec$ and $\cot$.
++ m-diff-rules
++ m-diff-functions
+x Taking $\cosec x$ as $\cos^{-1}x$, or $\cot\dfrac\pi4$ as something other than 1. || $\cosec=\dfrac1{\sin}$, $\sec=\dfrac1{\cos}$, $\cot=\dfrac1{\tan}$. Do these on the calculator as 1 over. || 2024
+a Differentiate and simplify || 2026/6, 2025/2, 2024/4, 2023/2, 2019/2, 2019/7
+a Then put in a value || 2024/6, 2021/2, 2018/4
+a Then solve for zero, or find a tangent || 2023/7, 2017/2, 2016/4
+n A particle's displacement is $s=e^{-t}\sin2t$. When is it first at rest? || $v=e^{-t}(2\cos2t-\sin2t)=0$, so $\tan2t=2$ and $t=0.554$ s. $e^{-t}$ is never 0: say so.
+
+# k-diff-implicit
+> Two ideas for when $y=f(x)$ is not available: differentiate it as it is (implicit), or use time as the go-between (parametric).
+== What it means here
+If $x$ and $y$ depend on time, the velocity is $\left(\dfrac{dx}{dt},\dfrac{dy}{dt}\right)$. The **speed** is $\sqrt{\left(\dfrac{dx}{dt}\right)^2+\left(\dfrac{dy}{dt}\right)^2}$ and the **direction** is $\tan\alpha=\dfrac{dy}{dx}$. These are two different questions about the same thing.
+eg Speed and direction || $x=t^2$, $y=2t^3$ metres. Find the speed and direction at $t=1$.
+. $\dfrac{dx}{dt}=2t=2$ and $\dfrac{dy}{dt}=6t^2=6$
+. Speed $=\sqrt{4+36}=6.32$ m s$^{-1}$
+. $\tan\alpha=\dfrac62$, so $\alpha=71.6\degree$ to the $x$-axis
++ m-diff-implicit
++ m-rates-optimisation
+x Giving $\dfrac{dy}{dx}$ when the question asked for the speed. || Speed uses Pythagoras on the two derivatives.
+a Implicit: gradient or stationary points || 2026/14, 2023/12, 2021/12, 2019/10, 2017/11
+a Implicit with velocity || 2024/9
+a Parametric: speed, direction, gradient || 2024/16, 2021/8, 2018/8, 2016/10
+n A velocity satisfies $v^2+vt=12$. Find the acceleration when $t=1$. || At $t=1$: $v^2+v-12=0$, $v=3$ (or $-4$). Differentiate with respect to $t$: $2va+v+ta=0$, so $a=-\dfrac{v}{2v+t}=-\dfrac37$ m s$^{-2}$.
+
+# k-int-methods
+> The same two tools as Maths: substitution undoes the chain rule, parts undoes the product rule.
+== What is tested in Mechanics
+A substitution (usually given to you) with limits, or one round of parts. Often it is part of a motion question: $v=\displaystyle\int a\,dt$ with something like $a=te^{-2t}$.
+eg Motion by parts || $a=6te^{-2t}$ m s⁻², starting from rest. Find $v$.
+. $v=\displaystyle\int6te^{-2t}\,dt=-3te^{-2t}+\int3e^{-2t}\,dt$
+. $=-3te^{-2t}-\tfrac32e^{-2t}+c$
+. $v=0$ at $t=0$ gives $c=\tfrac32$ :: The constant is not zero here. $e^0=1$ catches people out.
+. As $t\to\infty$, $v\to1.5$ m s$^{-1}$
++ m-int-standard
++ m-int-methods
+x Assuming $c=0$ because it starts from rest. || Put $t=0$ in and see. With $e^{-2t}$ or $\cos t$, $c$ is not 0.
+a Substitution || 2026/15, 2025/4, 2023/5, 2021/5, 2018/13
+a By parts || 2026/12, 2025/15, 2024/14, 2022/7, 2017/10
+a Inside a motion or volume question || 2023/17, 2019/8, 2019/17, 2022/9
+n $\ddot x=\dfrac{6}{(t+1)^3}$, at rest at the origin when $t=0$. Find $x$ and say what happens in the long run. || $v=3-\dfrac3{(t+1)^2}$, $x=3t+\dfrac3{t+1}-3$. The speed settles at 3 m s$^{-1}$.
+
+# k-int-applications
+> Cut it into thin pieces, write down one piece, and integrate to add them all.
+== In Mechanics too
+The same idea gives you work done ($F\,dx$), impulse ($F\,dt$), distance ($v\,dt$) and centre of mass.
+@lab workarea
++ m-int-applications
+a Volume of revolution || 2025/9, 2023/17, 2022/9, 2018/6, 2016/13
+n A bowl is part of the circle $x^2+y^2=25$, turned about the $y$-axis, from the bottom $y=-5$ to $y=-2$. Find its volume. || $\pi\displaystyle\int_{-5}^{-2}(25-y^2)\,dy=\pi\left[25y-\tfrac13y^3\right]_{-5}^{-2}=36\pi$.
+
+# k-diffeq-first
+> A differential equation tells you the slope at every point. In Mechanics it is usually Newton's second law with a force that changes.
+== From forces to an equation
+"Resistance proportional to speed" means $F=-kv$. So $m\dfrac{dv}{dt}=mg-kv$. Separate, integrate, use the start.
+@lab fall n=1
+@lab slopefield c=0
+== Two methods
+- **Separate** when you can get each letter on its own side.
+- **Integrating factor** when it looks like $\dfrac{dy}{dx}+Py=Q$: multiply by $e^{\int P\,dx}$ and the left side becomes $\dfrac{d}{dx}(\text{factor}\times y)$.
+eg Falling with resistance || $\dfrac{dv}{dt}=9.8-0.2v$ with $v=0$ at $t=0$. Find $v$ and the terminal speed.
+. $\displaystyle\int\frac{dv}{9.8-0.2v}=\int dt$
+. $-5\ln|9.8-0.2v|=t+c$ :: Divide by $-0.2$, which is multiplying by $-5$.
+. $c=-5\ln9.8$, so $\ln\dfrac{9.8-0.2v}{9.8}=-0.2t$
+. $v=49(1-e^{-0.2t})$, so the terminal speed is 49 m s$^{-1}$ :: Check: $a=0$ when $0.2v=9.8$.
+eg Integrating factor || Solve $\dfrac{dy}{dx}+2xy=6x$ with $y=1$ when $x=0$.
+. $P=2x$, so the factor is $e^{x^2}$
+. $\dfrac{d}{dx}\left(ye^{x^2}\right)=6xe^{x^2}$
+. $ye^{x^2}=3e^{x^2}+c$
+. $c=-2$, so $y=3-2e^{-x^2}$ :: $c$ is divided by the factor as well.
+x Not separating the variables, or using constant-acceleration equations. || If the force has $v$ in it, it is a differential equation. || 2025
+x Losing the minus in $-5\ln|9.8-0.2v|$. || Differentiate your log to check.
+x Leaving $\ln$ of things in the final answer when it asked for $v$. || Take $e$ of both sides and make $v$ the subject.
+a Separable or linear, with a starting value || 2026/17, 2024/11, 2022/11, 2021/10
+a From Newton's second law || 2025/17, 2024/13, 2021/13, 2018/17, 2017/16
+n A boat's engine stops at 8 m s⁻¹. Resistance per unit mass is $0.5\sqrt v$. When does it stop? || $\dfrac{dv}{dt}=-0.5v^{1/2}$ gives $2\sqrt v=-0.5t+2\sqrt8$, so $t=4\sqrt8=11.3$ s. Unlike $kv$, this one really does stop.
+q $m\dfrac{dv}{dt}=mg-kv$. The terminal speed is || *$\dfrac{mg}k$ :: Set the acceleration to 0. || $\sqrt{\dfrac{mg}k}$ :: That is for $kv^2$. || $g$ :: That is an acceleration.
+q The integrating factor for $\dfrac{dv}{dt}+\dfrac{v}{t}=t$ is || *$t$ :: $e^{\ln t}=t$. || $e^t$ :: That would be for $P=1$. || $\dfrac1t$ :: That is for $P=-\dfrac1t$.
+
+# k-diffeq-second
+> $a\ddot x+b\dot x+cx=0$ describes something on a spring: $c$ pulls it back, $b$ slows it down. The roots of a quadratic tell you whether it swings or just creeps home.
+@lab second
+== The three cases
+Solve $am^2+bm+c=0$.
+- **Two real roots:** $x=Ae^{m_1t}+Be^{m_2t}$. Heavy damping, no swinging.
+- **One repeated root:** $x=(A+Bt)e^{mt}$. Critical damping, the quickest return.
+- **Complex roots** $p\pm qi$: $x=e^{pt}(A\cos qt+B\sin qt)$. Light damping: it swings while it dies away.
+@@three-dampings
+In Mechanics the right-hand side is zero (homogeneous).
+== Building the equation
+A spring pulls back with $kx$ and a damper drags with $r\dot x$. So $m\ddot x=-kx-r\dot x$. Both are minus, because both act against.
+eg Swings and dies away || $\ddot x+2\dot x+5x=0$, with $x=3$ and $\dot x=1$ at $t=0$. Find $x$.
+. $m^2+2m+5=0$, so $m=-1\pm2i$
+. $x=e^{-t}(A\cos2t+B\sin2t)$
+. $x(0)=3$ gives $A=3$
+. $\dot x=-e^{-t}(A\cos2t+B\sin2t)+e^{-t}(-2A\sin2t+2B\cos2t)$ :: A product, so two parts.
+. $1=-3+2B$, so $B=2$ and $x=e^{-t}(3\cos2t+2\sin2t)$
+eg Repeated root || $\ddot x+6\dot x+9x=0$, $x=0$ and $\dot x=4$ at $t=0$. When is it furthest from the origin?
+. $(m+3)^2=0$, so $x=(A+Bt)e^{-3t}$ :: The $t$ is needed: you need two constants.
+. $A=0$ and $B=4$, so $x=4te^{-3t}$
+. $\dot x=4e^{-3t}(1-3t)=0$ at $t=\tfrac13$ s
+. $x=\dfrac43e^{-1}=0.49$ m
+x Differentiating $x=(A+Bt)e^{mt}$ or $e^{pt}(\dots)$ without the product rule. || There are two parts with $t$ in them. Always the product rule.
+x $Ae^{mt}+Be^{mt}$ for equal roots. || It is only one term really. Use $(A+Bt)e^{mt}$.
+x Taking the real part of $-1\pm2i$ into the trig. || Real part in the power, imaginary part in the trig.
+a Solve with starting values || 2025/13, 2023/14, 2022/5, 2019/5
+a Then ask something about the motion || 2026/9, 2018/15, 2016/15
+n For which $k$ does $\ddot x+k\dot x+16x=0$ not swing at all? || $k^2-64\ge0$, so $k\ge8$ (damping is positive). At exactly 8 it is critical.
+n $\ddot x+4x=0$ with $x=1$, $\dot x=-2$ at $t=0$. When does it first pass the origin? || $x=\cos2t-\sin2t=0$, so $\tan2t=1$ and $t=\dfrac\pi8$ s.
+q Roots $-3$ and $-3$. The solution is || *$(A+Bt)e^{-3t}$ :: Two constants, one with a $t$. || $Ae^{-3t}+Be^{-3t}$ :: That adds up to one constant. || $Ae^{-3t}+Be^{3t}$ :: That is for $-3$ and $+3$.
+q Which has light damping (it still swings)? || *$\ddot x+2\dot x+10x=0$ :: $4-40<0$, complex roots. || $\ddot x+7\dot x+10x=0$ :: $49-40>0$, real roots. || $\ddot x+2\sqrt{10}\,\dot x+10x=0$ :: Exactly zero: critical.

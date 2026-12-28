@@ -6,6 +6,15 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-28 (PR 71)
+
+### Tutor: every topic explained, with experiments to change (owner copy only)
+
+- **A Tutor tab** explains all 60 topics of Maths, Physics and Mechanics: the idea in a sentence, the explanation, worked examples one step at a time, where people lose marks, how SQA has asked it (each question opens), how it could be asked next, and a few questions to check yourself.
+- **66 experiments with sliders**, for example the angle of projection, the angles of two strings, a ball on a vertical circle, or an electron beam between plates. The drawing, the numbers and the written working all change with the sliders, and each one has things to guess before looking.
+- **Explain this topic** on a topic's page opens its lesson. **I understand this** marks a topic, and is kept in the browser it was pressed in.
+- The Tutor needs the internet: it is not kept for offline use.
+
 ## 2026-12-27 (PR 70)
 
 ### Question book: several topics at once, no solutions among the boxes, and pages cut to your topics (owner copy only)

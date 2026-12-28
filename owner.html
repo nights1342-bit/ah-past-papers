@@ -1494,6 +1494,8 @@ kbd { display: inline-grid; place-items: center; min-width: 1.25rem; height: 1.2
 
 /* ---------- flashcards ---------- */
 body[data-subject="flashcards"] { --accent: #c4b5fd; }
+body[data-subject="tutor"] { --accent: #5eead4; }
+.tab[data-tab="tutor"] { --tab-accent: #5eead4; }
 .tab[data-tab="flashcards"] { --tab-accent: #c4b5fd; }
 .today-card .today-cards { margin-top: 0.5rem; }
 .card-text p { margin: 0; line-height: 1.6; }
@@ -5970,6 +5972,7 @@ const SITE_VARIANT = 'owner'; // 'student' or 'owner'
 const OWNER_COPY = SITE_VARIANT === 'owner';
 const CHALLENGE_ON = OWNER_COPY; // the Grade A Challenge is on the owner copy only; true would give it to students as well
 const BOOK_ON = OWNER_COPY; // the question book (#book), which writes every question on the site into one PDF, is on the owner copy only
+const TUTOR_ON = OWNER_COPY; // the Tutor page (#tutor), which explains every topic with experiments to change, is on the owner copy only for now
 const CARDS_ON = OWNER_COPY; // the flashcards are on the owner copy only for now; make this true to give them to students as well
 
 // The address of the small server program (the Worker, worker/README.md): it holds the entry password check for everybody and the
@@ -11873,6 +11876,8 @@ function buildSearchIndex() {
     for (const [id, name] of SECTIONS) if (id !== 'hub' && id !== 'sketch' && id !== 'flashcards' && (id !== 'textbook' || s === 'maths')) put(0, 'Page', name, label, `#${s}/${id}`);
     if (CARDS_ON) put(0, 'Page', 'Flashcards', label, deckHref(s));
     for (const t of DATA.topics[s]) put(1, 'Topic', t.name, label, `#${s}/topics/${t.id}`, t.unit);
+    if (TUTOR_ON) put(0, 'Page', 'Tutor', label, tutorHref(s), 'explained experiments');
+    if (TUTOR_ON) for (const t of DATA.topics[s]) put(1.2, 'Tutor', t.name, label, tutorHref(t.id), 'explained tutor');
     if (CARDS_ON) for (const t of DATA.topics[s]) put(1.5, 'Flashcards', t.name, label, deckHref(t.id), 'cards');
     for (const p of PAPERS) {
       if (p.subject !== s) continue;
@@ -11933,7 +11938,7 @@ function hideSidebar(on) {
   document.body.classList.toggle('side-hidden', on);
   writeDevice(SIDE_KEY, { hidden: on });
 }
-const TAB_ICONS = { home: 'home', sketch: 'sketch', notes: 'note', flashcards: 'cards', tracker: 'stats', failed: 'repeat', tutorial: 'play', whatsnew: 'spark', book: 'download' };
+const TAB_ICONS = { home: 'home', tutor: 'info', sketch: 'sketch', notes: 'note', flashcards: 'cards', tracker: 'stats', failed: 'repeat', tutorial: 'play', whatsnew: 'spark', book: 'download' };
 // On a computer the tools come first and the subjects follow as a library, in the order they are read down the sidebar.
 const tabItems = () => (wideScreen.matches
   ? [...TAB_ITEMS.filter(([id]) => !SUBJECTS[id]), ...TAB_ITEMS.filter(([id]) => SUBJECTS[id])] : TAB_ITEMS);
@@ -12124,7 +12129,7 @@ function homeView() {
     h('div', { class: 'lib-grid' }, h('a', { class: 'lib-card is-tool', ...ZETA_LINK }, h('span', { class: 'lib-ic' }, icon('book', 19)), h('span', { class: 'lib-words' }, h('span', { class: 'lib-name' }, 'Maths Textbook'), h('span', { class: 'lib-desc' }, `Zeta Maths, ${ZETA_CHAPTERS.length} chapters, opens in a new tab`))),
       Object.keys(SUBJECTS).filter((s) => extraFileCount(s)).map((s) => tool('extra', `Extra ${SUBJECTS[s].label}`, `${countWords(extraFileCount(s), 'PDF', 'PDFs')} of extra practice`, `#${s}/extra`))),
     h('p', { class: 'label' }, 'Tools'),
-    h('div', { class: 'lib-grid' }, tool('sketch', 'Sketch pad', 'Rough working space', '#sketch'), tool('note', 'Notes', 'Typed notes, whiteboards and files', '#notes'),
+    h('div', { class: 'lib-grid' }, TUTOR_ON && tool('info', 'Tutor', 'Every topic explained, with experiments', tutorHref()), tool('sketch', 'Sketch pad', 'Rough working space', '#sketch'), tool('note', 'Notes', 'Typed notes, whiteboards and files', '#notes'),
       tool('worksheet', 'Worksheet maker', 'Build a PDF of questions', '#maths/worksheet'), BOOK_ON && tool('download', 'Question book', 'Every question and answer in one PDF', '#book')));
 
   return h('div', { class: 'dash' },
@@ -18151,6 +18156,396 @@ function questionBookPanel() {
       h('div', { class: 'group' }, Object.keys(SUBJECTS).map((s) => { const set = questionSet(s, BOOK_SET); return h('a', { class: 'btn primary', href: practiceHref(set) }, `${SUBJECTS[s].label} (${formatCount(set.rows.length)} boxes)`); }))));
 }
 
+// ---- site/src/tutorText.js
+/* The lessons of the Tutor page, read from tutor/maths.txt, tutor/physics.txt and tutor/mechanics.txt. No page in here, so tests/tutor.test.mjs can check
+   every lesson without a browser. One lesson starts at each "# topic-id" and is written one item to a line:
+
+     > the big idea, in a sentence
+     == a heading
+     words with **bold**, $maths$ and $$maths on its own line$$; "- " starts a bullet point; "@@name" is a sketch from flashcardArt.js
+     @lab projectile a=60        an experiment from tutor/labs-*.js, with some sliders already moved
+     eg title || question        a worked example; the ". step :: why" lines under it are its working
+     x what people do || what to do instead || 2026 Q8        where marks are lost (the last part, when there is one, is the course report that says so)
+     a how it was asked || 2026-p2/8, 2019/5b                 the questions, as paper/number
+     n how it could be asked next || how to do it
+     q question || *right answer :: why || wrong answer :: why
+     + topic-id                  adds what another lesson says: Mechanics and Maths share some topics */
+function parseLessons(text) {
+  const out = {};
+  let at = null;
+  let eg = null;
+  const pair = (s) => { const i = s.indexOf(' :: '); return i < 0 ? [s.trim(), ''] : [s.slice(0, i).trim(), s.slice(i + 4).trim()]; };
+  const cut = (s) => s.split(' || ').map((x) => x.trim());
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (!line || line.startsWith('//')) continue;
+    const m = /^# ([a-z0-9-]+)$/.exec(line);
+    if (m) { at = { id: m[1], idea: '', add: [], body: [], egs: [], slips: [], asked: [], next: [], quiz: [] }; out[m[1]] = at; eg = null; continue; }
+    if (!at) throw new Error(`Before the first lesson: ${line}`);
+    const rest = (n) => line.slice(n).trim();
+    if (line.startsWith('> ')) at.idea = rest(2);
+    else if (line.startsWith('== ')) at.body.push({ kind: 'head', text: rest(3) });
+    else if (line.startsWith('+ ')) at.add.push(rest(2));
+    else if (line.startsWith('eg ')) { const [title, question] = cut(rest(3)); eg = { title, question: question || '', steps: [] }; at.egs.push(eg); }
+    else if (line.startsWith('. ')) { if (!eg) throw new Error(`${at.id}: a step with no example: ${line}`); const [step, why] = pair(rest(2)); eg.steps.push({ step, why }); }
+    else if (line.startsWith('x ')) { const [wrong, right, source] = cut(rest(2)); at.slips.push({ wrong, right: right || '', source: source || '' }); }
+    else if (line.startsWith('a ')) { const [how, refs] = cut(rest(2)); at.asked.push({ how, refs: (refs || '').split(',').map((r) => r.trim()).filter(Boolean) }); }
+    else if (line.startsWith('n ')) { const [ask, answer] = cut(rest(2)); at.next.push({ ask, answer: answer || '' }); }
+    else if (line.startsWith('q ')) {
+      const [ask, ...options] = cut(rest(2));
+      at.quiz.push({ ask, options: options.map((o) => { const [words, why] = pair(o.replace(/^\*(?!\*)/, '')); return { words, why, right: /^\*(?!\*)/.test(o) }; }) });
+    } else if (line.startsWith('@lab ')) {
+      const [name, ...set] = rest(5).split(/\s+/);
+      at.body.push({ kind: 'lab', name, set: Object.fromEntries(set.map((s) => { const [k, v] = s.split('='); return [k, v === 'on' ? true : v === 'off' ? false : v]; })) });
+    } else {
+      const last = at.body[at.body.length - 1];
+      if (line.startsWith('- ')) { if (last && last.kind === 'list') last.items.push(rest(2)); else at.body.push({ kind: 'list', items: [rest(2)] }); }
+      else at.body.push({ kind: 'text', text: line });
+    }
+  }
+  return out;
+}
+// A lesson with what it borrows from other lessons put after its own. The past paper questions of the other subject are left out.
+function wholeLesson(lessons, id) {
+  const own = lessons[id];
+  if (!own || !own.add.length) return own || null;
+  const more = own.add.map((x) => { if (!lessons[x]) throw new Error(`${id} borrows from ${x}, which is not there`); return lessons[x]; });
+  const join = (key) => [...own[key], ...more.flatMap((l) => l[key])];
+  return { ...own, body: join('body'), egs: join('egs'), slips: join('slips'), quiz: join('quiz'), next: join('next') };
+}
+// "2026-p2/8a" in a Maths lesson is question 8 of the paper maths-2026-p2: { paper, index, label } or null when there is no such question.
+function lessonQuestion(papers, subject, ref) {
+  const [name, n] = ref.split('/');
+  const paper = papers.find((p) => p.id === `${subject}-${name}`);
+  if (!paper || !n) return null;
+  const digits = (x) => String(x).replace(/[^0-9].*$/, '');
+  let index = paper.questions.findIndex((q) => String(q.n) === n);
+  if (index < 0) index = paper.questions.findIndex((q) => digits(q.n) === digits(n));
+  if (index < 0) return null;
+  const part = /-p(\d)$/.exec(name);
+  return { paper, index, label: `${name.replace(/-p\d$/, '').replace(/-/g, ' ').replace(/^[a-z]/, (c) => c.toUpperCase())}${part ? ` P${part[1]}` : ''} Q${n}` };
+}
+
+// ---- site/src/tutorUi.js
+/* The Tutor page, on the owner copy only: every topic explained, with experiments to change. The lessons (tutor/*.txt) and the experiments (tutor/labs*.js)
+   are fetched the first time the page is opened. How an experiment is written is explained at the top of tutor/labs.js. */
+
+const TUTOR_SCRIPTS = ['tutor/labs.js', 'tutor/labs-mechanics.js', 'tutor/labs-maths.js', 'tutor/labs-physics.js'];
+const TUTOR_KEY = 'ah-tutor-v1'; // the topics marked as understood, on this device
+let tutorTeardown = null;
+let tutorKit = null; // { labs, Scene, lessons } once it has arrived
+let tutorPromise = null;
+const tutorLoaded = new Set();
+
+const tutorHref = (page = '') => `#tutor${page ? `/${page}` : ''}`;
+function loadTutor() {
+  if (!tutorPromise) {
+    const put = (el, src) => new Promise((resolve, reject) => {
+      if (tutorLoaded.has(src)) { resolve(); return; }
+      el.addEventListener('load', () => { tutorLoaded.add(src); resolve(); });
+      el.addEventListener('error', () => { el.remove(); reject(new Error(`${src} did not load`)); });
+      document.head.append(el);
+    });
+    const text = async (subject) => { const res = await fetch(`tutor/${subject}.txt`, { cache: 'no-cache' }); if (!res.ok) throw new Error(`tutor/${subject}.txt: ${res.status}`); return parseLessons(await res.text()); };
+    tutorPromise = (async () => {
+      const lessons = Promise.all(Object.keys(SUBJECTS).map(text));
+      await put(h('link', { rel: 'stylesheet', href: 'tutor/tutor.css' }), 'tutor/tutor.css');
+      for (const src of TUTOR_SCRIPTS) await put(h('script', { src }), src); // in this order: each uses what labs.js sets up
+      tutorKit = { labs: window.TUTOR.labs, Scene: window.TUTOR.Scene, lessons: Object.assign({}, ...await lessons) };
+      return tutorKit;
+    })();
+    tutorPromise.catch(() => { tutorPromise = null; });
+  }
+  return tutorPromise;
+}
+
+const understood = () => readDevice(TUTOR_KEY, {});
+function setUnderstood(id, on) { const all = { ...understood() }; if (on) all[id] = 1; else delete all[id]; writeDevice(TUTOR_KEY, all); }
+const tutorDone = (subject) => { const all = understood(); return DATA.topics[subject].filter((t) => all[t.id]).length; };
+
+/* ---------- one experiment ---------- */
+
+// Words and maths in one line, without a paragraph round them.
+function tutorLine(text, cls = '') { return cardText(text, `tutor-line ${cls}`.trim()); }
+
+function labView(name, set = {}, { head = 'h3' } = {}) {
+  const def = tutorKit.labs[name];
+  const start = {};
+  const isChoice = (c) => Array.isArray(c[2]);
+  for (const c of def.controls) { const own = set[c[0]]; start[c[0]] = own === undefined ? (isChoice(c) ? c[3] : c[5]) : isChoice(c) ? String(own) : Number(own); }
+  for (const t of def.toggles) start[t[0]] = set[t[0]] === undefined ? t[2] : Boolean(set[t[0]]);
+  // A choice is always handed to the experiment as it was written there (a number or a word).
+  const v = { ...start };
+  const settle = () => { for (const c of def.controls) if (isChoice(c)) v[c[0]] = c[2].find((o) => String(o[0]) === String(v[c[0]]))[0]; };
+  settle();
+  let t = 0;
+  let playing = false;
+  let frame = 0;
+  let last = 0;
+  const speed = () => (typeof def.speed === 'function' ? def.speed(v) : def.speed || 1);
+  const end = () => (def.time ? def.time(v) : 0);
+
+  const svg = h('div', { class: 'lab-pic', role: 'img', 'aria-label': `${def.title}: a drawing that follows the sliders` });
+  const nowEl = h('dl', { class: 'lab-now' });
+  const barEl = def.bars ? h('div', { class: 'lab-bars' }) : null;
+  const workEl = h('div', { class: 'lab-work-lines' });
+  const play = def.time ? h('button', { type: 'button', class: 'btn go lab-play' }) : null;
+
+  const draw = () => {
+    const W = Math.max(260, Math.round(svg.clientWidth || 560));
+    const H = Math.round(Math.min(430, Math.max(290, W * 0.66)));
+    const g = new tutorKit.Scene(W, H);
+    def.draw(g, v, t);
+    svg.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${g.svg()}</svg>`; // only ever the site's own drawings, made from numbers
+    nowEl.replaceChildren(...def.now(v, t).map(([label, value]) => h('div', {}, h('dt', {}, label), h('dd', {}, value))));
+    if (barEl) {
+      const parts = def.bars(v, t);
+      const all = parts.reduce((s, p) => s + p[1], 0) || 1;
+      barEl.replaceChildren(h('div', { class: 'lab-bar', 'aria-hidden': 'true' }, parts.map((p) => h('span', { class: `bar-${p[2]}`, style: `width:${(100 * p[1]) / all}%` }))),
+        h('ul', { class: 'lab-key' }, parts.map((p) => h('li', {}, h('i', { class: `bar-${p[2]}` }), `${p[0]}: ${p[3]}`))));
+    }
+  };
+  let workDue = 0;
+  const drawWork = () => { workDue = 0; workEl.replaceChildren(...def.work(v, t).map((line) => tutorLine(line))); };
+  const words = () => { if (play) play.replaceChildren(playing ? 'Pause' : t >= end() - 1e-9 && t > 0 ? 'Play again' : 'Play'); };
+  const step = (stamp) => {
+    frame = 0;
+    if (!playing || !svg.isConnected) { playing = false; words(); return; }
+    t += Math.min(0.05, (stamp - last) / 1000) * speed();
+    last = stamp;
+    if (t >= end()) { if (def.loop) t %= end(); else { t = end(); playing = false; } }
+    draw();
+    words();
+    if (playing) frame = requestAnimationFrame(step);
+  };
+  const run = (on) => {
+    playing = on;
+    if (on) { if (t >= end() - 1e-9) t = 0; last = performance.now(); if (!frame) frame = requestAnimationFrame(step); }
+    words();
+  };
+  const changed = () => {
+    if (def.time && t > end()) t = end();
+    draw();
+    words();
+    if (!workDue) workDue = requestAnimationFrame(drawWork);
+  };
+
+  const places = (stepSize) => (String(stepSize).split('.')[1] || '').length;
+  const show = (c) => `${Number(v[c[0]]).toFixed(places(c[4])).replace('-', '\u2212')}${c[6] ? (/^[°%×]/.test(c[6]) ? '' : ' ') + c[6] : ''}`;
+  const syncs = [];
+  const controls = def.controls.map((c) => {
+    if (isChoice(c)) {
+      const el = h('select', {}, c[2].map(([value, label]) => h('option', { value: String(value) }, label)));
+      syncs.push(() => { el.value = String(v[c[0]]); });
+      el.addEventListener('change', () => { v[c[0]] = el.value; settle(); t = 0; changed(); });
+      return h('label', { class: 'lab-ctl' }, h('span', { class: 'lab-ctl-name' }, c[1]), el);
+    }
+    const out = h('output', {});
+    const el = h('input', { type: 'range', min: String(c[2]), max: String(c[3]), step: String(c[4]), 'data-ctl': c[0] });
+    syncs.push(() => { el.value = String(v[c[0]]); out.textContent = show(c); el.setAttribute('aria-valuetext', show(c)); el.style.setProperty('--at', `${(100 * (v[c[0]] - c[2])) / (c[3] - c[2])}%`); });
+    el.addEventListener('input', () => { v[c[0]] = Number(el.value); syncs.forEach((f) => f()); changed(); });
+    return h('label', { class: 'lab-ctl' }, h('span', { class: 'lab-ctl-name' }, h('span', {}, c[1]), out), el);
+  });
+  const toggles = def.toggles.map(([key, label]) => {
+    const el = h('input', { type: 'checkbox' });
+    syncs.push(() => { el.checked = v[key]; });
+    el.addEventListener('change', () => { v[key] = el.checked; changed(); });
+    return h('label', { class: 'check' }, el, h('span', {}, label));
+  });
+  const set2 = (next) => { Object.assign(v, next); settle(); t = 0; syncs.forEach((f) => f()); changed(); };
+
+  if (play) play.addEventListener('click', () => run(!playing));
+  const buttons = h('div', { class: 'lab-buttons' }, play,
+    play ? h('button', { type: 'button', class: 'btn', onclick: () => { t = 0; draw(); words(); } }, 'Restart') : null,
+    h('button', { type: 'button', class: 'btn', onclick: () => { run(false); set2(start); } }, 'Reset sliders'));
+
+  const box = h('section', { class: 'lab', 'data-lab': name, 'aria-label': `Experiment: ${def.title}` });
+  const tries = (def.tries || []).map(([question, next, answer]) => {
+    const said = h('div', { class: 'lab-answer', hidden: true }, tutorLine(answer));
+    const ask = h('button', { type: 'button', class: 'btn small', 'aria-expanded': 'false', onclick: () => { said.hidden = !said.hidden; ask.setAttribute('aria-expanded', String(!said.hidden)); ask.textContent = said.hidden ? 'Show answer' : 'Hide answer'; } }, 'Show answer');
+    const go2 = h('button', { type: 'button', class: 'btn small', onclick: () => { set2(next); box.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); if (play && !calmMotion()) run(true); } }, 'Set it up');
+    return h('li', {}, tutorLine(question), h('div', { class: 'lab-try-buttons' }, go2, ask), said);
+  });
+  box.append(
+    h('div', { class: 'lab-head' }, h('p', { class: 'label' }, 'Experiment'), h(head, {}, def.title), h('p', { class: 'muted' }, def.about)),
+    h('div', { class: 'lab-main' },
+      h('div', { class: 'lab-left' }, svg, buttons, toggles.length ? h('div', { class: 'lab-toggles' }, toggles) : null),
+      h('div', { class: 'lab-right' }, h('p', { class: 'label' }, 'Change it'), controls, h('p', { class: 'label' }, 'Right now'), nowEl, barEl)),
+    h('div', { class: 'lab-foot' },
+      h('details', { class: 'lab-work', open: true }, h('summary', {}, 'The working, with your numbers'), workEl),
+      tries.length ? h('div', { class: 'lab-tries' }, h('p', { class: 'label' }, 'Guess first, then look'), h('ol', {}, tries)) : null));
+  syncs.forEach((f) => f());
+  words();
+  drawWork();
+  let width = 0;
+  const watch = 'ResizeObserver' in window ? new ResizeObserver(() => { const w = Math.round(svg.clientWidth); if (w && w !== width) { width = w; draw(); } }) : null;
+  if (watch) watch.observe(svg);
+  requestAnimationFrame(() => { if (!width) draw(); });
+  box.stop = () => { playing = false; if (frame) cancelAnimationFrame(frame); if (workDue) cancelAnimationFrame(workDue); if (watch) watch.disconnect(); };
+  return box;
+}
+
+/* ---------- one topic ---------- */
+
+// How often a topic comes up: how many of its questions are on the site, and in how many of the exam years it was asked.
+function topicRecord(subject, id) {
+  const years = new Map();
+  let questions = 0;
+  for (const p of PAPERS) {
+    if (p.subject !== subject || !/^\d{4}$/.test(String(p.year)) || /specimen|exemplar/.test(p.id)) continue;
+    const n = p.questions.filter((q) => q.topicIds.includes(id)).length;
+    questions += n;
+    years.set(p.year, (years.get(p.year) || 0) + n);
+  }
+  return { questions, asked: [...years.values()].filter(Boolean).length, years: years.size };
+}
+
+function tutorBody(blocks) {
+  return blocks.map((b) => {
+    if (b.kind === 'head') return h('h3', {}, b.text);
+    if (b.kind === 'list') return h('ul', { class: 'tutor-list' }, b.items.map((x) => h('li', {}, tutorLine(x))));
+    if (b.kind === 'lab') return labView(b.name, b.set);
+    return tutorLine(b.text);
+  });
+}
+// Working that opens one step at a time, so there is a moment to think of the next one.
+function workedExample(eg) {
+  const list = h('ol', { class: 'eg-steps' });
+  let shown = 0;
+  const next = h('button', { type: 'button', class: 'btn go small' });
+  const all = h('button', { type: 'button', class: 'btn small' }, 'Show all');
+  const words = () => { const left = eg.steps.length - shown; next.textContent = shown === 0 ? 'Show the first step' : left === 0 ? 'Hide the working' : 'Next step'; all.hidden = left < 2; };
+  const add = () => { const s = eg.steps[shown]; shown += 1; list.append(h('li', {}, tutorLine(s.step, 'eg-step'), s.why ? tutorLine(s.why, 'eg-why') : null)); };
+  next.addEventListener('click', () => { if (shown === eg.steps.length) { list.replaceChildren(); shown = 0; } else add(); words(); });
+  all.addEventListener('click', () => { while (shown < eg.steps.length) add(); words(); });
+  words();
+  return h('div', { class: 'card eg' }, h('h3', {}, eg.title), eg.question ? tutorLine(eg.question, 'eg-question') : null, h('div', { 'aria-live': 'polite' }, list), h('div', { class: 'lab-buttons' }, next, all));
+}
+function quizQuestion(q, i) {
+  const said = h('div', { class: 'quiz-said', 'aria-live': 'polite' });
+  // The right answer is not always written in the same place, so the order is mixed in a way that stays the same for each question.
+  const turn = (q.ask.length + i) % q.options.length;
+  const order = [...q.options.slice(turn), ...q.options.slice(0, turn)];
+  const buttons = order.map((o) => h('button', { type: 'button', class: 'quiz-option' }, tutorLine(o.words)));
+  buttons.forEach((b, k) => b.addEventListener('click', () => {
+    buttons.forEach((x) => x.classList.remove('is-right', 'is-wrong'));
+    const o = order[k];
+    b.classList.add(o.right ? 'is-right' : 'is-wrong');
+    said.replaceChildren(tutorLine(`**${o.right ? 'Yes.' : 'Not quite.'}** ${o.why}`));
+  }));
+  return h('li', { class: 'card quiz' }, tutorLine(q.ask, 'quiz-ask'), h('div', { class: 'quiz-options' }, buttons), said);
+}
+
+function tutorTopic(topicId) {
+  const { subject, name, unit } = TOPIC_BY_ID.get(topicId);
+  const lesson = wholeLesson(tutorKit.lessons, topicId);
+  const { glow } = CARD_BOOKS[subject];
+  const list = DATA.topics[subject];
+  const at = list.findIndex((t) => t.id === topicId);
+  const r = topicRecord(subject, topicId);
+  const set = questionSet(subject, topicId);
+  const parts = [];
+  const section = (title, intro, ...kids) => { const el = h('section', { class: 'tutor-part', tabindex: '-1' }, h('h2', {}, title), intro ? h('p', { class: 'muted' }, intro) : null, ...kids); parts.push([title, el]); };
+  section('Understand it', '', ...tutorBody(lesson.body));
+  section('Worked examples', 'Read the question, try the next step yourself, then look.', ...lesson.egs.map(workedExample));
+  section('Where people lose marks', '', h('ul', { class: 'slips' }, lesson.slips.map((s) => h('li', { class: 'card slip' },
+    h('div', { class: 'slip-wrong' }, h('p', { class: 'label' }, 'What people do'), tutorLine(s.wrong)), h('div', { class: 'slip-right' }, h('p', { class: 'label' }, 'Do this instead'), tutorLine(s.right)),
+    s.source ? h('p', { class: 'slip-source' }, `From the SQA course report, ${s.source}`) : null))));
+  section('How SQA has asked it', 'Press a question to open it.', h('ul', { class: 'asked' }, lesson.asked.map((a) => h('li', {}, tutorLine(a.how), h('div', { class: 'asked-links' }, a.refs.map((ref) => {
+    const q = lessonQuestion(PAPERS, subject, ref);
+    return q ? h('a', { class: 'pill', href: `#${subject}/practice/${q.paper.id}/${q.index + 1}` }, q.label) : null;
+  }))))));
+  section('How it could be asked next', 'Our own ideas, from what the course allows and what has not come up much. Nobody outside SQA knows what will be in the exam.', h('div', { class: 'next-list' }, lesson.next.map((n) => h('details', { class: 'card next' }, h('summary', {}, tutorLine(n.ask)), tutorLine(n.answer)))));
+  section('Check yourself', '', h('ol', { class: 'quiz-list' }, lesson.quiz.map(quizQuestion)));
+
+  const done = h('button', { type: 'button', class: 'btn tutor-done' });
+  const paint = () => { const on = Boolean(understood()[topicId]); done.setAttribute('aria-pressed', String(on)); done.replaceChildren(...(on ? [icon('check', 16), 'Understood'] : ['I understand this'])); };
+  done.addEventListener('click', () => { setUnderstood(topicId, !understood()[topicId]); paint(); });
+  paint();
+  const beside = (t, words) => (t ? h('a', { class: 'btn', href: tutorHref(t.id) }, `${words}: ${t.name}`) : h('span', {}));
+  return h('div', { class: 'page tutor', style: `--glow-c:${glow}` },
+    topBar([['Home', '#home'], ['Tutor', tutorHref()], [SUBJECTS[subject].label, tutorHref(subject)], [name]], timerButton()),
+    h('div', { class: 'hero-card tutor-hero' }, h('div', { class: 'hero-copy' }, h('p', { class: 'hero-eyebrow' }, `${SUBJECTS[subject].label} · ${unit}`), h('h1', {}, name), tutorLine(lesson.idea, 'tutor-idea'),
+      h('div', { class: 'tutor-pills' }, r.questions ? h('span', { class: 'pill' }, `Asked in ${r.asked} of ${r.years} exam years`) : h('span', { class: 'pill' }, 'Not in an exam paper on this site yet'), r.questions ? h('span', { class: 'pill' }, countWords(r.questions, 'exam question', 'exam questions')) : null)),
+      h('div', { class: 'hero-action' }, set ? h('a', { class: 'btn go', href: practiceHref(set) }, 'Practise questions', icon('arrow', 16)) : null, CARDS_ON ? h('a', { class: 'btn', href: deckHref(topicId) }, icon('cards', 16), 'Flashcards') : null, done)),
+    h('nav', { class: 'tutor-jump', 'aria-label': 'On this page' }, parts.map(([title, el]) => h('button', { type: 'button', class: 'pill', onclick: () => { el.scrollIntoView({ block: 'start', behavior: calmMotion() ? 'auto' : 'smooth' }); el.focus({ preventScroll: true }); } }, title))),
+    parts.map((p) => p[1]),
+    h('div', { class: 'tutor-beside' }, beside(list[at - 1], 'Before'), beside(list[at + 1], 'Next')));
+}
+
+/* ---------- the lists ---------- */
+
+// Where each experiment is used: { name: [topic ids] }.
+function labTopics() {
+  const out = {};
+  for (const id of Object.keys(tutorKit.lessons)) for (const b of wholeLesson(tutorKit.lessons, id).body) if (b.kind === 'lab') (out[b.name] = out[b.name] || []).push(id);
+  return out;
+}
+function tutorSubject(subject) {
+  const all = understood();
+  return h('div', { class: 'page tutor', style: `--glow-c:${CARD_BOOKS[subject].glow}` },
+    topBar([['Home', '#home'], ['Tutor', tutorHref()], [SUBJECTS[subject].label]], timerButton()),
+    h('div', { class: 'subject-head' }, h('h1', {}, `${SUBJECTS[subject].label} tutor`), h('p', { class: 'muted' }, `${tutorDone(subject)} of ${DATA.topics[subject].length} topics marked as understood`)),
+    topicOptions(subject).map((g) => h('section', { class: 'tutor-unit' }, h('h2', {}, g.unit), h('ul', { class: 'topic-grid' }, g.items.map((t) => {
+      const lesson = wholeLesson(tutorKit.lessons, t.id);
+      const labs = lesson.body.filter((b) => b.kind === 'lab').length;
+      return h('li', {}, h('a', { class: 'topic-card ring-card tutor-card', href: tutorHref(t.id) }, h('strong', {}, t.name), tutorLine(lesson.idea, 'muted'),
+        h('span', { class: 'tutor-pills' }, labs ? h('span', { class: 'pill' }, countWords(labs, 'experiment', 'experiments')) : null, all[t.id] ? h('span', { class: 'pill good' }, 'Understood') : null)));
+    })))));
+}
+function tutorHome() {
+  const used = labTopics();
+  const subjectOf = (id) => TOPIC_BY_ID.get(id).subject;
+  return h('div', { class: 'page tutor' },
+    topBar([['Home', '#home'], ['Tutor']], timerButton()),
+    h('div', { class: 'subject-head' }, h('h1', {}, 'Tutor'), h('p', { class: 'muted' }, 'Every topic explained from the start, with experiments you can change, worked examples, where people lose marks, and how SQA asks it.')),
+    h('div', { class: 'lib-grid' }, Object.keys(SUBJECTS).map((s) => {
+      const [n, all] = [tutorDone(s), DATA.topics[s].length];
+      const { glow } = CARD_BOOKS[s];
+      return h('a', { class: 'lib-card', href: tutorHref(s), style: `--glow-c:${glow}` }, h('span', { class: 'lib-top' }, h('span', { class: 'lib-ic' }, icon('book', 19)), h('span', { class: 'lib-pct' }, String(percent(n / all)), h('small', {}, '%'))),
+        h('span', { class: 'lib-name' }, SUBJECTS[s].label), h('span', { class: 'lib-desc' }, countWords(all, 'topic explained', 'topics explained')), meter(n / all, glow), h('span', { class: 'lib-foot' }, h('span', {}, `${n}/${all} understood`)));
+    })),
+    Object.keys(SUBJECTS).map((s) => {
+      const names = Object.keys(tutorKit.labs).filter((name) => used[name] && subjectOf(used[name].find((id) => subjectOf(id) === s) || used[name][0]) === s && used[name].some((id) => subjectOf(id) === s));
+      return h('section', { class: 'tutor-unit' }, h('h2', {}, `${SUBJECTS[s].label} experiments`), h('ul', { class: 'lab-list' }, names.map((name) => h('li', {}, h('a', { class: 'lab-link', href: tutorHref(`lab/${name}`), style: `--glow-c:${CARD_BOOKS[s].glow}` }, h('strong', {}, tutorKit.labs[name].title), h('span', { class: 'muted' }, tutorKit.labs[name].about))))));
+    }));
+}
+function tutorLab(name) {
+  const def = tutorKit.labs[name];
+  const topics = labTopics()[name] || [];
+  return h('div', { class: 'page tutor' }, topBar([['Home', '#home'], ['Tutor', tutorHref()], [def.title]], timerButton()), labView(name, {}, { head: 'h1' }),
+    h('p', { class: 'label' }, 'Explained in'), h('div', { class: 'asked-links' }, topics.map((id) => h('a', { class: 'pill', href: tutorHref(id) }, `${SUBJECTS[TOPIC_BY_ID.get(id).subject].label}: ${TOPIC_NAME[id]}`))));
+}
+
+function tutorPanel() {
+  const page = state.tutor || '';
+  const box = h('div', { class: 'tutor-box' });
+  let gone = false;
+  tutorTeardown = () => { gone = true; for (const el of box.querySelectorAll('.lab')) el.stop(); };
+  const show = () => {
+    if (gone) return;
+    const labName = page.startsWith('lab/') ? page.slice(4) : '';
+    const view = labName ? (Object.hasOwn(tutorKit.labs, labName) ? tutorLab(labName) : tutorHome()) : !page ? tutorHome() : SUBJECTS[page] ? tutorSubject(page) : tutorTopic(page);
+    box.replaceChildren(view);
+  };
+  if (tutorKit) { show(); return box; }
+  const wait = () => {
+    box.replaceChildren(h('div', { class: 'page' }, topBar([['Home', '#home'], ['Tutor']], timerButton()), h('p', { class: 'muted', role: 'status' }, 'Opening the tutor…')));
+    loadTutor().then(show, () => {
+      if (gone) return;
+      box.replaceChildren(h('div', { class: 'page' }, topBar([['Home', '#home'], ['Tutor']], timerButton()), h('div', { class: 'card' }, h('p', {}, 'The tutor could not be opened. It needs the internet.'), h('button', { type: 'button', class: 'btn go', onclick: wait }, 'Try again'))));
+    });
+  };
+  wait();
+  return box;
+}
+// #tutor, #tutor/<subject>, #tutor/<topic id> and #tutor/lab/<experiment>. Anything else opens the front of the Tutor page.
+function parseTutorRoute(parts) {
+  const [, page, name] = parts;
+  const known = page === 'lab' && /^[a-z0-9]+$/.test(name || '') ? `lab/${name}` : page && (SUBJECTS[page] || (TOPIC_BY_ID.has(page) && SUBJECTS[TOPIC_BY_ID.get(page).subject])) ? page : '';
+  return { tab: 'tutor', page: known };
+}
+
 // ---- site/src/app.js
 /* Page logic. DATA ({ topics, papers, reports }) is injected by tools/build.mjs. All text from data is added with
    textContent (through h()), never as HTML. */
@@ -18160,7 +18555,7 @@ const SUBJECTS = {
   physics: { label: 'Physics', short: 'Advanced Higher Physics', long: 'Advanced Higher Physics' },
   mechanics: { label: 'Mechanics', short: 'Advanced Higher Mechanics', long: 'Advanced Higher Mathematics of Mechanics' },
 };
-const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ['sketch', 'Sketch'], ['notes', 'Notes'], ...(CARDS_ON ? [['flashcards', 'Flashcards']] : []), ...(BOOK_ON ? [['book', 'Question book']] : []), ['tracker', 'Tracker'], ['failed', 'Failed'], ['tutorial', 'Tutorial'], ['whatsnew', 'What\'s new']];
+const TAB_ITEMS = [['home', 'Home'], ['maths', 'Maths'], ['physics', 'Physics'], ['mechanics', 'Mechanics'], ...(TUTOR_ON ? [['tutor', 'Tutor']] : []), ['sketch', 'Sketch'], ['notes', 'Notes'], ...(CARDS_ON ? [['flashcards', 'Flashcards']] : []), ...(BOOK_ON ? [['book', 'Question book']] : []), ['tracker', 'Tracker'], ['failed', 'Failed'], ['tutorial', 'Tutorial'], ['whatsnew', 'What\'s new']];
 // The sections of a subject, in the order the subject's navigation lists them. 'hub' is the subject's own page (the grid of cards).
 // 'sketch' and 'flashcards' are not pages of the subject: they open the sketch pad and the subject's cards on the Flashcards tab.
 const SECTIONS = [
@@ -19063,7 +19458,8 @@ function topicQuestionsView(subject, topicId) {
       book: bookFor(subject, 'topics'), eyebrow: `${meta.label} \u00b7 ${topic.unit}`, title: topic.name, text: countWords(allKeys.length, 'question', 'questions'), keys: set ? set.keys : null,
       action: [set ? h('a', { class: 'btn go', href: practiceHref(set) }, 'Start question by question', icon('arrow', 16)) : null,
         h('button', { type: 'button', class: 'btn', onclick: () => startWorksheetFromTopic(subject, topicId) }, icon('worksheet', 16), 'Make a worksheet'),
-        CARDS_ON ? h('a', { class: 'btn', href: deckHref(topicId) }, icon('cards', 16), 'Flashcards') : null],
+        CARDS_ON ? h('a', { class: 'btn', href: deckHref(topicId) }, icon('cards', 16), 'Flashcards') : null,
+        TUTOR_ON ? h('a', { class: 'btn', href: tutorHref(topicId) }, icon('info', 16), 'Explain this topic') : null],
     }),
     h('div', { class: 'topic-jump' }, field('Go to another topic', jump)),
     form, status, doneLine,
@@ -21950,6 +22346,7 @@ function renderPanel() {
   if (sketchTeardown) { sketchTeardown(); sketchTeardown = null; }
   if (practiceTeardown) { practiceTeardown(); practiceTeardown = null; }
   if (cardsTeardown) { cardsTeardown(); cardsTeardown = null; }
+  if (tutorTeardown) { tutorTeardown(); tutorTeardown = null; }
   if (notesTeardown) notesTeardown();
   releasePanel();
   let view;
@@ -21957,6 +22354,7 @@ function renderPanel() {
   else if (state.tab === 'sketch') view = h('div', { class: 'page' }, toolTop(), renderSketch());
   else if (state.tab === 'notes') view = h('div', { class: 'page' }, toolTop(), notesPanel());
   else if (state.tab === 'flashcards') view = flashcardsPanel();
+  else if (state.tab === 'tutor') view = tutorPanel();
   else if (state.tab === 'tracker') view = h('div', { class: 'page' }, toolTop(), trackerPanel());
   else if (state.tab === 'failed') view = h('div', { class: 'page' }, toolTop(), failedPanel());
   else if (state.tab === 'tutorial') view = h('div', { class: 'page' }, toolTop(), tutorialPanel());
@@ -21970,7 +22368,8 @@ function renderPanel() {
 /* ---------- where the page is: the address after the # ---------- */
 
 // #home, #maths (a subject's page), #maths/papers (one of its sections), #maths/papers/<paper id>, #maths/topics/<topic id>, #maths/practice/<paper or topic id>/<question>, #maths/extra/<category id>, #maths/style (the topics of the Past Paper Style Questions book; its questions are #maths/practice/style-<topic id>/<question>), #sketch, #notes, #tracker, #failed, #tutorial, #whatsnew,
-// #flashcards, #flashcards/<subject or topic id>, #flashcards/study/<the same> (what is due) and #flashcards/all/<the same> (every card).
+// #flashcards, #flashcards/<subject or topic id>, #flashcards/study/<the same> (what is due) and #flashcards/all/<the same> (every card),
+// #tutor, #tutor/<subject or topic id> and #tutor/lab/<experiment>.
 // #maths/finder is the old name of #maths/topics.
 function parseRoute(hash) {
   const parts = String(hash || '').replace(/^#/, '').split('/').filter(Boolean).map((x) => { try { return decodeURIComponent(x); } catch (e) { return x; } });
@@ -21978,6 +22377,7 @@ function parseRoute(hash) {
   if (!head || head === 'home') return { tab: 'home' };
   if (head === 'sketch' || head === 'notes' || head === 'tracker' || head === 'failed' || head === 'tutorial' || head === 'whatsnew') return { tab: head };
   if (head === 'book') return BOOK_ON ? { tab: head } : null;
+  if (head === 'tutor') return TUTOR_ON ? parseTutorRoute(parts) : null;
   if (head === 'flashcards') return CARDS_ON ? parseCardRoute(parts) : null;
   if (!SUBJECTS[head]) return null;
   const sub = second === 'finder' ? 'topics' : second;
@@ -21995,14 +22395,16 @@ function parseRoute(hash) {
 }
 function routeHash(r) {
   if (r.tab === 'flashcards') return deckHref(r.deck, r.study).slice(1);
+  if (r.tab === 'tutor') return tutorHref(r.page).slice(1);
   if (!SUBJECTS[r.tab]) return r.tab;
   if (!r.sub || r.sub === 'hub') return r.tab;
   return `${r.tab}/${r.sub}${r.topic ? `/${r.topic}` : ''}${r.sub === 'practice' && Number.isInteger(r.question) ? `/${r.question + 1}` : ''}`;
 }
-const currentRoute = () => ({ tab: state.tab, ...state.cards, sub: SUBJECTS[state.tab] ? state.sub[state.tab] : null, topic: SUBJECTS[state.tab] ? state.topic[state.tab] : null, question: state.question });
+const currentRoute = () => ({ tab: state.tab, ...state.cards, page: state.tutor, sub: SUBJECTS[state.tab] ? state.sub[state.tab] : null, topic: SUBJECTS[state.tab] ? state.topic[state.tab] : null, question: state.question });
 
 function applyRoute(r) {
   state.tab = r.tab;
+  if (r.tab === 'tutor') state.tutor = r.page || '';
   if (r.tab === 'flashcards') state.cards = { deck: r.deck || null, study: r.study || '' };
   if (SUBJECTS[r.tab]) {
     if ((r.topic || null) !== state.topic[r.tab]) {
@@ -22026,6 +22428,7 @@ function titleSection() {
   const parts = [tab ? tab[1] : ''];
   if (SUBJECTS[state.tab] && state.sub[state.tab] && state.sub[state.tab] !== 'hub') parts.push(SECTION_LABEL[state.sub[state.tab]] || 'Practice');
   if (state.tab === 'flashcards' && state.cards.deck) parts.unshift(deckName(state.cards.deck).replace(/ flashcards$/, ''));
+  if (state.tab === 'tutor' && state.tutor) parts.unshift(SUBJECTS[state.tutor] ? SUBJECTS[state.tutor].label : TOPIC_NAME[state.tutor] || '');
   return parts.filter(Boolean).join(' · ');
 }
 
