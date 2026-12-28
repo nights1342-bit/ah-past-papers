@@ -10,7 +10,8 @@
      now(v, t)           the "Right now" numbers: [[label, text], ...]
      bars(v, t)          parts of a whole, shown as one bar: [[label, size, colour, text], ...]
      work(v)             the working with these numbers: lines of words and $LaTeX$
-     tries               [question, { sliders to set }, answer]: guess first, then look */
+     tries               [question, { sliders to set }, answer]: guess first, then look
+     goals               targets to hit with the sliders: added in goals.js */
 const TUTOR_LABS = {};
 const lab = (name, def) => {
   TUTOR_LABS[name] = { controls: [], toggles: [], ...def };

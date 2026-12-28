@@ -6,6 +6,16 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-28 (PR 72)
+
+### Tutor: ask it questions, targets to hit, and links back from wrong answers (owner copy only)
+
+- **Ask the tutor** at the end of every lesson. The answer is written with the lesson in front of it, and knows where you left the sliders. It uses the same AI and the same owner login as Mark my working, so the same free daily allowance.
+- **Wrong or Revisit on a question** shows which part of the lesson explains it, a worked example like it, and the slip people usually make there. The Failed page has the same links, and a wrong answer in Check yourself has a button back to the right part.
+- **Try to break it**: 57 targets to hit with the sliders, for example clearing a wall or finding the slowest speed round a loop. Each says how far off you are and why it works once you hit it.
+- **I understand this is saved in your account**, so it is there on every device. After three weeks the topic asks if you still do, on Home and on the Tutor page, and waits longer each time you say yes. Topics marked before are moved over.
+- On a phone the sliders come straight after the drawing.
+
 ## 2026-12-28 (PR 71)
 
 ### Tutor: every topic explained, with experiments to change (owner copy only)

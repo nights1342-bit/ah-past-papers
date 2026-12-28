@@ -63,6 +63,12 @@ test('mark request: a good request passes and is copied', () => {
   assert.deepEqual(Object.keys(r.value).sort(), ['images', 'tier', 'turns']);
 });
 
+test('mark request: a question to the tutor is marked as one, and an unknown task is refused', () => {
+  assert.equal(validateMarkRequest({ turns: good.turns, task: 'tutor' }).value.task, 'tutor');
+  assert.equal(validateMarkRequest({ turns: good.turns, task: 'mark' }).value.task, undefined);
+  assert.equal(validateMarkRequest({ turns: good.turns, task: 'write my essay' }).error, 'bad_request');
+});
+
 test('mark request: turns must start with the user, alternate, and end with the user', () => {
   const t = (role, content = 'x') => ({ role, content });
   assert.equal(validateMarkRequest({ turns: [t('assistant')] }).ok, false);

@@ -114,7 +114,53 @@
 .quiz-option.is-wrong { background: rgba(255, 92, 122, 0.12); border-color: rgba(255, 92, 122, 0.5); }
 .quiz-said { margin: 0.6rem 0 0; line-height: 1.6; }
 
-@media (max-width: 60rem) { .lab-main { grid-template-columns: minmax(0, 1fr); } }
+/* buttons and pills have a display of their own, which would show them even when they are hidden */
+.tutor [hidden] { display: none !important; }
+
+/* a target to hit */
+.lab-goal { margin: 0.8rem 0 0; padding: 0.85rem 1rem; background: rgba(255, 180, 84, 0.08); border: 1px solid rgba(255, 180, 84, 0.4); border-radius: 12px; line-height: 1.6; }
+.lab-goal.is-won { background: rgba(52, 211, 130, 0.1); border-color: rgba(52, 211, 130, 0.5); }
+.lab-goal-ask { font-weight: 600; }
+.lab-goal-said { margin: 0.35rem 0 0; }
+.lab-goals { margin-top: 1.2rem; }
+.lab-goals ul { margin: 0; padding: 0; list-style: none; }
+.lab-goals .lab-try-buttons { align-items: center; }
+.lab-ctl:has(:disabled) { opacity: 0.5; }
+.lab-ctl input:disabled { cursor: not-allowed; }
+
+/* ask the tutor */
+.ask { padding: 1.1rem; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--line); border-radius: 16px; }
+.ask-one { margin: 0 0 1.1rem; }
+.ask-said { width: fit-content; max-width: 85%; margin: 0 0 0.6rem auto; padding: 0.55rem 0.9rem; white-space: pre-wrap; overflow-wrap: anywhere; background: rgba(255, 255, 255, 0.09); border-radius: 14px 14px 4px 14px; }
+.ask-answer { line-height: 1.65; }
+.ask-ready { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 0 0 0.7rem; }
+.ask-ready .pill { padding: 0.35rem 0.8rem; font: inherit; font-size: 0.8rem; cursor: pointer; }
+.ask-ready .pill:hover { color: var(--text); }
+.ask-form textarea { display: block; width: 100%; padding: 0.7rem 0.85rem; font: inherit; line-height: 1.5; color: var(--text); background: rgba(255, 255, 255, 0.05); border: 1px solid var(--line); border-radius: 12px; resize: vertical; }
+.ask-form textarea::placeholder { color: var(--muted); }
+.ask > .small { margin: 0.7rem 0 0; }
+
+/* understood, and time to check again */
+.tutor-when { margin: 0; }
+.tutor-hero .hero-action { max-width: 21rem; }
+@media (max-width: 40rem) { .tutor-hero .hero-action { max-width: none; } }
+.tutor-again { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.tutor-again p { flex-basis: 100%; margin: 0; }
+.tutor-check { margin: 0 0 1.4rem; padding: 1.1rem 1.2rem; }
+.tutor-check h2 { margin: 0 0 0.3rem; }
+.tutor h3[id], .tutor .eg[id], .tutor .slip[id] { scroll-margin-top: 4.5rem; }
+.tutor .is-found { outline: 2px solid var(--glow-c); outline-offset: 6px; border-radius: 10px; }
+
+@media (max-width: 60rem) {
+  /* one column: the sliders come straight after the drawing, so both can be seen at once */
+  .lab-main { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .lab-left, .lab-right { display: contents; }
+  .lab-main .lab-ctl, .lab-right > .label { order: 1; }
+  .lab-right > .label { margin-top: 1rem; }
+  .lab-main .lab-buttons:not(.lab-goal *) { order: 2; margin-top: 0.2rem; }
+  .lab-main .lab-toggles { order: 3; }
+  .lab-right > .lab-ctl ~ .label, .lab-main .lab-now, .lab-main .lab-bars { order: 4; }
+}
 @media (max-width: 40rem) {
   .lab { padding: 0.8rem; border-radius: 13px; }
   .slip { grid-template-columns: minmax(0, 1fr); }

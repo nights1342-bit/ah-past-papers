@@ -16,8 +16,8 @@ lab('projectile', {
   draw(g, v, t) {
     const { T, R, H, vx, vy } = flight(v);
     const twin = flight({ ...v, a: 90 - v.a });
-    const wide = Math.max(R, v.ghost ? twin.R : 0) * 1.08 + 1;
-    const high = Math.max(H, v.ghost ? twin.H : 0) * 1.15 + 1;
+    const wide = Math.max(R, v.ghost ? twin.R : 0, v.land ? v.land[1] : 0) * 1.08 + 1;
+    const high = Math.max(H, v.ghost ? twin.H : 0, v.wall ? v.wall[1] : 0) * 1.15 + 1;
     const k = Math.min((g.W - 64) / wide, (g.H - 56) / high);
     const X = (x) => 34 + x * k;
     const Y = (y) => g.H - 28 - y * k;
@@ -30,6 +30,9 @@ lab('projectile', {
         cls,
       );
     g.line(8, Y(0), g.W - 8, Y(0), 'mut');
+    // A wall to clear and a strip to land on, when a target asks for them (goals.js).
+    if (v.land) g.rect(X(v.land[0]), Y(0) - 3, (v.land[1] - v.land[0]) * k, 6, 'c3 fill').text(X((v.land[0] + v.land[1]) / 2), Y(0) - 10, 'land here', 'c3');
+    if (v.wall) g.line(X(v.wall[0]), Y(0), X(v.wall[0]), Y(v.wall[1]), 'c4 bar').text(X(v.wall[0]), Y(v.wall[1]) - 10, `${v.wall[1]} m`, 'c4');
     if (v.h) g.rect(8, Y(v.h), 26, v.h * k, 'mut wash');
     if (v.ghost) path(twin, 'c4 dash');
     path({ T, vx, vy }, 'c1 dash');
