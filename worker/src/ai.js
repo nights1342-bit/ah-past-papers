@@ -29,13 +29,18 @@ const SYSTEM = 'You are a careful maths and physics marker looking at a student\
   + 'Only say what you can actually read. If a line is unclear, say that it is unclear instead of guessing, and never invent marks, steps or numbers. '
   + 'Keep the feedback short and in plain language.';
 
+// For the questions asked on the Tutor page. Claude gets it too (index.js).
+export const TUTOR_SYSTEM = 'You are a patient tutor for the Scottish (SQA) Advanced Higher courses. Answer the student\'s question about the lesson you are given. '
+  + 'Use simple words and short sentences, explain why as well as how, and check your arithmetic before you give a number. '
+  + 'Stay with what the course needs. If something is not in the course, or you are not sure, say so instead of guessing. Never invent past paper questions, marks or years.';
+
 // The chat messages for Workers AI from a validated request ({ turns, images }, see policy.js): a short system message, then the turns, with the
 // pictures (as data addresses) in front of the text of the first user turn. Returns { messages, dropped }, dropped being how many pictures
 // did not fit.
-export function aiMessages({ turns, images }) {
+export function aiMessages({ turns, images, task }) {
   const kept = images.slice(0, AI_LIMITS.maxImages);
   const dropped = images.length - kept.length;
-  const messages = [{ role: 'system', content: SYSTEM }];
+  const messages = [{ role: 'system', content: task === 'tutor' ? TUTOR_SYSTEM : SYSTEM }];
   turns.forEach((t, i) => {
     if (i === 0 && kept.length > 0) {
       const note = dropped > 0 ? `\n\n(Only the first ${kept.length} of ${images.length} pictures could be sent. Say so if the working seems to stop early.)` : '';

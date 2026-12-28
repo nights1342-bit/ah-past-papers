@@ -49,6 +49,12 @@ test('messages: a short system message, then the turns, with the pictures in fro
   assert.deepEqual(messages.slice(2), [{ role: 'assistant', content: 'Feedback.' }, { role: 'user', content: 'And now?' }]);
 });
 
+test('messages: a question to the tutor gets the tutor\'s instructions, not the marker\'s', () => {
+  const turns = [{ role: 'user', content: 'Why?' }];
+  assert.match(aiMessages({ turns, images: [], task: 'tutor' }).messages[0].content, /patient tutor/);
+  assert.doesNotMatch(aiMessages({ turns, images: [] }).messages[0].content, /tutor/);
+});
+
 test('messages: with no pictures the first turn stays plain text; too many pictures are cut and the text says so', () => {
   assert.deepEqual(aiMessages({ turns: [{ role: 'user', content: 'Hi' }], images: [] }).messages[1], { role: 'user', content: 'Hi' });
   const many = Array.from({ length: AI_LIMITS.maxImages + 3 }, (_, i) => ({ media_type: 'image/png', data: `D${i}` }));

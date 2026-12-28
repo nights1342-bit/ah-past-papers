@@ -15,6 +15,7 @@ export const LIMITS = {
 
 export const IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
 export const TIERS = ['default', 'complex'];
+export const TASKS = ['mark', 'tutor']; // what the page wants: working marked, or a question about a lesson answered
 
 // "https://a.example, https://b.example" -> ['https://a.example', 'https://b.example']
 export function parseOrigins(text) {
@@ -66,13 +67,13 @@ export function bearerToken(header) {
 const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 
 // What the page sends to POST /mark:
-//   { turns: [{role:'user'|'assistant', content:string}, ...], images: [{media_type, data}], tier: 'default'|'complex' }
+//   { turns: [{role:'user'|'assistant', content:string}, ...], images: [{media_type, data}], tier: 'default'|'complex', task: 'mark'|'tutor' }
 // The pictures belong to the first user turn. Returns { ok:true, value } or { ok:false, error }.
 export function validateMarkRequest(body) {
   const bad = (error) => ({ ok: false, error });
   if (!body || typeof body !== 'object' || Array.isArray(body)) return bad('bad_request');
-  const { turns, images = [], tier = 'default' } = body;
-  if (!TIERS.includes(tier)) return bad('bad_request');
+  const { turns, images = [], tier = 'default', task = 'mark' } = body;
+  if (!TIERS.includes(tier) || !TASKS.includes(task)) return bad('bad_request');
   if (!Array.isArray(turns) || turns.length < 1 || turns.length > LIMITS.maxTurns) return bad('bad_request');
   let chars = 0;
   for (let i = 0; i < turns.length; i++) {
@@ -90,7 +91,7 @@ export function validateMarkRequest(body) {
     if (img.data.length === 0 || img.data.length > LIMITS.maxImageBase64Chars) return bad('image_rejected');
     if (!BASE64.test(img.data)) return bad('bad_request');
   }
-  return { ok: true, value: { turns: turns.map((t) => ({ role: t.role, content: t.content })), images: images.map((i) => ({ media_type: i.media_type, data: i.data })), tier } };
+  return { ok: true, value: { turns: turns.map((t) => ({ role: t.role, content: t.content })), images: images.map((i) => ({ media_type: i.media_type, data: i.data })), tier, ...(task === 'tutor' ? { task } : {}) } };
 }
 
 // The Anthropic messages for a validated request: the pictures go ahead of the text in the first user turn.

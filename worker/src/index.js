@@ -12,7 +12,7 @@
 // about itself is trusted. The Claude key (ANTHROPIC_API_KEY) is a Worker secret and never leaves this file.
 import Anthropic from '@anthropic-ai/sdk';
 import { LIMITS, bearerToken, buildMessages, checkOwner, configProblems, corsHeaders, createLimiter, originAllowed, parseOrigins, validateMarkRequest } from './policy.js';
-import { AI_LIMITS, aiErrorCode, aiMessages, aiModel, markerProvider, readAiStream } from './ai.js';
+import { AI_LIMITS, aiErrorCode, aiMessages, aiModel, markerProvider, readAiStream, TUTOR_SYSTEM } from './ai.js';
 import { GATE_LIMITS, createFailureLimiter, gateConfigProblems, gateEnabled, issueToken, passwordMatches, verifyToken } from './gate.js';
 
 const DEFAULT_MODEL = 'claude-opus-5-5';
@@ -120,6 +120,7 @@ export function createHandler({
       model: env.MARKER_MODEL || DEFAULT_MODEL,
       max_tokens: LIMITS.maxOutputTokens,
       messages: buildMessages(value),
+      ...(value.task === 'tutor' ? { system: TUTOR_SYSTEM } : {}),
       thinking: { type: 'adaptive' },
       output_config: { effort: value.tier === 'complex' ? 'high' : 'medium' },
     };
