@@ -34,6 +34,28 @@ await test('the student copy has no Tutor: not in the menu, the pages or search,
   assert.equal(await page.locator('.lab, .tutor').count(), 0);
 });
 
+await test('the Tutor is the ninth book on the shelf: its cover is there, it counts the topics understood, and it opens the Tutor', {}, async (page) => {
+  assert.equal(await page.locator('.shelf-book').count(), 9);
+  await page.hover('[data-book="tutor"]');
+  assert.match(await page.locator('.shelf-info').textContent(), /60 topics explained, 0 of 60 understood/);
+  await page.waitForFunction(() => document.querySelector('[data-book="tutor"] img').naturalWidth === 640);
+  await go(page, '#tutor/k-projectiles', '.tutor-hero');
+  await page.getByRole('button', { name: 'I understand this' }).first().click();
+  await go(page, '#home', '.shelf-info');
+  assert.match(await page.locator('.shelf-info').textContent(), /60 topics explained, 1 of 60 understood/);
+  await page.locator('.shelf-filters button', { hasText: 'Tutor' }).click();
+  assert.equal(await page.locator('.shelf li:visible').count(), 1);
+  await page.click('.open-book');
+  await page.waitForSelector('.tutor .lib-card');
+  assert.equal(await page.evaluate(() => window.location.hash), '#tutor');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await go(page, '#home', '[data-book="tutor"]');
+  assert.match(await page.locator('.shelf-info h2').textContent(), /^Tutor$/, 'the book that was out is still out');
+  await page.click('[data-book="tutor"]');
+  await page.waitForSelector('.tutor .lib-card');
+  await page.waitForFunction(() => !document.querySelector('.fly'));
+});
+
 await test('the Tutor opens from the menu, lists every topic of a subject, and a topic opens from there', {}, async (page) => {
   await page.click('[data-tab="tutor"], a[href="#tutor"]');
   await page.waitForSelector('.tutor .lib-card');

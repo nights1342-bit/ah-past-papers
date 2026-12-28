@@ -11647,7 +11647,7 @@ function workChoice() {
 }
 
 // ---- site/src/library.js
-/* The library: the eight books on the home page's shelf, the sets of questions behind them (one paper, or one topic), what has been done in
+/* The library: the books on the home page's shelf (eight, and the Tutor on the owner copy), the sets of questions behind them (one paper, or one topic), what has been done in
    each, the search box in the top bar, and the page furniture the subject pages share (the top bar, the header card and the ring cards).
    Marks live in the same two lists as before (progress.js): Correct is a tick, Wrong is a tick plus the Failed list, and Revisit is the
    Failed list alone. The day-by-day count and the last set opened are kept by workSync.js. */
@@ -11663,6 +11663,8 @@ const BOOKS = [
   { id: 'mechanics-topics', subject: 'mechanics', sub: 'topics', kind: 'topics', name: 'Mechanics Topics', line: 'Mechanics', title: 'Topics', art: 'cradle', paper: '#eef9f3', glow: '#6ee7b7', deep: '#0d6b4d' },
   // One book for all three subjects (stylePanel): subject is only the one it opens at.
   { id: 'style', subject: 'maths', sub: 'style', kind: 'style', name: 'Past Paper Style Questions', line: 'All three subjects', title: 'Past Paper Style Questions', art: 'pages', paper: '#edf8fa', glow: '#5fe0ee', deep: '#0b5a6b' },
+  // The Tutor page, which is a tab of its own and not a page of a subject.
+  ...(TUTOR_ON ? [{ id: 'tutor', subject: 'tutor', sub: '', kind: 'tutor', name: 'Tutor', line: 'All three subjects', title: 'Tutor', art: 'bulb', paper: '#fdf9e3', glow: '#fde047', deep: '#7a5c05' }] : []),
 ];
 const bookFor = (subject, sub) => BOOKS.find((b) => b.sub === sub && (b.subject === subject || b.kind === 'style')) || BOOKS.find((b) => b.subject === subject);
 const calmMotion = () => Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -11810,6 +11812,12 @@ function bookSets(book) {
 }
 function bookFacts(book) {
   if (book.kind === 'textbook') return { text: `${ZETA_CHAPTERS.length} chapters, opens in a new tab`, dashes: ZETA_CHAPTERS.map(() => 0), share: null };
+  if (book.kind === 'tutor') {
+    const units = Object.keys(SUBJECTS).flatMap((s) => topicOptions(s).map((g) => g.items));
+    const known = (items) => items.filter((t) => isUnderstood(t.id)).length;
+    const [n, all] = [known(units.flat()), units.flat().length];
+    return { text: `${all} topics explained, ${n} of ${all} understood`, dashes: units.map((items) => known(items) / items.length), share: n / all };
+  }
   const sets = bookSets(book);
   const t = tally(book.kind === 'style' ? styleKeys() : paperKeys(book.subject));
   return {
@@ -12157,13 +12165,14 @@ const meter = (fraction, colour = null) => h('span', { class: 'meter', 'aria-hid
 // The shelf. One book is always out, lit, with its details underneath; pointing at another (or tabbing to it) swaps them and turns the
 // light behind the page to its colour. Pressing a book opens it. On a touch screen the first press takes a book out and the second opens it.
 const ZETA_LINK = { get href() { return ZETA_TEXTBOOK.url; }, target: '_blank', rel: 'noopener' };
-const bookLink = (b) => (b.kind === 'textbook' ? { ...ZETA_LINK } : { href: `#${b.subject}/${b.sub}` });
+const bookLink = (b) => (b.kind === 'textbook' ? { ...ZETA_LINK } : b.kind === 'tutor' ? { href: tutorHref() } : { href: `#${b.subject}/${b.sub}` });
 function bookShelf() {
   const FILTERS = [
     ['all', 'Whole library', countWords(BOOKS.length, 'book', 'books'), () => true],
     ['papers', 'Exam papers', 'Maths, Physics and Mechanics', (b) => b.kind === 'papers'],
     ['topics', 'Topic practice', 'One topic at a time', (b) => b.kind === 'topics' || b.kind === 'style'],
     ['textbook', 'Textbook', 'Zeta Maths, Advanced Higher', (b) => b.kind === 'textbook'],
+    ...(TUTOR_ON ? [['tutor', 'Tutor', 'Every topic explained', (b) => b.kind === 'tutor']] : []),
   ];
   let filter = 'all';
   let active = null;
@@ -12216,7 +12225,7 @@ function bookShelf() {
   // The book comes off the shelf to the middle of the page, its cover swings open, and its page follows.
   function open(b) {
     if (opening) return;
-    const route = { tab: b.subject, sub: b.sub, topic: null };
+    const route = b.kind === 'tutor' ? parseRoute(tutorHref()) : { tab: b.subject, sub: b.sub, topic: null };
     const stage = shelf.closest('.dash-stage');
     if (calmMotion() || !stage || typeof stage.animate !== 'function') { go(route); return; }
     opening = true;
@@ -12259,6 +12268,7 @@ function bookShelf() {
   const last = lastSet();
   pick(BOOKS.find((b) => b.id === homeBook) || (last && bookFor(last.set.subject, last.set.kind)) || BOOKS[0]);
   trackPainter(info, paintInfo);
+  if (TUTOR_ON) cardPainters.add({ el: info, paint: paintInfo }); // "I understand this" is kept with the flashcards
   return { shelf, info, filters };
 }
 

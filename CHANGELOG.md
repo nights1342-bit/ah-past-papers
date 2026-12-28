@@ -6,6 +6,12 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-28 (PR 73)
+
+### The Tutor is a book on the home page (owner copy only)
+
+- **The Tutor stands on the shelf with the other books**, with a light bulb on its cover. It shows how many of the 60 topics are marked as understood, and opens the Tutor page. The list beside the shelf has a Tutor line too. Students still see eight books.
+
 ## 2026-12-28 (PR 72)
 
 ### Tutor: ask it questions, targets to hit, and links back from wrong answers (owner copy only)
