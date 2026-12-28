@@ -1,0 +1,780 @@
+// Maths lessons. How a lesson is written is explained at the top of the tutorText.js section of index.html.
+
+# m-diff-rules
+> Look at how the function is built: one thing inside another, two things multiplied, or one divided by another. That tells you the rule.
+== What a derivative is
+The derivative tells you how steep a curve is at each point. Zoom in far enough on a smooth curve and it looks straight. The derivative is the slope of that straight line.
+@lab tangent
+== Pick the rule by the shape
+- **Chain rule:** a function inside another, such as $(3x+1)^5$ or $e^{x^2}$. Differentiate the outside, leave the inside alone, then multiply by the derivative of the inside.
+- **Product rule:** two functions **multiplied**, both with $x$ in them. $(uv)'=u'v+uv'$. Each takes a turn at being differentiated.
+- **Quotient rule:** one **divided** by the other. $\left(\dfrac uv\right)'=\dfrac{u'v-uv'}{v^2}$. The order matters because of the minus, so always start with the top.
+Why does the chain rule multiply? If $y$ changes 3 times as fast as $u$, and $u$ changes 2 times as fast as $x$, then $y$ changes 6 times as fast as $x$.
+== When rules are nested
+Ask "what would I do **last** if I put a number in?" In $x^2\sin3x$ the last step is a multiplication, so start with the product rule. Then $\sin3x$ needs the chain rule inside it.
+eg Product and chain together || Differentiate $y=x^2e^{3x}$ and factorise your answer.
+. Last step is a multiplication, so product rule. Let $u=x^2$ and $v=e^{3x}$ :: Write the four pieces down before you put them together.
+. $u'=2x$ and $v'=3e^{3x}$ :: The 3 comes from the chain rule, because $3x$ is inside.
+. $\dfrac{dy}{dx}=2xe^{3x}+3x^2e^{3x}$
+. $=xe^{3x}(2+3x)$ :: Take out what both terms share. An unsimplified answer can lose the last mark.
+eg A quotient || Given $f(x)=\dfrac{\ln x}{x^2}$, find $f'(x)$ and simplify.
+. $u=\ln x$, $v=x^2$, $u'=\dfrac1x$, $v'=2x$
+. $f'(x)=\dfrac{\frac1x\cdot x^2-2x\ln x}{x^4}$ :: Top first, then subtract. The bottom is squared.
+. $=\dfrac{x-2x\ln x}{x^4}=\dfrac{1-2\ln x}{x^3}$ :: Cancel an $x$ from **every** term on the top, not just one.
+x Writing $(uv)'=u'v'$. || Each part takes a turn: $u'v+uv'$. Test it on $x\cdot x=x^2$: the wrong rule gives 1, not $2x$.
+x Writing "$y=\dots$" for the function and then "$y=\dots$" again for its derivative. || Write $\dfrac{dy}{dx}=$ in front of the derivative. $y$ and $y'$ are different things. || 2026
+x Stopping at a correct but untidy answer when the question says simplify. || Take out common factors and cancel. Leave time for it: it is often a mark on its own. || 2026
+x Forgetting to square the bottom, or swapping the two terms on the top. || Write $u,v,u',v'$ in a small table first, then the rule in letters, then put them in.
+a Straight "differentiate" questions at the start of Paper 1, usually two parts || 2026-p1/1, 2025-p1/2, 2024-p1/1, 2023-p1/1
+a Differentiate, then use the value at a given point || 2021-p2/1, 2019/1
+a Differentiate, then notice the answer helps with an integral or a differential equation || 2022-p2/8
+n Show that $y=xe^{-2x}$ satisfies $\dfrac{d^2y}{dx^2}+4\dfrac{dy}{dx}+4y=0$. || Differentiate twice with the product rule: $y'=e^{-2x}(1-2x)$ and $y''=e^{-2x}(4x-4)$. Put all three in and take out $e^{-2x}$: $4x-4+4-8x+4x=0$. Write that last line in full.
+n Given only a table of $f(2)$, $f'(2)$, $g(2)$ and $g'(2)$, find the derivative of $\dfrac{f(x)}{g(x)}$ at $x=2$. || No formula for $f$ is needed. Write the quotient rule in letters and put the four numbers in.
+q Which rule comes first for $y=\sin(x^2)\,e^x$? || *Product rule :: The last thing you do is multiply $\sin(x^2)$ by $e^x$. The chain rule is then used inside it. || Chain rule :: You will need it for $\sin(x^2)$, but that is one part of a product. || Quotient rule :: Nothing is divided here.
+q What is the derivative of $(5x-1)^4$? || *$20(5x-1)^3$ :: $4(5x-1)^3$, times 5 from the inside. || $4(5x-1)^3$ :: You missed the derivative of the inside, which is 5. || $20x(5x-1)^3$ :: The inside differentiates to 5, not $5x$.
+
+# m-diff-functions
+> A short list of standard results, plus the chain rule, covers everything here. Most of the list is on your formula sheet.
+== The list
+- $e^x$ stays as it is. It is the only kind of function whose slope equals its height.
+- $\ln x$ becomes $\dfrac1x$.
+- $\tan x$ becomes $\sec^2x$, $\sec x$ becomes $\sec x\tan x$. The three starting with "co" all get a **minus**: $\cot x\to-\cosec^2x$, $\cosec x\to-\cosec x\cot x$, $\cos x\to-\sin x$.
+- $\sin^{-1}x\to\dfrac1{\sqrt{1-x^2}}$, $\cos^{-1}x\to-\dfrac1{\sqrt{1-x^2}}$, $\tan^{-1}x\to\dfrac1{1+x^2}$.
+Look at the slopes yourself. Try $e^x$, then $\tan^{-1}x$, whose slope is never more than 1 and dies away at both ends.
+@lab tangent c=exp x=60 h=0
+== The same step every time
+Whatever is inside, write it where the $x$ was, then multiply by its derivative. For $\tan^{-1}(3x)$: $\dfrac1{1+(3x)^2}\times3$. The whole $3x$ is squared, so it becomes $9x^2$.
+== Why sin⁻¹ gives a square root
+If $y=\sin^{-1}x$ then $\sin y=x$. Differentiate both sides: $\cos y\,\dfrac{dy}{dx}=1$. And $\cos y=\sqrt{1-\sin^2y}=\sqrt{1-x^2}$. This is the way to get any inverse derivative if you forget it.
+== Use log laws first
+$\ln\dfrac{x^2}{\sqrt{x+1}}=2\ln x-\tfrac12\ln(x+1)$. Now there is no quotient rule to do.
+eg Inverse trig with something inside || Differentiate $y=\cos^{-1}(x^2)$.
+. Pattern: $-\dfrac{1}{\sqrt{1-(\;\;)^2}}$ times the derivative of the inside
+. $\dfrac{dy}{dx}=-\dfrac{1}{\sqrt{1-(x^2)^2}}\times2x$ :: Put brackets round the inside before squaring it.
+. $=-\dfrac{2x}{\sqrt{1-x^4}}$ :: $(x^2)^2=x^4$, not $x^2$.
+eg A power of a trig function || Given $f(x)=\cosec^2(3x)$, find $f'\!\left(\dfrac{\pi}{4}\right)$.
+. $f(x)=(\cosec3x)^2$ :: Written this way you can see three layers: a square, a cosec, and $3x$.
+. $f'(x)=2\cosec3x\times(-\cosec3x\cot3x)\times3=-6\cosec^23x\cot3x$ :: One factor for each layer.
+. At $x=\dfrac\pi4$: $\sin\dfrac{3\pi}4=\dfrac1{\sqrt2}$, so $\cosec^2=2$, and $\cot\dfrac{3\pi}4=-1$ :: $\cosec$ is 1 over sin and $\cot$ is 1 over tan.
+. $f'\!\left(\dfrac\pi4\right)=-6\times2\times(-1)=12$
+x Reading $\sin^{-1}x$ as $\dfrac1{\sin x}$. || $\sin^{-1}x$ is the inverse, the angle whose sine is $x$. $\dfrac1{\sin x}$ is $\cosec x$.
+x Squaring only the $x$ in $1+(3x)^2$. || Keep the bracket: $1+9x^2$.
+x Decimals in the non-calculator paper, or in an "exact value" question. || Know the exact values of 30°, 45°, 60° in radians: $\dfrac\pi6,\dfrac\pi4,\dfrac\pi3$. || 2024
+x Dropping the minus on $\cot$, $\cosec$ or $\cos^{-1}$. || Anything starting with "co" differentiates to something with a minus.
+a Differentiate an inverse trig function with something inside || 2026-p2/1, 2025-p2/1, 2023-p2/1, 2018/1
+a A trig function in a quotient or a product || 2024-p2/1, 2023-p1/1, 2021-p1/1, 2019/1
+a Differentiate a log of a trig function, then use it || 2026-p2/16
+n Show that the derivative of $\ln(\sec x+\tan x)$ is $\sec x$, and write down $\displaystyle\int\sec x\,dx$. || $\dfrac{\sec x\tan x+\sec^2x}{\sec x+\tan x}$. Take $\sec x$ out of the top and the bracket cancels. The integral is then $\ln|\sec x+\tan x|+c$, because integrating undoes differentiating.
+n Find the equation of the tangent to $y=\tan^{-1}(2x)$ at $x=\tfrac12$. || $\dfrac{dy}{dx}=\dfrac{2}{1+4x^2}=1$ there, and $y=\tan^{-1}1=\dfrac\pi4$. So $y-\dfrac\pi4=x-\dfrac12$. Radians, always.
+q What is the derivative of $\ln(4x)$? || *$\dfrac1x$ :: $\dfrac{1}{4x}\times4$. Or: $\ln4x=\ln4+\ln x$ and $\ln4$ is only a number. || $\dfrac{1}{4x}$ :: You forgot to multiply by the derivative of the inside. || $\dfrac4x$ :: The two 4s cancel.
+q The derivative of $\sec^2x$ is || *$2\sec^2x\tan x$ :: $2\sec x\times\sec x\tan x$. || $\tan x$ :: That is the wrong way: $\tan x$ differentiates **to** $\sec^2x$. || $2\sec x\tan x$ :: One $\sec x$ is missing. Use the chain rule on $(\sec x)^2$.
+
+# m-diff-implicit
+> When $y$ is tangled up with $x$, do not untangle it. Differentiate every term as it stands, and remember that $y$ depends on $x$.
+== Implicit differentiation
+Whenever you differentiate something with $y$ in it, multiply by $\dfrac{dy}{dx}$. It is just the chain rule: $y$ is the inside function. So $y^3\to3y^2\dfrac{dy}{dx}$, and $xy$ needs the product rule: $y+x\dfrac{dy}{dx}$.
+Then get every $\dfrac{dy}{dx}$ on one side, take it out as a factor, and divide.
+@lab implicit
+== Parametric curves
+Here $x$ and $y$ both depend on a third letter, usually $t$. Think of a moving point. In a tiny time it goes across by $\dfrac{dx}{dt}$ and up by $\dfrac{dy}{dt}$, so the slope is up divided by across:
+$$\frac{dy}{dx}=\frac{dy}{dt}\div\frac{dx}{dt}$$
+@lab parametric c=1 t=62
+**Second derivative.** $\dfrac{dy}{dx}$ is now a function of $t$. Differentiate it with respect to $t$, then **divide by** $\dfrac{dx}{dt}$ **again** to turn it into "with respect to $x$".
+== Logarithmic differentiation
+Use it when $x$ is in the power as well as the base ($x^x$, $(\sin x)^{x}$), or when lots of things are multiplied. Take $\ln$ of both sides, bring the power down, then differentiate implicitly. The left side always becomes $\dfrac1y\dfrac{dy}{dx}$.
+eg An implicit curve with a flat tangent || The curve $x^2+xy+y^2=12$ has two stationary points. Find them.
+. $2x+y+x\dfrac{dy}{dx}+2y\dfrac{dy}{dx}=0$ :: $xy$ is a product, so it gives two terms.
+. Stationary means $\dfrac{dy}{dx}=0$, so $2x+y=0$ and $y=-2x$ :: Put zero in straight away. There is no need to rearrange first.
+. Back into the curve: $x^2-2x^2+4x^2=12$, so $3x^2=12$ and $x=\pm2$ :: You have one equation from the slope and one from the curve. You need both.
+. $(2,-4)$ and $(-2,4)$ :: The question asked for points, so give both coordinates.
+eg Second derivative of a parametric curve || $x=t^2$, $y=t^3-3t$. Find $\dfrac{d^2y}{dx^2}$ in terms of $t$.
+. $\dfrac{dy}{dx}=\dfrac{3t^2-3}{2t}=\dfrac32\left(t-\dfrac1t\right)$ :: Tidying up now makes the next step easy.
+. $\dfrac{d}{dt}\left(\dfrac{dy}{dx}\right)=\dfrac32\left(1+\dfrac1{t^2}\right)$
+. $\dfrac{d^2y}{dx^2}=\dfrac32\left(1+\dfrac1{t^2}\right)\div2t=\dfrac{3(t^2+1)}{4t^3}$ :: This division is the step people miss.
+eg A power with x in it || Find $\dfrac{dy}{dx}$ when $y=x^{\sin x}$, $x>0$.
+. $\ln y=\sin x\,\ln x$ :: The log brings the power down.
+. $\dfrac1y\dfrac{dy}{dx}=\cos x\,\ln x+\dfrac{\sin x}{x}$ :: Product rule on the right.
+. $\dfrac{dy}{dx}=x^{\sin x}\left(\cos x\,\ln x+\dfrac{\sin x}{x}\right)$ :: Multiply by $y$ and write it in terms of $x$.
+x Finding $\dfrac{d}{dt}\left(\dfrac{dy}{dx}\right)$ and calling it the second derivative. || Divide by $\dfrac{dx}{dt}$ one more time. || 2024
+x Using $\dfrac{d^2y}{dt^2}\div\dfrac{d^2x}{dt^2}$. || There is no such rule. Start from $\dfrac{dy}{dx}$.
+x Treating $xy$ as one thing, or differentiating the number on the right to itself. || $xy\to y+x\dfrac{dy}{dx}$, and $12\to0$.
+x Using $x^n\to nx^{n-1}$ when the power has $x$ in it. || That rule is only for a constant power. Take logs.
+a Find $\dfrac{dy}{dx}$ implicitly, then say something about stationary points || 2026-p2/10, 2024-p1/7, 2022-p1/4, 2021-p2/8
+a First and second derivatives of a parametric curve || 2025-p2/7, 2024-p2/6, 2022-p2/11, 2019/5
+a Take logs of both sides first || 2026-p2/5, 2025-p2/5, 2023-p2/10, 2017/11
+a Tangent line or gradient at a point || 2023-p2/4, 2021-p2/4, 2018/6, 2019/10
+n Show that the curve $e^{y}+x=y$ has no stationary points. || $e^y\dfrac{dy}{dx}+1=\dfrac{dy}{dx}$, so $\dfrac{dy}{dx}=\dfrac1{1-e^y}$. The top is 1, and a fraction is only zero when its **top** is zero. So it is never zero. Say that sentence.
+n For $x=3\cos t$, $y=2\sin t$, find the points where the tangent is vertical. || Vertical means $\dfrac{dx}{dt}=0$ with $\dfrac{dy}{dt}\ne0$. $-3\sin t=0$ gives $t=0,\pi$ and the points $(\pm3,0)$.
+n Find the second derivative of an implicit curve at a point. || Keep the unsimplified line with $\dfrac{dy}{dx}$ in it and differentiate **that** again. Then put in $x$, $y$ and the value of $\dfrac{dy}{dx}$. You do not need a tidy formula.
+q What does $y^2$ become when you differentiate with respect to $x$? || *$2y\dfrac{dy}{dx}$ :: The chain rule, with $y$ as the inside. || $2y$ :: That would be with respect to $y$. || $2x\dfrac{dy}{dx}$ :: The $y$ stays a $y$.
+q $x=2t$, and $\dfrac{dy}{dx}=t^2$. What is $\dfrac{d^2y}{dx^2}$? || *$t$ :: $2t$ divided by $\dfrac{dx}{dt}=2$. || $2t$ :: That is only $\dfrac{d}{dt}$ of it. Divide by $\dfrac{dx}{dt}$. || $4t$ :: You multiplied by $\dfrac{dx}{dt}$. Divide instead.
+
+# m-rates-optimisation
+> Related rates is the chain rule in disguise: you know how fast one thing changes and want to know how fast something linked to it changes.
+== How the chain works
+If the volume grows by 8 cm³ each second, and each extra cm of depth needs 40 cm³, then the depth grows by $\dfrac8{40}$ cm each second. That is $\dfrac{dh}{dt}=\dfrac{dV}{dt}\div\dfrac{dV}{dh}$.
+@lab conerate
+== A method that always works
+- Write down the rate you **know**, with its sign and its units, and the rate you **want**.
+- Find an equation that links the two quantities. If there is a third one, get rid of it (similar triangles, or something that stays fixed).
+- Differentiate the link.
+- Put the chain together so the parts cancel, then put the numbers in **last**.
+== Signs
+Going down means negative. A tank draining at 3 litres a second has $\dfrac{dV}{dt}=-3$.
+== Optimisation
+To find the greatest or least value on a **closed interval**, check three things: where $f'(x)=0$, where $f'(x)$ does not exist, and **both ends**. The biggest and smallest of those are your answers.
+eg A balloon going down || A spherical balloon loses air at 12 cm³ per second. How fast is the radius changing when it is 5 cm?
+. Know $\dfrac{dV}{dt}=-12$. Want $\dfrac{dr}{dt}$ when $r=5$ :: Losing air, so the sign is minus.
+. $V=\dfrac43\pi r^3$, so $\dfrac{dV}{dr}=4\pi r^2$
+. $\dfrac{dr}{dt}=\dfrac{dr}{dV}\times\dfrac{dV}{dt}=\dfrac{-12}{4\pi r^2}$ :: Check that the $dV$ cancels.
+. At $r=5$: $\dfrac{-12}{100\pi}=-\dfrac{3}{25\pi}\approx-0.038$ cm s$^{-1}$ :: The minus says it is shrinking.
+eg Greatest and least values || Find the greatest and least values of $f(x)=x^3-3x$ for $0\le x\le3$.
+. $f'(x)=3x^2-3=0$ gives $x=1$ :: $x=-1$ is outside the interval, so leave it out.
+. $f(1)=-2$, $f(0)=0$, $f(3)=18$ :: Both ends as well.
+. Greatest 18, least $-2$ :: The greatest is at an end, where the slope is not zero.
+x Giving a draining or shrinking rate a plus sign. || Write the sign next to the rate when you first write it down. || 2026
+x Leaving two variables in the formula, such as $V=\tfrac13\pi r^2h$, and differentiating. || Use similar triangles to write $r$ in terms of $h$ first.
+x Missing units, or using letters nobody has defined. || Say what each letter means, and give units like cm s$^{-1}$. || 2024
+x Mixing units, or missing that one rate is in and another is out. || $\dfrac{dV}{dt}=$ rate in $-$ rate out, both in the same units. || 2025
+a A tank, a cone or a reservoir: volume against depth || 2026-p2/8, 2025-p2/17, 2024-p2/10, 2023-p2/11
+a A shape that grows or shrinks || 2019/6, 2018/13, 2016/11
+a An angle that turns || 2022-p2/13
+n A ladder 5 m long slides down a wall. Its foot moves out at 0.4 m s⁻¹. How fast is the top falling when the foot is 3 m from the wall? || $x^2+y^2=25$, so $2x\dfrac{dx}{dt}+2y\dfrac{dy}{dt}=0$. At $x=3$, $y=4$: $\dfrac{dy}{dt}=-\dfrac{3\times0.4}{4}=-0.3$ m s$^{-1}$.
+n The surface area of a cube grows at 6 cm² per second. How fast is its volume growing when the side is 10 cm? || Go through the side: $S=6x^2$ gives $\dfrac{dx}{dt}=\dfrac{6}{12x}=0.05$. Then $\dfrac{dV}{dt}=3x^2\dfrac{dx}{dt}=15$ cm$^3$ s$^{-1}$.
+q Water leaves a tank at 2 litres a minute and enters at 5. What is $\dfrac{dV}{dt}$? || *$3$ :: In minus out. || $7$ :: The leak takes water away. || $-3$ :: More is going in than out, so the volume grows.
+q Which is right? || *$\dfrac{dh}{dt}=\dfrac{dV}{dt}\div\dfrac{dV}{dh}$ :: The $dV$ cancels and leaves $dh$ over $dt$. || $\dfrac{dh}{dt}=\dfrac{dV}{dt}\times\dfrac{dV}{dh}$ :: Nothing cancels. Check the $d$s like fractions. || $\dfrac{dh}{dt}=\dfrac{dV}{dh}\div\dfrac{dV}{dt}$ :: This one is upside down.
+
+# m-int-standard
+> Integrating is differentiating backwards. So every question is: what would differentiate to give this?
+== What the integral measures
+A definite integral adds up tiny strips. Strips below the axis count as negative.
+@lab accumulate
+== The results to spot
+- $\displaystyle\int e^{ax}\,dx=\tfrac1ae^{ax}+c$. Divide by $a$ because differentiating would multiply by it.
+- $\displaystyle\int\frac{1}{ax+b}\,dx=\tfrac1a\ln|ax+b|+c$.
+- $\displaystyle\int\sec^2(ax)\,dx=\tfrac1a\tan(ax)+c$.
+- $\displaystyle\int\frac{1}{\sqrt{a^2-x^2}}\,dx=\sin^{-1}\frac xa+c$ and $\displaystyle\int\frac{1}{a^2+x^2}\,dx=\frac1a\tan^{-1}\frac xa+c$. Only the second has $\tfrac1a$ in front.
+== Top is the derivative of the bottom
+$\displaystyle\int\frac{f'(x)}{f(x)}\,dx=\ln|f(x)|+c$. If the top is only a number away from the derivative, fix it with a number in front: $\displaystyle\int\frac{x}{x^2+4}\,dx=\tfrac12\ln(x^2+4)+c$.
+== A fraction with two jobs
+Split $\dfrac{x+3}{x^2+9}$ into $\dfrac{x}{x^2+9}+\dfrac{3}{x^2+9}$. The first is a log. The second is an inverse tan.
+eg Split it first || Find $\displaystyle\int\frac{2x+6}{x^2+9}\,dx$.
+. $=\displaystyle\int\frac{2x}{x^2+9}\,dx+\int\frac{6}{x^2+9}\,dx$ :: You may split a sum on the **top**. Never split the bottom.
+. First part: top is the derivative of the bottom, so $\ln(x^2+9)$ :: No modulus needed, as $x^2+9$ is never negative.
+. Second part: $6\times\dfrac13\tan^{-1}\dfrac x3=2\tan^{-1}\dfrac x3$ :: $a^2=9$, so $a=3$.
+. $\ln(x^2+9)+2\tan^{-1}\dfrac x3+c$
+eg Exact value || Evaluate $\displaystyle\int_0^{\frac32}\frac{1}{\sqrt{9-x^2}}\,dx$.
+. $a^2=9$, so $a=3$ and the integral is $\left[\sin^{-1}\dfrac x3\right]_0^{3/2}$
+. $=\sin^{-1}\dfrac12-\sin^{-1}0=\dfrac\pi6$ :: In radians. Degrees would be wrong here.
+x Splitting $\dfrac{1}{x^2+9}$ into $\dfrac1{x^2}+\dfrac19$, or not splitting the top when you could. || Only the top can be split over the same bottom. || 2026
+x $\displaystyle\int\frac{1}{3x+2}\,dx=\ln|3x+2|$ or $3\ln|3x+2|$. || Divide by the 3: $\tfrac13\ln|3x+2|+c$. Check by differentiating. || 2023
+x Losing $+c$ or $dx$. || $+c$ goes on the line where the integral sign goes. In a differential equation it can cost several marks. || 2022
+x Writing $\dfrac{1}{x^2+9}\to\ln(x^2+9)$. || That needs $2x$ on the top. With only a number on top it is $\tan^{-1}$.
+a Integrate a fraction that is part log, part inverse tan || 2026-p2/11, 2025-p1/5
+a Velocity to displacement || 2025-p2/9, 2021-p1/6
+a A definite integral with a log in the answer || 2022-p2/2, 2016/13
+n Find $\displaystyle\int\frac{1}{x^2+4x+13}\,dx$. || Complete the square: $(x+2)^2+9$. That is the inverse tan pattern with $x+2$ in place of $x$: $\tfrac13\tan^{-1}\dfrac{x+2}3+c$.
+n Find $\displaystyle\int\frac{x^2}{x^2+1}\,dx$. || The top is as big as the bottom, so divide first: $1-\dfrac1{x^2+1}$. Answer $x-\tan^{-1}x+c$.
+q $\displaystyle\int\frac{1}{16+x^2}\,dx$ is || *$\tfrac14\tan^{-1}\dfrac x4+c$ :: $a=4$, and this one has $\tfrac1a$ in front. || $\tan^{-1}\dfrac x4+c$ :: The $\tfrac14$ is missing. Differentiate to check. || $\ln(16+x^2)+c$ :: That would need $2x$ on the top.
+q $\displaystyle\int_{-2}^{2}x^3\,dx$ is || *$0$ :: $x^3$ is odd, so the negative side cancels the positive side. || $8$ :: That is the total area, with both sides counted as plus. || $4$ :: That is only the right-hand half.
+
+# m-int-methods
+> Two tools. **Substitution** undoes the chain rule. **Parts** undoes the product rule.
+== Substitution
+Look for a function sitting next to (a multiple of) its own derivative. Call the inside $u$. Then change **everything**: the function, the $dx$, and the limits.
+@lab substitute
+Once the limits are in $u$, you never need to go back to $x$.
+== Trig substitutions
+You will be given the substitution. For $\sqrt{a^2-x^2}$ it is $x=a\sin\theta$, because $1-\sin^2\theta=\cos^2\theta$ makes the square root disappear. You then often need $\cos^2\theta=\tfrac12(1+\cos2\theta)$.
+== Integration by parts
+$$\int u\,\frac{dv}{dx}\,dx=uv-\int v\,\frac{du}{dx}\,dx$$
+You swap one integral for another, so choose $u$ to be the part that gets **simpler** when differentiated. A good order for choosing $u$: logs and inverse trig, then powers of $x$, then exponentials and trig.
+- $\ln x$ on its own? Write it as $1\times\ln x$ and let $u=\ln x$.
+- $x^2$ in front? You need parts twice.
+- $e^x\sin x$? Do parts twice **the same way round**, and the integral you started with comes back. Call it $I$ and solve.
+eg Substitution with limits || Evaluate $\displaystyle\int_0^2\frac{x}{\sqrt{2x^2+1}}\,dx$ using $u=2x^2+1$.
+. $\dfrac{du}{dx}=4x$, so $x\,dx=\tfrac14du$ :: Look for the piece you already have, here $x\,dx$.
+. $x=0\to u=1$ and $x=2\to u=9$ :: Do this now, before you integrate.
+. $\displaystyle\frac14\int_1^9u^{-1/2}\,du=\frac14\left[2u^{1/2}\right]_1^9$
+. $=\dfrac12(3-1)=1$
+eg Parts, once || Find $\displaystyle\int x^4\ln x\,dx$.
+. $u=\ln x$, $\dfrac{dv}{dx}=x^4$, so $\dfrac{du}{dx}=\dfrac1x$ and $v=\dfrac{x^5}5$ :: You cannot easily integrate $\ln x$, so it must be $u$.
+. $=\dfrac{x^5}5\ln x-\displaystyle\int\frac{x^5}5\cdot\frac1x\,dx$
+. $=\dfrac{x^5}5\ln x-\dfrac{x^5}{25}+c$ :: Simplify inside the integral before integrating.
+eg Parts that go in a circle || Find $I=\displaystyle\int e^{x}\cos x\,dx$.
+. $I=e^x\cos x+\displaystyle\int e^x\sin x\,dx$ :: $u=\cos x$, $\dfrac{dv}{dx}=e^x$. Two minus signs make a plus.
+. $I=e^x\cos x+e^x\sin x-\displaystyle\int e^x\cos x\,dx$ :: Trig is $u$ **again**. Swap over and you undo your own work.
+. $2I=e^x(\cos x+\sin x)$, so $I=\tfrac12e^x(\cos x+\sin x)+c$ :: The integral on the right is $I$ itself.
+x Changing to $u$ but keeping the old limits, or leaving some $x$ behind. || Change function, $dx$ and limits together. No $x$ may be left. 
+x In the $e^{x}\cos x$ kind, not noticing that the first integral has come back. || Name it $I$ at the start. When it returns, collect the $I$s. || 2025
+x Sign slips in the second round of parts. || Put the whole second integral in a big bracket, then multiply the minus through.
+x Rounding when an exact answer was asked for. || Leave $\ln$, $e$, $\pi$ and roots in the answer. || 2025
+a Substitution, usually given, with limits || 2026-p1/6, 2025-p2/11, 2024-p1/8, 2023-p2/2, 2021-p1/3
+a By parts || 2026-p2/16, 2025-p2/16, 2023-p1/4, 2022-p2/4, 2021-p2/3
+a An integral that you need for the next part (a volume or a differential equation) || 2024-p2/13, 2022-p1/7, 2019/16, 2018/15
+n Find $\displaystyle\int\tan^{-1}x\,dx$. || Write $1\times\tan^{-1}x$, with $u=\tan^{-1}x$ and $v=x$: $x\tan^{-1}x-\displaystyle\int\frac{x}{1+x^2}\,dx=x\tan^{-1}x-\tfrac12\ln(1+x^2)+c$. Both halves of this topic in one question.
+n Use $x=2\sin\theta$ to find $\displaystyle\int_0^1\sqrt{4-x^2}\,dx$ exactly. || Limits become $0$ and $\tfrac\pi6$. $\displaystyle\int4\cos^2\theta\,d\theta=\left[2\theta+\sin2\theta\right]=\dfrac\pi3+\dfrac{\sqrt3}2$.
+q For $\displaystyle\int x\cos x\,dx$, which should be $u$? || *$x$ :: It differentiates to 1 and the new integral is easy. || $\cos x$ :: Then the other part becomes $\tfrac12x^2$ and the new integral is worse. || Either, it makes no difference :: Both are allowed but only one makes it simpler.
+q With $u=x^2+1$, the integral $\displaystyle\int_0^1$ in $x$ becomes || *$\displaystyle\int_1^2$ in $u$ :: Put 0 and 1 into $u=x^2+1$. || $\displaystyle\int_0^1$ in $u$ :: The limits are for $x$. Work out $u$ at each one. || $\displaystyle\int_0^2$ in $u$ :: Check $x=0$ again: $u=1$.
+
+# m-int-applications
+> Slice the shape into pieces so thin that each is simple, write down the size of one piece, then integrate to add them up.
+== Volumes of revolution
+Spin the area under a curve round the $x$-axis. A thin slice sweeps out a disc: a circle of radius $y$ with thickness $dx$. Its volume is $\pi y^2\,dx$. Add them all:
+$$V=\pi\int_a^by^2\,dx$$
+@lab discs
+Round the **y-axis** the radius is $x$ and the thickness is $dy$: $V=\pi\displaystyle\int x^2\,dy$, with limits that are $y$ values.
+== Areas
+- Below the axis the integral is negative. Split where the curve crosses, and add the sizes.
+- Between two curves: $\displaystyle\int(\text{top}-\text{bottom})\,dx$.
+- Between a curve and the $y$-axis: $\displaystyle\int x\,dy$.
+== Other things you can add up
+Speed gives distance, rate gives total amount. If you can write one thin piece, you can integrate it.
+eg Round the x-axis || The curve $y=\dfrac{1}{\sqrt{x^2+4}}$ between $x=0$ and $x=2$ is turned through 360° about the $x$-axis. Find the exact volume.
+. $V=\pi\displaystyle\int_0^2y^2\,dx=\pi\int_0^2\frac{1}{x^2+4}\,dx$ :: Square $y$ first. The square root vanishes, which is a sign you are on the right road.
+. $=\pi\left[\dfrac12\tan^{-1}\dfrac x2\right]_0^2$
+. $=\dfrac\pi2\left(\dfrac\pi4-0\right)=\dfrac{\pi^2}8$ :: Exact means leave $\pi$ in.
+eg Round the y-axis || The curve $y=x^2$, from $y=0$ to $y=4$, is turned about the $y$-axis. Find the volume.
+. $V=\pi\displaystyle\int_0^4x^2\,dy$ :: Radius is now $x$, and the limits are heights.
+. $x^2=y$, so $V=\pi\displaystyle\int_0^4y\,dy=\pi\left[\tfrac12y^2\right]_0^4=8\pi$
+x Forgetting to square $y$, or squaring only part of it. || Write $y^2=$ on a line of its own before the integral. $(1+e^x)^2=1+2e^x+e^{2x}$.
+x Losing the $\pi$ half way down. || Keep $\pi$ in front on every line.
+x Giving a decimal when the question says exact. || $\dfrac{\pi^2}8$, not 1.23. || 2025
+x Using $x$ limits in an integral with $dy$. || Limits always match the letter after the $d$.
+a Do an integral, then use it for a volume || 2026-p1/6, 2025-p2/11, 2022-p1/7, 2019/16
+a Volume about the x-axis on its own || 2021-p1/5, 2017/16
+a You know the volume, find the limit || 2024-p2/8
+n A bowl is made by turning $y=x^2$ about the $y$-axis. Water is poured in at 5 cm³ s⁻¹. How fast is the level rising when the depth is 4 cm? || Volume to depth $h$: $\pi\displaystyle\int_0^hy\,dy=\tfrac12\pi h^2$, so $\dfrac{dV}{dh}=\pi h$. Then $\dfrac{dh}{dt}=\dfrac{5}{4\pi}$ cm s$^{-1}$. A volume and a related rate in one question.
+n Find the volume when the area **between** $y=x$ and $y=x^2$ is turned about the x-axis. || Big disc minus small disc: $\pi\displaystyle\int_0^1(x^2-x^4)\,dx=\dfrac{2\pi}{15}$. It is $y_1^2-y_2^2$, not $(y_1-y_2)^2$.
+q The radius of each disc, turning $y=f(x)$ about the $x$-axis, is || *$y$ :: The slice reaches from the axis up to the curve. || $x$ :: That is for turning about the $y$-axis. || $y^2$ :: The radius is $y$. The area of the disc has $y^2$ in it.
+q A curve is above the axis from 0 to 2 (integral 5) and below it from 2 to 3 (integral $-1$). The area is || *6 :: Add the sizes. || 4 :: That is the integral, where the piece below took some away. || $-5$ :: An area is never negative.
+
+# m-diffeq
+> A differential equation tells you the slope. Solving it means finding the curves that have that slope, and a starting point picks out one of them.
+@lab slopefield
+== First question: which type?
+- **Can I get the** $y$ **terms on one side and the** $x$ **terms on the other?** Separate the variables.
+- **Is it** $\dfrac{dy}{dx}+P(x)y=Q(x)$? Use an integrating factor.
+- **Is there a** $\dfrac{d^2y}{dx^2}$? Auxiliary equation.
+== Separating
+$\dfrac{dy}{dx}=xy$ becomes $\displaystyle\int\frac1y\,dy=\int x\,dx$. Put in $+c$ **the moment you integrate**. $e^{(x^2/2)+c}$ is $e^c\times e^{x^2/2}$, which is why it turns into $A e^{x^2/2}$.
+== Integrating factor
+We want the left side to be the derivative of a product. Multiply by $I=e^{\int P\,dx}$ and it always is: $\dfrac{d}{dx}(Iy)=IQ$. Integrate, then divide **everything**, $c$ as well, by $I$.
+== Second order
+Try $y=e^{mx}$ in $ay''+by'+cy=0$ and you get $am^2+bm+c=0$. The roots tell you what the answer looks like.
+@lab second
+If the right-hand side is not zero, the full answer is **complementary function + particular integral**. For the particular integral, copy the shape of the right-hand side: a number, $px+q$, $px^2+qx+r$, $ke^{nx}$, or $p\sin nx+q\cos nx$. If that shape is already in the complementary function, multiply it by $x$.
+eg Integrating factor || Solve $x\dfrac{dy}{dx}-2y=x^3\cos x$ for $x>0$.
+. $\dfrac{dy}{dx}-\dfrac2xy=x^2\cos x$ :: Divide by $x$ first. The front of $\dfrac{dy}{dx}$ must be 1.
+. $I=e^{\int-\frac2x\,dx}=e^{-2\ln x}=x^{-2}$ :: The minus sign belongs to $P$. Then $e^{\ln(\dots)}$ undoes itself.
+. $\dfrac{d}{dx}\left(\dfrac{y}{x^2}\right)=\cos x$ :: The right-hand side gets multiplied by $I$ as well.
+. $\dfrac{y}{x^2}=\sin x+c$, so $y=x^2\sin x+cx^2$ :: $c$ is multiplied too.
+eg Second order with starting values || Solve $\dfrac{d^2y}{dx^2}-3\dfrac{dy}{dx}+2y=4$, given $y=5$ and $\dfrac{dy}{dx}=4$ when $x=0$.
+. $m^2-3m+2=0$ gives $m=1,2$, so $y_{CF}=Ae^{x}+Be^{2x}$
+. Try $y=k$: $2k=4$, so $k=2$ and $y=Ae^x+Be^{2x}+2$ :: Add this on **before** you use the starting values.
+. $A+B+2=5$ and $A+2B=4$ :: The second comes from differentiating.
+. $B=1$, $A=2$, so $y=2e^x+e^{2x}+2$
+eg A model with a limit || Salt in a tank follows $\dfrac{dS}{dt}=\dfrac{20-S}{5}$, with $S=0$ at $t=0$. Find $S$ and say what happens in the long run.
+. $\displaystyle\int\frac{dS}{20-S}=\int\frac{dt}5$
+. $-\ln|20-S|=\dfrac t5+c$ :: The minus comes from the $-S$. This is the sign people miss.
+. $20-S=Ae^{-t/5}$, and $S=0$ at $t=0$ gives $A=20$
+. $S=20(1-e^{-t/5})$. As $t\to\infty$, $e^{-t/5}\to0$, so $S\to20$ :: Say why, not just the number.
+x $\displaystyle\int\frac{1}{36-W}\,dW=\ln|36-W|$. || $-\ln|36-W|$. Differentiate it to check. || 2024
+x Losing the sign of $P$ in the integrating factor. || Write "$P=\dots$" with its sign on a line of its own. || 2025
+x Adding $+c$ at the end, or only to $y$. || It goes in when you integrate, and then it gets multiplied or divided like everything else. || 2022
+x Using the starting values on the complementary function alone. || Add the particular integral first.
+x For equal roots, writing $Ae^{mx}+Be^{mx}$. || That is really one term. It must be $(A+Bx)e^{mx}$.
+a First order, integrating factor || 2025-p2/14, 2024-p2/13, 2022-p2/8, 2021-p2/6, 2018/15
+a First order, separable, often a real situation || 2026-p2/13, 2025-p1/7, 2024-p2/15, 2023-p2/13, 2021-p2/9
+a Second order with starting values || 2026-p1/4, 2025-p2/12, 2024-p2/4, 2023-p1/5, 2022-p2/10
+n Solve $\dfrac{d^2y}{dx^2}-4y=8e^{2x}$. || The roots are $\pm2$, so $e^{2x}$ is already in the complementary function. Try $y=kxe^{2x}$: $y''-4y=4ke^{2x}$, so $k=2$. $y=Ae^{2x}+Be^{-2x}+2xe^{2x}$.
+n Without solving $\dfrac{dP}{dt}=0.2P(50-P)$, say what $P$ tends to when it starts at 5, and when it is growing fastest. || It stops growing when $\dfrac{dP}{dt}=0$, so $P\to50$. The rate is a quadratic in $P$ and is greatest half way, at $P=25$.
+q What is the integrating factor of $\dfrac{dy}{dx}+\dfrac3xy=x$? || *$x^3$ :: $e^{3\ln x}=e^{\ln x^3}=x^3$. || $e^{3x}$ :: You need $\displaystyle\int\frac3x\,dx=3\ln x$. || $3x$ :: $e^{3\ln x}$ is $x^3$. Move the 3 up as a power first.
+q The auxiliary equation has roots $-1\pm3i$. The solution is || *$e^{-x}(A\cos3x+B\sin3x)$ :: Real part goes in the power, imaginary part in the trig. || $e^{3x}(A\cos x+B\sin x)$ :: These are the wrong way round. || $Ae^{-x}+Be^{3x}$ :: That is for two real roots, $-1$ and $3$.
+
+# m-partial-fractions
+> Adding fractions gives one messy fraction. Partial fractions runs that backwards, because the small pieces are easy to integrate.
+@lab partial
+== Set it up from the bottom line
+- Different linear factors: $\dfrac{A}{x-1}+\dfrac{B}{x+2}$
+- A **repeated** factor $(x-1)^2$: you need both $\dfrac{A}{x-1}+\dfrac{B}{(x-1)^2}$
+- A quadratic that **will not factorise**, such as $x^2+4$: put $\dfrac{Bx+C}{x^2+4}$
+- Top power as big as the bottom power: **divide first**.
+Factorise the bottom fully before you choose. $x^2-4$ is $(x-2)(x+2)$, but $x^2+4$ stays as it is.
+== Finding the letters
+Multiply up by the bottom line. Then choose $x$ to make a bracket zero, so letters drop out. When you run out of those, compare the numbers in front of $x^2$, or put $x=0$.
+eg A quadratic that will not factorise || Express $\dfrac{5x^2-x+6}{(x-1)(x^2+4)}$ in partial fractions.
+. $\dfrac{A}{x-1}+\dfrac{Bx+C}{x^2+4}$ :: $x^2+4$ has no real factors, so its top needs an $x$ term.
+. $5x^2-x+6=A(x^2+4)+(Bx+C)(x-1)$
+. $x=1$: $10=5A$, so $A=2$
+. $x^2$ terms: $5=A+B$, so $B=3$ :: Comparing is quicker than putting in another number.
+. Constants: $6=4A-C$, so $C=2$
+. $\dfrac{2}{x-1}+\dfrac{3x+2}{x^2+4}$ :: Check with $x=0$: $\dfrac{6}{-4}=-2+\dfrac12$. Yes.
+eg A repeated factor || Express $\dfrac{3x+1}{x(x+1)^2}$ in partial fractions.
+. $\dfrac Ax+\dfrac{B}{x+1}+\dfrac{C}{(x+1)^2}$
+. $3x+1=A(x+1)^2+Bx(x+1)+Cx$
+. $x=0$: $A=1$. $x=-1$: $-2=-C$, so $C=2$
+. $x^2$ terms: $0=A+B$, so $B=-1$ :: There is no $x^2$ on the left, so its number is 0.
+. $\dfrac1x-\dfrac1{x+1}+\dfrac2{(x+1)^2}$
+x Writing only $\dfrac{B}{(x+1)^2}$ for a repeated factor. || Both powers: $\dfrac{B}{x+1}+\dfrac{C}{(x+1)^2}$.
+x A plain number over $x^2+4$. || $\dfrac{Bx+C}{x^2+4}$.
+x Leaving a term with the wrong bottom line when putting the pieces together. || Multiply up carefully: each letter gets the factors that are **missing** from its own bottom. || 2024
+x Stopping at $A=2$, $B=3$. || Write the fraction out at the end. The values alone are not the answer.
+a On its own || 2025-p2/3, 2023-p1/2, 2022-p2/1, 2017/2
+a As the first step of an integral or a differential equation || 2026-p2/13, 2024-p2/13, 2021-p2/9, 2018/2, 2016/13
+a After rewriting the expression || 2019/4
+n Express $\dfrac{x^3}{x^2-1}$ in partial fractions. || Divide first: $x+\dfrac{x}{x^2-1}$. Then $\dfrac{x}{(x-1)(x+1)}=\dfrac{1}{2(x-1)}+\dfrac1{2(x+1)}$.
+n Use $\dfrac{1}{r(r+1)}=\dfrac1r-\dfrac1{r+1}$ to find $\displaystyle\sum_{r=1}^{n}\frac1{r(r+1)}$. || Write out the first few and the last. Everything in the middle cancels, leaving $1-\dfrac{1}{n+1}$.
+q What form does $\dfrac{x+1}{x^2(x-3)}$ need? || *$\dfrac Ax+\dfrac B{x^2}+\dfrac C{x-3}$ :: $x^2$ is the factor $x$ repeated. || $\dfrac{A}{x^2}+\dfrac{B}{x-3}$ :: Two letters are not enough. A term in $\tfrac1x$ is missing. || $\dfrac{Ax+B}{x^2+1}+\dfrac C{x-3}$ :: The bottom has $x^2$, not $x^2+1$.
+q What is the first step for $\dfrac{x^2+1}{x^2-4}$? || *Divide, to get $1+\dfrac{5}{x^2-4}$ :: The top power is not smaller than the bottom one. || Write $\dfrac{A}{x-2}+\dfrac{B}{x+2}$ :: That can never tend to 1 for big $x$, but the fraction does. || Cancel the $x^2$ :: You can only cancel factors, not terms.
+
+# m-asymptotes-graphs
+> To sketch a curve, find where it blows up, what it settles to far away, where it crosses the axes and where it turns.
+== Asymptotes
+- **Vertical:** where the bottom is zero but the top is not. The curve shoots off to $\pm\infty$.
+- **Not vertical:** divide top by bottom. The whole part is the asymptote, because the leftover fraction dies away for large $x$.
+@lab asymptote
+== Changing a graph
+@lab graphmoves
+== Odd, even or neither
+Work out $f(-x)$.
+- Same as $f(x)$: **even**, a mirror image in the $y$-axis.
+- Same as $-f(x)$: **odd**, half-turn symmetry about the origin.
+- Anything else: **neither**. Most functions are neither.
+== Points of inflection
+Where the curve changes from bending one way to bending the other. $f''(x)=0$ is a hint, not a proof: $y=x^4$ has $f''(0)=0$ and no inflection. You must show that $f''$ **changes sign**.
+eg Full sketch || $f(x)=\dfrac{x^2-3x+6}{x-2}$. Find the asymptotes and stationary points, and describe the sketch.
+. $f(x)=x-1+\dfrac{4}{x-2}$ :: Divide. Check: $(x-1)(x-2)+4=x^2-3x+6$.
+. Asymptotes $x=2$ and $y=x-1$ :: Write them as **equations**.
+. $f'(x)=1-\dfrac{4}{(x-2)^2}=0$ gives $x=0$ or $4$ :: The divided form is far easier to differentiate.
+. Points $(0,-3)$ and $(4,5)$. $f''(x)=\dfrac{8}{(x-2)^3}$: negative at 0, so a maximum; positive at 4, so a minimum
+. Left of $x=2$ the curve is below the slanted line, right of it above :: The sign of $\dfrac4{x-2}$ tells you which side.
+eg Odd, even or neither || Is $f(x)=x^3\cos x$ odd, even or neither?
+. $f(-x)=(-x)^3\cos(-x)$ :: Put brackets round $-x$ everywhere.
+. $=-x^3\cos x=-f(x)$ :: $\cos(-x)=\cos x$.
+. So it is odd :: End with the word.
+x "$f(-x)\ne-f(x)$, so it is not odd, so it is even." || Not odd does not mean even. Check both. || 2024
+x "$f''(x)=0$, so it is a point of inflection." || Show the sign of $f''$ just before and just after. || 2024
+x Finding the vertical asymptote and stopping. || If it says asymptotes, look for the other one too. || 2025
+x Writing "asymptote: 2". || An asymptote is a line, so give an equation: $x=2$.
+a Rewrite a fraction and give its asymptotes || 2025-p1/6, 2021-p1/7
+a Odd, even, and points of inflection || 2024-p1/5, 2019/3
+a Sketch a related graph || 2017/12, 2016/12
+n For which $k$ does $\dfrac{x^2-3x+6}{x-2}=k$ have no solutions? || Look at the sketch above: the maximum is at height $-3$ and the minimum at 5. A flat line between them misses the curve, so $-3<k<5$.
+n Sketch $y=|f(x)|$ where $f(x)=x^2-2x-3$, and say where it has no derivative. || Fold up the part below the axis. It has corners at $x=-1$ and $x=3$, and the slope jumps there, so no derivative at those two points.
+q Which has the asymptote $y=3$? || *$\dfrac{3x^2+1}{x^2-4}$ :: Same power top and bottom: the numbers in front give $\tfrac31$. || $\dfrac{3x^2}{x-4}$ :: The top is one power higher, so its asymptote slants. || $\dfrac{3}{x-4}$ :: This one dies away to $y=0$.
+q $f(x)=x^2+x$ is || *neither odd nor even :: $f(-x)=x^2-x$, which is neither $f(x)$ nor $-f(x)$. || even, because of the $x^2$ :: The $x$ term spoils it. || odd, because it is not even :: Not even does not mean odd.
+
+# m-binomial
+> Expanding $(a+b)^n$ means choosing $a$ or $b$ from every bracket. $\binom nr$ counts the ways to choose $b$ exactly $r$ times.
+== Where the formula comes from
+In $(a+b)^3$ there are three brackets. To get $a^2b$ you take $b$ from one of them, and there are 3 ways to do it. So it is $3a^2b$. In general:
+$$(a+b)^n=\sum_{r=0}^{n}\binom nr a^{n-r}b^r$$
+The $r$-th term starts counting at $r=0$. The two powers always add to $n$.
+@lab binomial
+== Full expansion or one term?
+- "Write down the binomial expansion" of a small power: write **all** the terms and simplify each.
+- "Write down and simplify the general term": one formula with $r$ in it, with the powers of $x$ gathered together.
+- "Hence find the term in $x^k$": set the power of $x$ equal to $k$ and solve for $r$.
+== Useful facts
+$\dbinom nr=\dbinom n{n-r}$, and $\dbinom n{r-1}+\dbinom nr=\dbinom{n+1}r$, which is Pascal's triangle: each number is the two above added.
+eg General term, then one coefficient || For $\left(2x^2-\dfrac3x\right)^{6}$, find the general term and the term independent of $x$.
+. $\dbinom6r(2x^2)^{6-r}\left(-\dfrac3x\right)^r$ :: Keep the minus **inside** the bracket.
+. $=\dbinom6r2^{6-r}(-3)^r\,x^{12-2r}x^{-r}$ :: The 2 is raised to the power as well.
+. $=\dbinom6r2^{6-r}(-3)^r\,x^{12-3r}$
+. No $x$ means $12-3r=0$, so $r=4$
+. $\dbinom64\times2^2\times(-3)^4=15\times4\times81=4860$
+eg A full expansion || Expand and simplify $\left(x-\dfrac2x\right)^4$.
+. $x^4+4x^3\left(-\dfrac2x\right)+6x^2\left(-\dfrac2x\right)^2+4x\left(-\dfrac2x\right)^3+\left(-\dfrac2x\right)^4$ :: Write it unsimplified first. That line alone earns marks.
+. $x^4-8x^2+24-\dfrac{32}{x^2}+\dfrac{16}{x^4}$ :: Signs go plus, minus, plus, because of odd and even powers of the minus.
+x Giving the general term when a full expansion was asked for. || "Expand" means write every term. || 2025
+x Dropping the brackets round a negative or a number with $x$. || $(-3)^4=81$ and $(2x)^3=8x^3$. || 2024
+x Leaving $2^{6-r}(x^2)^{6-r}x^{-r}$ unsimplified. || One power of $x$ at the end: $x^{12-3r}$. || 2024
+x Stating the value of $r$, or only the coefficient, when "the term" was asked for. || The term has the $x$ in it. The coefficient is just the number.
+a Write out a full expansion || 2026-p2/2, 2025-p1/1, 2017/1
+a General term, then one coefficient || 2024-p2/5, 2023-p2/5, 2019/9, 2018/3, 2016/3
+a Mixed with de Moivre || 2022-p2/12
+n In $(1+kx)^8$ the coefficient of $x^2$ is 252. Find $k$. || $\dbinom82k^2=28k^2=252$, so $k^2=9$ and $k=\pm3$. Give both unless the question says positive.
+n Find the coefficient of $x^3$ in $(1+2x)(1-x)^5$. || Two ways to make $x^3$: $1\times(-10x^3)$ and $2x\times10x^2$. Total $-10+20=10$.
+n Solve $\dbinom n2=45$. || $\dfrac{n(n-1)}2=45$, so $n^2-n-90=0$ and $n=10$. Reject $-9$ and say why: $n$ is a positive whole number.
+q In $(3x-2)^5$, which is the term with $r=2$? || *$\dbinom52(3x)^3(-2)^2$ :: Powers add to 5, and the second part has the power $r$. || $\dbinom52(3x)^2(-2)^3$ :: That is the other way round. Here $r$ goes on the second part. || $\dbinom523x^3(-2)^2$ :: The 3 must be cubed too.
+q $\dbinom{10}{3}$ equals || *$\dbinom{10}{7}$ :: Choosing 3 to take is the same as choosing 7 to leave. || $\dbinom{10}{4}$ :: No. The two lower numbers must add to 10. || $\dfrac{10}{3}$ :: It is not a fraction. It is $\dfrac{10\times9\times8}{3\times2\times1}=120$.
+
+# m-sequences
+> Arithmetic: add the same thing each time. Geometric: multiply by the same thing each time. Everything else follows from that.
+@lab sums
+== Why the sum formulas work
+**Arithmetic.** Write the sum forwards and backwards and add. Every pair makes the same total, first plus last. So $S_n=\dfrac n2(\text{first}+\text{last})$.
+**Geometric.** Multiply the sum by $r$ and take it away from itself. Almost everything cancels, leaving $S_n(1-r)=a(1-r^n)$.
+== Sum to infinity
+If $-1<r<1$ then $r^n\to0$, so $S_\infty=\dfrac{a}{1-r}$. If not, it does not exist. **Always state the reason** with the actual value of $r$: "since $-1<0.6<1$".
+== Showing that a sequence is geometric
+Show that **two** ratios are equal: $\dfrac{u_2}{u_1}=\dfrac{u_3}{u_2}$. One ratio proves nothing. For arithmetic, show that two differences are equal.
+eg Two terms given || A geometric sequence has $u_2=12$ and $u_5=\dfrac{32}{9}$. Find $r$, $a$ and the sum to infinity.
+. $ar=12$ and $ar^4=\dfrac{32}9$
+. Divide: $r^3=\dfrac{32}{9}\div12=\dfrac{8}{27}$, so $r=\dfrac23$ :: Dividing gets rid of $a$.
+. $a=12\div\dfrac23=18$
+. $-1<\dfrac23<1$, so $S_\infty=\dfrac{18}{1-\frac23}=54$ :: The reason is a mark.
+eg Smallest number of terms || An arithmetic sequence starts 5, 8, 11. What is the smallest $n$ with $S_n>1000$?
+. $S_n=\dfrac n2[10+3(n-1)]=\dfrac{n(3n+7)}2$
+. $3n^2+7n-2000>0$
+. The roots are $n=24.68\dots$ and $-27.0\dots$ :: Quadratic formula.
+. So $n=25$ :: Check: $S_{24}=948$ and $S_{25}=1025$. Checking is the safest way to be sure about rounding up.
+x $4\times1.5^n=6^n$. || The power only belongs to the 1.5. You cannot multiply it by the 4. || 2026
+x No brackets round a fraction or a negative ratio. || $\left(\tfrac23\right)^3$, not $\tfrac23^3$. || 2026
+x Saying the sum to infinity exists "because $r<1$". || $r=-2$ is less than 1. It must be $-1<r<1$.
+x Doubling every term and thinking $r$ doubles. || $a$ doubles, $r$ stays, so $S_\infty$ doubles. || 2025
+x Proving a sequence is geometric with one ratio. || Two ratios, shown equal. || 2023
+a Find $a$ and $r$, then a sum to infinity with a reason || 2025-p2/13, 2024-p1/3, 2019/17, 2016/2
+a Smallest number of terms for a total || 2024-p2/9
+a Both kinds in one question || 2026-p2/6, 2021-p2/11, 2018/14
+a Terms written with letters || 2022-p2/6, 2023-p2/8
+n $x$, $x+4$ and $2x+8$ are the first three terms of a geometric sequence. Find $x$. || Equal ratios: $(x+4)^2=x(2x+8)$. So $x^2=16$ and $x=\pm4$. $x=-4$ gives $-4,0,0$, which is not geometric, so $x=4$.
+n For which $x$ does $1+2x+4x^2+\dots$ have a sum to infinity, and what is it? || $r=2x$, so $-\tfrac12<x<\tfrac12$, and $S_\infty=\dfrac1{1-2x}$.
+n Prove that if $S_n=n^2+3n$ then the sequence is arithmetic. || $u_n=S_n-S_{n-1}=2n+2$. Then $u_{n+1}-u_n=2$, which does not depend on $n$.
+q Which has a sum to infinity? || *$a=5$, $r=-0.9$ :: $-0.9$ is between $-1$ and 1. || $a=0.1$, $r=1.1$ :: The start is small but the terms keep growing. || $a=5$, $r=-1$ :: It goes 5, 0, 5, 0 and never settles.
+q $S_{10}-S_{9}$ is || *$u_{10}$ :: Everything up to the ninth term cancels. || $u_9$ :: The one left over is the last one added. || $d$ :: It is a whole term, not a difference.
+
+# m-series
+> Sigma notation is a short way to write "add these up". Maclaurin turns a hard function into an easy polynomial that behaves the same near $x=0$.
+== The three sums
+- $\displaystyle\sum_{r=1}^{n}r=\tfrac12n(n+1)$
+- $\displaystyle\sum_{r=1}^{n}r^2=\tfrac16n(n+1)(2n+1)$
+- $\displaystyle\sum_{r=1}^{n}r^3=\tfrac14n^2(n+1)^2$
+And a plain number: $\displaystyle\sum_{r=1}^{n}5=5n$, because 5 is added $n$ times. Split up sums and take numbers outside. All of these **start at 1**. For a sum from 11 to 30, do "up to 30" minus "up to 10".
+== Maclaurin: copy the curve at zero
+Choose a polynomial with the same height, the same slope, the same bend and so on as $f$ at $x=0$. Matching each derivative gives
+$$f(x)=f(0)+f'(0)x+\frac{f''(0)}{2!}x^2+\frac{f'''(0)}{3!}x^3+\dots$$
+The factorials are there to cancel what you get by differentiating $x^n$ over and over.
+@lab maclaurin
+== Build new series from old ones
+$e^{3x}$: put $3x$ in place of $x$ **everywhere**, with brackets. $e^x\sin x$: multiply the two series and keep only the powers you need.
+eg Put one inside another || Find the Maclaurin expansion of $e^{2x}\cos x$ up to $x^3$.
+. $e^{2x}=1+2x+\dfrac{(2x)^2}{2}+\dfrac{(2x)^3}{6}=1+2x+2x^2+\dfrac43x^3$ :: Brackets, so the 2 is squared and cubed.
+. $\cos x=1-\dfrac{x^2}2+\dots$
+. Multiply, up to $x^3$: $1+2x+\left(2-\dfrac12\right)x^2+\left(\dfrac43-1\right)x^3$ :: For $x^3$: $\dfrac43x^3\times1$ and $2x\times\left(-\dfrac{x^2}2\right)$.
+. $1+2x+\dfrac32x^2+\dfrac13x^3$
+eg A factorised sum || Show that $\displaystyle\sum_{r=1}^{n}(3r^2-r)=n^2(n+1)$.
+. $3\times\dfrac16n(n+1)(2n+1)-\dfrac12n(n+1)$
+. $=\dfrac12n(n+1)\big[(2n+1)-1\big]$ :: Take out the **common factor** now. Do not multiply everything out.
+. $=\dfrac12n(n+1)(2n)=n^2(n+1)$
+x Multiplying everything out, then trying to factorise a quartic. || Look for the common factor $n(n+1)$ straight away. || 2025
+x $e^{3x}=1+3x+\dfrac{3x^2}{2}$. || $\dfrac{(3x)^2}2=\dfrac{9x^2}2$. || 2026
+x Squaring a series term by term. || $(1-\tfrac{x^2}2)^2=1-x^2+\tfrac{x^4}4$. There is a middle term. || 2025
+x Using the formulas for a sum that does not start at 1. || Subtract the missing part. || 2023
+a A series from the formula or a known one, then combine || 2026-p2/3, 2025-p2/6, 2024-p2/7, 2022-p1/5, 2016/6
+a A sum with $\Sigma$, factorised || 2025-p2/10, 2023-p1/7, 2019/7, 2017/10
+a Series and an integral together || 2023-p2/15
+n Use a Maclaurin series to estimate $e^{0.1}$ to 4 decimal places. || $1+0.1+0.005+0.000167=1.10517$, so 1.1052. The next term is about 0.000004, too small to matter.
+n Find $\displaystyle\sum_{r=1}^{n}(2r-1)$ and say in words what it means. || $n(n+1)-n=n^2$. The first $n$ odd numbers add up to $n^2$.
+n Find the first three non-zero terms of $\ln\dfrac{1+x}{1-x}$. || $\ln(1+x)-\ln(1-x)$. The even powers cancel: $2x+\dfrac{2x^3}3+\dfrac{2x^5}5$, for $-1<x<1$.
+q $\displaystyle\sum_{r=5}^{20}r$ is || *$\tfrac12(20)(21)-\tfrac12(4)(5)$ :: Take away terms 1 to **4**, because 5 is included. || $\tfrac12(20)(21)-\tfrac12(5)(6)$ :: This takes the 5 away as well. || $\tfrac12(16)(17)$ :: There are 16 terms, but they are not 1 to 16.
+q $f(0)=2$, $f'(0)=0$, $f''(0)=6$. The series starts || *$2+3x^2$ :: $\dfrac{6}{2!}=3$. || $2+6x^2$ :: Divide by $2!$. || $2+6x+\dots$ :: The slope at 0 is 0, so there is no $x$ term.
+
+# m-proof
+> A proof works for **every** case. A thousand examples prove nothing, but one counterexample destroys a claim.
+== The kinds you need
+- **Counterexample:** one example that breaks the claim. Work it out fully and say why it fails.
+- **Direct:** start from what you are given and move by true steps to what you want.
+- **Contradiction:** suppose the claim is false, and follow it until something impossible happens.
+- **Contrapositive:** "if A then B" says exactly the same as "if **not B** then **not A**". Sometimes that is far easier.
+- **Induction:** for claims about every whole number $n$.
+== Writing numbers as letters
+Even: $2k$. Odd: $2k+1$. Two **different** odd numbers need two letters: $2k+1$ and $2m+1$. Consecutive ones share a letter: $n$, $n+1$. Say where they come from: $k\in\mathbb Z$.
+@lab primes
+== Induction
+@lab dominoes
+The heart of it is the middle: write out the claim for $k+1$, find the claim for $k$ hiding inside it, and swap in what you assumed.
+eg Contrapositive || Prove that if $n^2$ is even then $n$ is even.
+. Contrapositive: if $n$ is **odd** then $n^2$ is **odd** :: Swap the two parts and make both "not".
+. Let $n=2k+1$, $k\in\mathbb Z$. Then $n^2=4k^2+4k+1=2(2k^2+2k)+1$
+. $2k^2+2k$ is an integer, so $n^2$ is odd :: Say why it is an integer times 2 plus 1.
+. The contrapositive is true, so the original statement is true :: This last sentence is needed.
+eg Induction with divisibility || Prove that $7^n-1$ is divisible by 6 for all $n\in\mathbb N$.
+. $n=1$: $7-1=6$, which is divisible by 6. True for $n=1$
+. Assume true for $n=k$: $7^k-1=6m$ for some $m\in\mathbb Z$, so $7^k=6m+1$ :: "Assume **it is true** for $n=k$", and write what that means.
+. $7^{k+1}-1=7\times7^k-1=7(6m+1)-1$ :: Split off one 7 so that $7^k$ appears.
+. $=42m+6=6(7m+1)$, which is divisible by 6
+. So if it is true for $n=k$, it is true for $n=k+1$. It is true for $n=1$, so by induction it is true for all $n\in\mathbb N$ :: Learn this sentence.
+eg Contradiction || Prove that $\sqrt2$ is irrational.
+. Suppose $\sqrt2=\dfrac ab$, with $a,b$ integers, $b\neq0$ and **no common factor** :: "Lowest terms" is what we will break.
+. $a^2=2b^2$, so $a^2$ is even and $a$ is even. Let $a=2c$
+. $4c^2=2b^2$, so $b^2=2c^2$ and $b$ is even too
+. Then 2 divides both, but we said they have no common factor. Contradiction, so $\sqrt2$ is irrational
+x "Assume $n=k$." || Assume the **statement is true** for $n=k$. || 2025
+x Treating every induction question as a sum, and adding a $(k+1)$-th term. || Only sums work like that. For divisibility, matrices or inequalities, build $k+1$ from $k$ another way. || 2026
+x Writing the converse ("if B then A") instead of the contrapositive. || "If not B then not A". || 2026
+x "$\dfrac ab$ is rational" with nothing said about $a$ and $b$. || Say that both are integers and $b\ne0$. || 2026
+x Giving a counterexample without finishing: "$n=4$". || Show the working and say it: "when $n=4$ ... which is not prime, so the claim is false". || 2022
+x Using $n$, $n+1$ for consecutive **odd** numbers, or the wrong set of numbers. || Read which numbers it is about. Consecutive odd numbers are $2k-1$ and $2k+1$. || 2024
+a Induction: a sum || 2025-p2/15, 2023-p2/12, 2021-p2/10, 2019/14, 2018/12, 2016/5
+a Induction: divisibility or matrices || 2026-p2/12, 2022-p2/9
+a Contrapositive || 2026-p2/15, 2019/11, 2017/13
+a True or false, with a proof or a counterexample || 2024-p2/11, 2023-p1/8, 2022-p1/6, 2016/10
+a A direct proof || 2018/9
+n Prove by induction that $2^n>n^2$ for all $n\ge5$. || Base is $n=5$: $32>25$. Then $2^{k+1}=2\cdot2^k>2k^2$, and $2k^2-(k+1)^2=(k-1)^2-2>0$ when $k\ge5$. Start at 5, not at 1.
+n Prove that if $x$ is irrational then $2+x$ is irrational. || Contradiction. Suppose $2+x=\dfrac ab$. Then $x=\dfrac{a-2b}{b}$, a ratio of integers, so $x$ is rational. But it is not.
+n Show that the product of three consecutive integers is divisible by 6. || One of any two neighbours is even, and one of any three is a multiple of 3. 2 and 3 share no factor, so 6 divides the product.
+q What is the contrapositive of "if it rains, I get wet"? || *If I am not wet, it did not rain :: Swap and make both "not". || If I am wet, it rained :: That is the converse. It could be false: someone may have a hose. || If it does not rain, I do not get wet :: That is the inverse, which says the same as the converse.
+q Two odd numbers, not linked in any way, should be written || *$2k+1$ and $2m+1$ :: Two letters, so they are free to be different. || $2k+1$ and $2k+3$ :: That says they are next to each other. || $2k+1$ and $2k+1$ :: That says they are the same number.
+
+# m-number-theory
+> Division with remainders is the only tool here. Used over and over it finds common factors, solves equations in whole numbers, and changes number base.
+== Euclid's algorithm
+Anything that divides both $a$ and $b$ also divides what is left over when you divide one by the other. So you can swap a hard pair of numbers for a smaller pair with the **same** common factors, and keep going.
+@lab euclid
+== Working backwards
+Rearrange each line so the remainder is on its own. Start from the last non-zero remainder and keep replacing. Never multiply out the big numbers: collect "how many of this, how many of that".
+== Equations in whole numbers
+If $132x+84y=12$ is solved by $x=2,y=-3$, then for a right-hand side of 60, multiply both by 5. If the target is **not** a multiple of the gcd, there is no solution.
+== Number bases
+In base 8, the columns are 1, 8, 64, and so on. To change **into** base 8, keep dividing by 8 and read the remainders **from the bottom up**.
+== The fundamental theorem of arithmetic
+Every whole number bigger than 1 is a product of primes in exactly one way, apart from the order.
+eg Find it, then go back up || Use Euclid's algorithm to find integers $x$ and $y$ with $264x+189y=\gcd(264,189)$.
+. $264=1\times189+75$, then $189=2\times75+39$, then $75=1\times39+36$, then $39=1\times36+3$, then $36=12\times3+0$
+. gcd is 3 :: The last remainder that is not zero.
+. $3=39-36=39-(75-39)=2\times39-75$ :: Replace 36, then collect the 39s.
+. $=2(189-2\times75)-75=2\times189-5\times75$
+. $=2\times189-5(264-189)=7\times189-5\times264$
+. $x=-5$, $y=7$ :: Check: $-1320+1323=3$.
+eg Into another base || Write 341 in base 7.
+. $341=48\times7+5$, $48=6\times7+6$, $6=0\times7+6$
+. Read upwards: $341=665_7$ :: Check: $6\times49+6\times7+5=341$.
+x Swapping the two coefficients, or losing a minus. || Say which number each belongs to: "$264(-5)+189(7)$". Then multiply out to check. || 2023
+x Finding the coefficients of the gcd when the question had another number on the right. || Multiply both by the same number at the end.
+x Reading base remainders from the top. || Bottom up: the last one you find is the biggest column.
+x Stopping when the remainder is 0 and giving 0 as the answer. || The gcd is the remainder **before** that one.
+a Euclid, then integers for the gcd || 2026-p2/4, 2025-p2/4, 2022-p2/3, 2018/5, 2017/8
+a Then scale it to another target || 2024-p2/2, 2023-p2/6, 2021-p2/2
+a Change of base || 2026-p2/9, 2023-p2/9, 2019/12
+n Show that $15x+21y=100$ has no integer solutions. || The gcd is 3, so 3 divides the left side for any integers. 3 does not divide 100. So it is impossible.
+n Convert $3A5_{12}$ to base 7, where A is ten. || Go through base ten: $3\times144+10\times12+5=557$. Then divide by 7: remainders 4, 2, 4, 1, giving $1424_7$.
+n Two gears have 84 and 132 teeth. After how many turns of the smaller are they back where they started? || The gcd is 12, so the lowest common multiple is $\dfrac{84\times132}{12}=924$ teeth, which is 11 turns.
+q $\gcd(a,b)=5$. Which of these can $ax+by$ equal, for integers $x$ and $y$? || *35 :: Any multiple of the gcd can be made. || 12 :: 5 does not divide 12, so never. || 1 :: Only if the gcd were 1.
+q $24_5$ in base ten is || *14 :: $2\times5+4$. || 24 :: The first digit counts fives, not tens. || 44 :: You converted the wrong way: $24=44_5$.
+
+# m-gaussian
+> Three equations are three planes. Row operations tidy the equations without moving the point where the planes meet.
+== What the last row is telling you
+Start with two equations, which are two lines. The three endings are the same for three planes.
+@lab lines2
+- A number times $z$ equals something: **one** solution.
+- $0\;0\;0\,|\,0$: **infinitely many**. One equation was a copy of the others, so one unknown is free. (This is called redundancy.)
+- $0\;0\;0\,|\,5$: **none**. It says $0=5$. (This is called inconsistency.)
+== Ill-conditioning
+If a tiny change in the numbers makes a big change in the answer, the system is **ill-conditioned**. In two dimensions that means nearly parallel lines. Try it above.
+== Doing it tidily
+Aim for zeros in the bottom left corner. Write what you did next to each row, such as $R_2-2R_1$. Do one row at a time, and keep the row you are using to clear with unchanged.
+eg With a letter in it || $x+y+z=2$, $2x+3y+z=3$, $3x+4y+kz=4$. For which $k$ is there no solution? Solve it for $k=4$.
+. $\left(\begin{array}{ccc|c}1&1&1&2\\2&3&1&3\\3&4&k&4\end{array}\right)$
+. $R_2-2R_1$ and $R_3-3R_1$: $\left(\begin{array}{ccc|c}1&1&1&2\\0&1&-1&-1\\0&1&k-3&-2\end{array}\right)$
+. $R_3-R_2$: $(0\;\;0\;\;k-2\;|\;-1)$ :: $k-3-(-1)=k-2$. Watch the double minus.
+. If $k=2$ this says $0=-1$, so no solution: **inconsistent**
+. $k=4$: $2z=-1$, so $z=-\dfrac12$, $y=-1+z=-\dfrac32$, $x=2-y-z=4$ :: Work from the bottom up.
+eg Infinitely many || A system reduces to $x+2y-z=4$, $y+z=1$, $0=0$. Give the general solution.
+. Let $z=t$ :: The free one becomes a parameter.
+. $y=1-t$
+. $x=4-2(1-t)+t=2+3t$
+. $x=2+3t,\;y=1-t,\;z=t$ :: This is the **line** where the planes meet.
+x Changing one row and then using the old version of it. || Rewrite the whole matrix after each stage.
+x Sign slips with $R_3-R_2$ when $R_2$ has negatives. || Write the subtraction out: $k-3-(-1)$.
+x "Redundant" and "inconsistent" the wrong way round. || $0=0$ is redundancy, infinitely many. $0=5$ is inconsistency, none. || 2022
+x Saying only "$k=2$". || Finish the thought: "when $k=2$ the last row gives $0=-1$, so there is no solution".
+a Just solve it || 2026-p1/2, 2022-p1/2
+a With an unknown constant: when is there no solution? || 2024-p2/3, 2021-p1/4, 2017/5, 2016/4
+a What kind of solution is it? || 2023-p1/3
+a Planes, and the line where they meet || 2025-p1/8, 2018/16
+n For which $a$ and $b$ does the system ending in $(0\;0\;a-3\,|\,b+1)$ have infinitely many solutions? || Both must vanish: $a=3$ **and** $b=-1$. With $a=3$ and any other $b$ there are none.
+n Solve a system, then again after 0.01 is added to one number, and comment. || If the two answers are far apart, say "the system is ill-conditioned, because a small change in the coefficients makes a large change in the solution". Those are the words to use.
+q The last row is $(0\;0\;0\,|\,0)$. So || *there are infinitely many solutions :: It adds no information, so one unknown stays free. || there are no solutions :: That is for $0=$ something that is not zero. || $x=y=z=0$ :: A row of zeros says nothing about the unknowns.
+q After $R_2\to R_2-3R_1$ on rows $R_1=(1,2|4)$, $R_2=(3,5|1)$, the new row is || *$(0,-1|-11)$ :: $5-6=-1$ and $1-12=-11$. || $(0,1|11)$ :: These signs are flipped: it is $R_2$ minus $3R_1$. || $(0,-1|1)$ :: Do it to the last column too.
+
+# m-matrices
+> A matrix is a machine that moves points. Multiplying matrices means doing one move after another, and the determinant tells you what happens to area.
+@lab matrix
+== The rules that are different
+- $AB$ and $BA$ are usually **not** the same. Keep the order.
+- $(AB)^{-1}=B^{-1}A^{-1}$ and $(AB)^T=B^TA^T$. Order reversed: socks go on before shoes, but come off after.
+- $\det(AB)=\det A\times\det B$.
+- $\det(kA)=k^n\det A$ for an $n\times n$ matrix, because every row gets the $k$.
+== Determinant and inverse
+$2\times2$: $ad-bc$, and $A^{-1}=\dfrac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$. If the determinant is 0 the matrix is **singular**: it squashes the plane flat, so nothing can undo it. For $3\times3$, expand along a row with signs $+\;-\;+$.
+== Transpose and orthogonal
+$A^T$ swaps rows and columns. A matrix is **orthogonal** if $A^TA=I$, which means $A^{-1}=A^T$. Rotations and reflections are orthogonal.
+== Standard moves
+- Rotation by $\theta$ anticlockwise: $\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$
+- Reflection in $y=x$: $\begin{pmatrix}0&1\\1&0\end{pmatrix}$, in the $x$-axis: $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$
+To build any of them: ask where $(1,0)$ and $(0,1)$ go, and write those as the **columns**. For "first $A$, then $B$" the matrix is $BA$: the first move sits next to the point.
+eg Using an equation for A || $A^2=4A-3I$. Express $A^{-1}$ and $A^3$ in terms of $A$ and $I$.
+. $3I=4A-A^2=A(4I-A)$ :: Get $I$ on its own. When you take $A$ out of $4A$, an $I$ is left, not 1.
+. $A^{-1}=\dfrac13(4I-A)$ :: Because $A$ times this is $I$.
+. $A^3=A\cdot A^2=4A^2-3A$
+. $=4(4A-3I)-3A=13A-12I$ :: Replace $A^2$ again.
+eg A combined move || Find the matrix for a reflection in the $x$-axis followed by a rotation of 90° anticlockwise, and say what single move it is.
+. $B=\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ first, then $C=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$
+. $CB=\begin{pmatrix}0&1\\1&0\end{pmatrix}$ :: Second times first.
+. A reflection in the line $y=x$ :: Its columns say $(1,0)\to(0,1)$ and $(0,1)\to(1,0)$.
+x Multiplying in the order you read it. || The first move goes on the **right**. || 2024
+x Forgetting to transpose when the question has $A^T$, or mixing it up with the inverse. || Rows become columns. No signs change. || 2025
+x $A^2=4A-3$. || It must be $3I$. You cannot take a number away from a matrix. || 2025
+x $\det(2A)=2\det A$. || For $3\times3$ it is $8\det A$.
+x "$ad-bc=0$, so no inverse", with no value found, or losing the minus in the middle term of a $3\times3$. || Signs go $+\;-\;+$ along the top row.
+a Determinant, inverse, and when there is no inverse || 2026-p1/5, 2025-p1/4, 2023-p2/3, 2022-p2/5, 2018/7
+a An equation like $A^2=pA+qI$ || 2025-p2/8, 2021-p2/5, 2016/7
+a Rotations and reflections, one after the other || 2024-p1/6, 2023-p1/9, 2018/11
+a Find an unknown matrix || 2024-p1/4, 2021-p1/2
+n $A$ is a rotation of 40° about the origin. What is $A^{9}$? || Nine turns of 40° is 360°, so $A^9=I$. No multiplying needed.
+n Show that $\begin{pmatrix}\frac35&-\frac45\\\frac45&\frac35\end{pmatrix}$ is orthogonal, and describe what it does. || $A^TA=I$ since $\tfrac9{25}+\tfrac{16}{25}=1$ and the other entries cancel. It is a rotation by $\cos^{-1}\tfrac35\approx53.1\degree$ anticlockwise.
+n Solve $AX=B$ for the matrix $X$. || Multiply by $A^{-1}$ **on the left** of both sides: $X=A^{-1}B$. $BA^{-1}$ would be wrong.
+q $(AB)^{-1}$ equals || *$B^{-1}A^{-1}$ :: $AB\,B^{-1}A^{-1}=A\,I\,A^{-1}=I$. || $A^{-1}B^{-1}$ :: The middle does not cancel: $AB\,A^{-1}B^{-1}$ is stuck. || $\dfrac{1}{AB}$ :: You cannot divide by a matrix.
+q A $2\times2$ matrix has determinant 0. What does it do to a square? || *Squashes it onto a line or a point :: The area becomes 0. || Leaves it alone :: That is the identity, determinant 1. || Turns it round :: A rotation has determinant 1.
+
+# m-vector-products
+> The scalar product measures how much two vectors agree. The vector product gives a third direction at right angles to both. The scalar triple product gives a volume.
+== Scalar product
+$\mathbf a\cdot\mathbf b=a_1b_1+a_2b_2+a_3b_3=|\mathbf a||\mathbf b|\cos\theta$. The answer is a **number**. It is 0 when they are at right angles.
+== Vector product
+$\mathbf a\times\mathbf b$ is a **vector**, at right angles to both, with length $|\mathbf a||\mathbf b|\sin\theta$. That length is the area of the parallelogram they make.
+@lab cross
+Order matters: $\mathbf b\times\mathbf a=-\mathbf a\times\mathbf b$.
+== Scalar triple product
+$\mathbf a\cdot(\mathbf b\times\mathbf c)$ is base area times height, so its size is the **volume** of the box with those three edges (a parallelepiped). You can do it in one go as a $3\times3$ determinant with the three vectors as rows. If it is 0 the box is flat: the three vectors lie in one plane.
+eg A triple product and its meaning || $\mathbf u=\mathbf i+2\mathbf k$, $\mathbf v=3\mathbf i+\mathbf j$, $\mathbf w=2\mathbf j+\mathbf k$. Find $\mathbf u\cdot(\mathbf v\times\mathbf w)$ and say what its size means.
+. $\begin{vmatrix}1&0&2\\3&1&0\\0&2&1\end{vmatrix}$ :: Fill in 0 for a missing letter.
+. $=1(1-0)-0+2(6-0)=13$ :: Signs go $+\;-\;+$.
+. The parallelepiped with edges $\mathbf u,\mathbf v,\mathbf w$ has volume 13 cubic units
+eg Area of a triangle || $A(1,0,2)$, $B(3,1,2)$, $C(1,2,5)$. Find the area of the triangle.
+. $\overrightarrow{AB}=(2,1,0)$ and $\overrightarrow{AC}=(0,2,3)$ :: Both from the same corner.
+. $\overrightarrow{AB}\times\overrightarrow{AC}=(3,-6,4)$
+. Length $\sqrt{9+36+16}=\sqrt{61}$, so the area is $\dfrac{\sqrt{61}}2$ :: The triangle is half the parallelogram.
+x Forgetting the minus on the $\mathbf j$ part. || $+\mathbf i\;-\mathbf j\;+\mathbf k$. Check with a dot product: it must be 0 with both vectors.
+x Giving a vector for a scalar product, or a number for a vector product. || Dot gives a number. Cross gives a vector.
+x Giving a negative volume. || The triple product can be negative. The volume is its size.
+x Position vectors used instead of the vectors between points. || Take away: $\overrightarrow{AB}=\mathbf b-\mathbf a$.
+a Work out a scalar triple product and say what it means || 2014/5, 2010/6
+a More often the cross product is a step in a plane question || 2026-p2/14, 2024-p2/14, 2021-p2/12
+n Find $k$ so that $(1,2,k)$, $(0,1,1)$ and $(2,0,1)$ lie in one plane. || Triple product zero: $1(1)-2(0-2)+k(0-2)=5-2k=0$, so $k=\dfrac52$.
+n Find a unit vector at right angles to both $\mathbf i+\mathbf j$ and $\mathbf j+\mathbf k$. || Cross product $(1,-1,1)$, divided by its length: $\dfrac1{\sqrt3}(1,-1,1)$. The opposite one works too.
+q $\mathbf a\cdot(\mathbf b\times\mathbf c)=0$, with none of them zero. So || *they lie in one plane :: The box has no volume. || they are all at right angles :: Then the box would have a large volume. || $\mathbf b$ and $\mathbf c$ must be parallel :: That is one way to get 0, but not the only one.
+q $\mathbf a\times\mathbf a$ is || *$\mathbf 0$ :: No angle between them, so no area. || $|\mathbf a|^2$ :: That is $\mathbf a\cdot\mathbf a$. || $\mathbf a^2$ :: There is no such thing. Say dot or cross.
+
+# m-lines-planes
+> A line needs a point and a direction **along** it. A plane needs a point and a direction **at right angles** to it, called the normal.
+@lab planeline
+== Three ways to write a line
+Through $(1,2,3)$ with direction $(4,-1,2)$:
+- Vector: $\mathbf r=(\mathbf i+2\mathbf j+3\mathbf k)+t(4\mathbf i-\mathbf j+2\mathbf k)$
+- Parametric: $x=1+4t,\;y=2-t,\;z=3+2t$
+- Symmetric: $\dfrac{x-1}4=\dfrac{y-2}{-1}=\dfrac{z-3}2$
+Parametric is nearly always the most useful one.
+== Planes
+$ax+by+cz=d$, and the normal is $(a,b,c)$. Given three points, find two vectors **in** the plane and cross them to get the normal. Then put any one point in to get $d$.
+@lab cross a1=3 a2=0 a3=1 b1=1 b2=2 b3=0
+== Which angle do you want?
+- Two planes: the angle between their **normals**.
+- A line and a plane: find the angle with the **normal**, then take it from 90°.
+- Two lines: the angle between their directions.
+If it asks for the acute angle and yours is bigger than 90°, take it from 180°.
+== Do two lines meet?
+Use **different letters** for the two parameters. Solve two of the three equations, then check that the third one works. Parallel: directions are multiples. Not parallel and no meeting point: **skew**.
+eg Plane, then where a line meets it || Find the plane through $A(1,1,0)$, $B(2,0,1)$, $C(0,2,3)$, and where the line $x=t,\;y=1+t,\;z=3-t$ meets it.
+. $\overrightarrow{AB}=(1,-1,1)$, $\overrightarrow{AC}=(-1,1,3)$
+. Normal $=(-4,-4,0)$, so use $(1,1,0)$ :: Any multiple of a normal is a normal. Smaller is easier.
+. $x+y=d$, and $A$ gives $d=2$, so $x+y=2$ :: Check $B$ and $C$: $2+0$ and $0+2$. Good.
+. Put the line in: $t+1+t=2$, so $t=\dfrac12$
+. The point is $\left(\dfrac12,\dfrac32,\dfrac52\right)$ :: Put $t$ back into the line.
+eg Angle between a line and a plane || Find the acute angle between the line with direction $(2,1,2)$ and the plane $x+2y+2z=5$.
+. The normal is $\mathbf n=(1,2,2)$, straight from the equation
+. $\cos\theta=\dfrac{\mathbf d\cdot\mathbf n}{|\mathbf d||\mathbf n|}=\dfrac{8}{3\times3}$, so $\theta=27.3\degree$ :: This is the angle with the **normal**, not with the plane.
+. $90\degree-27.3\degree=62.7\degree$ with the plane :: The normal stands straight up from the plane, so take it from 90°.
+x Giving the angle with the normal as the angle with the plane. || Take it from 90°. || 2026
+x Same letter $t$ for two lines. || They can pass the same place at different "times". Use $t$ and $s$.
+x "They do not meet" without showing it. || Get to something impossible, such as $0=5$, and say what that means. || 2024
+x Leaving the line where two planes meet as two equations. || Let $z=t$, find $x$ and $y$, and write all three.
+a Plane through three points, then a line || 2026-p2/14, 2024-p2/14
+a Line meets plane || 2025-p1/8, 2017/15, 2019/15
+a Two planes: the line and the angle || 2018/16, 2019/15
+a Do two lines meet? || 2016/14
+a Something new: planes touching a sphere || 2021-p2/12
+n Find the shortest distance from $(3,1,4)$ to the plane $x+2y+2z=4$. || Go along the normal: $(3+t,1+2t,4+2t)$. In the plane: $13+9t=4$, so $t=-1$. The distance is $|t|\,|\mathbf n|=1\times3=3$.
+n Show that a line lies **in** a plane, not just parallel to it. || Put the line into the plane. The $t$ cancels, and you get something always true, such as $5=5$. If you got $0=5$ it would be parallel and separate.
+q The plane $2x-y+3z=7$ has normal || *$(2,-1,3)$ :: The numbers in front of $x$, $y$, $z$. || $(2,1,3)$ :: Keep the minus. || $(2,-1,7)$ :: 7 fixes how far away it is, not which way it faces.
+q You put a line into a plane and get $0=5$. The line || *is parallel to the plane and never meets it :: No value of $t$ works. || lies in the plane :: That would give something true, such as $5=5$. || meets it at $t=5$ :: There is no $t$ left in the equation.
+
+# m-complex-algebra
+> $i$ is a number with $i^2=-1$. Treat it like any letter, then tidy up $i^2$, and compare real parts with real parts and imaginary with imaginary.
+== The four operations
+Add and multiply just as with surds. To divide, multiply top and bottom by the **conjugate** of the bottom (change the sign of the imaginary part). It works because $(a+bi)(a-bi)=a^2+b^2$, which is real and always positive.
+== On a diagram
+$a+bi$ is the point $(a,b)$ on an Argand diagram. The conjugate is its mirror image in the real axis. The **modulus** is the distance from 0, and the **argument** is the angle from the positive real axis, between $-\pi$ and $\pi$.
+@lab argand k=pow n=2 r=1.2 a=30
+== Roots come in pairs
+If a polynomial has **real** coefficients and $2+3i$ is a root, then $2-3i$ is too. Multiply the two factors at once: $z^2-(\text{sum})z+(\text{product})=z^2-4z+13$. Then divide by that quadratic to find the rest.
+== Equating parts
+If two complex numbers are equal, their real parts are equal **and** their imaginary parts are equal. One complex equation is two real ones.
+eg Find all the roots || $z=1+2i$ is a root of $z^4-2z^3+z^2+8z-20=0$. Find the others.
+. $1-2i$ is also a root, since the coefficients are real :: Give the reason.
+. Quadratic factor: sum 2, product 5, so $z^2-2z+5$
+. Divide: $(z^2-2z+5)(z^2-4)$ :: Check the $z$ term: $-2z\times-4=8z$. Good.
+. $z=\pm2$, so the roots are $1\pm2i$, $2$ and $-2$
+eg Square root by comparing parts || Find the square roots of $5+12i$.
+. Let $(x+iy)^2=5+12i$, with $x,y$ real, so $x^2-y^2=5$ and $2xy=12$ :: Two equations from one.
+. $y=\dfrac6x$: $x^2-\dfrac{36}{x^2}=5$, so $x^4-5x^2-36=0$
+. $(x^2-9)(x^2+4)=0$, so $x=\pm3$ :: $x$ is real, so $x^2=-4$ is no good.
+. $\pm(3+2i)$ :: When $x=3$, $y=2$. When $x=-3$, $y=-2$.
+x Multiplying by the number itself instead of its conjugate. || Change the sign in the middle, and do it to top **and** bottom. || 2025
+x Using synthetic division with a complex root. || It works but is slow and easy to get wrong. Make the real quadratic from the pair. || 2026
+x Listing the factors when it asked for the roots. || "Roots" means values: $z=\dots$
+x Saying the conjugate is a root without saying why. || "Because the coefficients are real."
+a A given root of a cubic or quartic || 2026-p1/7, 2022-p2/7, 2017/17
+a Divide or multiply into $a+ib$ || 2025-p1/3, 2022-p1/3, 2018/4
+a Equations with $\bar z$, or compare parts || 2024-p2/12, 2021-p2/7, 2023-p2/14
+a Conjugates with arguments and modulus || 2025-p2/18
+n Solve $z+2\bar z=9+4i$. || Let $z=x+iy$. $3x-iy=9+4i$, so $x=3$ and $y=-4$: $z=3-4i$.
+n A cubic with real coefficients has roots $3$ and $1-i$. Write it down. || The third root is $1+i$. $(z-3)(z^2-2z+2)=z^3-5z^2+8z-6$.
+n Find real $k$ so that $\dfrac{k+i}{1-2i}$ is real. || Multiply by $1+2i$: the imaginary part is $\dfrac{2k+1}5=0$, so $k=-\dfrac12$.
+q $(3+4i)(3-4i)$ is || *25 :: $9+16$, since $-16i^2=+16$. || $-7$ :: You forgot that $i^2=-1$ turns the minus into a plus. || $9-16i$ :: $4i\times4i=16i^2$, which is real.
+q Which cannot happen for a cubic with real coefficients? || *Roots $2$, $3$ and $i$ :: $i$ would need $-i$ as well. || Roots $2$, $i$ and $-i$ :: One real root and a pair is normal. || Three real roots :: That is fine too.
+
+# m-complex-polar
+> Write a complex number as a distance and an angle, and multiplying becomes easy: multiply the distances, **add** the angles.
+@lab argand
+== Getting into polar form
+$z=r(\cos\theta+i\sin\theta)$ with $r=|z|$. **Draw the point first.** $\tan^{-1}\dfrac ba$ only gives an angle for the right-hand side. If the point is on the left, add or take away $\pi$.
+@@quadrants
+== De Moivre's theorem
+$$[r(\cos\theta+i\sin\theta)]^n=r^n(\cos n\theta+i\sin n\theta)$$
+It is only "multiply distances, add angles", done $n$ times.
+== Roots
+$w^n=z$ has $n$ answers, spread equally round a circle, because adding a whole turn to $\theta$ makes no difference to $z$ but does to $\dfrac\theta n$. Write $\theta+2k\pi$ **first**, then divide by $n$.
+== Trig identities
+Expand $(\cos\theta+i\sin\theta)^3$ with the binomial theorem and also with de Moivre. The two answers are equal, so real parts match (giving $\cos3\theta$) and imaginary parts match (giving $\sin3\theta$).
+== Loci
+@lab locus
+eg A power || Write $z=-1+\sqrt3\,i$ in polar form and find $z^6$.
+. $r=\sqrt{1+3}=2$. The point is up and to the left :: Second quadrant.
+. $\tan^{-1}\sqrt3=\dfrac\pi3$, so $\theta=\pi-\dfrac\pi3=\dfrac{2\pi}3$
+. $z^6=2^6(\cos4\pi+i\sin4\pi)=64$ :: $4\pi$ is two whole turns.
+eg Cube roots || Solve $z^3=8i$.
+. $8i=8\left(\cos\dfrac\pi2+i\sin\dfrac\pi2\right)$
+. $z=2\left(\cos\dfrac{\frac\pi2+2k\pi}3+i\sin\dfrac{\frac\pi2+2k\pi}3\right)$, $k=0,1,2$ :: Add $2k\pi$, then divide.
+. Angles $\dfrac\pi6,\;\dfrac{5\pi}6,\;\dfrac{3\pi}2$
+. $z=\sqrt3+i,\;-\sqrt3+i,\;-2i$ :: They are 120° apart. A quick sketch checks it.
+eg Triple angle || Express $\cos3\theta$ in terms of $\cos\theta$.
+. $(c+is)^3=c^3+3ic^2s-3cs^2-is^3$ :: $i^2=-1$ and $i^3=-i$.
+. Real parts: $\cos3\theta=c^3-3cs^2$
+. $=c^3-3c(1-c^2)=4\cos^3\theta-3\cos\theta$
+x The argument in the wrong quadrant. || Sketch the point. Then decide the angle.
+x Dividing the angle by $n$ and then adding $2k\pi$. || Add first, divide after. Or all your roots come out the same.
+x Not using exact trig values in the non-calculator paper. || Know $\dfrac\pi6,\dfrac\pi4,\dfrac\pi3$. || 2026
+x Calling $\arg z=\theta$ a full line. || It is a half-line from the origin, and the origin itself is left out.
+a Polar form, then a power || 2026-p1/3, 2024-p1/2, 2023-p1/6, 2016/8
+a Roots, often with a diagram || 2025-p2/18, 2021-p2/13, 2019/18
+a An identity from de Moivre and the binomial theorem || 2022-p2/12
+a A locus || 2018/10
+n Describe and find the equation of $|z-2|=|z+4i|$. || Same distance from $2$ and from $-4i$: the perpendicular bisector. $(x-2)^2+y^2=x^2+(y+4)^2$ gives $-4x+4=8y+16$, so $x+2y+3=0$.
+n One fourth root of a number is $1+i$. Write down the others and the number. || Turn by 90° each time: $-1+i$, $-1-i$, $1-i$. The number is $(1+i)^4=-4$.
+n For which $n$ is $\left(\cos\dfrac\pi{10}+i\sin\dfrac\pi{10}\right)^n$ real? || $\sin\dfrac{n\pi}{10}=0$, so $n$ is a multiple of 10.
+q $\arg(-1-i)$ is || *$-\dfrac{3\pi}4$ :: Bottom left. Going clockwise from the right, it is 135°. || $\dfrac\pi4$ :: That is what the calculator says, but it points the opposite way. || $\dfrac{3\pi}4$ :: That is top left.
+q If $|z|=2$ and $\arg z=40\degree$ then $z^3$ has || *modulus 8, argument 120° :: Cube the modulus, triple the angle. || modulus 6, argument 120° :: The modulus is multiplied by itself: $2^3$. || modulus 8, argument 64000° :: Angles add. They do not multiply.

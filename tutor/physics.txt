@@ -1,0 +1,716 @@
+// Physics lessons. How a lesson is written is explained at the top of the tutorText.js section of index.html.
+
+# p-kinematics
+> Displacement, velocity and acceleration are the same movement seen three ways. Differentiate to go from one to the next, integrate to go back.
+@lab motion
+== Down and up the ladder
+$$s\;\xrightarrow{\;d/dt\;}\;v\;\xrightarrow{\;d/dt\;}\;a\qquad\qquad a\;\xrightarrow{\;\int dt\;}\;v\;\xrightarrow{\;\int dt\;}\;s$$
+Going up you need a constant, found from the starting values. Between two times, use limits instead.
+== The equations of motion
+$v=u+at$, $s=ut+\tfrac12at^2$ and $v^2=u^2+2as$ only work when $a$ is **constant**. If you are given $v$ or $a$ with a $t$ in it, use calculus.
+== On graphs
+- Slope of displacement-time is velocity. Slope of velocity-time is acceleration.
+- Area under velocity-time is displacement. Area under acceleration-time is **change in** velocity.
+eg Velocity function || A car's velocity is $v=0.6t^2+2t$ for the first 5 s. Find its acceleration at 3 s and its displacement at 5 s.
+. $a=\dfrac{dv}{dt}=1.2t+2$ :: Write the start of the relationship. It is marked.
+. $a=1.2(3)+2=5.6$ m s$^{-2}$
+. $s=\displaystyle\int_0^5(0.6t^2+2t)\,dt=\left[0.2t^3+t^2\right]_0^5$ :: Area under the graph.
+. $s=25+25=50$ m
+eg Derive an equation || Show that $s=ut+\tfrac12at^2$, starting from $a=\dfrac{dv}{dt}$.
+. $\displaystyle\int dv=\int a\,dt$, so $v=at+c$. At $t=0$, $v=u$, so $v=u+at$ :: Say that $a$ is constant and say where $u$ comes from.
+. $\dfrac{ds}{dt}=u+at$, so $s=ut+\tfrac12at^2+k$
+. At $t=0$, $s=0$, so $k=0$ and $s=ut+\tfrac12at^2$
+x Using $s=ut+\tfrac12at^2$ with an acceleration that changes. || If $v$ has $t^2$ (or anything but plain $t$) in it, integrate.
+x In a "show" question, starting in the middle. || Begin with the relationship, substitute, and finish with the given answer **and its unit**. || 2025
+x Leaving out the constant in a derivation. || Put it in, then say why it is $u$ or 0.
+a Acceleration by differentiating, displacement by integrating || 2026/1, 2025/1, 2024/1, 2023/1, 2021/1, 2018/1, 2016/1
+a With a sketch or a time to find || 2022/1, 2019/1
+n The acceleration is $a=8-2t$ and it starts at 3 m s⁻¹. What is its greatest velocity? || Greatest when $a=0$, at $t=4$. $v=3+8t-t^2$, so $v=19$ m s$^{-1}$.
+n A graph of $v$ against $t$ is a curve. How would you find the acceleration at 2 s without an equation? || Draw a tangent at 2 s and find its gradient. Not $v\div t$, which gives something else.
+q $s=2t^3$. The acceleration at $t=2$ is || *24 m s⁻² :: $v=6t^2$, $a=12t$. || 12 m s⁻² :: You found 12, but forgot the $t$. || 24 m s⁻¹ :: Right number. That unit is for speed.
+q Area under an acceleration-time graph gives || *change in velocity :: Add the starting velocity to get the final one. || displacement :: That is under velocity-time. || final velocity :: Only if it started from rest.
+
+# p-angular-motion
+> Spinning has its own version of every equation you know. Swap $s$ for $\theta$, $v$ for $\omega$ and $a$ for $\alpha$.
+@lab disc
+== The two sets side by side
+- $v=u+at$ becomes $\omega=\omega_0+\alpha t$
+- $s=ut+\tfrac12at^2$ becomes $\theta=\omega_0t+\tfrac12\alpha t^2$
+- $v^2=u^2+2as$ becomes $\omega^2=\omega_0^2+2\alpha\theta$
+And the way across is always times $r$: $s=r\theta$, $v=r\omega$, $a_t=r\alpha$. These only work in **radians**.
+Changing to radians: 1 turn $=2\pi$. From rpm: $\times2\pi\div60$.
+== Two different accelerations
+- **Tangential** $a_t=r\alpha$: along the edge, only when it speeds up or slows down.
+- **Radial (centripetal)** $a_r=\dfrac{v^2}r=r\omega^2$: towards the centre, **always** there when something goes in a circle.
+Why is there an acceleration at a steady speed? Because the **direction** of the velocity keeps changing.
+== The central force is made by something
+Tension, friction, weight, a wall's push. In a vertical circle, at the bottom $T-mg=\dfrac{mv^2}r$ and at the top $T+mg=\dfrac{mv^2}r$.
+@lab conical
+@lab loop
+eg A spin dryer || A drum speeds up from rest to 1200 rpm in 20 s. Find its angular acceleration and the number of turns.
+. $\omega=\dfrac{1200\times2\pi}{60}=126$ rad s$^{-1}$
+. $\alpha=\dfrac{\omega-\omega_0}t=\dfrac{125.7}{20}=6.28$ rad s$^{-2}$ :: Keep the unrounded number in the calculator.
+. $\theta=\tfrac12\alpha t^2=\tfrac12(6.283)(20)^2=1257$ rad
+. $\div2\pi=200$ turns
+eg Conical pendulum || A 0.5 kg ball on a string goes in a flat circle of radius 0.4 m at 2 m s⁻¹. What angle does the string make with the vertical?
+. Up: $T\cos\theta=mg$. In: $T\sin\theta=\dfrac{mv^2}r$ :: The sideways part of the tension **is** the central force.
+. Divide: $\tan\theta=\dfrac{v^2}{gr}=\dfrac4{3.92}$
+. $\theta=45.6\degree$ :: The mass cancelled.
+x People on a spinning wall fall because "centripetal force gets smaller". || Say the chain: slower, so less push from the wall is needed, so less friction, so friction **no longer balances the weight**. || 2025
+x Drawing "centripetal force" as an extra arrow. || Draw only real forces, starting from the object and touching it. || 2024
+x An object let go flies "outwards". || It goes in a straight line along the **tangent**, because no force acts to bend its path.
+x Degrees or rpm left in the equations. || Radians and rad s$^{-1}$ first.
+a Angular equations of motion || 2022/2, 2021/2, 2025/2, 2023/2
+a Conical pendulum and spinning rides || 2024/2, 2019/2, 2016/2
+a Vertical circle: tension, least speed || 2026/2, 2017/2
+a Friction on a bend, or a frame of reference || 2018/2, 2019/4
+n The conical pendulum above slows down. What happens to the angle and the tension, and why? || A smaller central force is needed, so $T\sin\theta$ gets smaller. $T\cos\theta$ must still equal $mg$. So the angle gets smaller and the tension gets smaller, down to $mg$.
+n A disc slows steadily. Describe the acceleration of a point on its edge. || Two parts at right angles: $r\alpha$ backwards along the edge, and $r\omega^2$ inwards, getting smaller as it slows. The total is $\sqrt{a_t^2+a_r^2}$.
+q Two dots are on a spinning disc, one twice as far out. The outer one has || *the same $\omega$ but twice the $v$ :: Same angle per second, longer path. || twice the $\omega$ :: They go round together. || the same $v$ :: It has a longer circle to do in the same time.
+q A car goes round a bend at a steady speed. Its acceleration is || *towards the centre :: The direction of the velocity is changing. || zero :: Speed is steady, but velocity is not. || forwards :: That would make it faster.
+
+# p-rotational-dynamics
+> Torque is to spinning what force is to moving, and moment of inertia is to spinning what mass is to moving.
+== Torque and moment of inertia
+$\tau=Fr$ (force at right angles to the radius) and $\tau=I\alpha$.
+$I$ says how hard it is to change the spin. It depends on the mass **and how far out the mass is**, about a given axis. For a point, $I=mr^2$. For several points, add them. For whole shapes:
+- Rod about its centre $\tfrac1{12}ml^2$, rod about its end $\tfrac13ml^2$
+- Disc about its centre $\tfrac12mr^2$, sphere about its centre $\tfrac25mr^2$
+== Unbalanced torque
+There is often friction. Then $\tau_{\text{applied}}-\tau_{\text{friction}}=I\alpha$.
+== Angular momentum
+$L=I\omega$, or $mvr$ for a point. **In the absence of external torques, total angular momentum is conserved.** Bring the arms in: $I$ goes down, so $\omega$ goes up.
+@lab skater
+== Rolling
+Rolling needs two kinds of kinetic energy at once: $mgh=\tfrac12mv^2+\tfrac12I\omega^2$, with $v=r\omega$. The bigger the share that goes into spin, the slower it arrives.
+@lab roll
+eg Torque with friction || A 4 kg solid disc of radius 0.3 m is pulled by a 10 N force at its edge. The frictional torque is 1.2 N m. Find $\alpha$.
+. $I=\tfrac12mr^2=\tfrac12(4)(0.3)^2=0.18$ kg m$^2$
+. Unbalanced torque $=10\times0.3-1.2=1.8$ N m :: Take off friction **before** dividing.
+. $\alpha=\dfrac{\tau}I=\dfrac{1.8}{0.18}=10$ rad s$^{-2}$
+eg Something dropped on || A 2.0 kg disc of radius 0.20 m spins freely at 5.0 rad s⁻¹. A 0.10 kg lump lands on it 0.15 m from the centre and sticks. Find the new angular velocity.
+. $I_1=\tfrac12(2.0)(0.20)^2=0.040$ kg m$^2$
+. $I_2=0.040+0.10(0.15)^2=0.04225$ :: The lump is a point mass.
+. $I_1\omega_1=I_2\omega_2$ so $\omega_2=\dfrac{0.040\times5.0}{0.04225}=4.7$ rad s$^{-1}$
+. Kinetic energy falls from 0.50 J to 0.47 J :: Lost as the lump is dragged up to speed.
+eg Rolling down || A solid sphere rolls from rest down a slope of height 1.0 m. Find its speed at the bottom.
+. $mgh=\tfrac12mv^2+\tfrac12\left(\tfrac25mr^2\right)\left(\dfrac vr\right)^2$
+. $gh=\tfrac12v^2+\tfrac15v^2=\tfrac7{10}v^2$ :: Mass and radius both cancel.
+. $v=\sqrt{\dfrac{10\times9.8\times1.0}7}=3.7$ m s$^{-1}$
+x Stating conservation of angular momentum with no condition. || Add "in the absence of external torques". The mark is for that. || 2025
+x Using all of $mgh$ as $\tfrac12mv^2$ for something that rolls. || Put in $\tfrac12I\omega^2$ too.
+x The wrong shape's $I$, or the wrong axis. || Check: rod by its **end** or by its centre?
+x Saying kinetic energy is conserved when a skater pulls in. || It goes up: the skater's muscles do work. $L$ stays the same.
+a Moment of inertia, torque and α || 2026/3, 2025/2, 2024/3, 2022/3, 2021/3, 2018/3
+a Conservation of angular momentum || 2025/3, 2023/3, 2021/3, 2019/3, 2017/3
+a Energy of spinning things || 2018/3, 2023/3, 2016/16
+n A star of radius $7\times10^8$ m shrinks to a neutron star of radius $1\times10^4$ m, keeping its mass. By how much does it spin faster? || $\tfrac25mr^2\omega$ stays the same, so $\omega$ goes up by $\left(\dfrac{7\times10^8}{10^4}\right)^2=4.9\times10^9$ times. That is why pulsars spin so fast.
+n A hoop, a solid disc and a sphere roll down the same slope. What is the order, and does mass matter? || Sphere, disc, hoop. The hoop has all of its mass far out, so the greatest share goes into spin. Mass and radius make no difference.
+n A string is wrapped round a wheel. Pulling with 10 N gives a greater α than hanging a 10 N weight on it. Why? || The weight accelerates downwards, so the tension is **less** than 10 N, so the torque is smaller.
+q Two wheels have the same mass and radius. One has its mass near the rim. That one || *has more $I$ and is harder to spin up :: Distance counts twice, as $r^2$. || is easier to spin up :: The opposite. || is the same :: The same mass, but in a different place.
+q A skater pulls in both arms. What goes up? || *$\omega$ and the rotational kinetic energy :: $L$ stays, $E=\tfrac12L\omega$ rises. || $L$ :: No outside torque, so it cannot change. || $I$ :: It goes down, because mass moved inwards.
+
+# p-gravitation
+> Every mass sits in an energy well. Potential tells you how deep you are, and escape velocity is what you need to climb right out.
+== Force and field
+$F=\dfrac{GMm}{r^2}$, with $r$ from **centre to centre**. Field strength is the gravitational force on **unit mass**.
+@@gravity-lines
+== Potential
+$$V=-\frac{GM}r\qquad E_P=Vm=-\frac{GMm}r$$
+Gravitational potential is **the work done in moving unit mass from infinity to that point**. Why negative? At infinity it is 0, and it gets less as you fall in. So further out means a bigger (less negative) number. The path taken makes no difference.
+== Orbits
+Gravity is the only force, and it is the central force:
+$$\frac{GMm}{r^2}=\frac{mv^2}r=mr\omega^2=mr\left(\frac{2\pi}T\right)^2$$
+Choose the version with what you know. Higher orbits are **slower**, and take longer.
+@lab orbit
+== Escape velocity
+The **minimum** velocity to escape to infinity, arriving with zero kinetic energy. Derive it from total energy = 0:
+$\tfrac12mv^2-\dfrac{GMm}r=0$, so $v=\sqrt{\dfrac{2GM}r}$. It does not depend on $m$.
+eg Raising a satellite || A 500 kg satellite is lifted from the Earth's surface to 600 km up. Find the change in potential energy, and its orbital speed there. ($M=6.0\times10^{24}$ kg, $R=6.4\times10^6$ m)
+. Surface: $V=-\dfrac{GM}R=-6.25\times10^7$ J kg$^{-1}$
+. $r=6.4\times10^6+0.6\times10^6=7.0\times10^6$ m, so $V=-5.72\times10^7$ J kg$^{-1}$ :: Add the radius.
+. $\Delta E_P=m\Delta V=500\times(-5.717+6.253)\times10^7=2.7\times10^9$ J :: Positive: it went up. Not $mgh$, because $g$ changes.
+. $v=\sqrt{\dfrac{GM}r}=7.6\times10^3$ m s$^{-1}$
+x Saying potential energy increases as an object gets closer. || As $r$ gets smaller, $-\dfrac{GMm}r$ gets **more negative**, so it decreases. || 2024
+x Losing the minus, or subtracting in the wrong order for a change. || Final minus initial, with both signs in. Then check: moving out must be positive. || 2026
+x Height used instead of $r$. || $r$ is from the centre of the planet.
+x In a derivation, starting from $v=\sqrt{\frac{2GM}r}$. || Start from energy: "total energy is zero at infinity".
+a Orbit speed, period or mass || 2026/4, 2024/4, 2022/4, 2018/4, 2017/4
+a Potential and changes in energy || 2026/4, 2024/4, 2023/4, 2021/4, 2019/5, 2017/4
+a Escape velocity: derive it, use it || 2025/4, 2024/4, 2023/4, 2018/4, 2017/5, 2016/3
+n The total energy of a satellite is $-\dfrac{GMm}{2r}$. Show it, and say why a satellite that loses energy speeds up. || $E_K=\tfrac12mv^2=\dfrac{GMm}{2r}$, plus $E_P=-\dfrac{GMm}r$. Losing energy means $E$ more negative, so $r$ smaller, so $v=\sqrt{GM/r}$ is **bigger**. It loses twice as much potential energy as it gains in kinetic.
+n Where between the Earth and the Moon is the field strength zero? Is the potential zero there? || Where the two pulls are equal and opposite, nearer the Moon. The potential is not zero: both potentials are negative and they **add**.
+n A rocket is fired at half its escape velocity. How far does it get from the centre of the planet? || $\tfrac12mv^2=\tfrac14\dfrac{GMm}R$. So $-\dfrac{GMm}r=-\tfrac34\dfrac{GMm}R$ and $r=\tfrac43R$.
+q A satellite moves to a higher orbit. Its speed || *goes down :: $v=\sqrt{GM/r}$. || goes up :: It is the total energy that goes up. || stays the same :: Try the slider in the orbit experiment.
+q Potential at the surface is $-60$ MJ kg⁻¹. The energy a 2 kg mass needs to escape is || *120 MJ :: From $-120$ MJ up to 0. || 60 MJ :: That is for each kilogram. || $-120$ MJ :: That is what it has. It **needs** the opposite.
+
+# p-general-relativity
+> Mass bends spacetime, and things simply follow the bends. What we call gravity is that bending.
+== Special or general?
+Special relativity is about frames that do **not** accelerate (inertial). General relativity is about frames that do (non-inertial), and gravity.
+== The equivalence principle
+You cannot tell the difference between the effects of a uniform gravitational field and a constant acceleration.
+@lab lift
+So anything that happens in an accelerating rocket happens in gravity too: light bends, and clocks lower down run slower.
+== Time near a mass
+Time passes more **slowly** where the gravitational field is stronger, that is, deeper in. A clock on a mountain runs faster than one at sea level. GPS satellites' clocks have to be corrected for this.
+@lab clocks
+== Curved spacetime
+Spacetime is three dimensions of space and one of time together. Freely moving objects, and light, follow a **geodesic**: the shortest path between two points in spacetime. The Earth goes round the Sun because spacetime there is curved, not because a force pulls it.
+== World lines
+Time goes up, position goes across.
+@@three-world-lines
+Straight up is still. Straight and sloping is a constant velocity. **Curved** is accelerating.
+== Black holes
+The Schwarzschild radius is the distance from the centre (singularity) to the **event horizon**, where escape velocity equals the speed of light:
+$$r=\frac{2GM}{c^2}$$
+To a distant observer, time appears **frozen** at the event horizon.
+eg How big is it? || Find the Schwarzschild radius of a black hole with ten times the Sun's mass ($M_\odot=2.0\times10^{30}$ kg).
+. $r=\dfrac{2GM}{c^2}=\dfrac{2\times6.67\times10^{-11}\times2.0\times10^{31}}{(3.00\times10^8)^2}$ :: Remember to square $c$.
+. $r=3.0\times10^4$ m, 30 km :: The Earth's would be about 9 mm.
+eg Explaining in words || Two clocks, one at the bottom and one at the top of a tall tower, start together. A year later, which is behind and why?
+. The one at the bottom is behind
+. The gravitational field is stronger there (it is closer to the Earth)
+. Time passes more slowly in a stronger field :: Three separate points: which, where, why.
+x "Time increases" or "time gets faster". || Say "the **rate** at which time passes is greater", and compared with **what**. || 2025
+x Getting the way a GPS clock must be adjusted the wrong way round. || Higher up means its clock runs faster, so it must be slowed to match one on the ground. || 2024
+x "The event horizon is the edge of the black hole." || Say what is special: the escape velocity there is the speed of light, so nothing can get out from inside. || 2026
+x Describing gravity as a force pulling, when the question says "in terms of general relativity". || Use the words mass, curves, spacetime, geodesic.
+a Equivalence principle || 2026/5, 2019/6, 2016/5
+a Time dilation near a mass || 2026/5, 2025/4, 2024/5, 2021/4, 2016/5
+a Schwarzschild radius || 2026/5, 2024/5, 2022/5, 2018/5
+a Curved spacetime and world lines, including open-ended || 2023/5, 2021/5, 2019/6
+n Draw the world line of a ball thrown up and caught. || A curve that leaves the time axis and comes back to it. It is never straight, because the ball accelerates all the way. It never goes level: that would be moving with no time passing.
+n Explain gravitational lensing using geodesics. || A massive object curves spacetime. Light follows a geodesic through it, so its path from a far star is bent, and the star can look moved, or appear more than once.
+n In what ways is a coin rolling round a funnel **not** a good model of spacetime? || It uses the Earth's gravity to pull the coin down. It has friction, so the coin spirals in. It shows only two dimensions of space, and nothing about time.
+q In a lift with no windows you feel your normal weight. You || *cannot tell if you are at rest on Earth or accelerating in space :: That is the equivalence principle. || must be on Earth :: A rocket at 9.8 m s⁻² feels the same. || must be moving up :: A constant speed feels like being at rest.
+q A curved world line means the object is || *accelerating :: Its velocity is changing. || moving at constant velocity :: That is straight and sloping. || near a black hole :: Not necessarily.
+
+# p-stellar
+> A star is a balance between gravity squeezing in and hot gas pushing out. Its colour tells you its temperature, and its brightness and distance tell you its power.
+== Three relationships
+- Power from each square metre: $\dfrac PA=\sigma T^4$ (star taken as a black body)
+- Total power, luminosity: $L=4\pi r^2\sigma T^4$ with $r$ the **radius of the star**
+- What reaches us: $b=\dfrac L{4\pi d^2}$ with $d$ the **distance to us**
+@lab star
+$L$ belongs to the star. $b$ depends on where you stand.
+== Life story
+- **Birth:** gravity overcomes thermal pressure in a cloud. It collapses and heats until fusion begins.
+- **Main sequence:** hydrogen fuses in the **core**. Thermal pressure balances gravity.
+- **Giant:** core hydrogen runs out, the core shrinks. Hydrogen burns in a **shell** round it. The surface is pushed out and **cools**.
+- **End:** white dwarf, neutron star or black hole. Its **mass** decides.
+Heavier stars have shorter lives: more fuel, but used up very much faster.
+== The proton-proton chain
+- ${}^1_1\text H+{}^1_1\text H\to{}^2_1\text H+{}^0_{+1}\text e+\nu_e$
+- ${}^2_1\text H+{}^1_1\text H\to{}^3_2\text{He}+\gamma$
+- ${}^3_2\text{He}+{}^3_2\text{He}\to{}^4_2\text{He}+2\,{}^1_1\text H$
+== The H-R diagram
+@@hr-regions
+Luminosity goes up, but temperature goes up to the **left**. Hot and blue is left, cool and red is right. A star that is cool **and** very luminous must be huge: that is why giants are top right.
+eg Luminosity to brightness || A star has radius $1.2\times10^9$ m, surface temperature 9900 K and is 8.6 light-years away. Find its apparent brightness.
+. $L=4\pi r^2\sigma T^4=4\pi(1.2\times10^9)^2(5.67\times10^{-8})(9900)^4=9.9\times10^{27}$ W
+. $d=8.6\times365.25\times24\times60\times60\times3.00\times10^8=8.1\times10^{16}$ m
+. $b=\dfrac L{4\pi d^2}=1.2\times10^{-7}$ W m$^{-2}$ :: This $r$ and this $d$ are not the same thing.
+eg A ratio || Star Y has the same luminosity as star X but half the surface temperature. Compare the radii.
+. $r_X^2T_X^4=r_Y^2T_Y^4$ :: $4\pi\sigma$ cancels.
+. $\dfrac{r_Y}{r_X}=\left(\dfrac{T_X}{T_Y}\right)^2=2^2=4$ :: Cooler, so it must be 4 times wider to give out as much.
+x Swapping the star's radius and its distance. || Write "$r$ = star" and "$d$ = to us" first.
+x Forgetting the power 4, or not squaring the radius. || Estimate: twice as hot is 16 times the power.
+x "The star gets hotter as it becomes a giant." || Its core does. Its surface gets **cooler**, because it has spread out.
+x Naming deuterium and helium-3 the wrong way round. || Hydrogen-2 (deuterium) first, helium-3 second, helium-4 last. || 2024
+x Not explaining why a star has never been seen in some stage. || Compare its lifetime with the age of the Universe. || 2024
+a Luminosity, temperature and radius || 2025/5, 2024/6, 2019/7, 2016/4
+a Apparent brightness and distance || 2026/6, 2023/6, 2021/6, 2018/6, 2017/6
+a H-R diagram and what happens next || 2026/6, 2025/3, 2023/6, 2019/7, 2018/8, 2017/6
+a Fusion in the core || 2024/6, 2023/6, 2022/5, 2021/6, 2017/6
+n Two stars look equally bright. One is 3 times further away. Compare their luminosities. || $L=4\pi d^2b$, so the further one has 9 times the luminosity.
+n Explain, using forces, why a star swells when its core hydrogen runs out. || Fusion in the core stops, so there is less thermal pressure and gravity squeezes it. The shell of hydrogen round the core gets hot enough to fuse. That raises the pressure, which pushes the surface outwards, and it cools.
+n A star is at the bottom left of the H-R diagram. What can you say about it? || Hot but not luminous, so it is small: a white dwarf. No fusion is happening in it.
+q A star has the Sun's temperature but 100 times its luminosity. Its radius is || *10 times the Sun's :: $L\propto r^2$. || 100 times :: Take the square root. || about 3 times :: That is the fourth root, for temperature.
+q Where does a star like the Sun fuse hydrogen now? || *In its core :: That is what "main sequence" means. || On its surface :: Far too cool. || In a shell round the core :: That comes later, as a giant.
+
+# p-quantum
+> Very small things do not behave like tiny balls. Energy comes in lumps, particles have wavelengths, and you cannot know everything about one at once.
+== What classical physics could not explain
+- **Black-body radiation:** it predicted endless energy at short wavelengths (the ultraviolet catastrophe). Real curves come back down.
+- **Line spectra:** only certain colours, so only certain energies.
+- **The photoelectric effect:** below a certain frequency nothing comes out, however bright.
+@lab blackbody
+All three work if energy comes in lumps (photons): $E=hf$.
+== The Bohr model
+Electrons have only certain values of angular momentum: $mvr=\dfrac{nh}{2\pi}$, where $n$ is the principal quantum number. Each $n$ has its own radius and energy. A photon is given out when an electron drops, with energy equal to the **difference**.
+@lab bohr
+== Particles are waves too
+$\lambda=\dfrac hp$. In a Bohr orbit, a whole number of wavelengths fits round the circle: $2\pi r=n\lambda$.
+- **Particles acting as waves:** electron diffraction, electron interference.
+- **Waves acting as particles:** the photoelectric effect, Compton scattering.
+== Heisenberg
+$$\Delta x\,\Delta p_x\ge\frac h{4\pi}\qquad\Delta E\,\Delta t\ge\frac h{4\pi}$$
+It is **not** about bad instruments. The more exactly the position is fixed, the less exactly the momentum is.
+@lab uncertain
+**Tunnelling:** because of this, a particle can be found on the far side of a barrier it does not have enough energy to get over. Fusion in the Sun needs it.
+eg Electron wavelength || Electrons are accelerated from rest through 150 V. Find their de Broglie wavelength. Would they diffract from atoms about $10^{-10}$ m apart?
+. $\tfrac12mv^2=QV$, so $v=\sqrt{\dfrac{2(1.60\times10^{-19})(150)}{9.11\times10^{-31}}}=7.26\times10^6$ m s$^{-1}$
+. $\lambda=\dfrac h{mv}=\dfrac{6.63\times10^{-34}}{9.11\times10^{-31}\times7.26\times10^6}=1.0\times10^{-10}$ m
+. Yes: the wavelength is about the same as the gap :: Say that comparison out loud. It is the mark.
+eg A spectral line's width || An excited state lasts 2.0 ns. Find the least uncertainty in the energy, and in the frequency of the light.
+. $\Delta E\ge\dfrac h{4\pi\Delta t}=\dfrac{6.63\times10^{-34}}{4\pi(2.0\times10^{-9})}=2.6\times10^{-26}$ J :: The lifetime is the uncertainty in time.
+. $\Delta f=\dfrac{\Delta E}h=4.0\times10^7$ Hz
+x Explaining $2\pi r=n\lambda$ with "the electron orbits in a wave". || Say: the circumference is a whole number of de Broglie wavelengths, so it forms a stationary wave. || 2026
+x Naming an experiment but not the evidence. || "Electrons sent through a crystal make a **diffraction pattern**, and diffraction is something waves do." || 2024
+x Saying what the ultraviolet catastrophe is without saying what was seen. || Predicted: intensity goes on up to infinity as wavelength gets shorter. Seen: it reaches a peak and falls. || 2025
+x "Uncertainty is because we disturb it" or "instruments are not good enough". || It is a limit of nature: both cannot be known exactly at the same time.
+x Writing $=$ and calling it "the" uncertainty. || It is the **minimum** uncertainty, from $\ge$.
+a Bohr model || 2026/7, 2023/8, 2021/7, 2022/7
+a De Broglie wavelength || 2026/7, 2026/8, 2024/7, 2023/8, 2022/8, 2019/8, 2018/7
+a Uncertainty principle || 2025/7, 2023/7, 2022/6, 2019/8, 2018/7, 2017/7, 2016/8
+a Tunnelling || 2025/8, 2022/6, 2021/8, 2019/9
+a Why classical physics failed || 2025/6, 2023/16, 2016/6, 2016/7
+n Why do we never notice a cricket ball diffracting? || $\lambda=\dfrac hp$ with a big $p$ is about $10^{-34}$ m. That is far smaller than any gap it could go through, so there is no diffraction to see.
+n An electron is in a box one atom wide. Why can it never be at rest? || $\Delta x$ is tiny, so $\Delta p$ is at least $\dfrac h{4\pi\Delta x}$, not 0. Being still would mean knowing $p$ exactly.
+n Protons in the Sun's core do not have enough energy to touch. How does fusion happen? || By tunnelling: there is a small chance of being found on the other side of the electrical barrier. With so many protons, a small chance is enough.
+q In the Bohr model, what is quantised first of all? || *Angular momentum :: $mvr=\dfrac{nh}{2\pi}$. Radius and energy follow from it. || Mass :: The mass never changes. || Wavelength of all light :: Only the light from that atom.
+q You make a gap narrower, so $\Delta x$ is smaller. The spread in momentum || *gets bigger :: So the pattern beyond it spreads out more. || gets smaller :: The product has a minimum, so it goes the other way. || is not affected :: Try the experiment above.
+
+# p-particles-space
+> A magnetic field pushes a moving charge sideways: never forwards, never back. So it goes in a circle, or a corkscrew.
+== What arrives from space
+- **Cosmic rays:** mostly protons (about 9 in 10), then alpha particles, and a few heavier nuclei and electrons. They come from outside the solar system, from things like supernovae, and some from the Sun. When they hit the atmosphere they make **showers** of new particles.
+- **Solar wind:** charged particles (protons and electrons) streaming from the Sun as a **plasma**.
+== Circles
+$F=qvB$ is always at right angles to $v$, so the speed stays the same and the path bends:
+$$qvB=\frac{mv^2}r\quad\Rightarrow\quad r=\frac{mv}{qB}$$
+== Helix
+If the particle comes in at an angle, split its velocity:
+- the part **at right angles** to the field, $v\sin\theta$, makes the circle
+- the part **parallel** to the field, $v\cos\theta$, feels no force, so it goes on at a steady speed
+Together: a helix.
+@lab helix
+== Aurora
+Field lines bring the charged particles down near the poles, where they hit atoms in the atmosphere and excite them. The atoms give out light.
+eg A proton in the Earth's field || A proton moves at $2.0\times10^6$ m s⁻¹ at 60° to a field of $5.0\times10^{-5}$ T. Find the radius of its helix and the distance between turns.
+. $v_\perp=v\sin60\degree=1.73\times10^6$ m s$^{-1}$
+. $r=\dfrac{mv_\perp}{qB}=\dfrac{1.673\times10^{-27}\times1.73\times10^6}{1.60\times10^{-19}\times5.0\times10^{-5}}=360$ m :: Only the part at right angles counts.
+. $T=\dfrac{2\pi r}{v_\perp}=1.3\times10^{-3}$ s
+. $v_\parallel T=1.0\times10^6\times1.31\times10^{-3}=1.3\times10^3$ m
+x Explaining only the circle or only the forward movement. || Three points: split the velocity; the perpendicular part gives a central force and so a circle; the parallel part has no force and stays constant. || 2025
+x Using the whole speed when there is an angle. || $\sin$ and $\cos$: angle measured from the **field**. || 2024
+x Saying the field speeds the particle up. || The force is at right angles to the motion, so it does no work.
+x Current direction for an electron. || Its movement is opposite to conventional current, so the force is the other way round.
+a Helical paths and why || 2025/7, 2024/8, 2022/9, 2019/10, 2018/8
+a Radius and speed in a field || 2023/9, 2021/14, 2019/10, 2016/9
+a Aurora and the solar wind || 2024/15, 2018/8
+n The field gets stronger as the particle nears a pole. What happens to its path? || $r=\dfrac{mv}{qB}$, so the circles get tighter. (It can even be turned back: this is a "magnetic bottle".)
+n Show the time for one circle does not depend on the speed. || $T=\dfrac{2\pi r}v=\dfrac{2\pi m}{qB}$: the $v$ cancels. A faster particle has a bigger circle. This is how a cyclotron works.
+n A proton and an alpha particle have the same speed in the same field. Compare radii. || Alpha: 4 times the mass, 2 times the charge, so twice the radius.
+q A charge moves along the field lines. The force on it is || *zero :: It only feels a force for motion **across** the field. || at its greatest :: That is at 90°. || backwards :: A magnetic force is never along the motion.
+q Double the speed of a particle going in a circle in a field. The radius || *doubles :: $r=\dfrac{mv}{qB}$. || halves :: That is for doubling $B$. || gets 4 times bigger :: One $v$ cancels.
+
+# p-shm
+> In SHM the force always pulls back to the middle, and the further out you are the harder it pulls.
+== The definition
+The restoring force (or acceleration) is **proportional to**, and **in the opposite direction to**, the displacement from the rest position:
+$$F=-ky\qquad a=\frac{d^2y}{dt^2}=-\omega^2y$$
+Both halves of that sentence are needed.
+@lab shm
+== The relationships
+- $y=A\sin\omega t$ if it starts in the **middle**, $y=A\cos\omega t$ if it starts at the **end**
+- $\omega=2\pi f=\dfrac{2\pi}T$
+- $v=\pm\omega\sqrt{A^2-y^2}$, biggest in the middle: $\omega A$
+- $E_K=\tfrac12m\omega^2(A^2-y^2)$, $\;E_P=\tfrac12m\omega^2y^2$, total $\tfrac12m\omega^2A^2$
+== Showing it is SHM
+Differentiate $y=A\cos\omega t$ twice: $\dfrac{dy}{dt}=-\omega A\sin\omega t$, then $\dfrac{d^2y}{dt^2}=-\omega^2A\cos\omega t=-\omega^2y$. The last step, putting $y$ back in, is the one that proves it.
+For $v$: square and use $\sin^2+\cos^2=1$. $v^2=\omega^2A^2\sin^2\omega t=\omega^2(A^2-A^2\cos^2\omega t)=\omega^2(A^2-y^2)$.
+== Damping
+@@three-dampings
+- **Under**damped: still swings, getting smaller.
+- **Critically** damped: back to rest in the shortest time without going past.
+- **Over**damped: no swing, but slower.
+eg A mass on a spring || A 0.20 kg mass oscillates with amplitude 5.0 cm and period 0.40 s. Find its greatest speed, its speed 3.0 cm out, the spring constant and the total energy.
+. $\omega=\dfrac{2\pi}{0.40}=15.7$ rad s$^{-1}$
+. $v_{max}=\omega A=15.7\times0.050=0.79$ m s$^{-1}$
+. $v=\omega\sqrt{A^2-y^2}=15.7\sqrt{0.050^2-0.030^2}=0.63$ m s$^{-1}$
+. $ky=m\omega^2y$, so $k=m\omega^2=49$ N m$^{-1}$ :: Put the two force relationships equal.
+. $E=\tfrac12m\omega^2A^2=0.062$ J
+eg Equal energies || At what displacement are the kinetic and potential energies equal?
+. $\tfrac12m\omega^2(A^2-y^2)=\tfrac12m\omega^2y^2$
+. $A^2=2y^2$, so $y=\pm\dfrac A{\sqrt2}=\pm0.71A$ :: Not half way.
+x Differentiating but stopping before $-\omega^2y$. || Say "since $y=A\cos\omega t$, this is $-\omega^2y$, which is SHM". || 2025
+x Defining SHM as "it goes back and forward regularly". || Proportional **and** opposite. || 2025
+x Calculator in degrees. || $\omega t$ is in radians.
+x "Light damping" and other names. || The three words are underdamping, critical damping, overdamping. || 2024
+x Sine when it starts at the end. || Look at $t=0$. $\sin0=0$ and $\cos0=1$.
+a Definition, and show with calculus || 2025/9, 2022/10, 2021/9, 2018/9, 2017/8, 2016/10
+a Speed, acceleration, frequency, k || 2026/9, 2024/9, 2023/10, 2019/11, 2017/8
+a Energy || 2026/9, 2019/11, 2018/9
+a Damping || 2024/9, 2023/10, 2016/10
+n A coin sits on a plate moving up and down in SHM. When does it lose contact? || When the plate's downward acceleration would have to be more than $g$: $\omega^2A>9.8$. It happens at the top.
+n The mass on the spring is doubled. What happens to the period and to the greatest speed, for the same amplitude? || $k$ is the same so $\omega=\sqrt{\dfrac km}$ falls by $\sqrt2$. The period goes up by $\sqrt2$ and the greatest speed down by $\sqrt2$. The total energy, $\tfrac12kA^2$, is the same.
+n Sketch kinetic energy against displacement. || An upside-down parabola, 0 at $\pm A$ and highest in the middle. Potential energy is the same parabola the right way up. They cross at $0.71A$ and always add to the same value.
+q Speed is greatest where the acceleration is || *zero :: In the middle. || greatest :: At the ends it stops for a moment. || equal to $g$ :: Nothing special about $g$ here.
+q Amplitude doubled. The total energy is || *4 times as much :: $E=\tfrac12m\omega^2A^2$. || twice as much :: $A$ is squared. || the same :: It is the period that stays the same.
+
+# p-waves
+> A travelling wave is lots of points doing SHM, each a little behind the one before.
+== The wave equation
+$$y=A\sin2\pi\left(ft-\frac x\lambda\right)$$
+Read it: $A$ in front, $f$ beside $t$, $\lambda$ under $x$. Minus means it travels in the $+x$ direction. **Plus** means it goes the other way.
+@lab waves
+== Phase
+How far behind, as an angle: $\phi=\dfrac{2\pi x}\lambda$. One whole wavelength is $2\pi$. Half is $\pi$: exactly opposite.
+== Energy
+$E=kA^2$, so $\dfrac{E_1}{A_1^2}=\dfrac{E_2}{A_2^2}$. Half the amplitude is a **quarter** of the energy.
+== Stationary waves
+Two waves with the same frequency and amplitude travelling in **opposite** directions interfere. They make places that never move (nodes) and places that move most (antinodes). From one node to the next is $\tfrac12\lambda$.
+@lab waves k=s
+eg Reading an equation || $y=0.30\sin2\pi(5.0t-0.40x)$ metres. Find the speed, and the equation of the reflected wave if it loses 75% of its energy.
+. $f=5.0$ Hz. $\dfrac1\lambda=0.40$, so $\lambda=2.5$ m :: It is 1 **over** λ in front of $x$.
+. $v=f\lambda=12.5$ m s$^{-1}$
+. 25% of the energy left, so $A=0.30\sqrt{0.25}=0.15$ m :: Square root, because $E\propto A^2$.
+. $y=0.15\sin2\pi(5.0t+0.40x)$ :: Two changes: smaller amplitude and a plus.
+eg Phase between two points || For the same wave, find the phase difference between points 0.50 m apart.
+. $\phi=\dfrac{2\pi x}\lambda=\dfrac{2\pi\times0.50}{2.5}$
+. $=1.3$ rad :: A fifth of a wavelength is a fifth of $2\pi$.
+x Reflected wave: changing only the sign or only the amplitude. || Both. And frequency and wavelength stay the same. || 2025
+x Taking the number beside $x$ to be $\lambda$. || It is $\dfrac1\lambda$ (or $\dfrac{2\pi}\lambda$ if the $2\pi$ has been multiplied in).
+x Energy halved, so amplitude halved. || Amplitude is multiplied by $\dfrac1{\sqrt2}$.
+x Node to node taken as one wavelength. || Half a wavelength.
+a Wave equation: read it, find the speed || 2024/10, 2022/11, 2017/9, 2016/11
+a Reflected wave, energy and amplitude || 2025/10, 2022/11, 2017/9, 2016/11
+a Phase difference || 2022/11, 2018/10
+a Stationary waves || 2019/12, 2017/9
+n A wave is written $y=0.02\sin(40\pi t-5\pi x)$. Find its frequency and wavelength. || Take out $2\pi$: $\sin2\pi(20t-2.5x)$. So $f=20$ Hz and $\lambda=0.40$ m.
+n How fast does one point on the rope move at most? Is it the speed of the wave? || Each point does SHM, so $v_{max}=\omega A=2\pi fA$. It is at right angles to the wave and quite different from $f\lambda$.
+n A microwave oven has a stationary wave. How could you use melted spots in chocolate to find the speed of light? || The spots are at antinodes, $\tfrac12\lambda$ apart. Double the gap to get $\lambda$, and multiply by the frequency on the label.
+q Two points are half a wavelength apart. Their phase difference is || *$\pi$ :: Exactly opposite. || $2\pi$ :: That is a whole wavelength. || $\tfrac\pi2$ :: That is a quarter.
+q $y=4\sin2\pi(3t+0.5x)$ is moving || *in the $-x$ direction :: Plus means backwards. || in the $+x$ direction :: That needs a minus. || nowhere, it is stationary :: A stationary wave needs two of these.
+
+# p-interference
+> When two waves meet in step they add. When they meet exactly out of step they cancel. Everything here is about counting how far out of step they are.
+== The conditions
+Waves are **coherent** if they have a constant phase relationship. Then:
+- **Bright** (constructive): they meet **in phase**, optical path difference $=m\lambda$
+- **Dark** (destructive): they meet exactly out of phase, optical path difference $=(m+\tfrac12)\lambda$
+== Optical path
+Light is slower in glass, so it fits more waves in: optical path difference $=n\times$ geometrical path difference.
+== The flip on reflection
+Reflecting off something **more** optically dense gives a phase change of $\pi$. Reflecting off something **less** dense gives none.
+== Two ways to make two waves
+**Division of wavefront:** two slits, two parts of the same wave.
+@lab fringes
+$$\Delta x=\frac{\lambda D}d$$
+**Division of amplitude:** some reflects, some goes through and reflects later.
+@lab film
+- **Coated lens:** light reflects off the top of the coating **and** off the glass. Both flip, so the flips cancel out. For darkness the extra distance there and back, $2nd$, must be $\tfrac12\lambda$: so $d=\dfrac\lambda{4n}$.
+- **Wedge:** $\Delta x=\dfrac{\lambda l}{2d}$, where $l$ is the length and $d$ is the thickness at the open end.
+- **Soap film:** only the front reflection flips. So as it gets very thin it goes **dark**.
+eg Young's slits || Slits 0.25 mm apart are lit with 633 nm light. The screen is 2.5 m away. Find the fringe spacing.
+. $\Delta x=\dfrac{\lambda D}d=\dfrac{633\times10^{-9}\times2.5}{0.25\times10^{-3}}$
+. $=6.3\times10^{-3}$ m
+. To measure it well, measure across many fringes and divide :: The same ruler uncertainty is shared out.
+eg Thickness of a hair || A hair holds two 100 mm glass slides apart at one end. With 589 nm light, 10 fringe spaces take 12 mm. How thick is the hair?
+. $\Delta x=\dfrac{12}{10}=1.2$ mm
+. $d=\dfrac{\lambda l}{2\Delta x}=\dfrac{589\times10^{-9}\times0.100}{2\times1.2\times10^{-3}}$
+. $=2.5\times10^{-5}$ m :: 0.025 mm is a fine hair.
+eg Derive the coating || Show that $d=\dfrac\lambda{4n}$ for a coating that stops reflection.
+. Both reflections are from a denser material, so both have a phase change of $\pi$, and there is no phase difference from this :: Say it, even though it cancels.
+. For destructive interference, optical path difference $=\tfrac12\lambda$
+. Optical path difference $=2nd$, there and back
+. $2nd=\tfrac12\lambda$, so $d=\dfrac\lambda{4n}$
+x "Bright fringes are where waves meet." || They are **coherent** and arrive **in phase**. || 2026
+x Leaving out one of the two conditions for the coating. || Phase change at both surfaces, **and** the path difference of half a wavelength. || 2025
+x Counting 10 bright lines as 10 gaps. || 10 lines have 9 gaps between them.
+x The wrong $d$. || Slits: gap between them. Wedge: thickness at the end. Coating: its thickness.
+x Mixing up which reflection flips. || "Into something denser, it flips."
+a Young's slits || 2026/10, 2025/11, 2024/11, 2022/12, 2019/13, 2017/10
+a Wedge || 2026/10, 2018/11
+a Coatings and thin films || 2026/11, 2025/11, 2023/11, 2021/10, 2019/13
+n Red light is swapped for blue in a Young's slits experiment, and the whole thing is put under water. What happens to the fringes? || Blue has a shorter wavelength: closer together. In water the wavelength is shorter again, $\dfrac\lambda n$: closer still.
+n A coated lens looks purple. Why? || The coating is the right thickness for green, in the middle of the spectrum. Red and blue do not cancel completely, so they are reflected and mix to purple.
+n The wedge is heated and the wire gets thicker. What happens to the fringes? || $\Delta x=\dfrac{\lambda l}{2d}$: bigger $d$, so they get closer together.
+q A coating for 550 nm light has $n=1.38$. Its least thickness is || *100 nm :: $\dfrac{550}{4\times1.38}$. || 199 nm :: That is $\dfrac\lambda{2n}$. The light goes there **and** back. || 138 nm :: You left out $n$.
+q You move the slits closer together. The fringes || *spread out :: $d$ is on the bottom. || get closer :: Look at the experiment above. || stay put but get brighter :: The spacing depends on $d$.
+
+# p-polarisation
+> Light is a sideways wobble. Unpolarised light wobbles in every sideways direction, and plane-polarised light in only one.
+== What it means
+Plane-polarised light has its electric field oscillating in **one plane** only. Only **transverse** waves can be polarised, so this shows that light is transverse.
+== Polariser and analyser
+The first filter polarises the light. The second (the analyser) lets through only the part that lines up with it. Turn it: brightest when lined up, dark at 90°, bright again at 180°.
+@lab polar
+== Brewster's angle
+At one special angle the **reflected** light is completely plane-polarised. It happens when the reflected ray and the refracted ray are at 90° to each other.
+@@brewster
+Derive it: $n=\dfrac{\sin i_p}{\sin r}$, and $i_p+r=90\degree$, so $\sin r=\cos i_p$ and
+$$n=\frac{\sin i_p}{\cos i_p}=\tan i_p$$
+Reflected glare off water or a road is partly polarised, level with the surface. Sunglasses that let through only the up-and-down part cut it.
+eg Glass || Find Brewster's angle for glass with $n=1.50$, and the angle of refraction there.
+. $\tan i_p=1.50$, so $i_p=56.3\degree$
+. $r=90-56.3=33.7\degree$ :: The two rays make a right angle.
+. Check: $\dfrac{\sin56.3\degree}{\sin33.7\degree}=1.50$
+x "Polarised light travels in one direction." || Its electric field **oscillates in one plane**. || 2026
+x Measuring from the surface instead of from the normal. || Angles in optics are from the normal. If the diagram gives twice the angle, halve it. || 2025
+x Turning **both** filters in an experiment. || Turn one and keep the other still, and watch the brightness. || 2024
+x Missing out $i_p+r=90\degree$ in the derivation. || That is the key step. State it and say why.
+a What is plane-polarised light? || 2026/12, 2025/12, 2023/12, 2021/11
+a Brewster's angle || 2026/12, 2025/12, 2023/12, 2021/11, 2018/12
+a Filters, glare and intensity || 2024/12, 2022/13, 2018/12, 2016/12
+n How could you use a filter and a protractor to measure the refractive index of a black plastic? || Shine light on it, look at the reflection through a filter turned to make it darkest, and change the angle until the reflection vanishes. That is $i_p$, and $n=\tan i_p$.
+n Two filters are crossed so no light gets through. A third is put between them at 45°. What happens? || Some light gets through. The middle one lets out light at 45°, and part of that lines up with the last one.
+n Does Brewster's angle change with colour? || Slightly, because $n$ does. Blue has a bigger $n$, so a slightly bigger $i_p$.
+q Sound cannot be polarised because it || *is longitudinal :: It vibrates along the direction of travel. There is no sideways direction to choose. || is too slow :: Speed does not matter. || needs a material :: Waves on a rope do too, and they can be polarised.
+q At Brewster's angle, the reflected and refracted rays are || *at 90° to each other :: That is what gives $n=\tan i_p$. || parallel :: One goes up and one goes down. || equally bright :: Most of the light goes through.
+
+# p-fields
+> A field is a map of the push a charge would feel at every point. Electric fields push any charge. Magnetic fields push only charges that **move**.
+== Point charges
+- Force: $F=\dfrac{Q_1Q_2}{4\pi\varepsilon_0r^2}$
+- Field strength: $E=\dfrac Q{4\pi\varepsilon_0r^2}$, the force on **unit positive charge**. It has a **direction**.
+- Potential: $V=\dfrac Q{4\pi\varepsilon_0r}$, the **work done in moving unit positive charge from infinity to that point**. It has a sign but **no direction**.
+With several charges, $E$ adds like arrows. $V$ just adds like numbers.
+@lab charges
+== Between plates
+The field is uniform: $E=\dfrac Vd$. The work done is $W=QV$ and a charge feels $F=QE$. A charge going in sideways follows a parabola, just like a projectile.
+@lab plates
+One electronvolt is the energy an electron gains going through one volt: $1.60\times10^{-19}$ J.
+**Millikan** balanced a charged oil drop: $QE=mg$. Every charge he found was a whole number times $1.60\times10^{-19}$ C.
+== Magnetic fields
+- Round a wire: circles, $B=\dfrac{\mu_0I}{2\pi r}$
+- Force on a wire: $F=IlB\sin\theta$, zero when the current is **along** the field
+- Force on a moving charge: $F=qvB$, always at right angles to the motion
+@lab motor
+Crossed electric and magnetic fields make a **velocity selector**: only charges with $qE=qvB$, that is $v=\dfrac EB$, go straight on.
+Iron, nickel and cobalt are **ferromagnetic**: their magnetic dipoles can be lined up.
+@@solenoid-field
+== Four forces compared
+- **Strong nuclear:** strongest, but only inside the nucleus (about $10^{-14}$ m)
+- **Electrostatic and magnetic:** weaker, endless range
+- **Weak nuclear:** weaker still, with the shortest range
+- **Gravitational:** by far the weakest, endless range, only attracts
+eg Field and potential || Charges of $+4.0$ nC and $-4.0$ nC are 0.60 m apart. Find $E$ and $V$ at the middle.
+. Each gives $E=\dfrac{4.0\times10^{-9}}{4\pi\varepsilon_0(0.30)^2}=400$ N C$^{-1}$
+. Both point **towards the negative charge**, so they add: 800 N C$^{-1}$ :: Away from plus, towards minus.
+. $V$: equal and opposite, so $V=0$ :: No potential does not mean no field.
+eg Deflecting an electron || Electrons at $3.0\times10^7$ m s⁻¹ go between plates 5.0 cm long, 2.0 cm apart, with 1000 V. How far are they bent?
+. $E=\dfrac Vd=\dfrac{1000}{0.020}=5.0\times10^4$ V m$^{-1}$
+. $a=\dfrac{QE}m=\dfrac{1.60\times10^{-19}\times5.0\times10^4}{9.11\times10^{-31}}=8.8\times10^{15}$ m s$^{-2}$
+. $t=\dfrac{0.050}{3.0\times10^7}=1.67\times10^{-9}$ s :: Sideways speed is constant. Sound familiar?
+. $s=\tfrac12at^2=1.2\times10^{-2}$ m :: More than half the 2 cm gap, so an electron that starts half way between would hit a plate.
+eg Millikan || An oil drop of mass $3.2\times10^{-15}$ kg hangs still in a field of $4.9\times10^4$ V m⁻¹. How many extra electrons has it?
+. $QE=mg$, so $Q=\dfrac{3.2\times10^{-15}\times9.8}{4.9\times10^4}=6.4\times10^{-19}$ C
+. $\div1.60\times10^{-19}=4$ electrons
+x Field strength defined as "force on a charge". || Force on **unit positive** charge. || 2024
+x Potential defined without "from infinity" or without "unit positive charge". || Learn the sentence exactly. || 2026
+x Direction left out, or given as "down" when the page is flat. || Say "towards the negative charge" or "down the page". || 2024
+x Saying a motor coil always turns. || When the forces act along a line through the axis there is **no torque**. Real motors use several coils so that one always has some. || 2026
+x Field lines that cross, touch each other, or have no arrows. || Start on plus, end on minus, meet surfaces at 90°, use a ruler for straight ones. || 2025
+x In a solenoid, drawing curved lines inside. || Inside they are parallel and evenly spaced. || 2024
+x Adding potentials like vectors. || Just numbers, with their signs.
+a Potential and work done || 2026/13, 2024/13, 2023/13, 2021/13, 2019/14, 2016/13
+a Coulomb's law and field strength || 2025/13, 2024/13, 2021/13, 2018/13, 2017/11
+a Charges between plates, Millikan || 2026/14, 2022/14
+a Velocity selector and ions || 2025/14, 2021/8, 2017/12
+a Wires: B, forces, motors || 2026/15, 2023/14, 2022/15, 2023/10, 2016/14
+a Field patterns and ferromagnetism || 2024/14, 2025/13, 2022/14, 2016/13
+n Two charges of $+Q$ are fixed. Where between them is $E$ zero? Is $V$ zero there? || Half way: the pushes are equal and opposite. $V$ is **not** zero there: both are positive, so they add.
+n Two parallel wires carry current in the same direction. Do they attract or repel? || Attract. One makes a field at the other, and $F=IlB$ on it points inwards. Force per metre is $\dfrac{\mu_0I_1I_2}{2\pi r}$.
+n In a velocity selector an ion goes too fast. Which way does it bend? || $qvB$ grows with speed but $qE$ does not, so the magnetic force wins and it bends that way.
+n The oil drop loses an electron. What happens? || $QE$ is now less than $mg$, so it falls: speeding up at first, then at a steady speed when air resistance balances.
+q You double the distance from a point charge. $E$ and $V$ become || *$E$ a quarter, $V$ a half :: $\dfrac1{r^2}$ and $\dfrac1r$. || both a quarter :: $V$ has only one $r$. || both a half :: $E$ has $r^2$.
+q A wire lies along the field lines. The force on it is || *zero :: $\sin0=0$. || $IlB$ :: That is at 90°. || along the wire :: The force is never along the wire.
+
+# p-circuits
+> A capacitor stores charge and fills up. An inductor fights any change in current. Both take time.
+== Charging through a resistor
+@lab capacitor
+At first the current is greatest, because the capacitor has no voltage. As it fills, its voltage pushes back and the current dies away.
+Time constant $\tau=RC$: the time to charge to **63%** of full, or to discharge to **37%** of the start. After about $5\tau$ you can call it finished.
+== An inductor
+@lab inductor
+A changing current makes a changing magnetic field, and that changing field makes a **back EMF** in the coil itself. By Lenz's law it **opposes the change**:
+$$\varepsilon=-L\frac{dI}{dt}$$
+So the current climbs slowly. When it is steady, there is no back EMF and only the resistance matters. Energy is stored in the magnetic field: $E=\tfrac12LI^2$.
+**Inductance** is the EMF for each unit rate of change of current: 1 henry gives 1 volt when the current changes at 1 amp per second.
+== Alternating current
+@lab reactance
+- Capacitor: $X_C=\dfrac1{2\pi fC}$. High frequency gets through **easily**.
+- Inductor: $X_L=2\pi fL$. High frequency is **blocked**.
+Both use $X=\dfrac VI$, in ohms.
+eg Time constant || A 220 µF capacitor charges through 10 kΩ from 12 V. Find $\tau$ and the voltage across the capacitor then.
+. $\tau=RC=10\times10^3\times220\times10^{-6}=2.2$ s
+. $V=0.63\times12=7.6$ V :: The resistor has the other 4.4 V.
+. Fully charged after about $5\tau=11$ s
+eg An inductor growing || A 2.0 H inductor and a total resistance of 4.0 Ω are connected to 6.0 V. Find the rate of change of current at the start, when $I=1.0$ A, and the final energy stored.
+. At the start all 6.0 V is across the inductor: $\dfrac{dI}{dt}=\dfrac{6.0}{2.0}=3.0$ A s$^{-1}$
+. At 1.0 A the resistor has 4.0 V, leaving 2.0 V: $\dfrac{dI}{dt}=1.0$ A s$^{-1}$ :: Take off $IR$ first.
+. Final $I=\dfrac{6.0}{4.0}=1.5$ A, so $E=\tfrac12(2.0)(1.5)^2=2.3$ J
+x "The inductor resists the current." || A **changing** current makes a changing magnetic field, which induces a back EMF that opposes the **change**. || 2025
+x Saying a diode "stops the spark" with no reason. || When the switch opens, the large induced EMF now has a path: the diode lets the current flow round and die away safely. || 2026
+x Reactance and frequency the wrong way round. || Capacitor: frequency on the bottom. || 2025
+x $I$ against $f$ for a capacitor drawn as a curve. || $I=2\pi fCV$: a straight line through the origin. For an inductor it is a curve going down. || 2024
+x Micro and kilo left out of $RC$. || µ is $10^{-6}$, k is $10^3$.
+a RC time constant, charging, discharging || 2026/16, 2024/16, 2022/16, 2019/16, 2018/15, 2017/13
+a Back EMF, inductance and energy || 2026/16, 2025/15, 2023/15, 2021/15, 2019/16
+a Reactance and frequency || 2026/17, 2025/15, 2024/16, 2022/16, 2017/14
+a A real use (defibrillator, diode) || 2018/15, 2017/14
+n An iron core is pushed into the coil. What happens to the graph of current against time? || $L$ goes up, so it climbs more slowly. The final current is the same, because the resistance has not changed.
+n A mixed signal goes to two speakers, one through a capacitor and one through an inductor. Which plays the high notes? || The one with the capacitor: its reactance is small at high frequency. The inductor passes the low notes.
+n How do you find $\tau$ from a graph? || Take 63% of the final voltage and read off the time. (Or 37% of the start for discharge.) Then $C=\dfrac\tau R$.
+n At what frequency do a capacitor and an inductor have equal reactance? || $2\pi fL=\dfrac1{2\pi fC}$, so $f=\dfrac1{2\pi\sqrt{LC}}$: resonance.
+q When an inductor's current has become steady, the back EMF is || *zero :: Nothing is changing. || equal to the supply :: That is at the very start. || at its greatest :: That is when the current changes fastest.
+q After one time constant a discharging capacitor has || *37% of its charge left :: It lost 63%. || 63% left :: That is for charging. || none left :: About $5\tau$ for that.
+
+# p-em-radiation
+> Light is an electric field and a magnetic field, making each other as they go.
+@lab emwave
+== What it is
+Electricity and magnetism turned out to be two sides of the same thing. An electromagnetic wave has:
+- an electric field and a magnetic field, both oscillating
+- **in phase** with each other
+- **at right angles** to each other, and both at right angles to the direction the wave travels
+== The surprise
+Its speed comes from two constants measured with charges and wires, with no light in sight:
+$$c=\frac1{\sqrt{\varepsilon_0\mu_0}}$$
+eg Work out c || Use $\varepsilon_0=8.85\times10^{-12}$ F m⁻¹ and $\mu_0=4\pi\times10^{-7}$ H m⁻¹ to find the speed of light.
+. $\varepsilon_0\mu_0=1.112\times10^{-17}$
+. $c=\dfrac1{\sqrt{1.112\times10^{-17}}}=3.00\times10^8$ m s$^{-1}$
+eg In a material || In a fibre the light goes at $2.0\times10^8$ m s⁻¹. If $\mu$ is the same as in a vacuum, find the permittivity.
+. $v=\dfrac1{\sqrt{\varepsilon\mu}}$, so $\varepsilon=\dfrac1{\mu v^2}$ :: Square both sides before rearranging.
+. $=\dfrac1{4\pi\times10^{-7}\times(2.0\times10^8)^2}=2.0\times10^{-11}$ F m$^{-1}$
+x Drawing the two fields out of step. || They peak together and cross zero together.
+x Forgetting the square root, or square-rooting only one. || Work out the product, then the root, then 1 over. 
+x "It needs something to travel through." || The fields make each other. It travels in a vacuum.
+a Using $c=\frac1{\sqrt{\varepsilon_0\mu_0}}$ || 2018/10, 2022/15
+a Field directions || 2018/10
+n You measured $\mu_0$ from a wire experiment and $\varepsilon_0$ from a capacitor. How would you use both to check your work? || Find $\dfrac1{\sqrt{\varepsilon_0\mu_0}}$ and compare it with $3.00\times10^8$. If it is inside your uncertainty the result is accurate.
+n At one moment the electric field is zero at a point. What is the magnetic field there? || Also zero: they are in phase.
+q The electric and magnetic fields in light are || *in phase and at right angles :: Same timing, different directions. || out of phase by 90° :: The 90° is an angle in space, not in time. || parallel :: They are at right angles.
+q If $\varepsilon$ were 4 times bigger, light would go || *half as fast :: It is under a square root, on the bottom. || a quarter as fast :: Remember the root. || 4 times faster :: It is on the bottom.
+
+# p-units
+> Get every number into basic SI units before it goes near a relationship. A wrong prefix is a wrong answer.
+== The prefixes
+- femto f $10^{-15}$, pico p $10^{-12}$, nano n $10^{-9}$, micro µ $10^{-6}$, milli m $10^{-3}$
+- kilo k $10^3$, mega M $10^6$, giga G $10^9$, tera T $10^{12}$, peta P $10^{15}$
+== Three special units
+- **Electronvolt:** $1\text{ eV}=1.60\times10^{-19}$ J
+- **Light-year:** how far light goes in a year, $365.25\times24\times60\times60\times3.00\times10^8=9.47\times10^{15}$ m
+- **Astronomical unit:** Earth to Sun, $1.5\times10^{11}$ m
+== Squares and cubes
+$1\text{ cm}^2=(10^{-2})^2=10^{-4}$ m$^2$ and $1\text{ mm}^3=10^{-9}$ m$^3$. The prefix gets the power too.
+== Significant figures
+Give the final answer to the **fewest** significant figures in the data. Do **not** round on the way: keep the full number in the calculator.
+eg Change these || Write 450 nm, 13.6 eV and 3.0 mm² in basic units.
+. $450\times10^{-9}=4.50\times10^{-7}$ m
+. $13.6\times1.60\times10^{-19}=2.18\times10^{-18}$ J
+. $3.0\times(10^{-3})^2=3.0\times10^{-6}$ m$^2$ :: Not $10^{-3}$.
+eg How many figures? || $v=\dfrac dt$ with $d=12.4$ m and $t=3.1$ s.
+. 12.4 has 3 figures and 3.1 has 2, so the answer gets 2
+. $\dfrac{12.4}{3.1}=4.0$ m s$^{-1}$ :: Write 4.0, not 4. The zero shows it is good to 2 figures.
+x Rounding half way through. || Keep the full number in the calculator, write no unrounded line just before the answer, and round only at the end. || 2026
+x Leaving out the unit, or giving the wrong one. || No unit, no final mark. Check the odd ones: N m, rad s$^{-1}$, J kg$^{-1}$, H, T.
+x $\text{cm}^2$ changed with $10^{-2}$. || Square the prefix.
+x Final answer to 6 figures. || Match the data.
+a Hidden inside other questions: every calculation needs it || 2025/16, 2024/17, 2026/6
+n Show that $\sqrt{\dfrac{GM}r}$ has the unit of speed. || $G$ is N m$^2$ kg$^{-2}$, and N is kg m s$^{-2}$. So $\dfrac{GM}r$ is m$^2$ s$^{-2}$, and its root is m s$^{-1}$. Checking units catches wrong rearranging.
+n A star is 4.2 ly away. How far is that in AU? || $\dfrac{4.2\times9.47\times10^{15}}{1.5\times10^{11}}=2.7\times10^5$ AU.
+q $2.0$ µs is || *$2.0\times10^{-6}$ s :: Micro. || $2.0\times10^{-3}$ s :: That is ms. || $2.0\times10^{-9}$ s :: That is ns.
+q $5.0$ cm² in m² is || *$5.0\times10^{-4}$ :: $(10^{-2})^2$. || $5.0\times10^{-2}$ :: You did not square the prefix. || $5.0\times10^{4}$ :: A square centimetre is smaller than a square metre.
+
+# p-uncertainties
+> No measurement is exact. An uncertainty says how far out it might be, so others know how much to trust it.
+== Four kinds
+- **Scale reading:** how finely you can read it. Usually half a division on an analogue scale, 1 in the last figure on a digital one.
+- **Random:** repeats come out slightly different. $\dfrac{\text{max}-\text{min}}{\text{number of readings}}$. More repeats make it smaller.
+- **Calibration:** how good the maker says the instrument is.
+- **Systematic:** every reading too big, or every one too small. Repeating does **not** help.
+== Combining for one measurement
+$$W=\sqrt{X^2+Y^2+Z^2}$$
+Anything less than a **third** of the biggest can be left out.
+== Combining in a calculation
+For multiplying and dividing, use **percentages**: $\%W=\sqrt{(\%X)^2+(\%Y)^2+(\%Z)^2}$.
+For a power, multiply: $\%(X^n)=n\times\%X$. So a cubed length counts **three** times.
+@lab uncert
+eg One measurement || Five times: 1.42, 1.45, 1.39, 1.44, 1.40 s, on a digital timer reading to 0.01 s with a calibration uncertainty of 0.005 s. Find the time and its uncertainty.
+. Mean $=1.42$ s
+. Random: $\dfrac{1.45-1.39}5=0.012$ s. Reading: 0.01 s. Calibration: 0.005 s
+. $\sqrt{0.012^2+0.01^2+0.005^2}=0.0164$ :: 0.005 is more than a third of 0.012, so it stays.
+. $1.42\pm0.02$ s :: One significant figure, and the same decimal places.
+eg A calculated value || $g=\dfrac{4\pi^2l}{T^2}$ with $l=0.800\pm0.004$ m and $T=1.80\pm0.02$ s. Find $g$.
+. $g=\dfrac{4\pi^2(0.800)}{1.80^2}=9.75$ m s$^{-2}$
+. $\%l=0.5\%$ and $\%T=1.11\%$, doubled for the square: $2.22\%$ :: Double **first**, then compare.
+. 0.5 is less than a third of 2.22, so leave it out: 2.2%
+. $2.2\%$ of $9.75=0.2$, so $g=9.8\pm0.2$ m s$^{-2}$
+x Not multiplying by the power. || $T^2$ doubles the percentage, $l^3$ makes it three times. || 2025
+x Treating the time for 10 swings as the time for one. || Divide the time **and** its uncertainty by 10. || 2024
+x Giving a percentage when it asked for an absolute uncertainty. || Turn it back into the unit. || 2024
+x Combining absolute uncertainties with different units. || Percentages for a product, absolute only for the same thing.
+x An uncertainty with 3 figures. || One figure, sometimes two.
+a Combine and quote || 2026/14, 2023/14, 2022/12, 2018/11, 2018/14, 2017/10, 2016/14
+a A percentage with a power || 2025/16, 2018/14
+a In a whole experiment || 2024/17, 2021/16, 2019/12
+n Which is worth improving: $l$ at 0.5% or $T$ at 1.1% in the example? || $T$, because it is bigger **and** is squared. Time 20 swings instead of 5. A better ruler would make no difference.
+n Why does measuring across 16 fringes instead of 1 help? || The ruler's uncertainty is the same, but it is shared by 16. So the percentage uncertainty in one spacing is 16 times smaller.
+q $r=2.0\%$. The percentage uncertainty in the volume $\tfrac43\pi r^3$ is || *6.0% :: 3 times. $\tfrac43\pi$ is exact. || 2.0% :: Three copies of $r$ are multiplied. || 8.0% :: Multiply by the power, do not raise to it.
+q Your ruler starts at 1 mm by mistake. This is || *systematic :: Every reading is out the same way. || random :: They are not scattered. || scale reading :: You can still read it just as finely.
+
+# p-data-analysis
+> Choose what to plot so that the graph is a straight line. Then the gradient, not single points, gives you the answer.
+== Straightening
+Match your relationship to $y=mx+c$.
+- $T=2\pi\sqrt{\dfrac lg}$: square it, $T^2=\dfrac{4\pi^2}g\,l$. Plot $T^2$ against $l$: gradient $\dfrac{4\pi^2}g$.
+- $B=\dfrac{\mu_0I}{2\pi r}$: plot $B$ against $\dfrac1r$: gradient $\dfrac{\mu_0I}{2\pi}$.
+== Why a graph beats one reading
+It averages all the points, shows up a wrong one, and a systematic uncertainty shows as a line that **misses the origin** without spoiling the gradient.
+@lab bestfit
+== Uncertainty in the gradient
+Draw error bars. Draw the best line, then the steepest and the shallowest that still fit. The uncertainty in the gradient is about half the difference between those two.
+@@steep-shallow
+Get the gradient from two points **on the line**, far apart. Never from two measurements in your table.
+eg A pendulum || A graph of $T^2$ against $l$ has gradient $4.05\pm0.08$ s² m⁻¹. Find $g$ with its uncertainty.
+. Gradient $=\dfrac{4\pi^2}g$, so $g=\dfrac{4\pi^2}{4.05}=9.75$ m s$^{-2}$
+. $\dfrac{0.08}{4.05}=2.0\%$, and 2.0% of 9.75 is 0.2
+. $g=9.8\pm0.2$ m s$^{-2}$ :: The accepted 9.8 is inside this, so the result is accurate.
+x Using one point and dividing. || Use the gradient, especially if the line does not go through the origin. || 2025
+x Forcing the line through the origin. || Draw what the points say. An intercept tells you something.
+x No unit on the gradient, or missing what it stands for. || Write "gradient = ..." from the relationship first.
+x Joining the dots. || One straight best line with the points spread evenly about it.
+a Gradient and its uncertainty || 2025/16, 2023/14, 2021/16, 2019/12, 2018/14
+a What to plot, or a constant from a gradient || 2024/17, 2022/13, 2016/15
+a Compare two ways || 2016/16
+n Young's slits: $\Delta x=\dfrac{\lambda D}d$. You change $D$. What do you plot and how do you get $\lambda$? || $\Delta x$ against $D$. The gradient is $\dfrac\lambda d$, so $\lambda=$ gradient $\times d$. A mistake in where $D$ is measured from only moves the intercept.
+n $\ln$ of the current against time is a straight line for a discharging capacitor. What is the gradient? || $I=I_0e^{-t/RC}$, so $\ln I=\ln I_0-\dfrac t{RC}$: gradient $-\dfrac1{RC}$.
+q The best line misses the origin though theory says it should not. This suggests || *a systematic uncertainty :: Everything has been shifted. || a random uncertainty :: That scatters points about the line. || the theory is wrong :: Look for a cause in the experiment first.
+q To check $E=\tfrac12m\omega^2A^2$ you plot $E$ against || *$A^2$ :: Then it is a straight line through the origin. || $A$ :: That is a curve. || $\sqrt A$ :: An even worse curve.
+
+# p-evaluation
+> Say honestly how good the result is, what spoiled it most, and exactly what you would change.
+== Two words that are not the same
+- **Accurate:** close to the true or accepted value. Is the accepted value inside your uncertainty?
+- **Precise:** a small uncertainty.
+You can be precise and wrong: a stopwatch that always starts late.
+== Find the dominant uncertainty
+Work out every percentage, with powers multiplied in. The biggest one is the one worth fixing. Halving a small one makes almost no difference.
+@lab uncert a=1 b=6 c=1
+== Write an improvement that earns the mark
+Say **what** you change and **why** it helps:
+- "Time 20 swings instead of 10, so the timing uncertainty is shared over more swings."
+- "Put the screen further away, so the fringe spacing is bigger and its percentage uncertainty smaller."
+"Use better equipment", "be more careful" and "human error" earn nothing.
+@lab bestfit s=2
+eg Judge a result || Student A gets $g=9.4\pm0.1$ and student B gets $g=10.1\pm0.6$ m s⁻². Accepted: 9.8. Comment.
+. B is more **accurate**: 9.8 is inside $9.5$ to $10.7$, and 10.1 is closer to it than 9.4
+. A is more **precise**: a smaller uncertainty
+. A probably has a **systematic** uncertainty, as 9.8 is far outside its range :: Say what the evidence is for each word.
+x Swapping accuracy and precision. || Accurate: near the truth. Precise: small uncertainty. || 2024
+x "Repeat it more times" for a systematic problem. || Repeating only helps random uncertainty.
+x An improvement with no reason. || Finish the sentence: "...which reduces the percentage uncertainty in ...". || 2026
+x Improving a quantity that hardly matters. || Go for the biggest percentage.
+x Naming a systematic uncertainty without a source. || Say where it comes from: "the ruler starts at the casing, not at the centre of the bob". || 2025
+a Accuracy and precision || 2026/17, 2024/17, 2021/12
+a Suggest an improvement || 2022/12, 2021/16, 2026/17
+a How confident are you? || 2016/16, 2022/13
+n Someone says "my result is within 1% of the accepted value so my experiment is precise". Reply. || Being close is **accuracy**. It could be luck: with an uncertainty of 10% it is accurate but not precise.
+n Your line has a small scatter but an intercept of 0.3 cm. What do you write? || The small scatter means low random uncertainty. The intercept suggests a systematic one of about 0.3 cm, perhaps from where the length was measured. The gradient is not affected by it.
+q Results 5.01, 5.02, 5.01 when the true value is 5.60 are || *precise but not accurate :: Close to each other, far from the truth. || accurate but not precise :: The other way round. || both :: They miss by a lot.
+q $\%T=3$ (squared in the formula) and $\%l=4$. Which do you improve first? || *$T$ :: It counts as 6%. || $l$ :: 4% looks bigger, but $T$ is doubled. || neither :: The total is about 7%, so there is room.
