@@ -24,7 +24,7 @@ export function seed(data) {
   return {
     'ah-tutorial-seen-v1': '1', 'ah-whatsnew-seen-v1': '999.0',
     'ah-progress-v1': JSON.stringify({ tracker, failed }),
-    'ah-activity-v1': JSON.stringify({ days: Object.fromEntries(counts.map((n, i) => [day(i), n]).filter(([, n]) => n)), today: day(0), keys: ['a', 'b', 'c'] }),
+    'ah-activity-v1': JSON.stringify({ days: Object.fromEntries(counts.map((n, i) => [day(i), n]).filter(([, n]) => n)), today: day(0), keys: ['maths-2026-p1__1', 'maths-2026-p1__2', 'physics-2026__1'] }),
     'ah-last-set-v1': JSON.stringify({ subject: 'maths', id: 'maths-2024-p1', i: 3, t: NOW - 36e5 }),
   };
 }

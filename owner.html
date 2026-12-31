@@ -1219,8 +1219,14 @@ body[data-view="sketch"] .page-top, body[data-view="notes"] .page-top { position
 .today-card { display: flex; flex-direction: column; }
 .today-card .panel-head { margin-bottom: 0.3rem; }
 .today-card h2 { font-size: 1.25rem; }
-.today-num { margin: 0.9rem 0 0.6rem; font-size: 0.85rem; color: var(--muted); }
-.today-num strong { font-size: 2.5rem; line-height: 1; letter-spacing: -0.04em; color: var(--text); }
+.today-list { display: grid; gap: 0.75rem; margin: 0.8rem 0 0; padding: 0; list-style: none; }
+.today-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.35rem 0.8rem; align-items: baseline; }
+.today-list .meter { grid-column: 1 / -1; }
+.today-name { font-size: 0.92rem; font-weight: 600; }
+.today-num { margin: 0; font-size: 0.85rem; color: var(--muted); }
+.today-num strong { font-size: 1.5rem; line-height: 1; letter-spacing: -0.04em; color: var(--text); }
+.today-num svg { margin-left: 0.35rem; vertical-align: -0.1em; }
+.today-num.is-met { color: #7ff0b4; }
 .today-card .panel-text { margin: 0.9rem 0 1.3rem; }
 .today-card .btn { align-self: flex-start; margin-top: auto; }
 .due-list, .work-list { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
@@ -10546,6 +10552,13 @@ function startNotes(acc) {
    entry reaches every student the next time they open the site. */
 const WHATS_NEW = [
   {
+    version: '1.32', date: '2026-12-31',
+    changes: [
+      'Today, on the home page, has a target for Physics, Maths and Mechanics. Before, it had one target for your next exam only, and questions from any subject counted towards it.',
+      'A question now counts only towards its own subject. Each target is shared out so that you finish that subject\u2019s past paper questions by its exam. Your counts and your streak are unchanged.',
+    ],
+  },
+  {
     version: '1.31', date: '2026-12-31',
     changes: [
       'The PDFs in Extra Questions look like the past papers now, with the front page of each one and a ring that shows how much of it you have done.',
@@ -11706,6 +11719,11 @@ function lastDays(n) {
     return { date: d, count: Number(days[localIsoDate(d)]) || 0 };
   });
 }
+// The keys of the questions marked today, on any device of this account.
+function markedToday() {
+  const a = readDevice(homeKey(ACTIVITY_KEY), {});
+  return a.today === localIsoDate(new Date()) && Array.isArray(a.keys) ? a.keys : [];
+}
 // Days in a row with at least one question marked. Today does not break the run until it is over.
 function dayStreak() {
   const list = lastDays(400).reverse();
@@ -12025,12 +12043,21 @@ function homeView() {
   const next = exams[0] || null;
   const shortDate = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
-  // Today's pace: what is left of the next exam's questions, shared out over the days until it.
-  const pace = () => {
-    const today = lastDays(1)[0].count;
-    if (!next) return { today, target: 0 };
-    const t = tally(paperKeys(next.s));
-    return { today, target: Math.ceil((t.total - t.done + today) / Math.max(1, next.days)) };
+  // Today's target for each subject with an exam to come: its past paper questions not done before today, shared out over the days until the exam.
+  // Any question of the subject marked today counts towards it, also a past paper style one.
+  const targets = () => {
+    const marked = markedToday();
+    const subjectOf = new Map([...PAPERS, ...OWN_PAPERS, ...EXTRA_PAPERS].map((x) => [x.id, x.subject]));
+    return exams.map((e) => {
+      const left = paperKeys(e.s).filter((k) => !questionMark(k) || marked.includes(k)).length;
+      const target = Math.ceil(left / Math.max(1, e.days));
+      const count = marked.filter((k) => subjectOf.get(k.slice(0, k.lastIndexOf('__'))) === e.s).length;
+      return { ...e, target, count, toGo: Math.max(0, target - count) };
+    });
+  };
+  const todayLine = () => {
+    const list = targets();
+    return list.some((t) => t.toGo) ? `Today: ${list.map((t) => `${t.label} ${t.count} of ${t.target}`).join(', ')}` : `Today: ${countWords(lastDays(1)[0].count, 'question', 'questions')} done`;
   };
 
   const hello = h('h1', { class: 'dash-hello' });
@@ -12042,7 +12069,7 @@ function homeView() {
   const { shelf, info, filters } = bookShelf();
   const stage = h('section', { class: 'dash-stage', 'aria-label': 'Your library' },
     h('div', { class: 'dash-greet' },
-      h('div', {}, hello, live(() => { const p = pace(); return h('p', { class: 'dash-sub' }, p.today < p.target ? `Today: ${p.today} of ${p.target} questions done` : `Today: ${countWords(p.today, 'question', 'questions')} done`); })),
+      h('div', {}, hello, live(() => h('p', { class: 'dash-sub' }, todayLine()))),
       next ? h('div', { class: 'dash-countdown' },
         h('div', {}, h('strong', {}, next.days === 1 ? 'day to go' : 'days to go'), h('span', {}, `${next.label} exam`), h('span', {}, shortDate(next.date))),
         h('span', { class: 'dash-cd-num' }, String(next.days))) : null),
@@ -12051,16 +12078,21 @@ function homeView() {
 
   const today = () => {
     const last = lastSet();
-    const p = pace();
+    const list = targets();
+    const toGo = list.reduce((n, t) => n + t.toGo, 0);
+    const count = lastDays(1)[0].count;
     // Straight back to the last set worked on, or the newest paper for the next exam.
     const newest = next ? questionSet(next.s, listPapers(PAPERS, { subject: next.s }).find((x) => x.status === 'standard').id) : null;
     const set = last ? last.set : newest;
     return h('section', { class: 'panel today-card' },
-      h('div', { class: 'panel-head' }, h('p', { class: 'label' }, 'Today'), h('span', { class: `pill ${p.today >= p.target ? 'good' : ''}` }, p.today >= p.target ? 'On track' : `${p.target - p.today} to go`)),
-      h('h2', {}, next ? `${next.label} questions` : 'Questions'),
-      h('p', { class: 'today-num' }, h('strong', {}, String(p.today)), p.today < p.target ? ` of ${countWords(p.target, 'question', 'questions')} today` : ` ${p.today === 1 ? 'question' : 'questions'} today`),
-      meter(p.target ? p.today / p.target : 0),
-      next && p.target ? h('p', { class: 'panel-text' }, `At that pace you will have done every ${next.label} question here by your exam in ${countWords(next.days, 'day', 'days')}. Questions from any subject count.`) : null,
+      h('div', { class: 'panel-head' }, h('p', { class: 'label' }, 'Today'), h('span', { class: `pill ${toGo ? '' : 'good'}` }, toGo ? `${toGo} to go` : 'On track')),
+      h('h2', {}, list.length ? 'Questions to do' : 'Questions'),
+      list.length ? h('ul', { class: 'today-list' }, list.map((t) => h('li', {},
+        h('span', { class: 'today-name' }, t.label),
+        h('span', { class: `today-num ${t.toGo ? '' : 'is-met'}` }, h('strong', {}, String(t.count)), ` of ${t.target}`, t.toGo ? null : [h('span', { class: 'visually-hidden' }, ', done'), icon('check', 14)]),
+        meter(t.target ? t.count / t.target : 1, bookFor(t.s, 'papers').glow))))
+        : h('p', { class: 'today-num' }, h('strong', {}, String(count)), ` ${count === 1 ? 'question' : 'questions'} today`),
+      list.length ? h('p', { class: 'panel-text' }, 'Do these every day and you will have done every past paper question here by each exam. A question counts only towards its own subject.') : null,
       set ? h('a', { class: 'btn go', href: practiceHref(set) }, last ? `Continue ${set.name}` : `Open ${set.name}`, icon('arrow', 16)) : null,
       CARDS_ON && liveCards(() => { const { due } = deckTally(null); return due ? h('a', { class: 'btn today-cards', href: deckHref(null, 'study') }, icon('cards', 16), `${countWords(due, 'flashcard', 'flashcards')} due`) : null; }),
       TUTOR_ON && liveCards(() => { const n = topicsToCheck().length; return n ? h('a', { class: 'btn today-cards today-tutor', href: tutorHref() }, icon('info', 16), `${countWords(n, 'topic', 'topics')} to check again`) : null; }));

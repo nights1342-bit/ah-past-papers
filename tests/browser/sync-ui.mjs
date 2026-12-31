@@ -43,7 +43,7 @@ await test('working, a note, the count and the place left off appear on a second
   assert.equal(strokes(row(db, 'user-1', 'maths-2025-p2__3')), 1);
 
   const b = await open('user-1');
-  await until(async () => /1/.test(await b.locator('.today-num strong').textContent()), 'the count on the second device');
+  await until(async () => /Maths1 of/.test(await b.locator('.today-list').textContent()), 'the count on the second device');
   assert.match(await b.locator('.today-card .btn.go').textContent(), /Continue 2025 Paper 2/);
   await openQuestion(b);
   await until(async () => (await ink(b)) > 0, 'the working on the second device');

@@ -1127,7 +1127,7 @@ try {
       assert.equal(await two.page.locator('.note-item').count(), 1, 'one note, not a PDF and a whiteboard');
       await openFileNote(two.page, 'past paper');
       await two.page.waitForSelector('[data-action="add-page"]');
-      assert.match(await two.page.locator('.board-page').textContent(), /Page 1 of 5/);
+      await until(async () => /Page 1 of 5/.test(await two.page.locator('.board-page').textContent()), 'the page number, which is empty until the board has been laid out');
       await darkPageIs(two.page, 0.3, PAGE_COLOURS[0], 'page 1 on the second device');
       await until(async () => (await inkAt(two.page, 0.52)) > 50, 'page 1 writing on the second device');
       assert.equal([...acct.db.rows.values()].filter((r) => r.kind === 'board').length, 1, 'no second board was made');
