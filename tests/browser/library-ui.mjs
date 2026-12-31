@@ -143,6 +143,54 @@ await test('question page: marks go to the done ticks and the Failed list, press
   assert.equal(await hash(page), '#maths/practice/maths-2025-p2/4', 'Continue goes back to the question that was open');
 });
 
+// Opens the home page as it was on `day`, with these questions marked today and these marked before, each as [paper id, question number].
+async function homeOn(page, day, { today = [], before = [] } = {}) {
+  await page.clock.setFixedTime(new Date(`${day}T12:00:00`));
+  await page.evaluate(([d, now, old]) => {
+    const key = ([id, n]) => `${id}__${n}`;
+    localStorage.setItem('ah-progress-v1', JSON.stringify({ tracker: Object.fromEntries([...now, ...old].map((x) => [key(x), { done: true, mark: null }])), failed: {} }));
+    localStorage.setItem('ah-activity-v1', JSON.stringify({ days: { [d]: now.length }, today: d, keys: now.map(key) }));
+  }, [day, today, before]);
+  await page.reload();
+  await page.waitForSelector('.today-card');
+}
+const targets = (page) => page.$$eval('.today-list li', (a) => a.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
+
+await test('home: Today has a target for every subject, and a question counts only towards its own', {}, async (page) => {
+  await homeOn(page, '2026-12-31');
+  assert.deepEqual(await targets(page), ['Physics0 of 4', 'Maths0 of 4', 'Mechanics0 of 3']);
+  assert.match(await page.locator('.today-card .pill').textContent(), /^11 to go$/);
+  // Two from past papers, one Past Paper Style question, and one from the day before.
+  await homeOn(page, '2026-12-31', { today: [['maths-2025-p2', 1], ['maths-2025-p2', 2], ['style-m-proof', 1]], before: [['physics-2025', 1]] });
+  assert.deepEqual(await targets(page), ['Physics0 of 4', 'Maths3 of 4', 'Mechanics0 of 3']);
+  assert.match(await page.locator('.dash-sub').textContent(), /^Today: Physics 0 of 4, Maths 3 of 4, Mechanics 0 of 3$/);
+  assert.match(await page.locator('.today-card .pill').textContent(), /^8 to go$/);
+});
+
+await test('home: extra questions in one subject do not make up for another, and Today is on track only when every target is met', {}, async (page) => {
+  const some = (id, n) => Array.from({ length: n }, (_, i) => [id, i + 1]);
+  await homeOn(page, '2026-12-31', { today: some('maths-2025-p2', 9) });
+  assert.deepEqual(await targets(page), ['Physics0 of 4', 'Maths9 of 4, done', 'Mechanics0 of 3']);
+  assert.match(await page.locator('.today-card .pill').textContent(), /^7 to go$/);
+  await homeOn(page, '2026-12-31', { today: [...some('maths-2025-p2', 4), ...some('physics-2025', 4), ...some('mechanics-2025', 3)] });
+  assert.match(await page.locator('.today-card .pill').textContent(), /^On track$/);
+  assert.match(await page.locator('.dash-sub').textContent(), /^Today: 11 questions done$/);
+});
+
+await test('home: a subject leaves Today when its exam has passed, and the box still counts once all three have', {}, async (page) => {
+  await homeOn(page, '2027-05-20', { today: [['maths-2025-p2', 1]] });
+  assert.deepEqual((await targets(page)).map((x) => x.replace(/\d.*/, '')), ['Mechanics']);
+  await homeOn(page, '2027-06-01', { today: [['maths-2025-p2', 1]] });
+  assert.deepEqual(await targets(page), []);
+  assert.match(await page.locator('.today-card').textContent(), /1 question today/);
+});
+
+await test('home on a phone: the three targets fit', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }, async (page) => {
+  await homeOn(page, '2026-12-31');
+  assert.equal((await targets(page)).length, 3);
+  assert.ok(await noSideways(page));
+});
+
 await test('question page: working is kept for its own question, survives a reload, and can be undone and cleared', {}, async (page) => {
   await go(page, '#physics/practice/physics-2024/1');
   await scribble(page);

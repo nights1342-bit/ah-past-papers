@@ -6,6 +6,15 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-31 (PR 75)
+
+### A daily target for every subject
+
+- **The Today box on the home page has a target for Physics, Maths and Mechanics**, and the line under the greeting lists the same three. It used to follow only the next exam, and a question from any subject counted towards it. Now a question counts only towards its own subject, whether it is from a past paper, a Past Paper Style question or the owner's question book.
+- **Each target** is the subject's past paper questions not done before today, shared over the days until its exam. A subject leaves the box when its exam has passed.
+- Nothing saved has changed: the list of questions marked today already said which question each one was, so the counts, the streak and what follows the account are as before.
+- The tutorial video still shows the old box.
+
 ## 2026-12-31 (PR 74)
 
 ### No email code when signing up
