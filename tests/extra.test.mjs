@@ -22,7 +22,7 @@ const files = Object.entries(LISTS).flatMap(([subject, cats]) => cats.flatMap((c
 await test('every subject has a list, and all three have questions now', () => {
   assert.deepEqual(Object.keys(api.EXTRA_QUESTIONS).sort(), ['maths', 'mechanics', 'physics']);
   assert.equal(api.extraFileCount('maths'), 117);
-  assert.equal(api.extraFileCount('physics'), 29);
+  assert.equal(api.extraFileCount('physics'), 30);
   assert.equal(api.extraFileCount('mechanics'), 41);
   assert.equal(api.extraFileCount('chemistry'), 0, 'a subject that does not exist has none');
   assert.deepEqual(plain(api.extraCategories('chemistry')), []);
@@ -80,7 +80,7 @@ await test('the physics PDFs (the past paper homework is out) are sorted by cour
     ['electric-fields', 'magnetic-fields', 'capacitors-and-inductors'],
     ['booklets', 'revision-and-open-ended-questions'],
   ]);
-  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [4, 12, 6, 7]);
+  assert.deepEqual(groups.map((g) => g.categories.reduce((n, c) => n + c.files.length, 0)), [4, 12, 6, 8]);
   const units = new Set(plain(api.EXTRA_QUESTIONS.physics).map((c) => c.unit));
   const topicUnits = new Set(['Rotational motion and astrophysics', 'Quanta and waves', 'Electromagnetism']);
   for (const u of topicUnits) assert.ok(units.has(u), `${u} is a heading, spelled as the topic list spells it`);
@@ -97,7 +97,7 @@ await test('the physics PDFs (the past paper homework is out) are sorted by cour
   assert.equal(api.extraKindLabel('ms'), 'Marking instructions');
   const byKind = {};
   for (const f of files.filter((x) => x.subject === 'physics')) byKind[f.kind] = (byKind[f.kind] || 0) + 1;
-  assert.deepEqual(byKind, { q: 12, ws: 10, ms: 1, qa: 4, notes: 2 });
+  assert.deepEqual(byKind, { q: 12, ws: 10, ms: 1, qa: 4, notes: 3 });
   const booklets = groups[3].categories.find((c) => c.id === 'booklets');
   assert.deepEqual(booklets.files.map((f) => [f.title, f.kind]), [
     ['Unit 1 tutorial booklet: rotational motion and astrophysics', 'qa'],
@@ -109,6 +109,7 @@ await test('the physics PDFs (the past paper homework is out) are sorted by cour
   const revision = groups[3].categories.find((c) => c.id === 'revision-and-open-ended-questions');
   assert.deepEqual(revision.files.map((f) => [f.title, f.kind]), [
     ['Compendium of definitions', 'notes'],
+    ['Key definitions, derivations and graphs', 'notes'],
     ['Open-ended questions: support materials', 'notes'],
   ]);
   assert.equal(api.extraCategory('physics', 'gravitation').unit, 'Rotational motion and astrophysics');
@@ -216,7 +217,7 @@ await test('every entry points at a real PDF of the size it says, and no PDF und
 await test('the PDFs are the files that were given, byte for byte: the manifest records each one\'s checksum and it matches', () => {
   const manifests = readManifests(root);
   const byPath = new Map(manifests.flatMap((manifest) => manifest.groups.flatMap((g) => g.categories.flatMap((c) => c.files))).map((f) => [f.path, f]));
-  assert.equal(byPath.size, 117 + 29 + 41);
+  assert.equal(byPath.size, 117 + 30 + 41);
   for (const f of files) {
     const m = byPath.get(f.path);
     assert.ok(m, `${f.path} is in the manifest`);
