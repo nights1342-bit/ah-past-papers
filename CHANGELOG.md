@@ -10,10 +10,19 @@ What students see is also written, in plain words, in the site's **What's new** 
 
 ### A daily target for every subject
 
-- **The Today box on the home page has a target for Physics, Maths and Mechanics**, and the line under the greeting lists the same three. It used to follow only the next exam, and a question from any subject counted towards it. Now a question counts only towards its own subject, whether it is from a past paper, a Past Paper Style question or the owner's question book.
+- **The Today box on the home page has a target for Physics, Maths and Mechanics**, and the line under the greeting lists the same three. It used to follow only the next exam, and a question from any subject counted towards it. Now a question counts only towards its own subject, whether it is from a past paper, a Past Paper Style question or an Extra Questions PDF.
 - **Each target** is the subject's past paper questions not done before today, shared over the days until its exam. A subject leaves the box when its exam has passed.
 - Nothing saved has changed: the list of questions marked today already said which question each one was, so the counts, the streak and what follows the account are as before.
 - The tutorial video still shows the old box.
+
+## 2026-12-31 (PR 75)
+
+### Extra Questions look and open like the past papers
+
+- **A category shows its PDFs as cards like the past papers**: the PDF's front page, a ring with how much is done, and headings for questions, worked solutions and notes. Worked solutions are on the page of their questions, as marking instructions are.
+- **A PDF opens on a page of its own**, like a past paper: buttons for the questions and the worked solutions, and a row for each page.
+- **Start page by page** opens the question page: the PDF's page, somewhere to write, Show answer, and Correct, Wrong or Revisit. This was only in the owner's question book before, and the marks are shared with it.
+- `node tools/build-extra.mjs covers` draws the front pages into `covers/extra/`.
 
 ## 2026-12-31 (PR 74)
 

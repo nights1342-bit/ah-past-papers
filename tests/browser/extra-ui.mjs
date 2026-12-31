@@ -23,6 +23,10 @@ const texts = (page, sel) => page.$$eval(sel, (els) => els.map((e) => e.textCont
 const DIFF_QA = 'extra/maths/differentiation/basic-differentiation-qa.pdf'; // 31 pages, a PDF locked against copying (it still opens)
 const INK_PIXELS = (canvas) => { const c = canvas.getContext('2d'); const d = c.getImageData(0, 0, canvas.width, canvas.height).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] < 128) n++; return n; };
 
+// The cards of a category, and the way into one PDF's page.
+const cardsOf = (page) => page.$$eval('.set-groups a.set-card', (as) => as.map((a) => ({ href: a.getAttribute('href'), name: a.querySelector('.topic-name').textContent.trim(), mid: a.querySelector('.mini-ring').textContent.trim(), done: a.querySelector('.topic-meta').textContent.trim(), note: a.querySelector('.ring-note').textContent.trim(), cover: a.querySelector('img.set-thumb').getAttribute('src') })));
+const openPdfPage = async (page, hash) => { await go(page, hash); await page.waitForSelector('.paper-detail button[data-url]'); return page.locator('.paper-detail button[data-url]').first(); };
+
 try {
   await test('the Extra Questions card on a subject\'s page counts the PDFs and the categories, for all three subjects', async () => {
     const s = await openSite(browser, site, fake, OPEN);
@@ -65,32 +69,24 @@ try {
     await s.close();
   });
 
-  await test('a category lists its PDFs with what each one is, how long it is and how big, a way back, and an address that can be shared', async () => {
+  await test('a category shows its PDFs as cards like the past papers, with worked solutions on the page of their questions, and an address that can be shared', async () => {
     const s = await openSite(browser, site, fake, OPEN);
     await go(s.page, '#maths/extra');
     await s.page.locator('a.topic-card', { hasText: 'Differentiation' }).first().click();
-    await s.page.waitForSelector('.extra-files');
+    await s.page.waitForSelector('.set-groups');
     assert.equal(await s.page.evaluate(() => window.location.hash), '#maths/extra/differentiation');
     assert.equal((await texts(s.page, 'h1'))[0], 'Differentiation');
-    assert.equal((await texts(s.page, '.topic-head .eyebrow'))[0], 'Calculus');
     assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Maths', 'Extra Questions', 'Differentiation']);
-    const rows = await s.page.$$eval('.extra-file', (els) => els.map((e) => ({
-      title: e.querySelector('.extra-file-title').textContent.trim(), kind: e.querySelector('.badge').textContent.trim(), meta: e.querySelector('.extra-file-meta').textContent.trim(),
-      url: e.querySelector('button[data-url]').getAttribute('data-url'), subject: e.querySelector('button[data-url]').getAttribute('data-subject'), label: e.querySelector('button[data-url]').getAttribute('aria-label'),
-    })));
-    assert.equal(rows.length, 9);
-    assert.deepEqual({ ...rows[0], url: rows[0].url.replace(/^https?:\/\/[^/]+\//, '') }, {
-      title: 'Basic differentiation', kind: 'Questions with answers', meta: '31 pages · 405 KB', url: DIFF_QA, subject: 'maths',
-      label: 'Open Basic differentiation, Questions with answers, 31 pages, inside this site',
-    });
-    assert.equal(rows[1].kind, 'Worked solutions');
-    assert.ok(rows.every((r) => /\.pdf$/.test(r.url) && r.subject === 'maths'));
+    const cards = await cardsOf(s.page);
+    assert.equal(cards.length, 7, 'nine PDFs, two of them the solutions to others');
+    assert.deepEqual(cards[0], { href: '#maths/extra/extra-basic-differentiation-qa', name: 'Basic differentiation', mid: '1', done: '0/7 pages done', note: 'Questions with worked solutions', cover: 'covers/extra/basic-differentiation-qa.jpg' });
+    for (const c of cards) assert.equal((await s.page.request.get(`${site.url}/${c.cover}`)).status(), 200, `${c.cover} is served`);
     // the way back, and the browser's own Back
-    await s.page.locator('.topic-head a.btn').click();
+    await s.page.locator('a.top-back').click();
     await s.page.waitForSelector('.topic-grid');
     assert.equal(await s.page.evaluate(() => window.location.hash), '#maths/extra');
     await s.page.goBack();
-    await s.page.waitForSelector('.extra-files');
+    await s.page.waitForSelector('.set-groups');
     // a category that does not exist shows the page of categories, not an error
     await go(s.page, '#maths/extra/nope');
     await s.page.waitForSelector('.topic-grid');
@@ -118,17 +114,15 @@ try {
     assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Physics', 'Extra Questions']);
     assert.match(await s.page.locator('.site-footer').textContent(), /Extra Questions\. The PDFs under Extra Questions are not produced by Qualifications Scotland\. Each one is the work of its own author\./, 'the footer credits the authors');
     await s.page.locator('a.topic-card', { hasText: 'Gravitation' }).click();
-    await s.page.waitForSelector('.extra-files');
+    await s.page.waitForSelector('.set-groups');
     assert.equal(await s.page.evaluate(() => window.location.hash), '#physics/extra/gravitation');
-    assert.equal((await texts(s.page, '.topic-head .eyebrow'))[0], 'Rotational motion and astrophysics');
-    const rows = await s.page.$$eval('.extra-file', (els) => els.map((e) => ({
-      title: e.querySelector('.extra-file-title').textContent.trim(), kind: e.querySelector('.badge').textContent.trim(),
-      url: e.querySelector('button[data-url]').getAttribute('data-url').replace(/^https?:\/\/[^/]+\//, ''), subject: e.querySelector('button[data-url]').getAttribute('data-subject'),
-    })));
-    assert.deepEqual(rows.map((r) => [r.title, r.kind]), [['Homework 4: gravitation (2023)', 'Questions only'], ['Homework 4: gravitation (2023)', 'Marking instructions']]);
-    assert.ok(rows.every((r) => /^extra\/physics\/gravitation\/.+\.pdf$/.test(r.url) && r.subject === 'physics'));
-    for (const r of rows) { const res = await s.page.request.get(`${site.url}/${r.url}`); assert.equal(res.status(), 200, `${r.url} is served`); }
-    await s.page.locator('.extra-file button[data-url]').first().click();
+    const cards2 = await cardsOf(s.page);
+    assert.deepEqual(cards2.map((c) => [c.name, c.mid, c.note]), [['Homework 4: gravitation (2023)', '4', 'Questions with marking instructions']], 'one card, with the number of the homework');
+    await s.page.locator('.set-groups a.set-card').click();
+    await s.page.waitForSelector('.paper-detail');
+    assert.deepEqual(await texts(s.page, '.paper-detail .links button'), ['Questions', 'Marking instructions']);
+    for (const u of await s.page.$$eval('.paper-detail button[data-url]', (els) => els.map((e) => e.getAttribute('data-url')))) assert.equal((await s.page.request.get(u)).status(), 200, `${u} is served`);
+    await s.page.locator('.paper-detail button[data-url]').first().click();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
     await dlg.waitFor();
     assert.equal((await dlg.locator('.reader-host').textContent()).trim(), 'Physics · Gravitation · Questions only');
@@ -152,17 +146,15 @@ try {
     assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 41, 'the cards add up to every PDF');
     assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Mechanics', 'Extra Questions']);
     await s.page.locator('a.topic-card', { hasText: 'Mechanics question bank' }).click();
-    await s.page.waitForSelector('.extra-files');
+    await s.page.waitForSelector('.set-groups');
     assert.equal(await s.page.evaluate(() => window.location.hash), '#mechanics/extra/question-bank');
-    assert.equal((await texts(s.page, '.topic-head .eyebrow'))[0], 'Question bank and mixed homework');
-    const rows = await s.page.$$eval('.extra-file', (els) => els.map((e) => ({
-      title: e.querySelector('.extra-file-title').textContent.trim(), kind: e.querySelector('.badge').textContent.trim(),
-      url: e.querySelector('button[data-url]').getAttribute('data-url').replace(/^https?:\/\/[^/]+\//, ''), subject: e.querySelector('button[data-url]').getAttribute('data-subject'),
-    })));
-    assert.deepEqual(rows.map((r) => r.kind), ['Questions with answers', 'Worked solutions', 'Worked solutions', 'Worked solutions', 'Worked solutions', 'Worked solutions']);
-    assert.ok(rows.every((r) => /^extra\/mechanics\/question-bank\/.+\.pdf$/.test(r.url) && r.subject === 'mechanics'));
-    for (const r of rows) { const res = await s.page.request.get(`${site.url}/${r.url}`); assert.equal(res.status(), 200, `${r.url} is served`); assert.match(res.headers()['content-type'] || '', /pdf/, `${r.url} is served as a PDF`); }
-    await s.page.locator('.extra-file button[data-url]').first().click();
+    const bank = await cardsOf(s.page);
+    assert.deepEqual(bank.map((c) => c.note), ['Questions with answers', ...Array(5).fill('Worked solutions')]);
+    assert.deepEqual(await texts(s.page, '.set-groups h2'), ['Questions', 'Worked solutions']);
+    assert.equal(bank[1].done, '13 pages', 'solutions on their own have nothing to mark');
+    await openPdfPage(s.page, bank[1].href);
+    assert.equal(await s.page.locator('.row-card, .hero-action').count(), 0, 'so there is only the PDF to open');
+    await (await openPdfPage(s.page, bank[0].href)).click();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
     await dlg.waitFor();
     assert.equal((await dlg.locator('.reader-host').textContent()).trim(), 'Mechanics · Mechanics question bank · Questions with answers');
@@ -175,15 +167,39 @@ try {
   await test('the Clelland prelim mock papers say they come with answers, and open from the renamed files', async () => {
     const s = await openSite(browser, site, fake, OPEN);
     await go(s.page, '#maths/extra/prelim-mock-papers');
-    await s.page.waitForSelector('.extra-files');
-    const rows = await s.page.$$eval('.extra-file', (els) => els.map((e) => ({
-      title: e.querySelector('.extra-file-title').textContent.trim(), kind: e.querySelector('.badge').textContent.trim(),
-      url: e.querySelector('button[data-url]').getAttribute('data-url').replace(/^https?:\/\/[^/]+\//, ''), label: e.querySelector('button[data-url]').getAttribute('aria-label'),
-    })));
-    assert.deepEqual(rows.map((r) => [r.title, r.kind]), [['Prelim mock 2026–27, paper 1 (non-calculator)', 'Questions with answers'], ['Prelim mock 2026–27, paper 2 (calculator)', 'Questions with answers']]);
-    assert.deepEqual(rows.map((r) => r.url), ['extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-1-non-calculator-qa.pdf', 'extra/maths/prelim-mock-papers/prelim-mock-2026-27-paper-2-calculator-qa.pdf']);
-    assert.match(rows[0].label, /Questions with answers/);
-    for (const r of rows) { const res = await s.page.request.get(`${site.url}/${r.url}`); assert.equal(res.status(), 200, `${r.url} is served`); }
+    await s.page.waitForSelector('.set-groups');
+    const cards = await cardsOf(s.page);
+    assert.deepEqual(cards.map((c) => [c.name, c.note]), [['Prelim mock 2026–27, paper 1 (non-calculator)', 'Questions with answers'], ['Prelim mock 2026–27, paper 2 (calculator)', 'Questions with answers']]);
+    for (const c of cards) assert.equal((await s.page.request.get(await (await openPdfPage(s.page, c.href)).getAttribute('data-url'))).status(), 200, `${c.name} is served`);
+    assert.deepEqual(s.errors, []);
+    await s.close();
+  });
+
+  await test('a PDF is worked through page by page like a past paper: the page, its answers, a mark that shows on its card, and Page view', async () => {
+    const s = await openSite(browser, site, fake, OPEN);
+    await openPdfPage(s.page, '#mechanics/extra/extra-homework-4-projectiles-q');
+    assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Mechanics', 'Extra Questions', 'Motion in a line, relative motion and projectiles', 'Homework 4: projectiles']);
+    assert.deepEqual(await texts(s.page, '.row-card strong'), ['Page 1', 'Page 2']);
+    await s.page.locator('.hero-action a').click();
+    await s.page.waitForSelector('.q-card canvas.q-canvas');
+    assert.equal(await s.page.evaluate(() => window.location.hash), '#mechanics/practice/extra-homework-4-projectiles-q/1');
+    assert.equal(await s.page.locator('.q-near a').count(), 5, 'the other homework of the category is beside it');
+    await s.page.locator('.q-show').click();
+    await s.page.waitForSelector('.q-answer canvas');
+    assert.match(await s.page.locator('.q-answer').textContent(), /From the PDF of worked solutions/);
+    await s.page.locator('.q-mark.is-c').click();
+    await s.page.locator('.seg button', { hasText: 'Page view' }).click();
+    const dlg = s.page.locator('dialog.reader-dialog[open]');
+    await dlg.waitFor();
+    assert.ok((await dlg.locator('iframe.reader-frame').getAttribute('src')).includes('homework-4-projectiles-q.pdf'));
+    await dlg.locator('.reader-head button', { hasText: 'Back to the site' }).click();
+    await s.page.locator('.q-bar .btn.go').click();
+    await s.page.locator('.q-bar .btn.go', { hasText: 'Finish' }).click();
+    await s.page.waitForSelector('.paper-detail');
+    assert.deepEqual(await texts(s.page, '.row-card .pill, .row-card .row-none'), ['Correct', 'Not done']);
+    await s.page.locator('a.top-back').click();
+    await s.page.waitForSelector('.set-groups');
+    assert.equal((await cardsOf(s.page))[3].done, '1/2 pages done');
     assert.deepEqual(s.errors, []);
     await s.close();
   });
@@ -192,8 +208,7 @@ try {
     const s = await openSite(browser, site, fake, OPEN); // the browser says it can show a PDF in a frame
     const asked = [];
     s.page.on('request', (r) => asked.push(r.url()));
-    await go(s.page, '#maths/extra/differentiation');
-    const open = s.page.locator('.extra-file button[data-url]').first();
+    const open = await openPdfPage(s.page, '#maths/extra/extra-basic-differentiation-qa');
     await open.click();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
     await dlg.waitFor();
@@ -226,8 +241,7 @@ try {
     const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false });
     const asked = [];
     s.page.on('request', (r) => asked.push(r.url()));
-    await go(s.page, '#maths/extra/binomial-theorem');
-    await s.page.locator('.extra-file button[data-url]', { hasText: 'Open' }).first().click();
+    await (await openPdfPage(s.page, '#maths/extra/extra-binomial-theorem-practice-qa')).click();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
     await dlg.locator('.pdf-reader-page').waitFor();
     assert.match((await dlg.locator('.pdf-reader-page').textContent()).trim(), /^Page 1 of \d+$/);
@@ -250,8 +264,7 @@ try {
     const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false, hasTouch: true, isMobile: true, viewport: { width: 820, height: 1180 } });
     const asked = [];
     s.page.on('request', (r) => asked.push(r.url()));
-    await go(s.page, '#maths/extra/differentiation');
-    await s.page.locator('.extra-file button[data-url]').first().tap();
+    await (await openPdfPage(s.page, '#maths/extra/extra-basic-differentiation-qa')).tap();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
     await dlg.locator('.pdf-reader-page').waitFor();
     await until(() => dlg.locator('.pdf-page canvas').count().then((n) => n >= 1), 'the first page to be drawn');
@@ -275,8 +288,7 @@ try {
     const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false });
     let blocked = true;
     await s.page.route('**/extra/maths/vectors/*', (route) => (blocked ? route.fulfill({ status: 404, body: 'gone' }) : route.continue()));
-    await go(s.page, '#maths/extra/vectors');
-    await s.page.locator('.extra-file button[data-url]').first().click();
+    await (await openPdfPage(s.page, '#maths/extra/extra-vectors-qa')).click();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
     await dlg.locator('.reader-panel:not([hidden])').waitFor();
     assert.match(await dlg.locator('.reader-panel h2').textContent(), /could not be opened/);
@@ -292,8 +304,7 @@ try {
   await test('a PDF that is not a PDF says so instead of showing nothing', async () => {
     const s = await openSite(browser, site, fake, { ...OPEN, pdfViewer: false });
     await s.page.route('**/extra/maths/vectors/*', (route) => route.fulfill({ status: 200, contentType: 'application/pdf', body: 'this is not a PDF at all' }));
-    await go(s.page, '#maths/extra/vectors');
-    await s.page.locator('.extra-file button[data-url]').first().click();
+    await (await openPdfPage(s.page, '#maths/extra/extra-vectors-qa')).click();
     const dlg = s.page.locator('dialog.reader-dialog[open]');
     await dlg.locator('.reader-panel:not([hidden])').waitFor();
     assert.match(await dlg.locator('.reader-panel p').first().textContent(), /not a valid PDF|damaged/);

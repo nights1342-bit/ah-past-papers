@@ -160,11 +160,11 @@ await test('home: Today has a target for every subject, and a question counts on
   await homeOn(page, '2026-12-31');
   assert.deepEqual(await targets(page), ['Physics0 of 4', 'Maths0 of 4', 'Mechanics0 of 3']);
   assert.match(await page.locator('.today-card .pill').textContent(), /^11 to go$/);
-  // Two from past papers, one Past Paper Style question, and one from the day before.
-  await homeOn(page, '2026-12-31', { today: [['maths-2025-p2', 1], ['maths-2025-p2', 2], ['style-m-proof', 1]], before: [['physics-2025', 1]] });
-  assert.deepEqual(await targets(page), ['Physics0 of 4', 'Maths3 of 4', 'Mechanics0 of 3']);
-  assert.match(await page.locator('.dash-sub').textContent(), /^Today: Physics 0 of 4, Maths 3 of 4, Mechanics 0 of 3$/);
-  assert.match(await page.locator('.today-card .pill').textContent(), /^8 to go$/);
+  // Two from past papers, one Past Paper Style question, a page of an Extra Questions PDF, and one from the day before.
+  await homeOn(page, '2026-12-31', { today: [['maths-2025-p2', 1], ['maths-2025-p2', 2], ['style-m-proof', 1], ['extra-homework-4-projectiles-q', 1]], before: [['physics-2025', 1]] });
+  assert.deepEqual(await targets(page), ['Physics0 of 4', 'Maths3 of 4', 'Mechanics1 of 3']);
+  assert.match(await page.locator('.dash-sub').textContent(), /^Today: Physics 0 of 4, Maths 3 of 4, Mechanics 1 of 3$/);
+  assert.match(await page.locator('.today-card .pill').textContent(), /^7 to go$/);
 });
 
 await test('home: extra questions in one subject do not make up for another, and Today is on track only when every target is met', {}, async (page) => {
