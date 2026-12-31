@@ -7,9 +7,19 @@ Menu names in the dashboard move around from time to time. The names in **bold**
 
 ## 1. Email confirmation when someone signs up
 
-The page asks the new student for a 6-digit code sent to their email, and does not log them in until it is confirmed. The page cannot enforce that by itself, because the page is public. **Supabase enforces it**, and it only does so when this switch is on:
+**Switched off on 31 December 2026, at the owner's request.** New students are logged in as soon as they create an account, with no code. The switch is **Authentication → Sign In / Providers → User Signups → Confirm email**.
 
-1. **Authentication → Sign In / Providers → Email → Confirm email: ON.**
+What that means while it is off:
+
+- Anyone can sign up with a made-up address, or with somebody else's.
+- A student who mistypes their email cannot reset a forgotten password, because the reset link goes to the wrong address.
+- An account made earlier and still waiting for verification stays that way: logging in to it shows the code screen.
+
+The page handles both settings, so it needs no change either way. The rest of this section is for switching confirmation back on.
+
+With confirmation on, the page asks the new student for a code sent to their email, and does not log them in until it is confirmed. The page cannot enforce that by itself, because the page is public. **Supabase enforces it**, and it only does so when this switch is on:
+
+1. **Authentication → Sign In / Providers → User Signups → Confirm email: ON**, then **Save changes**.
    While this is off, Supabase logs people in at sign-up without checking the email, and the page can do nothing about it.
 2. Leave **Email provider: enabled** and **Secure email change** as they are.
 
@@ -88,6 +98,8 @@ To check it: log in, study a few cards, wait three seconds, and look in **Table 
 ## 4. Check that it works
 
 These are the checks I could not run for you. Do them once, in a private browser window so nothing is left over from your own login.
+
+Checks 1 to 4 apply only while **Confirm email** is on. While it is off, signing up should log you in at once with no code.
 
 1. **Confirmation.** Sign up with an email address that is not yours (a second address you own is fine). Expect an email with a 6-digit code within a minute or two. Check the spam folder as well; if there is nothing after five minutes, the mail service in section 1 is the first thing to look at (Supabase's **Logs → Auth** shows the send attempt and any error).
 2. Before entering the code, try to log in with that email and password. Expect: not logged in, and the code screen appears.
