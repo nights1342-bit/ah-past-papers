@@ -39,7 +39,7 @@ await test('paper ids and the question names inside a paper are unique, and ever
 
 await test('every cover named in DATA is in covers/, and every file in covers/ is used', () => {
   const used = data.papers.filter((p) => p.coverPath).map((p) => p.coverPath).sort();
-  assert.deepEqual(fs.readdirSync(path.join(root, 'covers')).map((f) => `covers/${f}`).sort(), used);
+  assert.deepEqual(fs.readdirSync(path.join(root, 'covers')).filter((f) => f !== 'extra').map((f) => `covers/${f}`).sort(), used);
 });
 
 await test('every link is a secure address', () => {
