@@ -6,6 +6,15 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-31 (PR 75)
+
+### Extra Questions look and open like the past papers
+
+- **A category shows its PDFs as cards like the past papers**: the PDF's front page, a ring with how much is done, and headings for questions, worked solutions and notes. Worked solutions are on the page of their questions, as marking instructions are.
+- **A PDF opens on a page of its own**, like a past paper: buttons for the questions and the worked solutions, and a row for each page.
+- **Start page by page** opens the question page: the PDF's page, somewhere to write, Show answer, and Correct, Wrong or Revisit. This was only in the owner's question book before, and the marks are shared with it.
+- `node tools/build-extra.mjs covers` draws the front pages into `covers/extra/`.
+
 ## 2026-12-31 (PR 74)
 
 ### No email code when signing up

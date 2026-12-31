@@ -7,6 +7,8 @@
 //                                                                  extra/, note each one's page count, size and checksum in the manifest,
 //                                                                  and write the list into index.html
 //   node tools/build-extra.mjs                                    write the list into index.html from the manifests
+//   node tools/build-extra.mjs covers                             draw the first page of each PDF that has no picture in covers/extra/ yet
+//                                                                  (--force: of every PDF). "add" does this too; it needs pdftoppm
 //   node tools/build-extra.mjs --check                            change nothing; say what is out of date, missing, changed or unlisted
 //
 // After any of the first two, run node tools/build-owner.mjs: owner.html is made from index.html. tests/extra.test.mjs runs --check.
@@ -104,6 +106,14 @@ export function checkExtra({ root = ROOT, html, manifests }) {
     const rel = posix(path.relative(root, abs));
     if (!listed.has(rel)) problems.push(`${rel}: a PDF that is not in any manifest`);
   }
+  const covers = new Map();
+  for (const f of manifests.flatMap(filesOf)) {
+    if (typeof f.path !== 'string') continue;
+    const cover = coverOf(f);
+    if (covers.has(cover) && covers.get(cover) !== f.path) problems.push(`${f.path}: has the same file name as ${covers.get(cover)}, so they would share a picture`);
+    covers.set(cover, f.path);
+    if (!fs.existsSync(path.join(root, cover))) problems.push(`${cover}: the picture of a PDF's first page is missing (run node tools/build-extra.mjs covers)`);
+  }
   if (html !== undefined) {
     let expected;
     try { expected = renderExtraBlock(manifests); } catch (err) { expected = null; }
@@ -112,6 +122,28 @@ export function checkExtra({ root = ROOT, html, manifests }) {
     else if (found[0] !== expected) problems.push('the list in index.html is out of date: run node tools/build-extra.mjs, then node tools/build-owner.mjs');
   }
   return problems;
+}
+
+// The picture on a PDF's card: covers/extra/<PDF name>.jpg, its first page.
+export const coverOf = (f) => `covers/extra/${path.posix.basename(f.path, '.pdf')}.jpg`;
+
+// Draws the first page of every PDF that has no picture yet (all of them with force), and deletes the pictures of PDFs that are gone.
+export function drawCovers({ root = ROOT, manifests = readManifests(root), force = false } = {}) {
+  const dir = path.join(root, 'covers', 'extra');
+  fs.mkdirSync(dir, { recursive: true });
+  const files = manifests.flatMap(filesOf);
+  const wanted = new Set(files.map(coverOf));
+  for (const n of fs.readdirSync(dir)) if (!wanted.has(`covers/extra/${n}`)) fs.unlinkSync(path.join(dir, n));
+  let drawn = 0;
+  for (const f of files) {
+    const out = path.join(root, coverOf(f));
+    if (!force && fs.existsSync(out)) continue;
+    const run = spawnSync('pdftoppm', ['-jpeg', '-singlefile', '-f', '1', '-l', '1', '-scale-to-x', '320', '-scale-to-y', '-1', '-jpegopt', 'quality=80', path.join(root, f.path), out.replace(/\.jpg$/, '')], { encoding: 'utf8' });
+    if (run.error) throw new Error('pdftoppm (poppler-utils) is needed to draw the pictures');
+    if (run.status !== 0 || !fs.existsSync(out)) throw new Error(`pdftoppm could not draw ${f.path}: ${(run.stderr || '').trim()}`);
+    drawn += 1;
+  }
+  return drawn;
 }
 
 function pageCount(file) {
@@ -180,9 +212,11 @@ function main(argv) {
     if (!EXTRA_SUBJECTS.includes(subject) || !source) { console.error('usage: node tools/build-extra.mjs add <maths|physics|mechanics> "<folder of PDFs>"'); return 2; }
     const r = addFiles({ subject, source: path.resolve(source) });
     console.log(`copied ${r.files} PDFs into extra/${subject}/ (${r.skipped} left out as copies)`);
+    console.log(`drew ${drawCovers()} pictures into covers/extra/`);
     console.log(embed() ? 'index.html updated. Now run: node tools/build-owner.mjs' : 'index.html already had this list.');
     return 0;
   }
+  if (argv[0] === 'covers') { console.log(`drew ${drawCovers({ force: argv.includes('--force') })} pictures into covers/extra/`); return 0; }
   if (argv.includes('--check')) {
     const problems = checkExtra({ html: fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), manifests: readManifests(ROOT) });
     if (problems.length) { console.error(problems.map((p) => `- ${p}`).join('\n')); return 1; }
