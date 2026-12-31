@@ -6,6 +6,13 @@ Update this file in every pull request. Put the entry under a new dated heading,
 
 What students see is also written, in plain words, in the site's **What's new** tab: add a release at the top of `WHATS_NEW` in `index.html` (section `whatsNew.js`) for any change a student would notice, and leave out anything behind the scenes. The newest release also pops up once for every student when they next open the site. `node tests/whatsnew.test.mjs` checks the list.
 
+## 2026-12-31 (PR 77)
+
+### Physics: key definitions, derivations and graphs
+
+- **A 26-page set of notes is in Extra Questions for Physics**, under Revision and open-ended questions: the definitions of each unit, seven derivations, three examples of combining formulae, and the graphs to know. It opens and is marked page by page like the other PDFs.
+- **In the question book (owner copy)** its pages are filed under their topics, and the pages that mix topics are cut to the ones ticked.
+
 ## 2026-12-31 (PR 76)
 
 ### A daily target for every subject

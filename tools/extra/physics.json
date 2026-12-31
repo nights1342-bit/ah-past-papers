@@ -349,6 +349,15 @@
               "sha256": "ee9525a3b0301d22840c01cfa80600eb8e6361aa65f037a3ef5cb0893df68523"
             },
             {
+              "from": "AH Key Definitions, Derivations and Graphs.pdf",
+              "title": "Key definitions, derivations and graphs",
+              "kind": "notes",
+              "path": "extra/physics/revision-and-open-ended-questions/key-definitions-derivations-and-graphs-notes.pdf",
+              "pages": 26,
+              "bytes": 3537543,
+              "sha256": "aa2caec5e7a8f23798c8a6788bee449187101807f5602dc0f16f897cd38c381f"
+            },
+            {
               "from": "PhysicsAHOpenEndedQuestions_tcm4-726387.pdf",
               "title": "Open-ended questions: support materials",
               "kind": "notes",

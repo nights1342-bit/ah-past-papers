@@ -39,7 +39,7 @@ try {
     await s.page.waitForSelector('.hub-grid');
     const phys = s.page.locator('a.hub-card[href="#physics/extra"]');
     assert.ok(!(await phys.getAttribute('class')).includes('is-soon'), 'Physics has extra questions too');
-    assert.equal((await phys.locator('.hub-meta').textContent()).trim(), '29 PDFs in 13 categories');
+    assert.equal((await phys.locator('.hub-meta').textContent()).trim(), '30 PDFs in 13 categories');
     await go(s.page, '#mechanics');
     await s.page.waitForSelector('.hub-grid');
     const mech = s.page.locator('a.hub-card[href="#mechanics/extra"]');
@@ -110,7 +110,7 @@ try {
     assert.equal(cards.length, 13);
     assert.deepEqual(cards[0], { href: '#physics/extra/gravitation', name: 'Gravitation', meta: '2 PDFs' });
     assert.deepEqual(cards.find((c) => c.name === 'Tutorial and homework booklets'), { href: '#physics/extra/booklets', name: 'Tutorial and homework booklets', meta: '5 PDFs' });
-    assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 29, 'the cards add up to every PDF');
+    assert.equal(cards.reduce((n, c) => n + Number(/^(\d+) PDFs?$/.exec(c.meta)[1]), 0), 30, 'the cards add up to every PDF');
     assert.deepEqual(await texts(s.page, '.crumbs a, .crumbs [aria-current]'), ['Home', 'Physics', 'Extra Questions']);
     assert.match(await s.page.locator('.site-footer').textContent(), /Extra Questions\. The PDFs under Extra Questions are not produced by Qualifications Scotland\. Each one is the work of its own author\./, 'the footer credits the authors');
     await s.page.locator('a.topic-card', { hasText: 'Gravitation' }).click();
